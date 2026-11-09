@@ -1,6 +1,7 @@
 // Plays Chapter II (the glass road) start to finish and returns the goal line after every step.
 // Run: python3 build.py && python3 tests/cdp.py "file://$PWD/game.html#shot=glassHall" tests/out/ch2 "$(cat tests/play-ch2.js)"
 (async () => { try {
+  for (let i = 0; i < 100 && !window.__game; i++) await new Promise((r) => setTimeout(r, 100));   // wait for the game to load
   const M = window.__game, w = (ms) => new Promise((r) => setTimeout(r, ms)), log = [];
   M.setVoices(false);
   M.S.items.length = 0; for (const k in M.S.flags) delete M.S.flags[k];
@@ -29,10 +30,10 @@
   await use("Glass archway", "map"); note("map on arch");
   await use("Cracked column", "mallet"); note("chipped light");
   await use("Column with a mountain rune"); await use("Column with a star rune"); note("wrong order");
-  log.push("exit before=" + !!hot("Path to the poppy hill"));
+  log.push("exit before=" + !!hot("Road to the poppy hill"));
   await use("Column with a mountain rune"); await use("Column with an anvil rune"); await use("Column with a star rune"); note("right order");
   await w(4500);
   const pane = M.L.hots.find((o) => o.userData.hot.name === "Glass archway");
-  log.push("exit after=" + !!hot("Path to the poppy hill") + " pane visible=" + pane.children[3].visible);
+  log.push("exit after=" + !!hot("Road to the poppy hill") + " pane visible=" + pane.children[3].visible);
   return log.join("\n");
 } catch (e) { return "ERROR " + e.stack; } })()
