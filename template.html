@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Point-and-Click Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ece8f4; --ink: #241b38; --muted: #6a6080; --btn: #fff; --btn-ink: #241b38;
+    --btn-on: #5a2a8a; --btn-on-ink: #fff; --line: #cfc6e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120e1c; --ink: #ece6f8; --muted: #a59bbd; --btn: #221a33; --btn-ink: #ece6f8;
+      --btn-on: #b77cf0; --btn-on-ink: #120e1c; --line: #3a2f52;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120e1c; --ink: #ece6f8; --muted: #a59bbd; --btn: #221a33; --btn-ink: #ece6f8;
+    --btn-on: #b77cf0; --btn-on-ink: #120e1c; --line: #3a2f52;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 10px 16px 24px; overflow-x: hidden; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; margin-bottom: 10px; }
+  h1 { font: 12px/1.6 "Press Start 2P", monospace; margin: 0; letter-spacing: .5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  button { font: 600 13px system-ui, sans-serif; background: var(--btn); color: var(--btn-ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 11px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-ink); border-color: var(--btn-on); }
+  #stage { position: relative; margin: 0 auto; aspect-ratio: 4 / 3; background: #000; overflow: hidden; border-radius: 4px;
+    width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; --u: 2px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #c { display: block; width: 100%; height: 100%; }
+  .px { font-family: "Press Start 2P", monospace; }
+  #hover { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); font-size: calc(var(--u) * 7); color: #fff;
+    text-shadow: calc(var(--u)) calc(var(--u)) 0 #000; pointer-events: none; }
+  #box { position: absolute; left: 4%; right: 4%; bottom: 4%; min-height: 26%; padding: calc(var(--u) * 7) calc(var(--u) * 9);
+    background: linear-gradient(#2c3d96, #0c1240); border: calc(var(--u) * 1.5) solid #e4e4f0; border-radius: calc(var(--u) * 3);
+    box-shadow: inset 0 0 0 calc(var(--u)) #6a76c4, 0 0 0 calc(var(--u)) #000; color: #fff; font-size: calc(var(--u) * 7.5);
+    line-height: 1.7; cursor: pointer; }
+  #boxName { color: #ffd23f; margin-bottom: calc(var(--u) * 3); }
+  #boxName:empty { display: none; }
+  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); animation: blink .8s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
+    font-size: calc(var(--u) * 7); line-height: 1.8; }
+  .note { max-width: 760px; margin: 12px auto 0; color: var(--muted); font-size: 13px; text-align: center; }
+  .choice { display: block; background: none; border: 0; color: #fff; font-size: calc(var(--u) * 7.5); padding: calc(var(--u) * 2) 0;
+    cursor: pointer; text-align: left; border-radius: 0; }
+  .choice:hover, .choice:focus-visible { color: #ffd23f; outline: none; }
+  #peek { position: absolute; inset: 0; background: rgba(8, 6, 20, .92); display: grid; grid-template-rows: 1fr auto;
+    padding: calc(var(--u) * 8); gap: calc(var(--u) * 4); cursor: pointer; }
+  #peek img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: #fff; border-radius: calc(var(--u) * 2); }
+  #peekCap { color: #fff; text-align: center; font-size: calc(var(--u) * 6.5); line-height: 1.6; }
+  #hud { width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; margin: 10px auto 0; display: grid; gap: 8px; }
+  #goal, #side { border-radius: 8px; padding: 9px 12px; font-weight: 600; }
+  #goal { background: var(--btn-on); color: var(--btn-on-ink); }
+  #goal::before { content: "Goal: "; opacity: .75; }
+  #side { background: var(--btn); border: 1px solid var(--line); }
+  #drawerWrap { background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .dlabel { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  #drawer { display: flex; flex-wrap: wrap; gap: 6px; }
+  #drawer .empty { color: var(--muted); font-size: 13px; }
+  .item { display: inline-flex; align-items: center; gap: 6px; }
+  .item .ico { font-size: 20px; line-height: 1; }
+  #selHint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  #selHint:empty { display: none; }
+  #title { position: absolute; inset: 0; background: #000; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
+  #coverText { color: #ffd23f; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6; }
+  #title img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+  #title button { font: 16px "Press Start 2P", monospace; padding: 12px 18px; background: #5a2a8a; color: #fff; border: 0; }
+  #game:fullscreen { background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; overflow: auto; }
+  #game:fullscreen #stage, #game:fullscreen #hud { width: min(100%, calc((100vh - 220px) * 4 / 3)); }
+  #exitWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  #exitWrap .dlabel { margin: 0; }
+  #exits { display: flex; flex-wrap: wrap; gap: 6px; }
+  #exits button { padding: 5px 9px; font-size: 13px; }
+  #tags { position: absolute; inset: 0; pointer-events: none; }
+  .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
+    font: calc(var(--u) * 4.5) / 1.4 "Press Start 2P", monospace; color: #fff; background: rgba(8, 10, 24, .55);
+    border-radius: calc(var(--u) * 1.5); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: 0 1px 0 #000; }
+  .tag:hover { background: rgba(255, 210, 63, .92); color: #10122a; text-shadow: none; }
+  .tag.edge { transform: translate(-50%, -50%); }
+  #debug { width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; margin: 10px auto 0; padding: 10px 12px;
+    border: 2px dashed var(--btn-on); border-radius: 8px; background: var(--btn); display: grid; gap: 8px; font-size: 13px; }
+  .dbgHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #dbgPoints { display: flex; flex-wrap: wrap; gap: 5px; }
+  #dbgPoints button, #debug .dbgRow button { padding: 4px 8px; font-size: 12px; }
+  .dbgRow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  #debug select { font: 13px system-ui, sans-serif; padding: 3px; max-width: 220px; }
+  .dbgNote { color: var(--muted); font-size: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="gameTitle">Point-and-Click Game</h1>
+  <div class="row">
+    <button id="readBtn" aria-pressed="true">Voices: on</button>
+    <button id="fullBtn">Full screen</button>
+    <button id="ps1Btn" aria-pressed="true">PS1 look: on</button>
+    <button id="restartBtn">Start over</button>
+  </div>
+</header>
+<div id="game">
+<div id="stage" class="px">
+  <canvas id="c" width="320" height="240"></canvas>
+  <div id="hover"></div>
+  <div id="tags"></div>
+  <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><div id="boxMore">▼</div></div>
+  <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
+  <div id="fade"></div>
+  <div id="title"><img src="" id="coverImg" alt=""><div id="coverText" class="px"></div>
+    <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button></div></div>
+  <div id="msg">Loading…</div>
+</div>
+<div id="hud">
+  <div id="goal" aria-live="polite"></div>
+  <div id="side" hidden></div>
+  <div id="exitWrap"><span class="dlabel">Doors here</span><div id="exits"></div></div>
+  <div id="drawerWrap"><div class="dlabel">Item drawer</div><div id="drawer"></div><div id="selHint"></div></div>
+</div>
+</div>
+<div id="debug" hidden>
+  <div class="dbgHead"><b>Debug: jump to a point in the story</b> <button id="dbgClose">Close</button></div>
+  <div id="dbgPoints"></div>
+  <div class="dbgRow">
+    <label>Go to room <select id="dbgRoom"></select></label> <button id="dbgGo">Go</button>
+    <label>Add item <select id="dbgItem"></select></label> <button id="dbgGive">Add</button>
+  </div>
+  <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
+</div>
+<p class="note">Click the floor to walk. Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
+
+<script type="module">
+// __GAME_CODE__ (build.py fills this in from engine/ and game/)
+</script>
+</body>
+</html>

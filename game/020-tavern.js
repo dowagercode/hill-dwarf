@@ -1,0 +1,181 @@
+// 20-tavern.js: Chapter I, A Meeting of Heroes at Mossy Tavern.
+// The dwarf meets the company. Their map to the Eye is grown over with moss: sharpen a knife, scrape it clean, hand it over.
+
+ROOM_CHAPTER.tavern = 1;
+
+LV.tavern = () => {
+  const L = newLevel("tavern", "The Mossy Tavern");
+  const RW = 10, RD = 7, R = [RW, RD];
+  // A vaulted stone cellar, like an old Prague tavern: walls to 3m, then a low barrel vault overhead.
+  const stoneM = mat({ map: T.cellarStone, rep: [RW / 1.4, 3 / 1.4] });
+  put(L, floorG(RW, RD), mat({ map: T.mossFloor, rep: [RW, RD] }));
+  put(L, planeG(RW, 3), stoneM, 0, 0, -RD / 2);
+  put(L, planeG(RD, 3), mat({ map: T.cellarStone, rep: [RD / 1.4, 3 / 1.4] }), -RW / 2, 0, 0, Math.PI / 2);
+  put(L, planeG(RD, 3), mat({ map: T.cellarStone, rep: [RD / 1.4, 3 / 1.4] }), RW / 2, 0, 0, -Math.PI / 2);
+  const vault = new THREE.CylinderGeometry(RW / 2, RW / 2, RD, 14, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).scale(1, 0.38, 1);
+  put(L, vault, mat({ map: T.cellarStone, rep: [8, 5], side: THREE.DoubleSide }), 0, 3, 0);
+  put(L, new THREE.CircleGeometry(RW / 2, 14, 0, Math.PI).scale(1, 0.38, 1), stoneM, 0, 3, -RD / 2 + 0.01);
+  // Vault ribs.
+  [-2.2, 0.6, 3.0].forEach((z) => put(L, new THREE.TorusGeometry(RW / 2 - 0.05, 0.1, 4, 14, Math.PI).scale(1, 0.38, 1), mat({ map: T.stone, color: 0x8a7a68 }), 0, 3, z));
+
+  // Herbs, pots and lanterns hanging from the vault.
+  const string = mat({ color: 0x2a2018 }), herbCols = [0x5a6a32, 0x7a6a3a, 0x4a5a2a, 0x8a5a3a];
+  scatter(L, 16, [-3.8, 3.8, -2.8, 0.4], (x, z, i) => {
+    const y = 3 + 1.9 * 0.38 * Math.sqrt(Math.max(0, 1 - (x / 5) ** 2)) - 0.1, len = 0.4 + rnd() * 0.5;
+    put(L, boxG(0.015, len, 0.015), string, x, y - len, z);
+    if (i % 3 === 2) put(L, new THREE.CylinderGeometry(0.12, 0.1, 0.14, 7), mat({ color: 0x8a5a2a }), x, y - len - 0.14, z);
+    else put(L, new THREE.ConeGeometry(0.1, 0.35, 5).rotateX(Math.PI), mat({ color: herbCols[i % 4] }), x, y - len - 0.17, z);
+  });
+  const lamps = [[-2.6, 0.6], [0.8, -1.2], [3.2, -2]].map(([x, z]) => {
+    put(L, boxG(0.015, 0.7, 0.015), string, x, 3.05, z);
+    return put(L, boxG(0.16, 0.22, 0.16), mat({ color: 0xffc860, em: 1 }), x, 2.83, z);
+  });
+
+  // Moss creeping over the stones.
+  scatter(L, 14, [-4.8, 4.8, -3.45, -3.44], (x, z) => put(L, planeG(0.3 + rnd() * 0.6, 0.2 + rnd() * 0.4), mat({ map: T.mossyMap }), x, rnd() * 2.6, z + 0.02));
+
+  // The great hearth, with the old map above it.
+  const hearth = group(L, -1.6, 0, -RD / 2 + 0.4, 0, {
+    name: "Hearth",
+    say: [["Dwarf", "A good fire. Peat and pine. Smells like home, almost."]],
+    stand: [-1.6, -1.6],
+  });
+  put(L, boxG(2.4, 1.5, 0.7), mat({ map: T.stone, rep: [2.4, 1.5] }), 0, 0, 0, 0, null, hearth);
+  put(L, boxG(1.4, 0.95, 0.72), mat({ color: 0x0a0806 }), 0, 0, 0.01, 0, null, hearth);
+  put(L, boxG(2.7, 0.14, 0.85), mat({ map: T.wood, color: 0x5a4030 }), 0, 1.5, 0, 0, null, hearth);
+  [-0.25, 0.25].forEach((x) => put(L, new THREE.CylinderGeometry(0.07, 0.07, 0.9, 5).rotateZ(Math.PI / 2).rotateY(x), mat({ color: 0x3a2414 }), 0, 0.08, 0.2, 0, null, hearth));
+  const fire = put(L, new THREE.ConeGeometry(0.42, 0.75, 5), mat({ color: 0xff8a2a, em: 1 }), 0, 0.15, 0.2, 0, null, hearth);
+  const fire2 = put(L, new THREE.ConeGeometry(0.22, 0.5, 5), mat({ color: 0xffd060, em: 1 }), 0.12, 0.15, 0.3, 0, null, hearth);
+
+  const map = onWall(L, "back", R, T.mossyMap, 1.3, 0.85, -1.6, 1.8, {
+    name: "Map above the hearth",
+    show: () => !S.flags.got_map,
+    say: () => {
+      if (S.flags.mapClean) return [["", "The map shows a road up into the mountains, to a red eye drawn in ink."], ...take("map")];
+      if (!S.flags.metHeroes) return [["Dwarf", "A lump of moss in a frame. Odd thing to hang on a wall."]];
+      return [["Dwarf", "The moss has grown right into the paper. My fingers just tear it."], flag("triedMap")];
+    },
+    use: {
+      oldKnife: () => [["Dwarf", "Too rusty. It just smears the moss around."], flag("triedMap")],
+      whetstone: () => [["Dwarf", "Rubbing it with a stone won't do. I need a blade."]],
+      sharpKnife: () => [["", "The dwarf shaves the moss away, strip by strip, as gently as a barber."],
+        () => { remove("sharpKnife"); S.flags.mapClean = true; save(); },
+        ["Dwarf", "There. Roads, rivers, and... an eye, at the top of the mountain."]],
+    },
+    stand: [-1.6, -1.5],
+  }, 0x2a2018);
+
+  // The bar, with Old Moss behind it and a whetstone on top.
+  const bar = group(L, 3.2, 0, -2.2, 0, { name: "Bar", say: [["Dwarf", "Sticky. Every tavern bar is sticky. It's a law."]], stand: [3.0, -1.0] });
+  put(L, boxG(2.6, 1.05, 0.7), mat({ map: T.wood, color: 0x8a6a4a, rep: [3, 1] }), 0, 0, 0, 0, null, bar);
+  [[-0.8, 0x6a4a2a], [-0.2, 0x5a3a1a]].forEach(([x, c]) => put(L, new THREE.CylinderGeometry(0.33, 0.33, 0.6, 8).rotateZ(Math.PI / 2), mat({ map: T.wood, color: c }), x + 3.2, 0.33, -3.1));
+
+  const keeper = addChar(L, "keeper", 1.5, -2.3, 1.15, {
+    name: "Old Moss",
+    say: () => S.flags.ch1done ? [["Old Moss", "Off you go, then. Bring back stories. And pay your tab."]]
+      : !S.flags.metHeroes ? [["Old Moss", "Wet one, eh? The ones who sent for you are at the corner table."]]
+      : [["Old Moss", "Need something?"],
+        { choices: [
+          ["Something sharp?", () => [["Old Moss", "I don't hand out knives to dwarves. Bad for the furniture."],
+            ["Old Moss", "Though somebody left one stuck in the far table after a wager."]]],
+          ["Why is it all mossy?", () => [["Old Moss", "Built it on a bog. Moss grows on everything. On me, too, if I sit still."]]],
+          ["Nothing.", () => [["Old Moss", "Good. Nothing is free."]]],
+        ] }],
+    stand: [1.5, -1.3],
+  });
+  keeper.face = -1;
+
+  const stone = group(L, 2.5, 1.05, -2.1, 0, {
+    name: "Whetstone", show: () => !S.flags.got_whetstone,
+    say: () => [["Old Moss", "That's the sharpening stone. Take it, if it gets you out of my hair."], ...take("whetstone")],
+    stand: [2.5, -1.2],
+  });
+  put(L, boxG(0.3, 0.07, 0.12), mat({ color: 0x6a6a72 }), 0, 0, 0, 0, null, stone);
+
+  // The heroes' table.
+  const table = group(L, -2.6, 0, 0.6, 0, { name: "Corner table", say: [["Dwarf", "A table with three chairs. One of them is meant for me."]], stand: [-1.6, 1.4] });
+  put(L, boxG(2.8, 0.08, 0.9), mat({ map: T.wood }), 0, 0.72, 0, 0, null, table);
+  put(L, boxG(2.8, 0.01, 0.4), mat({ color: 0xe8e0c8 }), 0, 0.8, 0, 0, null, table);
+  [[-1.3, -0.38], [1.3, -0.38], [-1.3, 0.38], [1.3, 0.38]].forEach(([x, z]) => put(L, boxG(0.1, 0.72, 0.1), mat({ color: 0x4a3420 }), x, 0, z, 0, null, table));
+  [-0.9, 0, 0.9].forEach((x) => {
+    put(L, new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6), mat({ color: 0xe8e0c0 }), x, 0.81, 0, 0, null, table);
+    put(L, new THREE.ConeGeometry(0.03, 0.07, 4), mat({ color: 0xffd060, em: 1 }), x, 1.04, 0, 0, null, table);
+  });
+  [[-0.5, 0.25], [0.45, -0.25], [1.1, 0.25]].forEach(([x, z]) => put(L, new THREE.CylinderGeometry(0.15, 0.15, 0.02, 8), mat({ color: 0xc8c0b0 }), x, 0.81, z, 0, null, table));
+  [[-1.1, -0.2], [0.3, 0.28]].forEach(([x, z]) => put(L, new THREE.CylinderGeometry(0.06, 0.05, 0.16, 6), mat({ color: 0x6a6a72 }), x, 0.81, z, 0, null, table));
+  // Benches either side.
+  [-0.75, 0.75].forEach((z) => put(L, boxG(2.6, 0.42, 0.3), mat({ map: T.wood, color: 0x6a4a30 }), 0, 0, z, 0, null, table));
+
+  const knight = addChar(L, "knight", -3.5, 0.3, 1.2, {
+    name: "Sir Wendeline",
+    say: () => S.flags.ch1done ? [["Sir Wendeline", "Whenever you are ready, friend."]]
+      : S.flags.metHeroes ? [["Sir Wendeline", "Without that map we'd be wandering the hills till winter."]]
+      : [["Sir Wendeline", "You came! A dwarf from under the hills. Sit, sit."],
+        ["Orrin", "We sent for you because something has opened its eye on the mountain."],
+        ["Sir Wendeline", "There's an old map of the way up. It hangs over the hearth. But look at it."],
+        ["Orrin", "Moss. Everything in this place grows moss. Clean it off, and we'll set out tonight."],
+        flag("metHeroes"),
+        { choices: [
+          ["I'll clean it.", () => [["Dwarf", "Dwarves are good with old things. I'll see to it."]]],
+          ["What eye?", () => [["Orrin", "A red one. It doesn't blink. That's all we know."], ["Dwarf", "Lovely."]]],
+        ] }],
+    use: {
+      map: () => [["Sir Wendeline", "The road to the Eye! You found it under all that moss."],
+        () => { remove("map"); S.flags.ch1done = true; save(); renderExits(); },
+        ["Orrin", "Then the company is complete: a knight, a wizard, and a dwarf."],
+        ["Sir Wendeline", "We leave tonight. Through the glass columns, where the old road begins."]],
+    },
+    stand: [-2.4, 1.5],
+  });
+  const wizard = addChar(L, "wizard", -1.7, 0.1, 1.25, {
+    name: "Orrin",
+    say: () => S.flags.ch1done ? [["Orrin", "The columns ring when the wind goes through them. You'll see."]]
+      : [["Orrin", "Hm? Oh, I don't scrape. Wizards never scrape."]],
+    stand: [-1.4, 1.5],
+  });
+  wizard.face = -1;
+
+  // An empty table with a knife stuck in it.
+  const t2 = group(L, 1.4, 0, 1.6, 0, { name: "Far table", say: [["Dwarf", "Nobody sits here. It's wobbly."]], stand: [1.4, 2.4] });
+  put(L, new THREE.CylinderGeometry(0.55, 0.55, 0.07, 8), mat({ map: T.wood }), 0, 0.7, 0, 0, null, t2);
+  put(L, boxG(0.1, 0.7, 0.1), mat({ color: 0x4a3420 }), 0, 0, 0, 0, null, t2);
+  const knife = group(L, 1.5, 0.74, 1.6, 0.4, {
+    name: "Knife stuck in the table", show: () => !S.flags.got_oldKnife,
+    say: () => [["", "It takes a good tug. The blade comes free, brown with rust."], ...take("oldKnife")],
+    stand: [1.4, 2.4],
+  });
+  put(L, boxG(0.04, 0.22, 0.02), mat({ color: 0x8a5a3a }), 0, 0, 0, 0, null, knife);
+  put(L, boxG(0.05, 0.12, 0.04), mat({ color: 0x3a2a1a }), 0, 0.22, 0, 0, null, knife);
+
+  // Doors: where the dwarf came in, and the road out (once the company is ready).
+  onWall(L, "left", R, doorTex("#2a2018", "#5a4430"), 1.1, 2.0, -1.4, 0, {
+    name: "Tavern door",
+    say: () => S.flags.ch1done ? [["Sir Wendeline", "Not that way. The road out is the back door."]] : [["Dwarf", "Back out into the rain? Not yet."]],
+    stand: [-4.2, -1.2],
+  });
+  onWall(L, "right", R, doorTex("#2a2018", "#6a5038"), 1.1, 2.0, 1.4, 0, {
+    name: "Road to the glass columns",
+    show: () => S.flags.ch1done,
+    go: "glassHall",
+    stand: [4.2, 1.4],
+  });
+
+  L.walk = [-3.8, 4.3, -1.6, 2.6];
+  L.start = [-2.2, 2.0];
+  L.entries = { glassHall: [3.6, 1.4] };
+  L.light = { amb: 0x4a4038, dir: [0.3, -1, -0.4], dirCol: 0x403020,
+    pts: [[[-1.6, 0.9, -2.5], 0xff8a3a, 7.5], [[-2.6, 1.6, 0.6], 0xffc070, 4.5], [[3.0, 2.4, -1.8], 0xffb060, 5]] };
+  L.fog = [0x100c08, 9, 20]; L.bg = 0x100c08;
+  cam(L, [0, 2.9, 6.6], [0, 1.0, -0.9], 52);
+
+  L.update = (t) => {
+    fire.scale.set(1 + Math.sin(t * 11) * 0.08, 1 + Math.sin(t * 7.3) * 0.15, 1);
+    fire2.scale.set(1, 1 + Math.sin(t * 13.1) * 0.25, 1);
+    lamps.forEach((m, i) => m.material.uniforms.uEm.value = 0.85 + Math.sin(t * 5 + i * 2) * 0.15);
+    map.children[map.children.length - 1].material.uniforms.map.value = S.flags.mapClean ? T.cleanMap : T.mossyMap;
+  };
+
+  L.onEnter = [["", "The Mossy Tavern: a stone cellar under the hill, all candlelight and hanging herbs. Moss on the vaults, moss on the stools, moss in the ale."],
+    ["Dwarf", "Whoever sent that letter had better be buying."]];
+  return L;
+};

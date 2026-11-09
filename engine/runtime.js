@@ -1,0 +1,398 @@
+// runtime.js: room switching, the dialogue box and voices, clicking and walking, door tags,
+// the camera and frame loop, toolbar buttons, and start-up.
+
+// ---------- game state ----------
+const TEX = {};          // textures made from drawings in game/art/ (fill it in loadArt)
+const built = {};        // rooms are built the first time you go in, then kept
+let L = null, curCam = null, ps1 = true, busy = false;
+
+// Star burst when you get an item.
+function addRoomSparkles(lv) {
+  const burstG = new THREE.OctahedronGeometry(0.07, 0), burstM = mat({ color: 0xfff27a, em: 1 });
+  const burst = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(burstG, burstM); m.visible = false; lv.scene.add(m); return m; });
+  lv.sparkles = { burst, burstT: -1, burstPos: new THREE.Vector3() };
+}
+function itemCue() {
+  if (!L || !L.player) return;
+  L.player.hopT = 0.36;
+  if (L.sparkles) { L.sparkles.burstT = 0; const p = L.player.root.position; L.sparkles.burstPos.set(p.x, p.y + 0.7, p.z); }
+}
+function updateSparkles(dt) {
+  const sp = L && L.sparkles;
+  if (!sp || sp.burstT < 0) return;
+  sp.burstT += dt * 1.8;
+  const k = sp.burstT;
+  sp.burst.forEach((m, i) => {
+    if (k >= 1) { m.visible = false; return; }
+    m.visible = true;
+    const ang = (i / 6) * Math.PI * 2 + k * 2;
+    m.position.set(sp.burstPos.x + Math.cos(ang) * k * 0.65, sp.burstPos.y + Math.sin(k * Math.PI) * 0.65 + k * 0.3, sp.burstPos.z + Math.sin(ang) * k * 0.65);
+    m.scale.setScalar(1 - k * 0.7); m.rotation.y = k * 8;
+  });
+  if (k >= 1) sp.burstT = -1;
+}
+
+function getLevel(id) {
+  if (!built[id]) {
+    const lv = LV[id]();
+    if (!lv.player) lv.player = addChar(lv, PLAYER, ...lv.start, 1.3);
+    addRoomSparkles(lv);
+    built[id] = lv;
+  }
+  return built[id];
+}
+function applyLight(lv) {
+  const l = lv.light;
+  G.uAmb.value.set(l.amb); G.uDir.value.set(...l.dir).normalize(); G.uDirCol.value.set(l.dirCol);
+  for (let i = 0; i < 3; i++) {
+    const p = l.pts[i] || [[0, 0, 0], 0, 1];
+    G.uPt.value[i].set(...p[0]); G.uPtCol.value[i].set(p[1]); G.uPtR.value[i] = p[2];
+  }
+  G.uFogCol.value.set(lv.fog[0]); G.uFog.value.set(lv.fog[1], lv.fog[2]);
+  renderer.setClearColor(lv.bg);
+}
+const fade = $("fade");
+// Go to a room. from = the room you came from, so you appear at L.entries[from].
+function goLevel(id, from) {
+  busy = true; fade.style.opacity = 1;
+  setTimeout(() => {
+    L = getLevel(id); S.room = id; save(); renderExits();
+    const e = (from && L.entries[from]) || (from === undefined ? L.start : null);
+    if (e) {
+      L.player.pos.set(...e); L.player.target = null;
+      L.chars.forEach((c, i) => { if (c.follow) c.pos.set(e[0] - 0.8 * i, e[1] + 0.4 * i); });
+    }
+    applyLight(L);
+    setTimeout(() => {
+      fade.style.opacity = 0; busy = false;
+      if (LV_SKIP_ENTER.has(id)) { LV_SKIP_ENTER.delete(id); L.entered = true; }
+      arrive(L);
+    }, 60);
+  }, 260);
+}
+// First visit tells the room's story (L.onEnter); coming back gets a short line from RETURNS instead.
+// If L.onEnter gives different lines than last time (the story moved on), those play again.
+// Visits are saved, so a reload doesn't replay stories. L.entered = true skips one arrival.
+let introPending = false;   // the game's INTRO plays before the first room's own story
+function arrive(L) {
+  if (introPending) {
+    introPending = false;
+    const first = L.onEnter ? (typeof L.onEnter === "function" ? L.onEnter() : L.onEnter) : [];
+    if (L.onEnter) (S.flags.seen || (S.flags.seen = {}))[L.id] = { k: first.filter(Array.isArray).map((l) => l[1]).join("|"), n: 0 };
+    save(); say([...INTRO, ...first]); return;
+  }
+  if (!L.onEnter) return;
+  const seen = S.flags.seen || (S.flags.seen = {}), was = seen[L.id];
+  const lines = typeof L.onEnter === "function" ? L.onEnter() : L.onEnter;
+  const key = lines.filter(Array.isArray).map((l) => l[1]).join("|");
+  const skip = !!L.entered; L.entered = false;
+  const n = was ? was.n + (skip ? 0 : 1) : 0;
+  seen[L.id] = { k: key, n }; save();
+  if (skip) return;
+  if (!was) { say(lines); return; }
+  let r = RETURNS[L.id];
+  if (typeof r === "function") r = r(n);
+  else if (lines.some((l) => l && l.choices) || key !== was.k) r = lines;
+  else if (n <= (r ? r.length : 1)) r = r ? r[n - 1] : [["", "Back in the " + L.name.replace(/^The /, "") + "."]];
+  else r = [];
+  if (r.length) say(r);
+}
+
+// ---------- dialogue box ----------
+// say([...]) plays a list. Each entry is one of:
+//   ["Name", "What they say"]   ("" as the name = narration)
+//   () => { ... }               runs when reached (set flags, move things, add items)
+//   { choices: [["Label", () => [...lines]], ...] }   buttons; the picked one's lines play next
+const box = $("box"), boxName = $("boxName"), boxText = $("boxText"), boxMore = $("boxMore");
+let dq = [], typing = null, fullText = "";
+function say(list) { dq = list.slice(); next(); }
+let choosing = false, voicesOn = true, speaking = false, pendingNext = false, speakTimer = null, VOICES = [];
+const loadVoices = () => { try { VOICES = speechSynthesis.getVoices(); } catch {} };
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener?.("voiceschanged", loadVoices); }
+function castFor(name) {
+  const key = Object.keys(CAST).find((k) => name && name.startsWith(k)) || NARRATOR;
+  const c = CAST[key] || {};
+  return { pitch: 1, rate: 0.9, ...c, voice: VOICES.find((v) => (c.voices || []).some((n) => v.name.startsWith(n))) || VOICES.find((v) => /^en/i.test(v.lang)) };
+}
+function stopSpeaking() { speaking = false; pendingNext = false; clearTimeout(speakTimer); try { speechSynthesis.cancel(); } catch {} }
+function speak(name, text) {
+  if (!voicesOn || !window.speechSynthesis) return;
+  const words = text.replace(/\(.*?\)/g, "").replace(/[*]/g, "").trim();
+  if (!words) return;
+  const c = castFor(name), u = new SpeechSynthesisUtterance(words);
+  if (c.voice) u.voice = c.voice;
+  u.pitch = c.pitch; u.rate = c.rate; u.volume = c.volume ?? 1;
+  const done = () => {
+    if (!speaking) return;
+    speaking = false; clearTimeout(speakTimer);
+    if (pendingNext) { pendingNext = false; next(); }
+  };
+  u.onend = u.onerror = done;
+  speaking = true;
+  clearTimeout(speakTimer); speakTimer = setTimeout(done, words.length * 110 + 2500); // in case the browser never says it finished
+  speechSynthesis.speak(u);
+}
+// Which CAST name goes with a character (its speaker, or the CAST entry whose sprite it uses).
+const speakerOf = (c) => (c.speaker || Object.keys(CAST).find((k) => CAST[k].sprite === c.key) || c.key).toLowerCase();
+function next() {
+  while (dq.length && typeof dq[0] === "function") dq.shift()();
+  if (!dq.length) { box.hidden = true; renderExits(); return; }
+  if (dq[0].choices) {
+    stopSpeaking();
+    const { choices } = dq.shift();
+    clearInterval(typing); typing = null; choosing = true;
+    box.hidden = false; boxName.textContent = ""; boxMore.hidden = true; boxText.textContent = "";
+    choices.forEach(([labelText, fn]) => {
+      const b = document.createElement("button"); b.className = "choice px"; b.textContent = "▸ " + labelText;
+      b.onclick = (e) => { e.stopPropagation(); choosing = false; say(fn() || []); };
+      boxText.appendChild(b);
+    });
+    return;
+  }
+  const [n, t] = dq.shift();
+  box.hidden = false; boxName.textContent = n; fullText = t; boxText.textContent = ""; boxMore.hidden = true;
+  if (L && n) { const who = n.toLowerCase(); L.chars.forEach((c) => { if (who === "everyone" || speakerOf(c) === who) c.hopT = 0.26; }); }
+  speak(n, t);
+  let i = 0; clearInterval(typing);
+  typing = setInterval(() => { i += 2; boxText.textContent = t.slice(0, i); if (i >= t.length) finishType(); }, 28);
+}
+function finishType() { clearInterval(typing); typing = null; boxText.textContent = fullText; boxMore.hidden = false; }
+// Clicking while someone is still talking waits for them to finish, so voices never overlap.
+function advance() { if (choosing) return; if (typing) finishType(); else if (speaking) pendingNext = true; else next(); }
+const talking = () => !box.hidden;
+let peekOpen = false;
+// Show a picture full-size over the game (for example, a note or a map). Click to close.
+function showPeek(src, cap) { $("peekImg").src = src; $("peekCap").textContent = cap; $("peek").hidden = false; peekOpen = true; }
+
+// ---------- input ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function setNdc(e) { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+function pick() {
+  ray.setFromCamera(ndc, curCam);
+  const hits = ray.intersectObjects(L.hots, true);
+  for (const h of hits) {
+    let o = h.object; while (o && !o.userData.hot) o = o.parent;
+    if (o && L.player && o === L.player.body) continue;
+    if (o && (!o.userData.hot.show || o.userData.hot.show())) return o;
+  }
+  return null;
+}
+const clampWalk = (x, z) => new THREE.Vector2(Math.min(L.walk[1], Math.max(L.walk[0], x)), Math.min(L.walk[3], Math.max(L.walk[2], z)));
+function walkTo(v, then) { L.player.target = v; L.player.onArrive = then || null; }
+function act(h) {
+  if (h.run) h.run();
+  else if (h.go) goLevel(h.go, L.id);
+  else if (h.say) say(typeof h.say === "function" ? h.say() : h.say);
+}
+canvas.addEventListener("pointermove", (e) => {
+  if (!L || !curCam || talking() || !$("title").hidden) { $("hover").textContent = ""; return; }
+  setNdc(e); const o = pick();
+  $("hover").textContent = o ? (S.sel ? `Use ${ITEMS[S.sel][1]} on ${o.userData.hot.name}` : o.userData.hot.name) : "";
+  canvas.style.cursor = o ? "pointer" : "default";
+});
+stage.addEventListener("click", (e) => {
+  if (peekOpen) { peekOpen = false; $("peek").hidden = true; return; }
+  if (!L || !curCam || busy || !$("title").hidden) return;
+  $("hover").textContent = "";
+  if (talking()) { advance(); return; }
+  if (e.target !== canvas) return;
+  setNdc(e);
+  const o = pick();
+  if (o) { useHot(o); return; }
+  ray.setFromCamera(ndc, curCam);
+  const p = ray.ray.intersectPlane(ground, new THREE.Vector3());
+  if (p) walkTo(clampWalk(p.x, p.z));
+});
+// Walk over to a clickable thing, then look/talk/take, or use the selected item on it.
+function useHot(o) {
+  const h = o.userData.hot, wp = o.getWorldPosition(new THREE.Vector3());
+  const dest = h.stand ? new THREE.Vector2(...h.stand) : clampWalk(wp.x, wp.z + 0.9);
+  const sel = S.sel;
+  if (sel) { S.sel = null; renderHud(); }
+  walkTo(dest, () => {
+    if (sel && h.use && h.use[sel]) say(h.use[sel]());
+    else if (sel && !h.go && !h.run) say([["", `The ${ITEMS[sel][1].toLowerCase()} doesn't work there.`]]);
+    else act(h);
+  });
+}
+// Every way out of the room (anything with go:, or exit: true) gets a button and a floating tag.
+const isExit = (h) => h.exit || h.go;
+const exitName = (h) => h.name.replace(/^Door to (the )?/, "").replace(/^(Path|Road) (back )?to (the )?/, "").replace(/^./, (c) => c.toUpperCase());
+let TAGS = [];
+function renderExits() {
+  const row = $("exits"); row.textContent = "";
+  $("tags").textContent = ""; TAGS = [];
+  if (!L) return;
+  L.hots.filter((o) => isExit(o.userData.hot)).forEach((o) => {
+    const t = document.createElement("div"); t.className = "tag"; t.dataset.name = exitName(o.userData.hot);
+    t.onclick = (e) => { e.stopPropagation(); if (!talking() && !busy) useHot(o); };
+    $("tags").appendChild(t); TAGS.push({ o, t, arrow: null });
+  });
+  L.hots.filter((o) => isExit(o.userData.hot) && (!o.userData.hot.show || o.userData.hot.show())).forEach((o) => {
+    const b = document.createElement("button");
+    b.textContent = exitName(o.userData.hot);
+    b.onclick = () => { if (!talking() && !busy && $("title").hidden) useHot(o); };
+    row.appendChild(b);
+  });
+}
+window.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && talking()) { e.preventDefault(); advance(); } });
+
+// ---------- per-frame ----------
+const camRight = new THREE.Vector3();
+function stepChar(c, dt, t) {
+  if (c.follow) {   // set c.follow = another character to make c tag along behind them
+    const d = c.follow.pos.clone().sub(c.pos);
+    if (d.length() > 0.85) c.target = c.follow.pos.clone().sub(d.normalize().multiplyScalar(0.8));
+    c.speed = 2.6;
+  }
+  if (c.target) {
+    const d = c.target.clone().sub(c.pos), dist = d.length();
+    if (dist < 0.04) {
+      c.pos.copy(c.target); c.target = null;
+      if (c.onArrive) { const f = c.onArrive; c.onArrive = null; f(); }
+    } else {
+      c.pos.addScaledVector(d.normalize(), Math.min(dist, c.speed * dt));
+      c.walkT += dt;
+      camRight.setFromMatrixColumn(curCam.matrixWorld, 0);
+      const sx = d.x * camRight.x + d.y * camRight.z;
+      if (Math.abs(sx) > 0.2) c.face = sx > 0 ? 1 : -1;
+    }
+  }
+  const moving = !!c.target;
+  const y = L.groundY ? L.groundY(c.pos.x, c.pos.y) : 0;
+  c.root.position.set(c.pos.x, y, c.pos.y);
+  const squash = moving ? 0.05 * Math.sin(c.walkT * 22) : 0.012 * Math.sin(t * 2.2 + c.phase);
+  let hop = 0;
+  if (c.hopT > 0) { c.hopT = Math.max(0, c.hopT - dt); hop = Math.sin(Math.min(1, c.hopT / 0.3) * Math.PI) * 0.22; }
+  c.body.position.y = (moving ? Math.abs(Math.sin(c.walkT * 11)) * 0.1 : 0) + (c.yOff || 0) + hop;
+  const sm = c.scaleMul ?? 1;
+  c.body.scale.set(c.face * (1 + squash * 0.6) * sm, (1 - squash) * sm, sm);
+  c.body.rotation.y = Math.atan2(curCam.position.x - c.pos.x, curCam.position.z - c.pos.y);
+}
+const tagV = new THREE.Vector3(), tagC = new THREE.Vector3();
+function placeTags() {
+  const hideAll = talking() || !$("title").hidden;
+  TAGS.forEach((g) => {
+    const h = g.o.userData.hot;
+    const show = !hideAll && (!h.show || !!h.show());
+    g.o.localToWorld(tagV.set(0, 2.45, 0.1));
+    g.t.hidden = !show;
+    if (!show) return;
+    tagC.copy(tagV).applyMatrix4(curCam.matrixWorldInverse);
+    const behind = tagC.z > 0;
+    tagV.project(curCam);
+    let x = behind ? -tagV.x : tagV.x, y = behind ? -tagV.y : tagV.y;
+    const ex = 0.86, ey = 0.84;
+    let m = Math.max(Math.abs(x) / ex, Math.abs(y) / ey);
+    if (behind && m < 1) m = Math.max(Math.abs(x) / ex, 1e-3);
+    let arrow = "";
+    if (m > 1) { x /= m; y /= m; arrow = Math.abs(x) / ex >= Math.abs(y) / ey - 1e-6 ? (x < 0 ? "left" : "right") : (y < 0 ? "down" : "up"); }
+    if (g.arrow !== arrow) {
+      g.arrow = arrow;
+      const n = g.t.dataset.name;
+      g.t.textContent = arrow === "left" ? "◀ " + n : arrow === "right" ? n + " ▶" : arrow === "up" ? "▲ " + n : arrow === "down" ? "▼ " + n : n;
+      g.t.classList.toggle("edge", !!arrow);
+    }
+    g.t.style.left = ((x + 1) / 2 * 100) + "%";
+    g.t.style.top = ((1 - y) / 2 * 100) + "%";
+    g.dist = tagC.length();
+  });
+  // nearer doors win; a tag that would overlap a nearer one stays hidden
+  const kept = [];
+  TAGS.filter((g) => !g.t.hidden).sort((a, b) => a.dist - b.dist).forEach((g) => {
+    const r = g.t.getBoundingClientRect();
+    if (kept.some((k) => r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top)) g.t.hidden = true;
+    else kept.push(r);
+  });
+}
+function resize() {
+  const r = stage.getBoundingClientRect();
+  stage.style.setProperty("--u", (r.width / 320) + "px");
+  if (ps1) {
+    const w = Math.round(r.width), h = Math.round(r.height);
+    renderer.setSize(w, h, false); rt.setSize(w, h); G.uRes.value.set(w / 2.5, h / 2.5);
+  } else { const d = Math.min(2, window.devicePixelRatio || 1); renderer.setSize(Math.round(r.width * d), Math.round(r.height * d), false); }
+}
+window.addEventListener("resize", resize);
+
+// Test switch: #shot=<room> skips the title and opens that room (used by tests/).
+const SHOT = (location.hash.match(/^#shot=(\w+)/) || [])[1];
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  G.uTime.value = t;
+  if (!L) return;
+  const p = L.player.pos;
+  const cc = L.cams.find((c) => c.when(p)) || L.cams[L.cams.length - 1];
+  if (cc.follow) { cc.follow(cc.c, p); cc.c.updateMatrixWorld(); }
+  curCam = cc.c;
+  L.update && L.update(t, dt);
+  L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
+  L.chars.forEach((c) => { if (c.show) c.root.visible = !!c.show(); stepChar(c, dt, t); });
+  updateSparkles(dt);
+  placeTags();
+  if (ps1) {
+    renderer.setRenderTarget(rt); renderer.render(L.scene, curCam);
+    renderer.setRenderTarget(null); renderer.render(post, postCam);
+  } else {
+    renderer.setRenderTarget(null); renderer.render(L.scene, curCam);
+  }
+}
+
+// ---------- toolbar ----------
+$("ps1Btn").onclick = (e) => {
+  ps1 = !ps1; G.uSnap.value = ps1 ? 1 : 0;
+  e.currentTarget.textContent = "PS1 look: " + (ps1 ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", ps1);
+  resize();
+};
+$("readBtn").onclick = (e) => {
+  voicesOn = !voicesOn; e.currentTarget.textContent = "Voices: " + (voicesOn ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", voicesOn);
+  if (!voicesOn) stopSpeaking();
+};
+$("fullBtn").onclick = () => {
+  const d = document, el = $("game");
+  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
+};
+let restartArmed = false;
+$("restartBtn").onclick = (e) => {
+  if (!restartArmed) { restartArmed = true; e.currentTarget.textContent = "Really start over?"; setTimeout(() => { restartArmed = false; $("restartBtn").textContent = "Start over"; }, 3000); return; }
+  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  location.reload();
+};
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => setTimeout(resize, 50)));
+function beginGame(fresh) {
+  $("title").hidden = true;
+  if (fresh) { S.items = []; S.flags = {}; S.room = START_ROOM; }
+  const isIntro = !S.flags.started;
+  S.flags.started = true; save();
+  introPending = isIntro && INTRO.length > 0;
+  goLevel(S.room && LV[S.room] ? S.room : START_ROOM);
+}
+
+// ---------- start ----------
+async function start() {
+  document.title = TITLE; $("gameTitle").textContent = TITLE;
+  loadSave();
+  try { await Promise.race([document.fonts.load(FONT), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+  makeBaseTextures();
+  await loadArt();
+  msg.hidden = true;
+  resize();
+  renderHud();
+  if (IMAGES.cover) { $("coverImg").src = IMAGES.cover; $("coverImg").alt = TITLE + " cover"; $("coverText").hidden = true; }
+  else { $("coverImg").hidden = true; $("coverText").textContent = TITLE; }
+  const saved = !!S.flags.started;
+  $("playBtn").textContent = saved ? "Continue" : "Play";
+  $("newBtn").hidden = !saved;
+  $("playBtn").onclick = (e) => { e.stopPropagation(); beginGame(!saved); };
+  $("newBtn").onclick = (e) => { e.stopPropagation(); beginGame(true); };
+  initDebug();
+  if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
+  if (SHOT) window.__game = { S, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking,
+    setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
+  requestAnimationFrame(frame);
+}
+start().catch((e) => { msg.hidden = false; msg.textContent = "Something went wrong: " + e.message; console.error(e); });

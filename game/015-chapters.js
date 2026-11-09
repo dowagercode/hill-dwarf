@@ -1,0 +1,245 @@
+// 15-chapters.js: one chapter per song. Entering a room from a new chapter shows that
+// song's title card (game/art/card-NN.png) and starts its track (game/music/NN.mp3) on loop.
+// Each room file says which chapter it belongs to: ROOM_CHAPTER.myRoom = 3;
+
+const CHAPTERS = [
+  "A Meeting of Heroes at Mossy Tavern",
+  "Walking Among the Glass Columns",
+  "Poppies on the Hill",
+  "Deep in the Cave of the Ice Elves",
+  "The Potion Master's Cabinet",
+  "The Turnips Have Grown Appendages",
+  "Procession of the Beetle-shelled Army",
+  "The Princess Found a Cursed Mirror",
+  "Will the Trollocs Attack in the Rain?",
+  "Balefire from the Belltower",
+  "Running Through the Moonlit Fog",
+  "Raccoon Bandits Have Occupied the Abandoned Keep",
+  // The EP: Wayward Wanderings on the Merchants' Highway.
+  "The Spring of Akalea",
+  "Inhabitants of the Grotto of Lost Souls",
+  "A Plague of Jealousy on Unsuspecting Villagers",
+  "The Green King's Wedding",
+  "The Arduous Climb of Horned Mountain",
+  "Bloominglightmatter Phenomenon at Mountaintop",
+];
+// Which record each chapter's song is from, shown small on its title card.
+const ALBUM_OF = (n) => n <= 12 ? "" : "Wayward Wanderings on the Merchants' Highway";
+const ROOM_CHAPTER = {};
+const nn = (n) => String(n).padStart(2, "0");
+const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII"];
+
+// ---------- music ----------
+// The songs stay next to game.html in game/music/ (too big to tuck inside the page).
+// They are mastered loud (about -10 LUFS) and the voices come out near -23, so each song plays at a
+// volume worked out from its measured loudness, and dips further while someone is speaking.
+const TRACK_LUFS = [-11.2, -9.4, -10.2, -10.6, -8.8, -9.4, -10.8, -9.6, -8.9, -9.1, -9.5, -10.1,
+  -9.6, -10.2, -10.7, -9.8, -11.0, -10.7];   // measured with ffmpeg ebur128
+const MUSIC_LUFS = -27, MUSIC_LUFS_TALKING = -35;   // where the music sits, alone and under a voice
+const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0 };
+MUSIC.el.loop = true;
+try { MUSIC.on = localStorage.getItem(SAVE_KEY + "-music") !== "off"; } catch {}
+const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 1] ?? -10)) / 20));
+// Every frame: ease the volume toward where it should be (fading out first when the song changes).
+{
+  let last = performance.now();
+  const tick = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const a = MUSIC.el;
+    if (MUSIC.next) {
+      a.volume = Math.max(0, a.volume - dt * 1.5);
+      if (a.volume === 0 || a.paused) {
+        MUSIC.ch = MUSIC.next; MUSIC.next = 0;
+        a.src = "game/music/" + nn(MUSIC.ch) + ".mp3"; a.volume = 0;
+        if (MUSIC.on) a.play().catch(() => {});
+      }
+    } else if (MUSIC.ch) {
+      const want = musicGain(MUSIC.ch, typeof speaking !== "undefined" && speaking ? MUSIC_LUFS_TALKING : MUSIC_LUFS);
+      a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * (want < a.volume ? 6 : 1.5))));
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function playTrack(ch) {
+  if ((MUSIC.next || MUSIC.ch) === ch) return;
+  MUSIC.next = ch;
+}
+function setMusic(on) {
+  MUSIC.on = on;
+  try { localStorage.setItem(SAVE_KEY + "-music", on ? "on" : "off"); } catch {}
+  const b = $("musicBtn"); if (b) { b.textContent = "Music: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", on); }
+  if (on && MUSIC.ch) { MUSIC.el.volume = 0; MUSIC.el.play().catch(() => {}); }
+  else MUSIC.el.pause();
+}
+{
+  const b = document.createElement("button"); b.id = "musicBtn";
+  $("readBtn").after(b); b.onclick = () => setMusic(!MUSIC.on);
+  setMusic(MUSIC.on);
+}
+
+// ---------- title cards ----------
+{
+  const st = document.createElement("style");
+  st.textContent = `#card { position: absolute; inset: 0; z-index: 30; background: #000; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: calc(var(--u, 1px) * 10); opacity: 0; transition: opacity .8s; cursor: pointer; }
+    #card.show { opacity: 1; }
+    #card img { width: 78%; max-height: 40%; object-fit: contain; image-rendering: auto; }
+    #peek img { background: #000; }
+    #card .ttl { color: #e8e8e0; font: calc(var(--u, 1px) * 15) Georgia, "Times New Roman", serif; text-align: center; max-width: 80%; line-height: 1.25; }
+    #card .alb { color: #8a3a2a; font: italic calc(var(--u, 1px) * 7) Georgia, serif; text-align: center; }
+    #card .num { color: #8a8a7a; font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; letter-spacing: .2em; }`;
+  document.head.appendChild(st);
+  const d = document.createElement("div"); d.id = "card"; d.hidden = true;
+  d.innerHTML = `<div class="num"></div><img alt=""><div class="ttl"></div><div class="alb"></div>`;
+  $("fade").after(d);
+}
+// Shows chapter n's card, then calls done. Click to skip.
+function showCard(n, done) {
+  const d = $("card"), img = d.querySelector("img");
+  d.querySelector(".num").textContent = "CHAPTER " + ROMAN[n];
+  // Songs with a lettered title card show it; the rest show their title as text.
+  const card = IMAGES["card-" + nn(n)];
+  img.hidden = !card; img.src = card || ""; img.alt = CHAPTERS[n - 1];
+  d.querySelector(".ttl").textContent = card ? "" : CHAPTERS[n - 1];
+  d.querySelector(".alb").textContent = ALBUM_OF(n);
+  d.hidden = false; busy = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("show")));
+  let over = false;
+  const end = () => {
+    if (over) return; over = true; clearTimeout(timer);
+    d.classList.remove("show");
+    setTimeout(() => { d.hidden = true; busy = false; done && done(); }, 800);
+  };
+  const timer = setTimeout(end, 4200);
+  d.onclick = (e) => { e.stopPropagation(); end(); };
+}
+
+// Going to a room in a new chapter plays its card and song first.
+const goLevelPlain = goLevel;
+goLevel = function (id, from) {
+  const ch = ROOM_CHAPTER[id];
+  if (!ch || ch === MUSIC.ch) return goLevelPlain(id, from);
+  playTrack(ch);
+  showCard(ch, () => goLevelPlain(id, from));
+};
+
+// ---------- a drawing as a sprite ----------
+// Like imageSprite, but only the paper around the figure goes see-through (filled in from the
+// edges), so light parts inside the drawing stay solid. A picture that is already cut out
+// (see-through background) keeps its own cut-out.
+async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612") {
+  const img = new Image(); img.src = src; await img.decode();
+  const ph = Math.round(pw * img.height / img.width);
+  const c = document.createElement("canvas"); c.width = pw + 2; c.height = ph + 2;
+  const x = c.getContext("2d"); x.drawImage(img, 1, 1, pw, ph);
+  const cw = c.width, chh = c.height, n = cw * chh;
+  const alpha = x.getImageData(0, 0, cw, chh).data, cutOut = [cw + 1, n - cw - 2].some((i) => alpha[i * 4 + 3] < 110);   // just inside the 1px border
+  x.globalCompositeOperation = "destination-over"; x.fillStyle = "#fff"; x.fillRect(0, 0, cw, chh); x.globalCompositeOperation = "source-over";
+  const d = x.getImageData(0, 0, cw, chh), a = d.data;
+  const light = (i) => (a[i * 4] + a[i * 4 + 1] + a[i * 4 + 2]) / 3 > paper;
+  const clear = new Uint8Array(n), stack = [];
+  if (cutOut) for (let i = 0; i < n; i++) clear[i] = alpha[i * 4 + 3] < 110 ? 1 : 0;
+  else for (let px = 0; px < cw; px++) stack.push(px, (chh - 1) * cw + px);
+  if (!cutOut) for (let py = 0; py < chh; py++) stack.push(py * cw, py * cw + cw - 1);
+  while (stack.length) {
+    const i = stack.pop();
+    if (clear[i] || !light(i)) continue;
+    clear[i] = 1; const px = i % cw;
+    if (px > 0) stack.push(i - 1); if (px < cw - 1) stack.push(i + 1);
+    if (i >= cw) stack.push(i - cw); if (i < n - cw) stack.push(i + cw);
+  }
+  for (let i = 0; i < n; i++) {
+    const o = i * 4;
+    if (clear[i]) { a[o + 3] = 0; continue; }
+    a[o + 3] = 255;
+    for (let k = 0; k < 3; k++) a[o + k] = Math.round(a[o + k] / 255 * 31) / 31 * 255;
+  }
+  const oc = [1, 3, 5].map((i) => parseInt(outline.slice(i, i + 2), 16));
+  for (let i = 0; i < n; i++) {
+    if (!clear[i]) continue;
+    const px = i % cw;
+    if ((px > 0 && !clear[i - 1]) || (px < cw - 1 && !clear[i + 1]) || (i >= cw && !clear[i - cw]) || (i < n - cw && !clear[i + cw])) {
+      const o = i * 4; a[o] = oc[0]; a[o + 1] = oc[1]; a[o + 2] = oc[2]; a[o + 3] = 255;
+    }
+  }
+  x.putImageData(d, 0, 0);
+  SPR[name] = { tex: texOf(c, false), w: cw, h: chh, canvas: c };
+  if (location.hash.startsWith("#shot")) window.__SPR = SPR;   // for tests
+}
+
+// ---------- a plain chapter room ----------
+// chapterRoom("id", { ch, name, w, d, h, wall, floor, ceil, outdoor, back: ["roomId", "place"],
+//   next: ["roomId", "place"], floorColor, doorCols, light, fog, goal, onEnter }
+// wall and floor are texture names: "stone" means T.stone., (L, R) => { ...things in the room... })
+// Indoors: walls and doors on the left (back) and right (on). Outdoors: open ground fading into fog, with signposts.
+const ROOM_GOALS = {};
+function exitPost(L, x, z, hot, label) {
+  const g = group(L, x, 0, z, 0, hot);
+  put(L, boxG(0.1, 1.5, 0.1), mat({ map: T.wood }), 0, 0, 0, 0, null, g);
+  put(L, planeG(0.25 * (label.length * 8 + 12) / 14, 0.25), mat({ map: signTex(label) }), 0, 1.15, 0.06, 0, null, g);
+  return g;
+}
+function chapterRoom(id, o, build) {
+  ROOM_CHAPTER[id] = o.ch;
+  if (o.goal) ROOM_GOALS[id] = o.goal;
+  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, []]);
+  LV[id] = () => {
+    const L = newLevel(id, o.name);
+    const w = o.w || 10, d = o.d || 7, R = [w, d];
+    const tx = (k) => T[k] || TEX[k];   // textures are named by string, since they're made after this file loads
+    if (o.outdoor) put(L, floorG(w + 24, d + 16), mat({ map: tx(o.floor), color: o.floorColor ?? 0xffffff, rep: [(w + 24) / 2, (d + 16) / 2] }));
+    else room(L, { w, d, h: o.h || 3.2, wall: tx(o.wall), floor: tx(o.floor), ceil: o.ceil ?? 0x101010, wallRep: o.wallRep || 1.4, trim: 0x16120e });
+    const exit = (side, [to, place]) => {
+      const x = side * (w / 2 - (o.outdoor ? 0.6 : 0)), sx = side * (w / 2 - 0.8);
+      const hot = { name: (o.outdoor ? "Path to the " : "Door to the ") + place, go: to, stand: [sx, 1.2] };
+      if (o.outdoor) exitPost(L, x, 1.0, hot, place.toUpperCase());
+      else onWall(L, side < 0 ? "left" : "right", R, doorTex(...(o.doorCols || ["#16120e", "#3e3226"])), 1.1, 2.0, 1.2, 0, hot);
+      L.entries[to] = [side * Math.min(w / 2 - 1.3, 3.4), 1.4];
+    };
+    if (o.back) exit(-1, o.back);
+    if (o.next) exit(1, o.next);
+    L.walk = [-w / 2 + 0.7, w / 2 - 0.7, -d / 2 + 1.6, d / 2 - 0.6];
+    L.start = [-Math.min(w / 2 - 1.3, 3.4), 1.4];
+    L.light = o.light || { amb: 0x606068, dir: [0.3, -1, -0.4], dirCol: 0x505050, pts: [] };
+    L.fog = o.fog || [0x080808, 9, 22]; L.bg = L.fog[0];
+    cam(L, [0, 2.9 + Math.max(0, w - 10) * 0.25, d - 0.4 + Math.max(0, w - 10) * 0.9], [0, 1.0, -0.9], 52);   // wider rooms: camera steps back
+    L.onEnter = o.onEnter;
+    if (build) build(L, R, w, d);
+    return L;
+  };
+}
+// Scatter n copies of a shape over an area: [left, right, back, front].
+function scatter(L, n, area, make) {
+  for (let i = 0; i < n; i++) make(area[0] + rnd() * (area[1] - area[0]), area[2] + rnd() * (area[3] - area[2]), i);
+}
+
+// ---------- recorded voices ----------
+// Lines recorded by voice/make_voices.py (Piper) play from game/voice/<id>.mp3, all at the same
+// loudness. Anything not recorded yet falls back to the browser's speech voices.
+const lineId = (s) => {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+};
+const VOICE_AUDIO = new Audio();
+const speakSystem = speak, stopSystem = stopSpeaking;
+speak = function (name, text) {
+  if (!voicesOn) return;
+  const words = text.replace(/\(.*?\)/g, "").replace(/[*]/g, "").trim();
+  if (!/[A-Za-z]/.test(words)) return;   // "..." stays silent
+  const id = lineId((name || "") + "|" + words);
+  if (typeof VOICE_LINES === "undefined" || !VOICE_LINES.has(id)) return speakSystem(name, text);
+  const done = () => {
+    if (!speaking) return;
+    speaking = false; clearTimeout(speakTimer);
+    if (pendingNext) { pendingNext = false; next(); }
+  };
+  VOICE_AUDIO.onended = VOICE_AUDIO.onerror = done;
+  VOICE_AUDIO.src = "game/voice/" + id + ".mp3";
+  speaking = true;
+  clearTimeout(speakTimer); speakTimer = setTimeout(done, words.length * 110 + 4000);
+  VOICE_AUDIO.play().catch(done);
+};
+stopSpeaking = function () { VOICE_AUDIO.pause(); stopSystem(); };
+if (location.hash.startsWith("#shot")) window.__voice = { lineId, has: (id) => typeof VOICE_LINES !== "undefined" && VOICE_LINES.has(id), audio: VOICE_AUDIO };
