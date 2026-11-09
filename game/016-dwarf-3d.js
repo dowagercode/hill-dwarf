@@ -1,6 +1,7 @@
 // 016-dwarf-3d.js: a low-poly 3D hill dwarf, switched on with the "Dwarf: 3D" button in the menu.
-// Modelled on the album-cover dwarf: dark hooded cloak, white beard, striped tunic, pale trousers,
-// belt, boots and a tall staff, with a pencil-hatch texture to match the drawing.
+// A hooded traveller: brown wool cloak and shoulder cape, orange beard with red hair peeking out
+// of the hood, green tunic, satchel and belt pouch, cuffed boots and a knotted walking stick,
+// with a pencil-hatch texture to match the drawing.
 // Unlike the flat drawing, it turns to face the way it walks.
 
 const DWARF3D = { on: false, spin: null };   // spin: a fixed angle, for looking at the model (tests)
@@ -12,53 +13,68 @@ function buildDwarf3D() {
     x.fillStyle = base; x.fillRect(0, 0, 16, 16);
     x.fillStyle = line; for (let i = -16; i < 16; i += 4) for (let k = 0; k < 16; k++) x.fillRect(i + k, k, 1, 1);
   });
-  const stripes = C(8, 8, (x) => { x.fillStyle = "#9a9a96"; x.fillRect(0, 0, 8, 8); x.fillStyle = "#4a4a48"; [1, 4, 7].forEach((y) => x.fillRect(0, y, 8, 1)); });
   const M = {
-    cloak: mat({ map: hatch("#26262a", "#121214"), side: THREE.DoubleSide }),
-    hood: mat({ map: hatch("#202024", "#0e0e10"), side: THREE.DoubleSide }),
-    tunic: mat({ map: stripes }),
-    trousers: mat({ map: hatch("#b8b8b0", "#8a8a84") }),
-    boots: mat({ color: 0x1a1410 }), belt: mat({ color: 0x141210 }), buckle: mat({ color: 0xb8b0a0, em: 0.2 }),
-    skin: mat({ color: 0xc8b4a0 }), beard: mat({ color: 0xe8e8e0 }), eye: mat({ color: 0x101010 }),
-    staff: mat({ color: 0x3a2a1a }),
+    cloak: mat({ map: hatch("#5a4632", "#46362a"), side: THREE.DoubleSide }),     // brown travelling wool
+    hood: mat({ map: hatch("#54412e", "#3e3024"), side: THREE.DoubleSide }),
+    tunic: mat({ map: hatch("#56603e", "#464e32") }),                             // muted green
+    trousers: mat({ map: hatch("#6a5a46", "#5a4c3a") }),
+    boots: mat({ color: 0x4a3222 }), cuff: mat({ color: 0x5e4430 }),
+    belt: mat({ color: 0x2a1c12 }), buckle: mat({ color: 0xc8a050, em: 0.2 }),
+    leather: mat({ color: 0x7a5232 }), strap: mat({ color: 0x3a2618 }),
+    skin: mat({ color: 0xd0a888 }), eye: mat({ color: 0x101010 }),
+    beard: mat({ color: 0xd8742a }), beardDark: mat({ color: 0xb85a20 }),     // orange
+    hair: mat({ color: 0xb03a22 }),                                              // red hair under the hood
+    staff: mat({ color: 0x5a3e24 }),
   };
   Object.values(M).forEach((m) => { m.uniforms.uEm.value = Math.max(m.uniforms.uEm.value, 0.3); });
   const g = new THREE.Group();
   const add = (geo, m, x, y, z, parent = g) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); parent.add(me); return me; };
 
-  // Legs hang from hip pivots so they can swing.
+  // Legs hang from hip pivots so they can swing. Boots with turned-down cuffs.
   const legs = [-1, 1].map((s) => {
     const hip = new THREE.Group(); hip.position.set(s * 0.085, 0.36, 0); g.add(hip);
-    add(new THREE.BoxGeometry(0.12, 0.26, 0.13), M.trousers, 0, -0.15, 0, hip);
-    add(new THREE.BoxGeometry(0.14, 0.11, 0.21), M.boots, 0, -0.31, 0.03, hip);
+    add(new THREE.BoxGeometry(0.12, 0.24, 0.13), M.trousers, 0, -0.13, 0, hip);
+    add(new THREE.BoxGeometry(0.14, 0.13, 0.21), M.boots, 0, -0.3, 0.03, hip);
+    add(new THREE.BoxGeometry(0.15, 0.04, 0.15), M.cuff, 0, -0.22, 0, hip);
     return hip;
   });
   add(new THREE.BoxGeometry(0.34, 0.36, 0.22), M.tunic, 0, 0.53, 0);               // body
   add(new THREE.BoxGeometry(0.36, 0.05, 0.24), M.belt, 0, 0.4, 0);
   add(new THREE.BoxGeometry(0.06, 0.05, 0.02), M.buckle, 0, 0.4, 0.125);
+  add(new THREE.BoxGeometry(0.09, 0.1, 0.06), M.leather, -0.14, 0.33, 0.1);        // belt pouch
+  // A satchel on a strap across the chest, hanging at the left hip.
+  add(new THREE.BoxGeometry(0.04, 0.5, 0.02).rotateZ(0.62), M.strap, 0.0, 0.56, 0.115);
+  add(new THREE.BoxGeometry(0.16, 0.13, 0.08), M.leather, -0.2, 0.4, 0.04);
 
-  // The cloak: an open cone round the back and sides, from the shoulders to the shins.
-  const cloak = new THREE.CylinderGeometry(0.2, 0.36, 0.86, 9, 1, true, Math.PI * 0.3, Math.PI * 1.4).translate(0, 0.43, 0);
-  add(cloak, M.cloak, 0, 0.18, -0.02);
+  // The cloak: knee-length, open at the front, with a short shoulder cape over it.
+  const cloak = new THREE.CylinderGeometry(0.2, 0.33, 0.62, 9, 1, true, Math.PI * 0.3, Math.PI * 1.4).translate(0, 0.31, 0);
+  add(cloak, M.cloak, 0, 0.18 + 0.12, -0.02);
+  add(new THREE.CylinderGeometry(0.17, 0.27, 0.16, 10, 1, true).translate(0, 0.08, 0), M.hood, 0, 0.64, 0);
 
-  // Head, face and beard.
+  // Head and face.
   const head = new THREE.Group(); head.position.set(0, 0.84, 0.01); g.add(head);
   add(new THREE.BoxGeometry(0.2, 0.2, 0.19), M.skin, 0, 0.05, 0, head);
   [-0.045, 0.045].forEach((x) => add(new THREE.BoxGeometry(0.03, 0.025, 0.01), M.eye, x, 0.08, 0.1, head));
-  add(new THREE.BoxGeometry(0.04, 0.05, 0.04), M.skin, 0, 0.03, 0.11, head);       // nose
-  add(new THREE.ConeGeometry(0.12, 0.34, 6).rotateX(Math.PI).translate(0, -0.12, 0.07), M.beard, 0, 0, 0.03, head);
-  add(new THREE.BoxGeometry(0.2, 0.05, 0.05), M.beard, 0, 0.0, 0.1, head);        // moustache
-  // The hood: a dome over the head, open at the front, with a point falling back.
-  add(new THREE.SphereGeometry(0.15, 8, 6, Math.PI * 0.8, Math.PI * 1.4, 0, Math.PI * 0.62), M.hood, 0, 0.07, -0.005, head);
-  add(new THREE.ConeGeometry(0.1, 0.24, 6).rotateX(-0.9).translate(0, 0.15, -0.13), M.hood, 0, 0.0, 0, head);
+  add(new THREE.BoxGeometry(0.045, 0.05, 0.04), M.skin, 0, 0.035, 0.11, head);     // nose
+  // A short, full orange beard and moustache.
+  add(new THREE.BoxGeometry(0.22, 0.12, 0.08), M.beard, 0, -0.04, 0.08, head);
+  add(new THREE.ConeGeometry(0.11, 0.17, 6).rotateX(Math.PI).translate(0, -0.17, 0.08), M.beard, 0, 0, 0, head);
+  add(new THREE.BoxGeometry(0.16, 0.035, 0.04), M.beardDark, 0, 0.005, 0.115, head);
+  // Red hair peeking out of the hood: tufts at the temples and a bit of fringe.
+  [-1, 1].forEach((sd) => add(new THREE.BoxGeometry(0.05, 0.1, 0.08), M.hair, sd * 0.11, 0.07, 0.04, head));
+  add(new THREE.BoxGeometry(0.13, 0.04, 0.04), M.hair, -0.02, 0.15, 0.09, head);
+  // The hood: a dome over the head, open at the front, with a soft point falling back.
+  add(new THREE.SphereGeometry(0.155, 8, 6, Math.PI * 0.8, Math.PI * 1.4, 0, Math.PI * 0.62), M.hood, 0, 0.07, -0.005, head);
+  add(new THREE.ConeGeometry(0.09, 0.2, 6).rotateX(-1.2).translate(0, 0.1, -0.16), M.hood, 0, 0.0, 0, head);
 
-  // Right arm forward, gripping the staff; left arm down under the cloak.
+  // Right arm forward, gripping a knotted walking stick; left arm down by the satchel.
   const arm = new THREE.Group(); arm.position.set(0.2, 0.68, 0.02); g.add(arm);
   add(new THREE.BoxGeometry(0.09, 0.24, 0.09).translate(0, -0.1, 0), M.cloak, 0, 0, 0, arm).rotation.x = -0.7;
   add(new THREE.SphereGeometry(0.05, 6, 5), M.skin, 0.02, -0.17, 0.15, arm);
   const staff = new THREE.Group(); staff.position.set(0.26, 0, 0.17); g.add(staff);
-  add(new THREE.CylinderGeometry(0.022, 0.028, 1.5, 6).translate(0, 0.75, 0), M.staff, 0, 0, 0, staff);
-  add(new THREE.SphereGeometry(0.04, 6, 5), M.staff, 0, 1.5, 0, staff);
+  add(new THREE.CylinderGeometry(0.022, 0.03, 1.4, 6).translate(0, 0.7, 0), M.staff, 0, 0, 0, staff);
+  [0.45, 0.95].forEach((y) => add(new THREE.SphereGeometry(0.034, 5, 4), M.staff, 0.01, y, 0, staff));   // knots
+  add(new THREE.CylinderGeometry(0.035, 0.05, 0.12, 6).rotateZ(0.5), M.staff, 0.03, 1.42, 0, staff);       // bent top
   add(new THREE.BoxGeometry(0.08, 0.24, 0.08), M.cloak, -0.2, 0.56, 0);
 
   g.userData = { legs, head, staff, arm };
