@@ -54731,7 +54731,7 @@ chapterRoom("glassHall", {
     });
     // The map's runes glow in the pane, then settle to a faint glow.
     mapGlow = Math.max(f.runesRead && !f.glassSolved ? 0.5 : 0, mapGlow - dt);
-    mapRunes.forEach((m) => { m.uniforms.uAlpha.value = Math.min(1, mapGlow); m.visible = mapGlow > 0.02 && pane.visible; });
+    mapRunes.forEach((m) => { m.material.uniforms.uAlpha.value = Math.min(1, mapGlow); m.visible = mapGlow > 0.02 && pane.visible; });
     // Opening: wait for a beat (or 2.5 seconds without music), then the pane melts away.
     if (openWait > 0) { openWait -= dt; if (openWait <= 0) opening = 0.001; }
     if (opening > 0 && pane.visible) {
