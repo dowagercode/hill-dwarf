@@ -109,29 +109,50 @@
   .px { font-family: "Press Start 2P", monospace; }
   #hover { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); font-size: calc(var(--u) * 7); color: #fff;
     text-shadow: calc(var(--u)) calc(var(--u)) 0 #000; pointer-events: none; }
+  /* Dialogue: a parchment scroll in a gold frame, speaker names in red ink. */
   #box { position: absolute; left: 4%; right: 4%; bottom: 4%; min-height: 26%; padding: calc(var(--u) * 7) calc(var(--u) * 9);
-    background: linear-gradient(#2c3d96, #0c1240); border: calc(var(--u) * 1.5) solid #e4e4f0; border-radius: calc(var(--u) * 3);
-    box-shadow: inset 0 0 0 calc(var(--u)) #6a76c4, 0 0 0 calc(var(--u)) #000; color: #fff; font-size: calc(var(--u) * 7.5);
-    line-height: 1.7; cursor: pointer; }
-  #boxName { color: #ffd23f; margin-bottom: calc(var(--u) * 3); }
+    background: var(--paper) center / calc(var(--u) * 128) auto, #e3d2a8; color: #2b1d0e;
+    border: calc(var(--u) * 1.5) solid #8a6a30; border-radius: calc(var(--u) * 2);
+    box-shadow: inset 0 0 0 calc(var(--u) * .75) #edd593, inset 0 0 calc(var(--u) * 16) rgba(90, 55, 15, .55),
+      0 0 0 calc(var(--u)) #1e1208, 0 calc(var(--u) * 2) calc(var(--u) * 8) rgba(0, 0, 0, .6);
+    font-size: calc(var(--u) * 7.5); line-height: 1.7; cursor: pointer; }
+  #box::before, #box::after { content: "✦"; position: absolute; top: calc(var(--u) * -5.5); font: calc(var(--u) * 8) / 1 var(--serif);
+    color: #c9a24a; text-shadow: 0 0 calc(var(--u) * 2) #000; }
+  #box::before { left: calc(var(--u) * 3); } #box::after { right: calc(var(--u) * 3); }
+  #boxName { color: #7a1f12; margin-bottom: calc(var(--u) * 3); }
   #boxName:empty { display: none; }
-  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); animation: blink .8s steps(2) infinite; }
+  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); color: #7a1f12; animation: blink .8s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
   #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
     font-size: calc(var(--u) * 7); line-height: 1.8; }
   .note { max-width: 760px; margin: 14px auto 0; color: var(--muted); font-size: 14px; font-style: italic; text-align: center; }
-  .choice { display: block; background: none; border: 0; box-shadow: none; color: #fff; font-size: calc(var(--u) * 7.5); padding: calc(var(--u) * 2) 0;
-    cursor: pointer; text-align: left; border-radius: 0; }
-  .choice:hover, .choice:focus-visible { color: #ffd23f; outline: none; }
-  #peek { position: absolute; inset: 0; background: rgba(8, 6, 20, .92); display: grid; grid-template-rows: 1fr auto;
-    padding: calc(var(--u) * 8); gap: calc(var(--u) * 4); cursor: pointer; }
-  #peek img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: #fff; border-radius: calc(var(--u) * 2); }
-  #peekCap { color: #fff; text-align: center; font-size: calc(var(--u) * 6.5); line-height: 1.6; }
-  #title { position: absolute; inset: 0; background: #000; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
-  #coverText { color: #ffd23f; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6; }
+  .choice { display: block; width: 100%; background: none; border: 0; box-shadow: none; color: #2b1d0e; text-shadow: none; font-size: calc(var(--u) * 7.5);
+    padding: calc(var(--u) * 2) calc(var(--u) * 2); margin: 0 calc(var(--u) * -2); cursor: pointer; text-align: left; border-radius: calc(var(--u)); }
+  .choice:hover, .choice:focus-visible { color: #7a1f12; background: rgba(122, 31, 18, .1); outline: none; }
+  /* A picture shown full-window (the intro close-up), cropped to fill the frame, with its caption on a plaque. */
+  #peek { position: absolute; inset: 0; background: #000; cursor: pointer; }
+  #peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: #000; }
+  #peek::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 calc(var(--u) * 30) rgba(0, 0, 0, .75), inset 0 0 0 calc(var(--u) * 3) rgba(201, 162, 74, .55); }
+  #peekCap { position: absolute; z-index: 1; left: calc(var(--u) * 8); bottom: calc(var(--u) * 8); white-space: nowrap;
+    padding: calc(var(--u) * 4) calc(var(--u) * 9); color: #2b1d0e; font-size: calc(var(--u) * 7); line-height: 1.4;
+    background: var(--paper) center / calc(var(--u) * 128) auto, #e3d2a8; border: calc(var(--u)) solid #8a6a30;
+    box-shadow: inset 0 0 calc(var(--u) * 8) rgba(90, 55, 15, .5), 0 0 0 calc(var(--u) * .75) #1e1208, 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(0, 0, 0, .7); }
+  #peekCap:empty { display: none; }
+  #peekCap::after { content: " ▼"; color: #7a1f12; animation: blink .8s steps(2) infinite; }
+
+  /* Title screen: the cover, a gold Play button, and stone buttons beside it. */
+  #title { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #1d1626, #000 75%);
+    display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
+  #coverText { color: #f2d68c; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6; }
   #title img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
-  #title button { font: 16px "Press Start 2P", monospace; padding: 12px 18px; background: #5a2a8a; color: #fff; border: 0; }
+  #title button { font: max(10px, calc(var(--u) * 6)) "Press Start 2P", monospace; padding: calc(var(--u) * 4) calc(var(--u) * 6); border-radius: calc(var(--u) * 1.5);
+    color: #f2d68c; background: linear-gradient(#3a3241, #1d1822); border: calc(var(--u) * .75) solid #7d6430; text-shadow: 0 1px 0 #000; }
+  #title button:hover { border-color: #f2d68c; box-shadow: 0 0 calc(var(--u) * 5) rgba(255, 190, 90, .45); }
+  #title #playBtn { font-size: max(13px, calc(var(--u) * 8)); color: #1a1208; text-shadow: 0 1px 0 rgba(255, 240, 200, .6);
+    background: linear-gradient(#f6e0a0, #c9a24a 60%, #9a7428); border-color: #f2d68c;
+    box-shadow: 0 0 0 calc(var(--u) * .75) #1e1208, 0 0 calc(var(--u) * 8) rgba(255, 190, 90, .45); }
 
   /* ---------- the HUD: quest scroll, doorways, satchel ---------- */
   #hud { grid-area: hud; width: var(--sw); margin: 14px 0 12px; display: grid; gap: 8px; align-content: start; }
@@ -191,9 +212,9 @@
 
   #tags { position: absolute; inset: 0; pointer-events: none; }
   .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
-    font: calc(var(--u) * 4.5) / 1.4 "Press Start 2P", monospace; color: #fff; background: rgba(8, 10, 24, .55);
+    font: calc(var(--u) * 4.5) / 1.4 "Press Start 2P", monospace; color: #f2d68c; background: rgba(14, 10, 18, .7); border: calc(var(--u) * .5) solid rgba(201, 162, 74, .6);
     border-radius: calc(var(--u) * 1.5); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: 0 1px 0 #000; }
-  .tag:hover { background: rgba(255, 210, 63, .92); color: #10122a; text-shadow: none; }
+  .tag:hover { background: rgba(242, 214, 140, .95); color: #1a1208; border-color: #f2d68c; text-shadow: none; }
   .tag.edge { transform: translate(-50%, -50%); }
   #debug { width: min(100%, 860px); margin: 14px auto 0; padding: 10px 12px;
     border: 2px dashed var(--gold-dim); border-radius: 8px; background: var(--btn); display: grid; gap: 8px; font-size: 13px; }
