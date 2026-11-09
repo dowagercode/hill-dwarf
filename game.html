@@ -54257,6 +54257,14 @@ function songSeek(t) {
     max-height: calc(100vh - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6); }`;
   document.head.appendChild(st);
   window.addEventListener("hashchange", () => { if (/debug/.test(location.hash)) $("debug").hidden = false; });
+  // A Debug button in the menu bar, and the panel remembers whether it was open.
+  const dbg = $("debug"), btn = document.createElement("button");
+  btn.id = "debugBtn"; btn.textContent = "Debug";
+  const sync = () => { btn.setAttribute("aria-pressed", !dbg.hidden); try { localStorage.setItem(SAVE_KEY + "-debugOpen", dbg.hidden ? "0" : "1"); } catch {} };
+  btn.onclick = (e) => { e.stopPropagation(); dbg.hidden = !dbg.hidden; sync(); };
+  $("restartBtn").after(btn);
+  try { if (localStorage.getItem(SAVE_KEY + "-debugOpen") === "1") dbg.hidden = false; } catch {}
+  new MutationObserver(sync).observe(dbg, { attributes: true, attributeFilter: ["hidden"] });
 }
 
 // 20-tavern.js: Chapter I, A Meeting of Heroes at Mossy Tavern.
