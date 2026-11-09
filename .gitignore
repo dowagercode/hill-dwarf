@@ -1,5 +1,5 @@
 tests/out/
 tests/prof-cdp/
 __pycache__/
-voice/.venv/
-voice/models/
+voice/.venv
+voice/models
