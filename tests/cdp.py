@@ -74,6 +74,9 @@ try:
 
     call("Runtime.enable"); call("Page.enable")
     call("Page.navigate", {"url": url})
+    if "#" in url:  # Chrome loads file:// pages without the #hash and adds it after; reload so the page starts with it
+        time.sleep(1)
+        call("Page.reload")
     time.sleep(8)
     def shot(name):
         r = call("Page.captureScreenshot", {"format": "png"})
