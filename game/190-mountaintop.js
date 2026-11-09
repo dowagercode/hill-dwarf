@@ -17,7 +17,8 @@ chapterRoom("mountaintop", {
     name: "Bloominglightmatter",
     say: [["", "Petals of light unfold, and unfold, and keep unfolding, more than there could ever be room for."],
       ["", "In each one, the dwarf sees a place from the road: the tavern, the glass columns, the poppies, the spring."],
-      ["Dwarf", "It wasn't watching us. It was remembering us."]],
+      ["Dwarf", "It wasn't watching us. It was remembering us."],
+      () => showCredits()],   // the end, for now
     stand: [0, -0.6],
   });
   const rings = [[8, 0.9, 0xffc0e0], [10, 1.4, 0xf0a0ff], [12, 1.9, 0xa0c0ff]].map(([n, r, col], ri) => {

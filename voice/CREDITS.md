@@ -1,15 +1,14 @@
 # Voice credits
 
-Dialogue is spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl), an open-source text-to-speech engine, using these voices from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices). Only voices that allow commercial use were picked.
+Written by `voice/make_voices.py`. Dialogue is spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl), an open-source text-to-speech engine, with voices from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices). Only voices that allow commercial use were picked. Voices nobody speaks with are left out.
 
-| Voice | Used for | License |
-|---|---|---|
-| en_US-norman-medium | Narrator, Green King | Public domain |
-| en_GB-northern_english_male-medium | Dwarf, Beetle | CC BY-SA 4.0 |
-| en_GB-cori-medium | Sir Wendeline, Lost soul | Public domain |
-| en_US-john-medium | Orrin, Villager | Public domain |
-| en_US-joe-medium | Old Moss, Raccoon bandit | CC0 |
-| en_GB-alba-medium | Ice elf, Turnip | CC BY 4.0 |
-| en_GB-southern_english_female-low | Princess, the bride | CC BY-SA 4.0 |
+| Characters | Voice | From | License |
+|---|---|---|---|
+| Narrator, Green King | Norman (`en_US-norman-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
+| Dwarf | Northern English Male (`en_GB-northern_english_male-medium`) | Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83) | CC BY-SA 4.0 |
+| Sir Wendeline, Lost soul | Cori (`en_GB-cori-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
+| Orrin, Villager | John (`en_US-john-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
+| Old Moss, Raccoon bandit | Joe (`en_US-joe-medium`) | OHF-Voice voice datasets | CC0 |
+| Princess, The bride | Southern English Female (`en_GB-southern_english_female-low`) | Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83) | CC BY-SA 4.0 |
 
-The CC BY and CC BY-SA voices need a credit wherever the game is shared, for example on its credits screen or download page.
+The CC BY and CC BY-SA voices need this credit wherever the game is shared. The game shows it on its credits screen.

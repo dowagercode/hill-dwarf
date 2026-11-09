@@ -416,3 +416,41 @@ function songSeek(t) {
   };
   requestAnimationFrame(refresh);
 }
+
+// ---------- credits ----------
+// From the title screen, and at the end of the last chapter. The voice list comes from
+// voice/make_voices.py (VOICE_CREDITS), so it always matches who actually speaks.
+{
+  const st = document.createElement("style");
+  st.textContent = `#credits { position: absolute; inset: 0; z-index: 35; background: #050505; color: #d8d8d0; overflow-y: auto;
+      font: calc(var(--u, 1px) * 6.5)/1.6 Georgia, serif; text-align: center; padding: 6% 8%; box-sizing: border-box; }
+    #credits h1 { font: calc(var(--u, 1px) * 14) Georgia, serif; margin: 0 0 .2em; color: #f0f0e8; }
+    #credits h2 { font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; color: #8a8a7a; letter-spacing: .15em; margin: 2em 0 .8em; }
+    #credits .who { color: #f0e8d0; } #credits .small { color: #8a8a7a; font-size: .85em; }
+    #credits p { margin: .35em 0; } #credits button { margin-top: 2em; }`;
+  document.head.appendChild(st);
+  const d = document.createElement("div"); d.id = "credits"; d.hidden = true;
+  $("fade").after(d);
+  const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
+  window.showCredits = function () {
+    const voices = (typeof VOICE_CREDITS !== "undefined" ? VOICE_CREDITS : []).map((v) =>
+      `<p><span class="who">${v.characters.map(esc).join(", ")}</span><br>voice: ${esc(v.voice)}<br>
+       <span class="small">${esc(v.source)} · ${esc(v.license)}</span></p>`).join("");
+    d.innerHTML = `<h1>Hill Dwarf</h1><p class="small">a point-and-click adventure</p>
+      <h2>MUSIC</h2><p class="who">Hill Dwarf</p>
+      <p><i>Hill Dwarf</i> · Chapters I–XII</p><p><i>Wayward Wanderings on the Merchants' Highway</i> · Chapters XIII–XVIII</p>
+      <h2>VOICES</h2><p class="small">Spoken by Piper, open-source text-to-speech, with voices from rhasspy/piper-voices.</p>${voices}
+      <h2>PICTURES</h2><p>Album art and the dwarf by Hill Dwarf</p>
+      <p class="small">Archway, princess woodcut and parchment: public-domain images via rawpixel</p>
+      <h2>MADE WITH</h2><p>The point-and-click kit from <i>Mysteries of Manor Konsz</i></p>
+      <p class="small">three.js · Press Start 2P font by CodeMan38 · Piper · librosa</p>
+      <button id="creditsClose">Close</button>`;
+    d.hidden = false; d.scrollTop = 0;
+    d.querySelector("#creditsClose").onclick = (e) => { e.stopPropagation(); d.hidden = true; };
+  };
+  d.addEventListener("click", (e) => e.stopPropagation());
+  // A Credits button on the title screen, next to Play.
+  const b = document.createElement("button"); b.id = "creditsBtn"; b.textContent = "Credits";
+  b.onclick = (e) => { e.stopPropagation(); showCredits(); };
+  $("playBtn").parentElement.appendChild(b);
+}

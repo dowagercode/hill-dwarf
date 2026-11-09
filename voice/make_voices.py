@@ -10,7 +10,8 @@ Only new or changed lines are recorded, so it's quick to run again after editing
     voice/.venv/bin/python voice/make_voices.py
     python3 build.py
 
-Voices (all free to use; see voice/CREDITS.md):
+It also writes the voice credits (voice/CREDITS.md, and VOICE_CREDITS for the game's credits screen),
+listing each voice with the characters that actually speak with it.
 """
 import json
 import re
@@ -44,6 +45,42 @@ CAST = {
     "Green King": ("en_US-norman-medium", -3, 1.1, None),
     "The bride": ("en_GB-southern_english_female-low", 2, 1.0, None),
 }
+
+
+# Where each voice comes from, for the credits. Only voices that allow commercial use.
+VOICE_INFO = {
+    "en_US-norman-medium": ("Norman", "Bryce Beattie, from public-domain LibriVox recordings", "Public domain"),
+    "en_GB-northern_english_male-medium": ("Northern English Male", "Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83)", "CC BY-SA 4.0"),
+    "en_GB-cori-medium": ("Cori", "Bryce Beattie, from public-domain LibriVox recordings", "Public domain"),
+    "en_US-john-medium": ("John", "Bryce Beattie, from public-domain LibriVox recordings", "Public domain"),
+    "en_US-joe-medium": ("Joe", "OHF-Voice voice datasets", "CC0"),
+    "en_GB-alba-medium": ("Alba", "University of Edinburgh DataShare (datashare.ed.ac.uk/handle/10283/3270)", "CC BY 4.0"),
+    "en_GB-southern_english_female-low": ("Southern English Female", "Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83)", "CC BY-SA 4.0"),
+}
+
+
+def write_credits(lines):
+    """Credits for the voices actually used, each with the characters that speak with it."""
+    used = {}
+    for speaker, _ in lines:
+        used.setdefault(CAST[speaker][0], set()).add(speaker or "Narrator")
+    order = list(CAST)
+    credits = []
+    for model in VOICE_INFO:
+        if model not in used:
+            continue
+        name, source, lic = VOICE_INFO[model]
+        chars = sorted(used[model], key=lambda c: order.index("" if c == "Narrator" else c))
+        credits.append({"voice": name, "model": model, "characters": chars, "source": source, "license": lic})
+    md = ["# Voice credits", "",
+          "Written by `voice/make_voices.py`. Dialogue is spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl), "
+          "an open-source text-to-speech engine, with voices from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices). "
+          "Only voices that allow commercial use were picked. Voices nobody speaks with are left out.", "",
+          "| Characters | Voice | From | License |", "|---|---|---|---|"]
+    md += [f"| {', '.join(c['characters'])} | {c['voice']} (`{c['model']}`) | {c['source']} | {c['license']} |" for c in credits]
+    md += ["", "The CC BY and CC BY-SA voices need this credit wherever the game is shared. The game shows it on its credits screen."]
+    (ROOT / "voice" / "CREDITS.md").write_text("\n".join(md) + "\n")
+    return credits
 
 
 def clean(text):
@@ -111,9 +148,12 @@ def main():
     stale = [p for p in OUT.glob("*.mp3") if p.stem not in keep]
     for p in stale:
         p.unlink()
+    credits = write_credits(lines)
     (ROOT / "game" / "005-voice-lines.js").write_text(
-        "// 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/.\n"
-        "const VOICE_LINES = new Set(" + json.dumps(sorted(keep)) + ");\n")
+        "// 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,\n"
+        "// and the voice credits (each voice with the characters that speak with it).\n"
+        "const VOICE_LINES = new Set(" + json.dumps(sorted(keep)) + ");\n"
+        "const VOICE_CREDITS = " + json.dumps(credits, indent=1) + ";\n")
     print(f"{len(lines)} lines: {made} recorded now, {len(stale)} old clips removed.")
 
 
