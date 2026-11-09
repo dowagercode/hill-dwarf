@@ -53659,6 +53659,8 @@ const ITEMS = {
   oldKnife: ["🔪", "Rusty knife"],
   sharpKnife: ["🗡️", "Sharpened knife"],
   map: ["🗺️", "The old map"],
+  mallet: ["🔨", "Tuning mallet"],
+  glassLight: ["✨", "Light in glass"],
 };
 
 // Two items clicked together: "a+b" (either order).
@@ -54234,6 +54236,7 @@ function songSeek(t) {
       <p class="small">Archway, princess woodcut and parchment: public-domain images via rawpixel</p>
       <h2>MADE WITH</h2><p>The point-and-click kit from <i>Mysteries of Manor Konsz</i></p>
       <p class="small">three.js · Press Start 2P font by CodeMan38 · Piper · librosa</p>
+      <p class="small">Code written alongside Claude (Anthropic) and Gemini (Google)</p>
       <button id="creditsClose">Close</button>`;
     d.hidden = false; d.scrollTop = 0;
     d.querySelector("#creditsClose").onclick = (e) => { e.stopPropagation(); d.hidden = true; };
@@ -54433,44 +54436,345 @@ LV.tavern = () => {
 };
 
 // 30-glass-columns.js: Chapter II, Walking Among the Glass Columns.
-// A long, dark hall where the old road begins, lined with columns of glass.
+// Night on the moor. The old road runs between columns of glass to a stone arch, sealed with glass.
+// The puzzle: find a tuning mallet in the waymark cairn, get the map back from Sir Wendeline,
+// show the map to the arch (it lights three runes: mountain, anvil, star), then ring those
+// columns in that order. The arch opens on the next beat of the song.
+// Song moments: the columns pulse with the beat; at 1:48 old dwarf ghosts walk the road;
+// at 2:37 Orrin gives a hint if the arch is still shut.
+
+// The notes the columns ring (a soft bell made with Web Audio, so it needs no sound files).
+let glassAC = null;
+window.addEventListener("pointerdown", () => { try { glassAC = glassAC || new AudioContext(); glassAC.resume(); } catch {} });
+function ringGlass(freq, sour) {
+  try {
+    glassAC = glassAC || new AudioContext();
+    const t = glassAC.currentTime, out = glassAC.createGain();
+    const vol = Math.max(0.0002, 0.16 * (typeof voiceLevel === "function" ? voiceLevel() : 0.8));
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + (sour ? 1.4 : 3.2));
+    out.connect(glassAC.destination);
+    // A bell: the note plus two quieter overtones. A sour ring adds a clashing note.
+    const parts = [[1, 1], [2.76, 0.3], [5.4, 0.1]];
+    if (sour) parts.push([1.06, 0.8], [1.5 * 1.04, 0.5]);
+    parts.forEach(([m, g]) => {
+      const o = glassAC.createOscillator(), og = glassAC.createGain();
+      o.frequency.value = freq * m; og.gain.value = g;
+      o.connect(og).connect(out); o.start(t); o.stop(t + 3.4);
+    });
+  } catch {}
+}
+
+// The four marked columns. The map's runes give the order: mountain, anvil, star.
+const GLASS_RUNES = {
+  eye: { x: -4.6, z: -2.5, note: 261.6, sound: "a thin, high note, like a held breath" },
+  mountain: { x: -2.8, z: -3.0, note: 196.0, sound: "a deep note, like a hill clearing its throat" },
+  star: { x: 2.8, z: -3.0, note: 392.0, sound: "a bright, high note" },
+  anvil: { x: 4.6, z: -2.5, note: 293.7, sound: "a strong middle note, like a hammer on iron" },
+};
+const GLASS_ORDER = ["mountain", "anvil", "star"];
+
+// Little rune pictures cut into the glass.
+function runeTex(kind) {
+  return C(16, 16, (x) => {
+    x.fillStyle = "#ffffff";
+    if (kind === "mountain") { x.beginPath(); x.moveTo(1, 14); x.lineTo(8, 2); x.lineTo(15, 14); x.lineTo(12, 14); x.lineTo(8, 7); x.lineTo(4, 14); x.fill(); }
+    if (kind === "anvil") { x.fillRect(2, 4, 12, 3); x.fillRect(5, 7, 6, 3); x.fillRect(3, 10, 10, 3); }
+    if (kind === "star") { x.fillRect(7, 1, 2, 14); x.fillRect(1, 7, 14, 2); x.fillRect(4, 4, 2, 2); x.fillRect(10, 4, 2, 2); x.fillRect(4, 10, 2, 2); x.fillRect(10, 10, 2, 2); }
+    if (kind === "eye") { x.beginPath(); x.moveTo(1, 8); x.lineTo(8, 3); x.lineTo(15, 8); x.lineTo(8, 13); x.fill(); x.clearRect(6, 6, 4, 4); x.fillRect(7, 7, 2, 2); }
+  }, false);
+}
+
+// What Orrin says, depending on how far along the puzzle is.
+function glassHint() {
+  const f = S.flags;
+  if (f.glassSolved) return [["Orrin", "Well? The road won't walk itself. Well, it might. It's that sort of road."]];
+  if (!has("mallet")) return [["Orrin", "Knuckles won't wake old glass. Your people carried tools for this sort of thing."],
+    ["Orrin", "And they left cairns along their roads, full of useful odds and ends. Have a look in one."]];
+  if (!has("map")) return [["Orrin", "Something to ring them with. Good. Now, which ones? Wendeline has the map. Ask her."]];
+  if (!f.runesRead) return [["Orrin", "Old doors like to be asked properly. Show the map to the arch."]];
+  return [["Orrin", "Mountain, anvil, star. Ring them in that order, and don't hurry."]];
+}
 
 chapterRoom("glassHall", {
-  ch: 2, name: "The Hall of Glass Columns", w: 12, d: 7, h: 3.6,
-  wall: "stone", floor: "darkTile", ceil: 0x06080a,
-  back: ["tavern", "tavern"], next: ["poppyHill", "poppy hill"],
-  light: { amb: 0x404858, dir: [0.2, -1, -0.3], dirCol: 0x303848, pts: [[[0, 3, -1], 0x9ad8ff, 9]] },
-  fog: [0x0a1822, 6, 18],
-  goal: "Walk the length of the hall of glass columns.",
-  onEnter: [["", "The old road runs into the hill, between columns of glass taller than any tree."],
-    ["Dwarf", "Who carves a hall out of glass? Not dwarves. We'd have used good granite."]],
-}, (L, R) => {
-  // Two rows of glass columns. They glow faintly and hum.
-  const glass = mat({ color: 0xa8e0f0, alpha: 0.35, em: 0.5 });
-  // A grid of columns behind the path, and along both sides.
-  const colG = new THREE.CylinderGeometry(0.26, 0.26, 3.6, 6).translate(0, 1.8, 0);
-  for (let x = -5; x <= 5; x += 1.25) [-3.0, -2.25].forEach((z, r) => { if (Math.abs(x - 3.2) > 0.9 || r) put(L, colG, glass, x + r * 0.6, 0, z); });
-  [-1.0, 0.4, 1.8].forEach((z) => [-5.4, 5.4].forEach((x) => put(L, colG, glass, x, 0, z)));
-  // Light falling through a gridded skylight onto the floor.
-  const beam = mat({ color: 0xc8f0ff, em: 1, alpha: 0.18 });
-  for (let x = -4.5; x <= 4.5; x += 1.5) for (let z = -1.5; z <= 2.5; z += 1.5) put(L, floorG(0.9, 0.9), beam, x, 0.01, z);
-  for (let x = -4.5; x <= 4.5; x += 1.5) put(L, boxG(0.9, 0.02, 4.8), mat({ color: 0xc8f0ff, em: 1, alpha: 0.05 }), x, 0.02, 0.5);
-  const col = group(L, -1, 0, -1.6, 0, { name: "Glass column", say: [["", "The dwarf lays a hand on the glass. It hums, low, like an organ note far underground."],
-    ["", "For a moment, there are faces in the glass. Old dwarves, long dead, walking this same road."]], stand: [-1, -0.9] });
-  put(L, new THREE.CylinderGeometry(0.3, 0.3, 3.6, 6).translate(0, 1.8, 0), glass, 0, 0, 0, 0, null, col);
+  ch: 2, name: "The Glass Road", outdoor: true, w: 12, d: 8,
+  floor: "grass", floorColor: 0x4a4a62,
+  back: ["tavern", "tavern"],
+  light: { amb: 0x4a5270, dir: [-0.3, -1, -0.5], dirCol: 0x3a4466, pts: [[[0, 2.4, -3.0], 0x9ad8ff, 7], [[-6, 4, -8], 0x8090c0, 10]] },
+  fog: [0x0a1020, 9, 30],
+  onEnter: [["", "Night, and the rain has stopped. The old road leaves the tavern behind and runs out across the moor."],
+    ["", "On either side, columns of glass stand up out of the heather, taller than any tree. They hum."],
+    ["Sir Wendeline", "The old road starts here, at the arch. Every map agrees."],
+    ["Orrin", "Every map agrees the arch is open. This one isn't."],
+    ["Dwarf", "Who builds a road out of glass? Not dwarves. We'd have used good granite."],
+    ["Orrin", "Ah. But dwarves did build it. Look closer."]],
+}, (L, R, w, d) => {
+  const f = S.flags;
 
-  // The columns pulse on every beat and flash where the song swells; the skylight follows its energy.
+  // ---- the moor: a dirt road, heather, stars and the moon ----
+  const dirt = mat({ map: T.dirt, color: 0x8a8090, rep: [12, 1] });
+  put(L, floorG(30, 1.4), dirt, 0, 0.01, 1.3);                          // the road across the front
+  put(L, floorG(1.4, 20), mat({ map: T.dirt, color: 0x8a8090, rep: [1, 14] }), 0, 0.012, -9.5);   // and on, through the arch
+  const heather = mat({ color: 0x5a3a6a }), heather2 = mat({ color: 0x3a4a3a });
+  scatter(L, 220, [-14, 14, -14, 5], (x, z, i) => {
+    if (Math.abs(z - 1.3) < 0.9 || (Math.abs(x) < 1 && z < -2)) return;
+    put(L, boxG(0.18, 0.12, 0.18), i % 3 ? heather2 : heather, x, 0, z);
+  });
+  const star = mat({ color: 0xe8f0ff, em: 1, fog: 0 });
+  scatter(L, 70, [-24, 24, -24, -20], (x, z) => put(L, boxG(0.12, 0.12, 0.12), star, x, 7 + rnd() * 9, z));
+  put(L, new THREE.SphereGeometry(1.4, 10, 8), mat({ color: 0xf0f0dc, em: 1, fog: 0 }), -10, 11, -22);
+
+  // ---- the glass columns ----
+  // Plain ones fill the moor; four near the arch have runes and ring when struck.
+  const glass = mat({ color: 0xa8e0f0, alpha: 0.4, em: 0.5 });
+  const colG = (r, h) => new THREE.CylinderGeometry(r, r, h, 6).translate(0, h / 2, 0);
+  const spots = [];
+  for (let i = 0; i < 46; i++) {
+    const x = -13 + rnd() * 26, z = -13 + rnd() * 9.5;
+    if (Math.abs(x) < 1.6 || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 1.3)) continue;
+    spots.push([x, z]);
+    put(L, colG(0.22 + rnd() * 0.12, 3.5 + rnd() * 3), glass, x, 0, z);
+  }
+  [[-6.6, -1.2], [-7.2, 1.8], [6.6, -1.0], [7.4, 2.2]].forEach(([x, z]) => put(L, colG(0.28, 5), glass, x, 0, z));
+
+  const runeCols = {};
+  let step = 0;   // how many of the three are ringing right now
+  const lightUp = (k, v) => { runeCols[k].lit = v; };
+  Object.entries(GLASS_RUNES).forEach(([k, c]) => {
+    const m = mat({ color: 0xa8e0f0, alpha: 0.45, em: 0.5 });
+    const g = group(L, c.x, 0, c.z, 0, {
+      name: "Column with " + (k === "eye" ? "an eye" : k === "anvil" ? "an anvil" : "a " + k) + " rune",
+      say: () => strike(k),
+      use: { mallet: () => strike(k), map: () => [["Dwarf", "The map shows the road, not the columns. Maybe the arch knows."]] },
+      stand: [c.x * 0.92, c.z + 0.9],
+    });
+    put(L, colG(0.32, 4.6), m, 0, 0, 0, 0, null, g);
+    const rm = mat({ map: runeTex(k), color: 0x9adfff, em: 0.6 });
+    put(L, planeG(0.34, 0.34), rm, 0, 1.0, 0.33, 0, null, g);
+    runeCols[k] = { m, rm, lit: 0, flash: 0 };
+  });
+
+  // Striking a marked column: knock with a knuckle, or ring it with the mallet.
+  function strike(k) {
+    const c = GLASS_RUNES[k];
+    if (!has("mallet")) {
+      const first = !f.knocked;
+      f.knocked = true; save();
+      return [["", "The dwarf knocks on the glass. A dull thud. The glass doesn't care for knuckles."],
+        ...(first ? [["", "For a moment there are faces in it. Old dwarves, long dead, walking this same road."],
+          ["Dwarf", "...Grandfather?"]] : [])];
+    }
+    if (f.glassSolved) { ringGlass(c.note); return [["", "The column rings out, " + c.sound + ". The arch is already open."]]; }
+    runeCols[k].flash = 1;
+    if (GLASS_ORDER[step] === k) {
+      ringGlass(c.note);
+      lightUp(k, 1); step++;
+      if (step < GLASS_ORDER.length) {
+        return [["", "The dwarf strikes the " + k + " column. It rings, " + c.sound + ", and fills with light."],
+          ...(step === 1 && !f.runesRead ? [["Orrin", "Oh, that's a good one. Do another."]] : [])];
+      }
+      return [["", "The star column rings, and the three notes join and hold, ringing together."],
+        () => { f.glassSolved = true; openWait = 2.5; save(); },
+        ["", "The faces in the glass turn, all of them, toward the arch."],
+        ["Sir Wendeline", "Look! The arch!"],
+        ["", "The glass in the arch softens like ice in spring, and runs away into the heather."],
+        ["Orrin", "Told you they ring."],
+        ["Dwarf", "Dwarves built this. And we used glass. I'll never hear the end of it."]];
+    }
+    if (step > 0) {
+      ringGlass(c.note, true);
+      step = 0; Object.keys(runeCols).forEach((n) => lightUp(n, 0));
+      return [["", "The notes clash, sour as old milk. The lit columns go dark."],
+        ...(f.runesRead ? [["Orrin", "Mountain, anvil, star. From the start."]] : [["Orrin", "Not that one, then."]])];
+    }
+    ringGlass(c.note);
+    return [["", "The column rings, " + c.sound + ". Then the sound fades, and nothing happens."],
+      ...(!f.rangOnce ? [() => { f.rangOnce = true; save(); }, ["Orrin", "Lovely. Now, which ones? And in what order?"]] : [])];
+  }
+
+  // A cracked column with a light caught inside. It comes in handy much later, in the grotto.
+  const cracked = group(L, 4.6, 0, 2.6, 0, {
+    name: "Cracked column",
+    say: () => f.got_glassLight ? [["Dwarf", "Just a cracked column now. Still humming, though."]]
+      : has("mallet") ? chipLight()
+      : [["", "A crack runs up this one. Something bright is caught inside, like a firefly in ice."],
+        ["Dwarf", "It's trying to get out. I'd need something to tap it with. Gently."]],
+    use: { mallet: () => f.got_glassLight ? [["Dwarf", "Nothing more in there."]] : chipLight() },
+    stand: [3.8, 2.8],
+  });
+  put(L, colG(0.26, 2.2), glass, 0, 0, 0, 0, null, cracked);
+  put(L, boxG(0.04, 1.6, 0.04), mat({ color: 0xffffff, em: 1 }), 0.1, 0.3, 0.24, 0, null, cracked);
+  const mote = put(L, new THREE.SphereGeometry(0.09, 6, 5), mat({ color: 0xfff0b0, em: 1 }), 0, 1.1, 0, 0, null, cracked);
+  function chipLight() {
+    return [["", "Tap. Tap. The crack opens a hair's width, and the light drifts out into the dwarf's cupped hands."],
+      ["", "It's warm, and it hums the same note as the columns."],
+      ...take("glassLight"), () => { mote.visible = false; }];
+  }
+  mote.visible = !f.got_glassLight;
+
+  // ---- the waymark cairn, with the tuning mallet ----
+  const cairn = group(L, 1.9, 0, 2.7, 0.3, {
+    name: "Waymark cairn",
+    say: () => f.got_mallet ? [["Dwarf", "A good cairn. I've put the stones back as I found them. Mostly."]]
+      : [["", "A pile of grey stones, stacked the way dwarves mark their roads. One near the bottom is loose."],
+        ["", "Behind it, wrapped in oilcloth: a little brass mallet, the kind dwarf masons use to listen to stone."],
+        ...take("mallet"),
+        ["Dwarf", "Tap the rock, hear the crack. Grandmother taught me that."]],
+    stand: [1.9, 2.0],
+  });
+  const stone = mat({ map: T.stone, color: 0x8a8a90 });
+  [[0, 0, 0.6], [0.1, 0.3, 0.45], [-0.05, 0.55, 0.32], [0.05, 0.75, 0.2]].forEach(([x, y, s]) => put(L, boxG(s, 0.3, s * 0.9), stone, x, y, 0, y * 2, null, cairn));
+
+  // ---- the arch, sealed with a pane of glass ----
+  const arch = group(L, 0, 0, -3.3, 0, {
+    name: "Glass archway",
+    run: () => {
+      if (f.glassSolved) { goLevel("poppyHill", L.id); return; }
+      say([["", "Two stone pillars and a stone lintel. Between them, a sheet of glass, smooth and humming."],
+        ["", "Through it, the road runs on toward the hills. The glass makes it wobble, like a road seen through tears."],
+        ...(has("map") && !f.runesRead ? [["Orrin", "Show it the map, dwarf."]] : [])]);
+    },
+    use: {
+      map: () => f.runesRead ? [["Dwarf", "Mountain, anvil, star. I remember."]]
+        : [["", "The dwarf holds the old map up to the glass."],
+          () => { mapGlow = 6; },
+          ["", "In the glass, the map's border lights up: three little runes, glowing, in a row."],
+          ["Dwarf", "A mountain. An anvil. A star."],
+          ["Orrin", "And there they are again, on the columns. Ring them in that order, I should think."],
+          flag("runesRead")],
+      mallet: () => f.glassSolved ? [["Dwarf", "It's open. No need to hit it."]]
+        : [["", "The dwarf taps the sealed glass. It rings, but it doesn't open. It wants the columns, not the door."]],
+      glassLight: () => [["Dwarf", "The little light hums at the arch. The arch hums back. Friendly, but no help."]],
+    },
+    stand: [0, -2.2],
+  });
+  [-1.0, 1.0].forEach((x) => put(L, boxG(0.5, 2.8, 0.5), stone, x, 0, 0, 0, null, arch));
+  put(L, boxG(2.6, 0.5, 0.6), stone, 0, 2.8, 0, 0, null, arch);
+  const paneM = mat({ color: 0x9adfff, alpha: 0.55, em: 0.7 });
+  const pane = put(L, planeG(1.5, 2.8), paneM, 0, 0, 0, 0, null, arch);
+  // Three runes that light in the pane when the map is shown to it.
+  const mapRunes = GLASS_ORDER.map((k, i) => put(L, planeG(0.32, 0.32), mat({ map: runeTex(k), color: 0xffe0a0, em: 1, alpha: 0 }), (i - 1) * 0.42, 1.6, 0.04, 0, null, arch));
+  pane.visible = !f.glassSolved;
+  let mapGlow = f.runesRead && !f.glassSolved ? 1 : 0, openWait = 0, opening = 0;
+
+  // The way on, once the arch is open.
+  const post = exitPost(L, w / 2 - 0.6, 1.0, { name: "Path to the poppy hill", go: "poppyHill", show: () => f.glassSolved, stand: [w / 2 - 0.8, 1.2] }, "POPPY HILL");
+  L.entries.poppyHill = [3.4, 1.4];
+
+  // ---- the company ----
+  addChar(L, "knight", -2.0, 0.9, 1.2, {
+    name: "Sir Wendeline",
+    say: () => f.glassSolved ? [["Sir Wendeline", "After you, friend. It's your people's road."]]
+      : has("map") ? [["Sir Wendeline", "I'll keep watch. Moors at night have things in them."]]
+      : [["Sir Wendeline", "A wall of glass across the road. I could break it, I suppose."],
+        ["Orrin", "You could not. And you wouldn't, if you liked your sword."],
+        { choices: [
+          ["Can I see the map?", () => [["Sir Wendeline", "Of course. You found it under all that moss. You should carry it."], ...take("map")]],
+          ["Why are you going to the Eye?", () => [["Sir Wendeline", "A knight is meant to go toward the trouble, not away from it."],
+            ["Orrin", "And a wizard is meant to go along and complain."],
+            ["Sir Wendeline", "Now. What do you need, friend?"],
+            { choices: [["The map, please.", () => [["Sir Wendeline", "Here. You read old things better than I do."], ...take("map")]],
+              ["Nothing yet.", () => [["Sir Wendeline", "Then I'll keep watch."]]]] }]],
+          ["Nothing.", () => [["Sir Wendeline", "Then I'll keep watch."]]],
+        ] }],
+    use: {
+      mallet: () => [["Sir Wendeline", "Not on the armour, please. It took me a week to get the dents out."]],
+      glassLight: () => [["Sir Wendeline", "Pretty. Keep it safe. Lights are hard to come by where we're going."]],
+    },
+    stand: [-1.2, 1.5],
+  });
+  const wizard = addChar(L, "wizard", 3.2, 0.5, 1.25, {
+    name: "Orrin",
+    say: () => !f.metGlassOrrin ? [["Orrin", "Glass that hums is glass that remembers. Listen."], () => { f.metGlassOrrin = true; save(); }, ...glassHint()] : glassHint(),
+    use: {
+      map: () => [["Orrin", "Don't show me. Show the arch. I already know where I'm going. Roughly."]],
+      mallet: () => [["Orrin", "A mason's mallet! Your grandmother would be proud. Now hit something that isn't me."]],
+      glassLight: () => [["Orrin", "A little lost light. Something, somewhere, will want that back."]],
+    },
+    stand: [2.6, 1.4],
+  });
+  wizard.face = -1;
+
+  // ---- old dwarves in the glass: at 1:48 a line of ghosts walks the road to the arch ----
+  const ghostM = mat({ map: SPR.dwarf.tex, color: 0x9adfff, em: 0.9, alpha: 0.35, side: THREE.DoubleSide });
+  const gh = 1.0, gw = gh * SPR.dwarf.w / SPR.dwarf.h;
+  const ghosts = [0, 1, 2, 3, 4].map(() => { const m = put(L, planeG(gw, gh), ghostM, -12, 0, -4.4); m.visible = false; return m; });
+  let ghostT = -1;
+  L.cues = [
+    [108, () => {
+      ghostT = 0;
+      if (!talking() && !f.sawGhosts) { f.sawGhosts = true; save();
+        say([["", "Behind the columns, shapes in pale light: old dwarves, a whole line of them, walking the road."],
+          ["Dwarf", "They're going to the arch. All of them. Every dwarf who ever walked this road."]]); }
+    }],
+    [157, () => { if (!talking() && !f.glassSolved && f.knocked) say(glassHint()); }],
+  ];
+
+  // ---- every frame ----
+  // The columns pulse on every beat and flash where the song swells.
   let pulse = 0;
-  L.onBeat = () => { pulse = Math.max(pulse, 1); };
+  L.onBeat = () => {
+    pulse = Math.max(pulse, 1);
+    if (openWait > 0) { openWait = 0; opening = 0.001; }   // the arch opens on the beat
+  };
   L.onRise = () => { pulse = 2.5; };
   L.update = (t, dt) => {
     pulse = Math.max(0, pulse - dt * 3);
-    glass.uniforms.uEm.value = 0.3 + SONG.energy * 0.35 + pulse * 0.22;
-    beam.uniforms.uAlpha.value = 0.08 + SONG.energy * 0.25;
+    const glow = 0.3 + SONG.energy * 0.35 + pulse * 0.22;
+    glass.uniforms.uEm.value = glow;
+    Object.values(runeCols).forEach((c) => {
+      c.flash = Math.max(0, c.flash - dt * 1.5);
+      c.m.uniforms.uEm.value = Math.min(1, glow + c.lit * 0.4 + c.flash * 0.4);
+      c.m.uniforms.uAlpha.value = 0.45 + c.lit * 0.25;
+      c.rm.uniforms.uEm.value = 0.6 + c.lit * 0.4 + c.flash * 0.4;
+    });
+    // The map's runes glow in the pane, then settle to a faint glow.
+    mapGlow = Math.max(f.runesRead && !f.glassSolved ? 0.5 : 0, mapGlow - dt);
+    mapRunes.forEach((m) => { m.uniforms.uAlpha.value = Math.min(1, mapGlow); m.visible = mapGlow > 0.02 && pane.visible; });
+    // Opening: wait for a beat (or 2.5 seconds without music), then the pane melts away.
+    if (openWait > 0) { openWait -= dt; if (openWait <= 0) opening = 0.001; }
+    if (opening > 0 && pane.visible) {
+      opening += dt;
+      paneM.uniforms.uAlpha.value = Math.max(0, 0.55 * (1 - opening / 2));
+      pane.scale.y = Math.max(0.01, 1 - opening / 2); pane.position.y = 0;
+      if (opening >= 2) { pane.visible = false; pulse = 3; }
+    }
+    post.visible = f.glassSolved;
+    if (mote.visible) mote.position.y = 1.1 + Math.sin(t * 2) * 0.15;
+    // Ghosts walk from the left, along behind the columns, and fade into the arch.
+    if (ghostT >= 0) {
+      ghostT += dt;
+      ghosts.forEach((m, i) => {
+        const k = ghostT - i * 1.6, x = -11 + k * 1.1;
+        m.visible = k > 0 && x < 0.2;
+        m.position.set(x, Math.abs(Math.sin(k * 5)) * 0.05, -4.4);
+        m.material.uniforms.uAlpha.value = 0.35 * Math.min(1, k) * Math.min(1, (0.4 - x) / 2);
+      });
+      if (ghostT > 20) { ghostT = -1; ghosts.forEach((m) => m.visible = false); }
+    }
   };
-
-  onWall(L, "back", R, TEX.arch, 1.5, 2.5, 3.2, 0.2, { name: "Carved archway", say: [["Dwarf", "Two pillars and an empty arch. The road beyond it is painted on the wall. Painted, or real?"]], stand: [3.2, -1.6] });
 });
+
+// The room's goal line follows the puzzle.
+Object.defineProperty(ROOM_GOALS, "glassHall", { enumerable: true, get() {
+  const f = S.flags;
+  if (f.glassSolved) return "The arch is open. Follow the old road to the poppy hill.";
+  if (!has("mallet")) return f.knocked ? "Find something to ring the glass columns with." : "Find a way through the sealed arch.";
+  if (!has("map")) return "Ask Sir Wendeline for the old map.";
+  if (!f.runesRead) return "Show the old map to the sealed arch.";
+  return "Ring the marked columns in order: mountain, anvil, star.";
+} });
+
+RETURNS.glassHall = () => S.flags.glassSolved
+  ? [["", "The columns are still humming the three notes, very softly."]]
+  : [["Orrin", "Back again. The glass hasn't changed its mind."]];
+
+CHECKPOINTS.push(
+  ["Ch II: have mallet and map", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1 }, ["mallet", "map"]],
+  ["Ch II: runes read", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1, runesRead: 1 }, ["mallet", "map"]],
+  ["Ch II: arch open", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1, runesRead: 1, glassSolved: 1, sawGhosts: 1 }, ["mallet", "map"]],
+);
 
 // 40-poppy-hill.js: Chapter III, Poppies on the Hill.
 // Out of the hall and up onto an open hill, red with poppies.

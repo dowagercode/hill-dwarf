@@ -32,6 +32,8 @@ const ITEMS = {
   oldKnife: ["🔪", "Rusty knife"],
   sharpKnife: ["🗡️", "Sharpened knife"],
   map: ["🗺️", "The old map"],
+  mallet: ["🔨", "Tuning mallet"],
+  glassLight: ["✨", "Light in glass"],
 };
 
 // Two items clicked together: "a+b" (either order).

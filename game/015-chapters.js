@@ -444,6 +444,7 @@ function songSeek(t) {
       <p class="small">Archway, princess woodcut and parchment: public-domain images via rawpixel</p>
       <h2>MADE WITH</h2><p>The point-and-click kit from <i>Mysteries of Manor Konsz</i></p>
       <p class="small">three.js · Press Start 2P font by CodeMan38 · Piper · librosa</p>
+      <p class="small">Code written alongside Claude (Anthropic) and Gemini (Google)</p>
       <button id="creditsClose">Close</button>`;
     d.hidden = false; d.scrollTop = 0;
     d.querySelector("#creditsClose").onclick = (e) => { e.stopPropagation(); d.hidden = true; };
