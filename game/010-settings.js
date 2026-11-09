@@ -24,6 +24,7 @@ const CAST = {
   "Green King": { voices: ["Daniel", "Arthur"], pitch: 0.7, rate: 0.85, volume: 0.62 },
   "The bride": { voices: ["Tessa", "Moira"], pitch: 1.2, rate: 0.9, volume: 0.55 },
   Beetle: { voices: ["Trinoids", "Ralph"], pitch: 0.5, rate: 0.8, volume: 1 },
+  "Master Thistlebone": { sprite: "potionMaster", voices: ["Whisper", "Albert", "Fred"], pitch: 1.3, rate: 0.8, volume: 0.9 },
 };
 
 // Items: id: [emoji, name].

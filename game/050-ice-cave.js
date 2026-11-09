@@ -136,15 +136,15 @@ chapterRoom("iceCave", {
   const doorM = mat({ color: 0xa8d8f0, em: 0.5, alpha: 0.85 });
   const door = put(L, boxG(1.3, 2.3, 0.2), doorM, DOOR[0], 0, -3.35);
   door.visible = !f.iceDoorOpen;
-  onWall(L, "back", R, doorTex("#4a6a80", "#0a1420"), 1.1, 2.0, DOOR[0], 0, { name: "Door to the potion master's", go: "potionShop", show: () => f.iceDoorOpen, stand: [DOOR[0], -1.7] });
+  onWall(L, "back", R, doorTex("#4a6a80", "#0a1420"), 1.1, 2.0, DOOR[0], 0, { name: "Way out of the caves", go: "hutWood", show: () => f.iceDoorOpen, stand: [DOOR[0], -1.7] });
   group(L, DOOR[0], 0, -3.2, 0, {
     name: "Ice door", show: () => !f.iceDoorOpen,
-    say: () => [["", "A door of solid ice, thick as a dwarf is wide. On the other side, blurry, a warm orange light."],
+    say: () => [["", "A door of solid ice, thick as a dwarf is wide. On the other side, blurry, daylight, and dark green trees."],
       ...(f.lightIn ? [] : [["Orrin", "Fire would melt it. We have no fire. But light... light might do."]])],
     use: { mallet: () => [["", "Tink. Tink. The mallet barely scratches it. This ice is old, and stubborn."]] },
     stand: [DOOR[0], -1.7],
   }).add(new THREE.Mesh(boxG(1.3, 2.3, 0.1), mat({ alpha: 0 })));
-  L.entries.potionShop = [DOOR[0], -1.6];
+  L.entries.hutWood = [DOOR[0], -1.6];
   let melt = f.iceDoorOpen ? 1 : 0, glowT = 0;
 
   // ---- coming back: the meltwater has frozen into a slide, and the wall elves have stepped out ----
@@ -247,7 +247,7 @@ chapterRoom("iceCave", {
 
 sceneGoal("iceCave", () => {
   const f = S.flags;
-  if (f.iceDoorOpen) return "The ice door has melted. Go on to the potion master's.";
+  if (f.iceDoorOpen) return "The ice door has melted. Go on, out of the caves.";
   if (!f.lightIn) return "The ice door won't budge. Let some light into the cave.";
   return "Turn the ice mirrors so the beam of light reaches the ice door.";
 });
