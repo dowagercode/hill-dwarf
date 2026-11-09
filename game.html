@@ -53708,7 +53708,7 @@ const CHECKPOINTS = [
 
 async function loadArt() {
   // The dwarf: the pencil drawing, with the paper made see-through.
-  await drawnSprite("dwarf", IMAGES.dwarf, 44);
+  await drawnSprite("dwarf", IMAGES.dwarf, 44, 200, "#1a1612", true);   // drawn facing left; mirrored to face right
   TEX.arch = await drawingTex(IMAGES.arch, 200);
   TEX.woodcut = await drawingTex(IMAGES["princess-woodcut"], 240);
 
@@ -53992,7 +53992,9 @@ goLevel = function (id, from) {
 // Like imageSprite, but only the paper around the figure goes see-through (filled in from the
 // edges), so light parts inside the drawing stay solid. A picture that is already cut out
 // (see-through background) keeps its own cut-out.
-async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612") {
+// The result is trimmed to the figure, so its feet sit on the floor. flip = mirror it: the engine
+// expects characters drawn facing right, and mirrors them when they walk left.
+async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612", flip = false) {
   const img = new Image(); img.src = src; await img.decode();
   const ph = Math.round(pw * img.height / img.width);
   const c = document.createElement("canvas"); c.width = pw + 2; c.height = ph + 2;
@@ -54028,7 +54030,14 @@ async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612")
     }
   }
   x.putImageData(d, 0, 0);
-  SPR[name] = { tex: texOf(c, false), w: cw, h: chh, canvas: c };
+  // Trim the empty margins (keeping a 1px edge for the outline), mirroring if asked.
+  let x0 = cw, y0 = chh, x1 = -1, y1 = -1;
+  for (let i = 0; i < n; i++) if (a[i * 4 + 3]) { const px = i % cw, py = (i / cw) | 0; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+  const tw = x1 - x0 + 1, th = y1 - y0 + 1, t = document.createElement("canvas"); t.width = tw; t.height = th;
+  const tx = t.getContext("2d");
+  if (flip) { tx.translate(tw, 0); tx.scale(-1, 1); }
+  tx.drawImage(c, x0, y0, tw, th, 0, 0, tw, th);
+  SPR[name] = { tex: texOf(t, false), w: tw, h: th, canvas: t };
   if (location.hash.startsWith("#shot")) window.__SPR = SPR;   // for tests
 }
 
@@ -54345,6 +54354,8 @@ function buildDwarf3D() {
       if (!p.model3d && DWARF3D.on) { p.model3d = buildDwarf3D(); p.root.add(p.model3d); }
       if (p.model3d) p.model3d.visible = DWARF3D.on;
       p.body.visible = !DWARF3D.on;
+      // The drawing is now trimmed to the figure, so it would stand taller than before: keep his old height.
+      if (p.scaleMul == null) p.scaleMul = 0.85;
       if (DWARF3D.on) {
         const m = p.model3d, u = m.userData;
         if (L !== lastL) { lastL = L; last.copy(p.pos); yaw = 0; }
@@ -54360,9 +54371,11 @@ function buildDwarf3D() {
         if (DWARF3D.spin != null) yaw = DWARF3D.spin;
         last.copy(p.pos);
         m.rotation.y = yaw;
-        // Bob and hop like the drawing does; swing the legs and the staff while walking.
+        // Hop when talking like the drawing does, but no walking bounce (that made him look like he
+        // was floating): the swinging legs carry the walk.
         const moving = !!p.target, w = p.walkT * 11;
-        m.position.y = p.body.position.y;
+        m.position.y = moving ? 0 : p.body.position.y;
+        m.scale.setScalar(0.8);   // about the drawing's size: staff tip near 1.2, head near 0.9
         u.legs[0].rotation.x = moving ? Math.sin(w) * 0.6 : 0;
         u.legs[1].rotation.x = moving ? -Math.sin(w) * 0.6 : 0;
         u.staff.rotation.x = moving ? Math.sin(w) * 0.12 : 0;

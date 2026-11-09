@@ -200,7 +200,9 @@ goLevel = function (id, from) {
 // Like imageSprite, but only the paper around the figure goes see-through (filled in from the
 // edges), so light parts inside the drawing stay solid. A picture that is already cut out
 // (see-through background) keeps its own cut-out.
-async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612") {
+// The result is trimmed to the figure, so its feet sit on the floor. flip = mirror it: the engine
+// expects characters drawn facing right, and mirrors them when they walk left.
+async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612", flip = false) {
   const img = new Image(); img.src = src; await img.decode();
   const ph = Math.round(pw * img.height / img.width);
   const c = document.createElement("canvas"); c.width = pw + 2; c.height = ph + 2;
@@ -236,7 +238,14 @@ async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612")
     }
   }
   x.putImageData(d, 0, 0);
-  SPR[name] = { tex: texOf(c, false), w: cw, h: chh, canvas: c };
+  // Trim the empty margins (keeping a 1px edge for the outline), mirroring if asked.
+  let x0 = cw, y0 = chh, x1 = -1, y1 = -1;
+  for (let i = 0; i < n; i++) if (a[i * 4 + 3]) { const px = i % cw, py = (i / cw) | 0; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+  const tw = x1 - x0 + 1, th = y1 - y0 + 1, t = document.createElement("canvas"); t.width = tw; t.height = th;
+  const tx = t.getContext("2d");
+  if (flip) { tx.translate(tw, 0); tx.scale(-1, 1); }
+  tx.drawImage(c, x0, y0, tw, th, 0, 0, tw, th);
+  SPR[name] = { tex: texOf(t, false), w: tw, h: th, canvas: t };
   if (location.hash.startsWith("#shot")) window.__SPR = SPR;   // for tests
 }
 

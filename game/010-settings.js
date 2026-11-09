@@ -81,7 +81,7 @@ const CHECKPOINTS = [
 
 async function loadArt() {
   // The dwarf: the pencil drawing, with the paper made see-through.
-  await drawnSprite("dwarf", IMAGES.dwarf, 44);
+  await drawnSprite("dwarf", IMAGES.dwarf, 44, 200, "#1a1612", true);   // drawn facing left; mirrored to face right
   TEX.arch = await drawingTex(IMAGES.arch, 200);
   TEX.woodcut = await drawingTex(IMAGES["princess-woodcut"], 240);
 

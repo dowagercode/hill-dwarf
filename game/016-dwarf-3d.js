@@ -76,6 +76,8 @@ function buildDwarf3D() {
       if (!p.model3d && DWARF3D.on) { p.model3d = buildDwarf3D(); p.root.add(p.model3d); }
       if (p.model3d) p.model3d.visible = DWARF3D.on;
       p.body.visible = !DWARF3D.on;
+      // The drawing is now trimmed to the figure, so it would stand taller than before: keep his old height.
+      if (p.scaleMul == null) p.scaleMul = 0.85;
       if (DWARF3D.on) {
         const m = p.model3d, u = m.userData;
         if (L !== lastL) { lastL = L; last.copy(p.pos); yaw = 0; }
@@ -91,9 +93,11 @@ function buildDwarf3D() {
         if (DWARF3D.spin != null) yaw = DWARF3D.spin;
         last.copy(p.pos);
         m.rotation.y = yaw;
-        // Bob and hop like the drawing does; swing the legs and the staff while walking.
+        // Hop when talking like the drawing does, but no walking bounce (that made him look like he
+        // was floating): the swinging legs carry the walk.
         const moving = !!p.target, w = p.walkT * 11;
-        m.position.y = p.body.position.y;
+        m.position.y = moving ? 0 : p.body.position.y;
+        m.scale.setScalar(0.8);   // about the drawing's size: staff tip near 1.2, head near 0.9
         u.legs[0].rotation.x = moving ? Math.sin(w) * 0.6 : 0;
         u.legs[1].rotation.x = moving ? -Math.sin(w) * 0.6 : 0;
         u.staff.rotation.x = moving ? Math.sin(w) * 0.12 : 0;
