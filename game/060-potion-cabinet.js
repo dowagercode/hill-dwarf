@@ -124,6 +124,8 @@ chapterRoom("hutWood", {
     say: () => [["", "The dwarf knocks. Inside, glass clinks, something bubbles, and someone giggles."],
       ["", "The door creaks open. A face peers down from very high up: long, pale, and grinning. The grin is much too wide."],
       ["Master Thistlebone", "Visitors! Oh, how lovely. Do come in. Mind the jars. Some of them bite."],
+      ["Master Thistlebone", "And Orrin! Still chasing that eye on the mountain? Three hundred years now, isn't it?"],
+      ["Orrin", "Hush, Thistlebone. You're thinking of someone else."],
       () => { f.knocked = true; save(); renderExits(); setTimeout(() => goLevel("potionShop", "hutWood"), 0); }],
     stand,
   }).add(doorBox());

@@ -210,7 +210,9 @@ chapterRoom("glassHall", {
       : [["", "Three old dwarves stand by the arch, faint as breath on glass. They look at the columns, then at the dwarf."],
         ["Dwarf", "They're waiting for something."],
         ["Orrin", "In the old days, dwarves played the road tune again when they left. Backwards, high to low. A goodbye."],
-        ["Orrin", "Star, anvil, mountain. These ones never got theirs."], flag("ghostHint")],
+        ["Orrin", "Star, anvil, mountain. These ones never got theirs."],
+        ["Orrin", "Dwarves have climbed this road before, you know. None of them came back down."],
+        ["Dwarf", "Cheerful."], flag("ghostHint")],
     stand: [-1.4, -2.2],
   });
   WAIT.forEach(([x, z]) => { const b = new THREE.Mesh(boxG(0.7, 1.1, 0.5), mat({ alpha: 0 })); b.position.set(x, 0, z); waitHot.add(b); });
