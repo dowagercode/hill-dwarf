@@ -80,8 +80,26 @@ const CHECKPOINTS = [
 ];
 
 async function loadArt() {
-  // The dwarf: the pencil drawing, with the paper made see-through.
-  await drawnSprite("dwarf", IMAGES.dwarf, 44, 200, "#1a1612", true);   // drawn facing left; mirrored to face right
+  // The dwarf: a pixel sprite like the rest of the cast, after the pencil drawing (art/dwarf.png,
+  // still used for the close-up): deep hood, long orange beard, red hair, knee cloak, tall staff.
+  pixelSprite("dwarf", [
+    "....hhhh....w.",
+    "...hhhhhh...w.",
+    "..hhhhhhhh..w.",
+    "..hdrssssd..w.",
+    "..hdskssks..w.",
+    "..hdssnsss..w.",
+    "..hdoooooo..w.",
+    ".hhhoOoOooh.w.",
+    ".hhhtooootvsw.",
+    ".hhhtboObbhhw.",
+    ".hhhttootthhw.",
+    ".hhhllllllhhw.",
+    "hhhhll..llhhw.",
+    ".h.hkk..kkh.w.",
+    "...kkk..kkk.w.",
+  ], { h: "#3e3028", d: "#241a14", r: "#b03a22", s: "#e0b090", k: "#1a1410", n: "#c89070",
+       o: "#d8742a", O: "#b85a20", t: "#56603e", v: "#7a5232", b: "#2a1c12", l: "#8a7a62", w: "#6a4a2a" });
   TEX.arch = await drawingTex(IMAGES.arch, 200);
   TEX.woodcut = await drawingTex(IMAGES["princess-woodcut"], 240);
 

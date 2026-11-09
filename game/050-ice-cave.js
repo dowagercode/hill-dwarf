@@ -88,8 +88,10 @@ chapterRoom("iceCave", {
     if (f.iceDoorOpen) return [["Dwarf", "I'll leave it be. It did its job."]];
     if (!f.frost) { f.frost = true; save(); }
     steps[i] = (steps[i] + 1) % 4; save(); trace();
-    const lines = [["", "The dwarf puts his shoulder to the mirror. It grinds round on the ice with a squeal."]];
-    if (!f.lightIn) lines.push(["Dwarf", "Not much use without light to bounce."]);
+    // Each line is said once. After that the mirrors just turn.
+    const lines = [];
+    if (!f.mirrorSaid) { f.mirrorSaid = true; save(); lines.push(["", "The dwarf puts his shoulder to the mirror. It grinds round on the ice with a squeal."]); }
+    if (!f.lightIn) { if (!f.mirrorDarkSaid) { f.mirrorDarkSaid = true; save(); lines.push(["Dwarf", "Not much use without light to bounce."]); } }
     else if (beamHitsDoor) lines.push(["", "The beam leaps from mirror to mirror, all the way to the ice door, and the door starts to glow."]);
     return lines;
   }
