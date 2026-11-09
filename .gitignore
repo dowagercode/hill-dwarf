@@ -3,3 +3,4 @@ tests/prof-cdp/
 __pycache__/
 voice/.venv
 voice/models
+tools/blender/renders/

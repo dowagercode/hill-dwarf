@@ -28,3 +28,15 @@ Rooms react with `L.onBeat`, `L.onHit`, `L.onRise`, `L.onSection`, `L.cues = [[s
 ## Debug view
 
 Add `#debug` to the address (or press Shift+D) for the debug panel: story checkpoints, any room or chapter, add items, and a Skip section (skip title cards, skip all talk, fast walk, jump around inside the current song). Esc skips the current conversation.
+
+## The 3D dwarf (Blender)
+
+"Dwarf: 3D" in the menu swaps the drawing for a 3D model. The model is made in Blender:
+
+    blender -b --factory-startup -P tools/blender/make_dwarf.py   # builds art-src/dwarf.blend, renders a turnaround, exports
+    python3 build.py
+
+Or edit `art-src/dwarf.blend` in Blender yourself (each mesh has a `part` property; `pivot_*` empties mark where legs, head, arm and staff turn), then export:
+
+    blender -b art-src/dwarf.blend -P tools/blender/export_model.py -- game/017-dwarf-model.js DWARF_MODEL
+    python3 build.py

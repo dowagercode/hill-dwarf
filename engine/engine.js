@@ -46,9 +46,12 @@ void main(){
   #ifdef USE_COLOR
   L *= color;
   #endif
-  vLight = mix(L, vec3(1.0), uEm);
+  // Glow (uEm) lifts toward full brightness: white for textured things, their own colour for
+  // vertex-coloured models (so a glowing model keeps its colours instead of washing out).
   #ifdef USE_COLOR
-  if (uEm > 0.0) vLight = mix(vLight, color, uEm);
+  vLight = mix(L, color, uEm);
+  #else
+  vLight = mix(L, vec3(1.0), uEm);
   #endif
   vec4 vp = viewMatrix * wp;
   vec4 cp = projectionMatrix * vp;

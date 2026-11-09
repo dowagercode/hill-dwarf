@@ -7,8 +7,28 @@
 const DWARF3D = { on: false, spin: null, size: 0.8 };   // size: about the drawing's height   // spin: a fixed angle, for looking at the model (tests)
 try { DWARF3D.on = localStorage.getItem(SAVE_KEY + "-dwarf3d") === "1"; } catch {}
 
-// Builds the model. Feet at y = 0, about 1.3 tall (the drawing's height), facing +z.
+// Builds the model: the one made in Blender (game/017-dwarf-model.js, from art-src/dwarf.blend)
+// if it's there, otherwise the simple one below. Feet at y = 0, facing +z. Either way the parts
+// that move (legs, head, arm, staff) sit in groups at their pivots, listed in userData.
 function buildDwarf3D() {
+  return typeof DWARF_MODEL !== "undefined" ? buildDwarfFromBlender(DWARF_MODEL) : buildDwarfSimple();
+}
+function buildDwarfFromBlender(model) {
+  const g = new THREE.Group(), m = mat({ vc: true, em: 0.45, side: THREE.DoubleSide }), parts = {};
+  for (const [name, p] of Object.entries(model)) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(p.pos, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(p.col, 3));
+    geo.computeVertexNormals();   // separate triangles, so this gives flat shading
+    const holder = new THREE.Group(); holder.position.set(...p.pivot);
+    holder.add(new THREE.Mesh(geo, m));
+    g.add(holder); parts[name] = holder;
+  }
+  const none = new THREE.Group();
+  g.userData = { legs: [parts.legL || none, parts.legR || none], head: parts.head || none, staff: parts.staff || none, arm: parts.arm || none };
+  return g;
+}
+function buildDwarfSimple() {
   const hatch = (base, line) => C(16, 16, (x) => {
     x.fillStyle = base; x.fillRect(0, 0, 16, 16);
     x.fillStyle = line; for (let i = -16; i < 16; i += 4) for (let k = 0; k < 16; k++) x.fillRect(i + k, k, 1, 1);
