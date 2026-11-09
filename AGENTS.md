@@ -23,7 +23,9 @@ A point-and-click adventure for the dungeon synth album *Hill Dwarf* and its EP 
 2. If you added or changed dialogue: `voice/.venv/bin/python voice/make_voices.py`
 3. `python3 build.py`
 4. Test Chapter I:
-   `python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/run "$(cat tests/play.js)"`
+   `CDP_PORT=$((9400 + RANDOM % 500)) python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/run-$RANDOM "$(cat tests/play.js)"`
+
+   Always give each test run its own random `CDP_PORT`, as above. Another session may be testing at the same time, and on the shared default port the two runs drive the same browser: you get the other session's chapter, odd errors, or empty results. (`cdp.py` already gives each run its own throwaway browser profile, so the port is the only thing you need to vary.)
 
 ## Working alongside another assistant
 
