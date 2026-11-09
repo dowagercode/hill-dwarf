@@ -1,5 +1,5 @@
 // 15-chapters.js: one chapter per song. Entering a room from a new chapter shows that
-// song's title card (game/art/card-NN.png) and starts its track (game/music/NN.mp3) on loop.
+// song's title card (game/art/title-NN.png) and starts its track (game/music/NN.mp3) on loop.
 // Each room file says which chapter it belongs to: ROOM_CHAPTER.myRoom = 3;
 
 const CHAPTERS = [
@@ -15,7 +15,6 @@ const CHAPTERS = [
   "Balefire from the Belltower",
   "Running Through the Moonlit Fog",
   "Raccoon Bandits Have Occupied the Abandoned Keep",
-  // The EP: Wayward Wanderings on the Merchants' Highway.
   "The Spring of Akalea",
   "Inhabitants of the Grotto of Lost Souls",
   "A Plague of Jealousy on Unsuspecting Villagers",
@@ -23,8 +22,6 @@ const CHAPTERS = [
   "The Arduous Climb of Horned Mountain",
   "Bloominglightmatter Phenomenon at Mountaintop",
 ];
-// Which record each chapter's song is from, shown small on its title card.
-const ALBUM_OF = (n) => n <= 12 ? "" : "Wayward Wanderings on the Merchants' Highway";
 const ROOM_CHAPTER = {};
 // Debug settings (see the Skip section of the debug panel, at the bottom of this file).
 const DBG = { skipCards: false, skipTalk: false, fastWalk: false };
@@ -152,14 +149,13 @@ function setMusic(on) {
   st.textContent = `#card { position: absolute; inset: 0; z-index: 30; background: #000; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: calc(var(--u, 1px) * 10); opacity: 0; transition: opacity .8s; cursor: pointer; }
     #card.show { opacity: 1; }
-    #card img { width: 78%; max-height: 40%; object-fit: contain; image-rendering: auto; }
+    #card img { image-rendering: pixelated; image-rendering: crisp-edges; }
     #peek img { background: #000; }
     #card .ttl { color: #e8e8e0; font: calc(var(--u, 1px) * 15) Georgia, "Times New Roman", serif; text-align: center; max-width: 80%; line-height: 1.25; }
-    #card .alb { color: #8a3a2a; font: italic calc(var(--u, 1px) * 7) Georgia, serif; text-align: center; }
     #card .num { color: #8a8a7a; font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; letter-spacing: .2em; }`;
   document.head.appendChild(st);
   const d = document.createElement("div"); d.id = "card"; d.hidden = true;
-  d.innerHTML = `<div class="num"></div><img alt=""><div class="ttl"></div><div class="alb"></div>`;
+  d.innerHTML = `<div class="num"></div><img alt=""><div class="ttl"></div>`;
   $("fade").after(d);
 }
 // Shows chapter n's card, then calls done. Click to skip.
@@ -167,11 +163,13 @@ function showCard(n, done) {
   if (DBG.skipCards) { if (done) done(); return; }
   const d = $("card"), img = d.querySelector("img");
   d.querySelector(".num").textContent = "CHAPTER " + ROMAN[n];
-  // Songs with a lettered title card show it; the rest show their title as text.
-  const card = IMAGES["card-" + nn(n)];
-  img.hidden = !card; img.src = card || ""; img.alt = CHAPTERS[n - 1];
+  // Every title is the same low-res blackletter picture (made by tools/make_titles.py), scaled up
+  // by the same amount so the pixels match from card to card. 262 = the widest title's width.
+  const card = IMAGES["title-" + nn(n)];
+  img.hidden = !card; img.alt = CHAPTERS[n - 1];
+  img.onload = () => { img.style.width = (img.naturalWidth / 262 * 80) + "%"; };
+  img.src = card || "";
   d.querySelector(".ttl").textContent = card ? "" : CHAPTERS[n - 1];
-  d.querySelector(".alb").textContent = ALBUM_OF(n);
   d.hidden = false; busy = true;
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("show")));
   let over = false;
