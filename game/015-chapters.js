@@ -152,7 +152,7 @@ function setMusic(on) {
     #card img { image-rendering: pixelated; image-rendering: crisp-edges; }
     #peek img { background: #000; }
     #card .ttl { color: #e8e8e0; font: calc(var(--u, 1px) * 15) Georgia, "Times New Roman", serif; text-align: center; max-width: 80%; line-height: 1.25; }
-    #card .num { color: #8a8a7a; font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; letter-spacing: .2em; }`;
+    #card .num { color: #b8995a; font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; letter-spacing: .2em; }`;
   document.head.appendChild(st);
   const d = document.createElement("div"); d.id = "card"; d.hidden = true;
   d.innerHTML = `<div class="num"></div><img alt=""><div class="ttl"></div>`;
@@ -164,10 +164,10 @@ function showCard(n, done) {
   const d = $("card"), img = d.querySelector("img");
   d.querySelector(".num").textContent = "CHAPTER " + ROMAN[n];
   // Every title is the same low-res blackletter picture (made by tools/make_titles.py), scaled up
-  // by the same amount so the pixels match from card to card. 262 = the widest title's width.
+  // by the same amount so the pixels match from card to card. 282 = the widest title's width.
   const card = IMAGES["title-" + nn(n)];
   img.hidden = !card; img.alt = CHAPTERS[n - 1];
-  img.onload = () => { img.style.width = (img.naturalWidth / 262 * 80) + "%"; };
+  img.onload = () => { img.style.width = (img.naturalWidth / 282 * 80) + "%"; };
   img.src = card || "";
   d.querySelector(".ttl").textContent = card ? "" : CHAPTERS[n - 1];
   d.hidden = false; busy = true;
