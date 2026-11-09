@@ -5,6 +5,8 @@ import base64, json, os, socket, subprocess, sys, time, urllib.request
 
 SP = os.path.dirname(os.path.abspath(__file__))
 B = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+if not os.path.exists(B):  # no Brave on this computer: use Chrome
+    B = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PORT = int(os.environ.get("CDP_PORT", "9333"))  # set CDP_PORT when two sessions run tests at once
 url, prefix, steps = sys.argv[1], sys.argv[2], sys.argv[3:]
 prof = os.path.join(SP, "prof-cdp")  # browser profile kept next to this script

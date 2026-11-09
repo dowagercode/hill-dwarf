@@ -7,121 +7,345 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+  /* The page around the game is a temple front drawn like a 16-bit console game: flat colours, hard pixel
+     outlines, no blur or gradients. A stone lintel with the title, two rune pillars, and a stone step with
+     the controls. Night-time stone by default, pale stone in light mode. --p is one "art pixel". */
   :root {
-    --bg: #ece8f4; --ink: #241b38; --muted: #6a6080; --btn: #fff; --btn-ink: #241b38;
-    --btn-on: #5a2a8a; --btn-on-ink: #fff; --line: #cfc6e0;
+    --p: 2px;
+    --bg0: #0a0710; --bg1: #110b1a; --bg2: #181024; --bg3: #20162f;
+    --ink: #f0e4c8; --muted: #a89a80;
+    --k0: #0c0812; --k1: #2a2236; --k2: #443a54; --k3: #665a7a; --k4: #9488a8;   /* stone, dark to light */
+    --g0: #4a2c10; --g1: #9a6a1c; --g2: #d8a838; --g3: #fce890;                   /* gold, dark to light */
+    --r0: #5a1c06; --r1: #c86418; --r2: #f0a828; --r3: #ffe878;                   /* rune glow colours */
+    --lit: #6e5266;                                                                  /* the game's light on the pillars */
+    --btn: #443a54; --btn-hi: #665a7a; --btn-lo: #2a2236; --btn-ink: #fce890;
+    --parch: #ecd8a4; --parch-hi: #fff4cc; --parch-lo: #c8a868; --dark-ink: #2a1808; --red-ink: #a02818;
+    --leather: #5c3620; --leather-hi: #7c4c2c; --leather-lo: #2e180c; --well: #1c100a;
+    --logo-ink: #fce890; --logo-shadow: #0c0812;
+    --pxf: "Press Start 2P", monospace;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #120e1c; --ink: #ece6f8; --muted: #a59bbd; --btn: #221a33; --btn-ink: #ece6f8;
-      --btn-on: #b77cf0; --btn-on-ink: #120e1c; --line: #3a2f52;
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg0: #d4c6a8; --bg1: #ddd0b4; --bg2: #e6dbc2; --bg3: #efe6d2; --ink: #2a2018; --muted: #6e604c;
+      --k0: #3a3040; --k1: #8a8070; --k2: #b0a690; --k3: #d0c8b4; --k4: #f2ecde;
+      --g0: #4a2c10; --g1: #8a5c14; --g2: #b88a2c; --g3: #e8c860;
+      --r0: #c4b8a0; --r1: #6a1808; --r2: #8a2c14; --r3: #b04020; --lit: #e8d4a8;
+      --btn: #d0c8b4; --btn-hi: #f2ecde; --btn-lo: #a49a84; --btn-ink: #4a2c10;
+      --logo-ink: #4a2c10; --logo-shadow: #e8c860;
     }
   }
-  :root[data-theme="dark"] {
-    --bg: #120e1c; --ink: #ece6f8; --muted: #a59bbd; --btn: #221a33; --btn-ink: #ece6f8;
-    --btn-on: #b77cf0; --btn-on-ink: #120e1c; --line: #3a2f52;
+  :root[data-theme="light"] {
+    --bg0: #d4c6a8; --bg1: #ddd0b4; --bg2: #e6dbc2; --bg3: #efe6d2; --ink: #2a2018; --muted: #6e604c;
+    --k0: #3a3040; --k1: #8a8070; --k2: #b0a690; --k3: #d0c8b4; --k4: #f2ecde;
+    --g0: #4a2c10; --g1: #8a5c14; --g2: #b88a2c; --g3: #e8c860;
+    --r0: #c4b8a0; --r1: #6a1808; --r2: #8a2c14; --r3: #b04020; --lit: #e8d4a8;
+    --btn: #d0c8b4; --btn-hi: #f2ecde; --btn-lo: #a49a84; --btn-ink: #4a2c10;
+    --logo-ink: #4a2c10; --logo-shadow: #e8c860;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); }
-  body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 10px 16px 24px; overflow-x: hidden; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; margin-bottom: 10px; }
-  h1 { font: 12px/1.6 "Press Start 2P", monospace; margin: 0; letter-spacing: .5px; }
-  .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  button { font: 600 13px system-ui, sans-serif; background: var(--btn); color: var(--btn-ink); border: 1px solid var(--line);
-    border-radius: 8px; padding: 7px 11px; cursor: pointer; }
-  button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-ink); border-color: var(--btn-on); }
-  #stage { position: relative; margin: 0 auto; aspect-ratio: 4 / 3; background: #000; overflow: hidden; border-radius: 4px;
-    width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; --u: 2px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  html, body { margin: 0; background: var(--bg0); color: var(--ink); }
+  /* The sky is a few flat bands, like a SNES backdrop. */
+  body { font: 10px/1.8 var(--pxf); padding: 10px 16px 24px; overflow-x: hidden; min-height: 100vh;
+    background: linear-gradient(var(--bg3) 0 10%, var(--bg2) 10% 24%, var(--bg1) 24% 46%, var(--bg0) 46%) fixed, var(--bg0); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+  img, svg { image-rendering: pixelated; }
+  /* Buttons are little bevelled blocks: light edge top-left, dark edge bottom-right. */
+  button { font: 8px/1 var(--pxf); color: var(--btn-ink); cursor: pointer; background: var(--btn);
+    border: var(--p) solid var(--k0); border-radius: 0; padding: 8px 6px 7px;
+    box-shadow: inset var(--p) var(--p) 0 var(--btn-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--btn-lo); }
+  button:hover { background: var(--btn-hi); }
+  button:active { box-shadow: inset var(--p) var(--p) 0 var(--btn-lo), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--btn-hi); }
+  button:focus-visible { outline: var(--p) solid var(--g3); outline-offset: var(--p); }
+  button[aria-pressed="true"] { background: var(--g2); color: var(--g0);
+    box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1); }
+
+  /* ---------- the temple front ---------- */
+  #game { --pw: clamp(48px, 7vw, 96px); --gap: clamp(10px, 1.4vw, 18px);
+    --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((100vh - 400px) * 4 / 3))); }
+  #shrine { display: grid; justify-content: center; column-gap: var(--gap);
+    grid-template-columns: var(--pw) var(--sw) var(--pw);
+    grid-template-areas: "lintel lintel lintel" "pl stage pr" "pl hud pr" "plinth plinth plinth"; }
+  #lintel { grid-area: lintel; position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 28px);
+    padding: 10px 16px 22px; margin: 0 calc(var(--gap) * -1 - 6px); border: var(--p) solid var(--k0);
+    background: linear-gradient(var(--k4) 0 var(--p), var(--k3) var(--p) calc(var(--p) * 3), var(--k2) calc(var(--p) * 3)); }
+  #lintel::before { content: ""; position: absolute; left: 0; right: 0; bottom: 10px; height: var(--p); background: var(--g2); }   /* gold line */
+  #lintel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;   /* dentil blocks */
+    border-top: var(--p) solid var(--k0);
+    background: repeating-linear-gradient(90deg, var(--k3) 0 8px, var(--k1) 8px 10px, var(--k0) 10px 12px); }
+  #crest { display: flex; align-items: center; gap: clamp(8px, 2vw, 16px); min-width: 0; }
+  #crest h1 { margin: 0; line-height: 0; }
+  #crestLogo { height: clamp(28px, 4.5vw, 56px); width: auto; max-width: 62vw; }
+  #cameo { width: clamp(32px, 5vw, 48px); aspect-ratio: 1; object-fit: cover; flex: none; background: var(--k0);
+    box-shadow: 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 2) var(--g1), 0 0 0 calc(var(--p) * 3) var(--k0); }
+  #gameTitle:not(.sr) { font: clamp(12px, 2.4vw, 20px)/1.4 var(--pxf); color: var(--g3); text-shadow: var(--p) var(--p) 0 var(--k0); }
+  .orn { display: flex; align-items: center; gap: 8px; }
+  .orn svg { height: 16px; width: auto; fill: var(--g2); filter: drop-shadow(var(--p) var(--p) 0 var(--k0)); }
+
+  .pillar { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+  #pillarL { grid-area: pl; } #pillarR { grid-area: pr; }
+  .pillar svg.cap, .pillar svg.base { display: block; width: 100%; height: auto; flex: none; }
+  /* Shaft: flat bands for the round, an outline each side, and a joint line between stone blocks. */
+  .shaft { position: relative; flex: 1; width: 66.667%; overflow: hidden; display: grid; place-items: center;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 46px, var(--k1) 46px 48px),
+      linear-gradient(90deg, var(--k0) 0 var(--p), var(--k1) var(--p) 16%, var(--k2) 16% 34%, var(--k3) 34% 46%,
+        var(--k4) 46% 54%, var(--k3) 54% 66%, var(--k2) 66% 84%, var(--k1) 84% calc(100% - var(--p)), var(--k0) calc(100% - var(--p))); }
+  .shaft::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--p) * 2); background: var(--lit); }   /* lit inner edge */
+  #pillarL .shaft::after { right: var(--p); } #pillarR .shaft::after { left: var(--p); }
+  .runes { position: relative; z-index: 1; width: 46%; height: auto; max-height: 92%; fill: none; stroke: var(--r2); stroke-width: 2;
+    stroke-linecap: square; stroke-linejoin: miter; filter: drop-shadow(var(--p) var(--p) 0 var(--r0));
+    animation: runeCycle 2.4s infinite; }
+  #pillarR .runes { animation-delay: -1.2s; }
+  /* Palette cycling: the runes step through their colours instead of fading. */
+  @keyframes runeCycle { 0% { stroke: var(--r1); } 25% { stroke: var(--r2); } 50% { stroke: var(--r3); } 75% { stroke: var(--r2); } 100% { stroke: var(--r1); } }
+  .runes { animation-timing-function: steps(1, end); }
+  .mote { position: absolute; z-index: 1; bottom: -6px; width: calc(var(--p) * 2); height: calc(var(--p) * 2); background: var(--r3);
+    box-shadow: var(--p) var(--p) 0 var(--r0); opacity: 0; animation: rise 9s steps(48) infinite; }
+  .mote:nth-of-type(1) { left: 20%; animation-delay: 0s; } .mote:nth-of-type(2) { left: 70%; animation-delay: -3s; }
+  .mote:nth-of-type(3) { left: 45%; animation-delay: -6s; } .mote:nth-of-type(4) { left: 82%; animation-delay: -1.5s; animation-duration: 12s; }
+  @keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; }
+    100% { transform: translate(6px, -60vh); opacity: 0; } }
+  .k0 { fill: var(--k0); } .k1 { fill: var(--k1); } .k2 { fill: var(--k2); } .k3 { fill: var(--k3); } .k4 { fill: var(--k4); }
+  .g1 { fill: var(--g1); } .g2 { fill: var(--g2); }
+
+  #plinth { grid-area: plinth; margin: 0 calc(var(--gap) * -1 - 10px); padding: 10px 14px 12px; border: var(--p) solid var(--k0);
+    background: linear-gradient(var(--g2) 0 var(--p), var(--k4) var(--p) calc(var(--p) * 2), var(--k3) calc(var(--p) * 2) calc(var(--p) * 4),
+      var(--k2) calc(var(--p) * 4) calc(100% - var(--p) * 3), var(--k1) calc(100% - var(--p) * 3));
+    box-shadow: 0 calc(var(--p) * 3) 0 rgba(0, 0, 0, .35); }
+  #plinth.row { gap: 4px; }
+  #plinth .vol { display: inline-flex; align-items: center; gap: 4px; font: 8px/1 var(--pxf); color: var(--btn-ink); }
+  #plinth .vol input { -webkit-appearance: none; appearance: none; width: 48px; height: 10px; margin: 0; background: var(--k1);
+    border: var(--p) solid var(--k0); box-shadow: inset 0 var(--p) 0 var(--k0); }
+  #plinth .vol input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 16px; border-radius: 0; cursor: pointer;
+    background: var(--g2); border: var(--p) solid var(--k0); box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1); }
+  #plinth .vol input::-moz-range-thumb { width: 6px; height: 12px; border-radius: 0; background: var(--g2); border: var(--p) solid var(--k0); }
+
+  /* The game window: square pixel rings, no glow. */
+  #stage { grid-area: stage; position: relative; margin: 16px 0 0; aspect-ratio: 4 / 3; background: #000; overflow: hidden;
+    width: var(--sw); --u: 2px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    box-shadow: 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 3) var(--g1), 0 0 0 calc(var(--p) * 4) var(--k0); }
   #c { display: block; width: 100%; height: 100%; }
-  .px { font-family: "Press Start 2P", monospace; }
+  .px { font-family: var(--pxf); }
   #hover { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); font-size: calc(var(--u) * 7); color: #fff;
     text-shadow: calc(var(--u)) calc(var(--u)) 0 #000; pointer-events: none; }
+  /* Dialogue: a flat parchment window with a gold pixel border, speaker names in red ink. */
   #box { position: absolute; left: 4%; right: 4%; bottom: 4%; min-height: 26%; padding: calc(var(--u) * 7) calc(var(--u) * 9);
-    background: linear-gradient(#2c3d96, #0c1240); border: calc(var(--u) * 1.5) solid #e4e4f0; border-radius: calc(var(--u) * 3);
-    box-shadow: inset 0 0 0 calc(var(--u)) #6a76c4, 0 0 0 calc(var(--u)) #000; color: #fff; font-size: calc(var(--u) * 7.5);
-    line-height: 1.7; cursor: pointer; }
-  #boxName { color: #ffd23f; margin-bottom: calc(var(--u) * 3); }
+    background: #ecd8a4; color: #2a1808; border: calc(var(--u) * 1.5) solid #9a6a1c;
+    box-shadow: inset 0 0 0 calc(var(--u) * .5) #fce890, inset calc(var(--u) * 1.5) calc(var(--u) * 1.5) 0 #fff4cc,
+      inset calc(var(--u) * -1.5) calc(var(--u) * -1.5) 0 #c8a868, 0 0 0 calc(var(--u)) #0c0812, calc(var(--u) * 2) calc(var(--u) * 2) 0 calc(var(--u)) rgba(0, 0, 0, .5);
+    font-size: calc(var(--u) * 7.5); line-height: 1.7; cursor: pointer; }
+  #box::before, #box::after { content: ""; position: absolute; top: calc(var(--u) * -3); width: calc(var(--u) * 4); height: calc(var(--u) * 4);
+    background: #fce890; box-shadow: inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #d8a838, 0 0 0 calc(var(--u)) #0c0812; }
+  #box::before { left: calc(var(--u) * 3); } #box::after { right: calc(var(--u) * 3); }
+  #boxName { color: #a02818; margin-bottom: calc(var(--u) * 3); }
   #boxName:empty { display: none; }
-  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); animation: blink .8s steps(2) infinite; }
+  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); color: #a02818; animation: blink .8s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
   #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
     font-size: calc(var(--u) * 7); line-height: 1.8; }
-  .note { max-width: 760px; margin: 12px auto 0; color: var(--muted); font-size: 13px; text-align: center; }
-  .choice { display: block; background: none; border: 0; color: #fff; font-size: calc(var(--u) * 7.5); padding: calc(var(--u) * 2) 0;
-    cursor: pointer; text-align: left; border-radius: 0; }
-  .choice:hover, .choice:focus-visible { color: #ffd23f; outline: none; }
-  #peek { position: absolute; inset: 0; background: rgba(8, 6, 20, .92); display: grid; grid-template-rows: 1fr auto;
-    padding: calc(var(--u) * 8); gap: calc(var(--u) * 4); cursor: pointer; }
-  #peek img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: #fff; border-radius: calc(var(--u) * 2); }
-  #peekCap { color: #fff; text-align: center; font-size: calc(var(--u) * 6.5); line-height: 1.6; }
-  #hud { width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; margin: 10px auto 0; display: grid; gap: 8px; }
-  #goal, #side { border-radius: 8px; padding: 9px 12px; font-weight: 600; }
-  #goal { background: var(--btn-on); color: var(--btn-on-ink); }
-  #goal::before { content: "Goal: "; opacity: .75; }
-  #side { background: var(--btn); border: 1px solid var(--line); }
-  #drawerWrap { background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-  .dlabel { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
-  #drawer { display: flex; flex-wrap: wrap; gap: 6px; }
-  #drawer .empty { color: var(--muted); font-size: 13px; }
-  .item { display: inline-flex; align-items: center; gap: 6px; }
-  .item .ico { font-size: 20px; line-height: 1; }
-  #selHint { font-size: 13px; color: var(--muted); margin-top: 6px; }
-  #selHint:empty { display: none; }
-  #title { position: absolute; inset: 0; background: #000; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
-  #coverText { color: #ffd23f; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6; }
+  .note { max-width: 760px; margin: 18px auto 0; color: var(--muted); font-size: 8px; line-height: 2; text-align: center; }
+  .choice { display: block; width: 100%; background: none; border: 0; box-shadow: none; color: #2a1808; text-shadow: none; font-size: calc(var(--u) * 7.5);
+    line-height: 1.5; padding: calc(var(--u) * 2) calc(var(--u) * 2); margin: 0 calc(var(--u) * -2); cursor: pointer; text-align: left; }
+  .choice:hover, .choice:focus-visible { color: #a02818; background: #dcc48c; box-shadow: none; outline: none; }
+  .choice:hover::before, .choice:focus-visible::before { content: "▶ "; }
+  /* A picture shown full-window (the intro close-up), cropped to fill the frame, with its caption on a plaque. */
+  #peek { position: absolute; inset: 0; background: #000; cursor: pointer; }
+  #peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: #000; }
+  #peek::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 calc(var(--u)) #0c0812, inset 0 0 0 calc(var(--u) * 3) #d8a838, inset 0 0 0 calc(var(--u) * 4) #0c0812; }
+  #peekCap { position: absolute; z-index: 1; left: calc(var(--u) * 8); bottom: calc(var(--u) * 8); white-space: nowrap;
+    padding: calc(var(--u) * 4) calc(var(--u) * 9); color: #2a1808; font-size: calc(var(--u) * 7); line-height: 1.4;
+    background: #ecd8a4; border: calc(var(--u)) solid #9a6a1c;
+    box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #fff4cc, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #c8a868,
+      0 0 0 calc(var(--u) * .75) #0c0812, calc(var(--u) * 2) calc(var(--u) * 2) 0 rgba(0, 0, 0, .6); }
+  #peekCap:empty { display: none; }
+  #peekCap::after { content: " ▼"; color: #a02818; animation: blink .8s steps(2) infinite; }
+
+  /* Title screen: the cover, a gold Play button, and stone buttons beside it. */
+  #title { position: absolute; inset: 0; background: linear-gradient(#20162f 0 18%, #181024 18% 40%, #110b1a 40% 70%, #000 70%);
+    display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
+  #coverText { color: #fce890; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6;
+    text-shadow: calc(var(--u)) calc(var(--u)) 0 #0c0812; }
   #title img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
-  #title button { font: 16px "Press Start 2P", monospace; padding: 12px 18px; background: #5a2a8a; color: #fff; border: 0; }
-  #game:fullscreen { background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; overflow: auto; }
-  #game:fullscreen #stage, #game:fullscreen #hud { width: min(100%, calc((100vh - 220px) * 4 / 3)); }
+  #title button { font: max(10px, calc(var(--u) * 6)) var(--pxf); padding: calc(var(--u) * 4) calc(var(--u) * 6);
+    color: #fce890; background: #443a54; border: calc(var(--u) * .75) solid #0c0812; text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 #000;
+    box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #665a7a, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #2a2236; }
+  #title button:hover { background: #665a7a; }
+  #title #playBtn { font-size: max(13px, calc(var(--u) * 8)); color: #4a2c10; text-shadow: none; background: #d8a838;
+    box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #fce890, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #9a6a1c; }
+  #title #playBtn:hover { background: #fce890; }
+
+  /* ---------- the HUD: quest scroll, doorways, satchel ---------- */
+  #hud { grid-area: hud; width: var(--sw); margin: 18px 0 14px; display: grid; gap: 10px; align-content: start; }
+  .dlabel { font: 8px/1 var(--pxf); color: var(--g2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px; }
+  .dlabel::before, .dlabel::after { content: ""; width: calc(var(--p) * 2); height: calc(var(--p) * 2); background: var(--g1); flex: none; }
+  #goal, #side { position: relative; color: var(--dark-ink); padding: 10px 24px 9px; font-size: 10px; line-height: 1.8;
+    background: var(--parch); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 var(--parch-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--parch-lo); }
+  #goal::after { content: ""; position: absolute; top: calc(var(--p) * -3); bottom: calc(var(--p) * -3); left: calc(var(--p) * -3); right: calc(var(--p) * -3);
+    pointer-events: none;   /* scroll rolls */
+    background: linear-gradient(90deg, var(--k0) 0 2px, #7a4e20 2px 4px, #c89850 4px 8px, #7a4e20 8px 10px, var(--k0) 10px 12px) left / 12px 100% no-repeat,
+      linear-gradient(90deg, var(--k0) 0 2px, #7a4e20 2px 4px, #c89850 4px 8px, #7a4e20 8px 10px, var(--k0) 10px 12px) right / 12px 100% no-repeat; }
+  #goal::before, #side::before { color: var(--red-ink); }
+  #goal::before { content: "QUEST: "; }
+  #side { font-size: 9px; }
+  #side::before { content: "SIDE QUEST: "; }
   #exitWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   #exitWrap .dlabel { margin: 0; }
-  #exits { display: flex; flex-wrap: wrap; gap: 6px; }
-  #exits button { padding: 5px 9px; font-size: 13px; }
+  #exits { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Little stepped-arch doorways. */
+  #exits button { padding: 12px 14px 7px; border: 0;
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px,
+      calc(100% - 2px) 6px, 100% 6px, 100% 100%, 0 100%, 0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px); }
+  #drawerWrap { position: relative; padding: 12px 14px 14px; background: var(--leather); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 var(--leather-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--leather-lo);
+    outline: var(--p) dashed #c89858; outline-offset: -8px; }
+  #drawerWrap .dlabel { color: #f0cc80; }
+  #drawerWrap .dlabel::before, #drawerWrap .dlabel::after { background: #c89858; }
+  #drawer { display: flex; flex-wrap: wrap; gap: 8px; }
+  #drawer .empty { color: #d8c098; font-size: 8px; line-height: 2; }
+  #drawer .item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    width: 88px; min-height: 68px; padding: 8px 4px 6px; color: #f0dcb0; font-size: 7px; line-height: 1.5; text-align: center;
+    background: var(--well); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 #000, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #4a3020; }
+  #drawer .item:hover { background: #2e1c10; }
+  #drawer .item .ico { font-size: 24px; line-height: 1; filter: drop-shadow(var(--p) var(--p) 0 #000); }
+  #drawer .item[aria-pressed="true"] { background: #6a4818; color: #fff4cc; transform: translateY(calc(var(--p) * -1));
+    box-shadow: inset var(--p) var(--p) 0 #a07028, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #3a240c, 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 2) var(--k0); }
+  #selHint { font-size: 8px; line-height: 2; color: #fce890; margin-top: 8px; }
+  #selHint:empty { display: none; }
+
+  #game:fullscreen { background: linear-gradient(var(--bg3) 0 10%, var(--bg2) 10% 24%, var(--bg1) 24% 46%, var(--bg0) 46%), var(--bg0);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; overflow: auto; }
+  #game:fullscreen { --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((100vh - 400px) * 4 / 3))); }
+
+  /* Phones: no room for pillars, so the lintel and step frame the game on their own. */
+  @media (max-width: 640px) {
+    #game { --pw: 0px; --gap: 0px; --sw: max(280px, calc(100vw - 32px)); }
+    .pillar { display: none; }
+    #lintel, #plinth { margin: 0; }
+    .orn { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .runes, .mote { animation: none; } .mote { display: none; }
+  }
+
   #tags { position: absolute; inset: 0; pointer-events: none; }
   .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
-    font: calc(var(--u) * 4.5) / 1.4 "Press Start 2P", monospace; color: #fff; background: rgba(8, 10, 24, .55);
-    border-radius: calc(var(--u) * 1.5); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: 0 1px 0 #000; }
-  .tag:hover { background: rgba(255, 210, 63, .92); color: #10122a; text-shadow: none; }
+    font: calc(var(--u) * 4.5) / 1.4 var(--pxf); color: #fce890; background: rgba(12, 8, 18, .8); border: calc(var(--u) * .5) solid #9a6a1c;
+    padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 #000; }
+  .tag:hover { background: #fce890; color: #2a1808; border-color: #0c0812; text-shadow: none; }
   .tag.edge { transform: translate(-50%, -50%); }
-  #debug { width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; margin: 10px auto 0; padding: 10px 12px;
-    border: 2px dashed var(--btn-on); border-radius: 8px; background: var(--btn); display: grid; gap: 8px; font-size: 13px; }
+  #debug { width: min(100%, 860px); margin: 14px auto 0; padding: 10px 12px;
+    border: var(--p) dashed var(--g1); background: var(--k1); display: grid; gap: 8px; font-size: 9px; }
   .dbgHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   #dbgPoints { display: flex; flex-wrap: wrap; gap: 5px; }
-  #dbgPoints button, #debug .dbgRow button { padding: 4px 8px; font-size: 12px; }
+  #dbgPoints button, #debug .dbgRow button { padding: 6px 8px; font-size: 8px; }
   .dbgRow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
   #debug select { font: 13px system-ui, sans-serif; padding: 3px; max-width: 220px; }
-  .dbgNote { color: var(--muted); font-size: 12px; }
+  .dbgNote { color: var(--muted); font-size: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<header>
-  <h1 id="gameTitle">Point-and-Click Game</h1>
-  <div class="row">
+<div id="game">
+<div id="shrine">
+  <header id="lintel">
+    <span class="orn" aria-hidden="true"><svg viewBox="0 0 5 8" shape-rendering="crispEdges"><path d="M2 0h3v1h-3zM1 1h2v1h-2zM0 2h2v4h-2zM1 6h2v1h-2zM2 7h3v1h-3z"/></svg><svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z"/></svg></span>
+    <div id="crest">
+      <img id="cameo" alt="The Hill Dwarf">
+      <h1><img id="crestLogo" alt=""><span id="gameTitle" class="sr">Point-and-Click Game</span></h1>
+    </div>
+    <span class="orn" aria-hidden="true"><svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z"/></svg><svg viewBox="0 0 5 8" shape-rendering="crispEdges"><path transform="matrix(-1 0 0 1 5 0)" d="M2 0h3v1h-3zM1 1h2v1h-2zM0 2h2v4h-2zM1 6h2v1h-2zM2 7h3v1h-3z"/></svg></span>
+  </header>
+
+  <!-- Left pillar: Elder Futhark runes for HILL. -->
+  <div class="pillar" id="pillarL" aria-hidden="true">
+    <svg class="cap" viewBox="0 0 24 12" shape-rendering="crispEdges">
+      <rect class="k0" x="0" y="0" width="24" height="1"/><rect class="k4" x="0" y="1" width="24" height="1"/>
+      <rect class="k3" x="0" y="2" width="24" height="2"/><rect class="k0" x="0" y="4" width="24" height="1"/>
+      <rect class="g2" x="1" y="5" width="22" height="1"/>
+      <rect class="k2" x="5" y="6" width="14" height="2"/><rect class="k3" x="5" y="6" width="14" height="1"/><rect class="k0" x="5" y="8" width="14" height="1"/>
+      <rect class="k0" x="0" y="5" width="5" height="5"/><rect class="k3" x="1" y="6" width="3" height="3"/><rect class="g2" x="2" y="7" width="1" height="1"/>
+      <rect class="k0" x="19" y="5" width="5" height="5"/><rect class="k3" x="20" y="6" width="3" height="3"/><rect class="g2" x="21" y="7" width="1" height="1"/>
+      <rect class="g1" x="4" y="9" width="16" height="1"/><rect class="k0" x="4" y="10" width="16" height="2"/><rect class="k2" x="5" y="10" width="14" height="2"/>
+    </svg>
+    <div class="shaft">
+      <svg class="runes" shape-rendering="crispEdges" viewBox="-1 -1 12 90">
+        <path d="M2 0V16M8 0V16M2 5L8 11"/>
+        <path transform="translate(0 24)" d="M5 0V16"/>
+        <path transform="translate(0 48)" d="M3 0V16M3 0L8 5"/>
+        <path transform="translate(0 72)" d="M3 0V16M3 0L8 5"/>
+      </svg>
+      <i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>
+    </div>
+    <svg class="base" viewBox="0 0 24 10" shape-rendering="crispEdges">
+      <rect class="g1" x="4" y="0" width="16" height="1"/>
+      <rect class="k0" x="3" y="1" width="18" height="3"/><rect class="k3" x="4" y="1" width="16" height="2"/><rect class="k4" x="4" y="1" width="16" height="1"/>
+      <rect class="k0" x="2" y="4" width="20" height="1"/><rect class="k1" x="3" y="4" width="18" height="1"/>
+      <rect class="k0" x="1" y="5" width="22" height="2"/><rect class="k3" x="2" y="5" width="20" height="2"/><rect class="k4" x="2" y="5" width="20" height="1"/>
+      <rect class="k0" x="0" y="7" width="24" height="3"/><rect class="k2" x="1" y="8" width="22" height="1"/>
+    </svg>
+  </div>
+
+  <div id="stage" class="px">
+    <canvas id="c" width="320" height="240"></canvas>
+    <div id="hover"></div>
+    <div id="tags"></div>
+    <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><div id="boxMore">▼</div></div>
+    <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
+    <div id="fade"></div>
+    <div id="title"><img src="" id="coverImg" alt=""><div id="coverText" class="px"></div>
+      <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button></div></div>
+    <div id="msg">Loading…</div>
+  </div>
+
+  <!-- Right pillar: Elder Futhark runes for DWARF. -->
+  <div class="pillar" id="pillarR" aria-hidden="true">
+    <svg class="cap" viewBox="0 0 24 12" shape-rendering="crispEdges">
+      <rect class="k0" x="0" y="0" width="24" height="1"/><rect class="k4" x="0" y="1" width="24" height="1"/>
+      <rect class="k3" x="0" y="2" width="24" height="2"/><rect class="k0" x="0" y="4" width="24" height="1"/>
+      <rect class="g2" x="1" y="5" width="22" height="1"/>
+      <rect class="k2" x="5" y="6" width="14" height="2"/><rect class="k3" x="5" y="6" width="14" height="1"/><rect class="k0" x="5" y="8" width="14" height="1"/>
+      <rect class="k0" x="0" y="5" width="5" height="5"/><rect class="k3" x="1" y="6" width="3" height="3"/><rect class="g2" x="2" y="7" width="1" height="1"/>
+      <rect class="k0" x="19" y="5" width="5" height="5"/><rect class="k3" x="20" y="6" width="3" height="3"/><rect class="g2" x="21" y="7" width="1" height="1"/>
+      <rect class="g1" x="4" y="9" width="16" height="1"/><rect class="k0" x="4" y="10" width="16" height="2"/><rect class="k2" x="5" y="10" width="14" height="2"/>
+    </svg>
+    <div class="shaft">
+      <svg class="runes" shape-rendering="crispEdges" viewBox="-1 -1 12 114">
+        <path d="M1 0V16M9 0V16M1 0L9 16M9 0L1 16"/>
+        <path transform="translate(0 24)" d="M3 0V16M3 0L8 4L3 8"/>
+        <path transform="translate(0 48)" d="M3 0V16M3 1L8 6M3 6L8 11"/>
+        <path transform="translate(0 72)" d="M3 0V16M3 0L8 4L3 8L8 16"/>
+        <path transform="translate(0 96)" d="M3 0V16M3 6L8 1M3 11L8 6"/>
+      </svg>
+      <i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>
+    </div>
+    <svg class="base" viewBox="0 0 24 10" shape-rendering="crispEdges">
+      <rect class="g1" x="4" y="0" width="16" height="1"/>
+      <rect class="k0" x="3" y="1" width="18" height="3"/><rect class="k3" x="4" y="1" width="16" height="2"/><rect class="k4" x="4" y="1" width="16" height="1"/>
+      <rect class="k0" x="2" y="4" width="20" height="1"/><rect class="k1" x="3" y="4" width="18" height="1"/>
+      <rect class="k0" x="1" y="5" width="22" height="2"/><rect class="k3" x="2" y="5" width="20" height="2"/><rect class="k4" x="2" y="5" width="20" height="1"/>
+      <rect class="k0" x="0" y="7" width="24" height="3"/><rect class="k2" x="1" y="8" width="22" height="1"/>
+    </svg>
+  </div>
+
+  <div id="hud">
+    <div id="goal" aria-live="polite"></div>
+    <div id="side" hidden></div>
+    <div id="exitWrap"><span class="dlabel">Doors here</span><div id="exits"></div></div>
+    <div id="drawerWrap"><div class="dlabel">Item drawer</div><div id="drawer"></div><div id="selHint"></div></div>
+  </div>
+
+  <div id="plinth" class="row">
     <button id="readBtn" aria-pressed="true">Voices: on</button>
     <button id="fullBtn">Full screen</button>
     <button id="ps1Btn" aria-pressed="true">PS1 look: on</button>
     <button id="restartBtn">Start over</button>
   </div>
-</header>
-<div id="game">
-<div id="stage" class="px">
-  <canvas id="c" width="320" height="240"></canvas>
-  <div id="hover"></div>
-  <div id="tags"></div>
-  <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><div id="boxMore">▼</div></div>
-  <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
-  <div id="fade"></div>
-  <div id="title"><img src="" id="coverImg" alt=""><div id="coverText" class="px"></div>
-    <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button></div></div>
-  <div id="msg">Loading…</div>
-</div>
-<div id="hud">
-  <div id="goal" aria-live="polite"></div>
-  <div id="side" hidden></div>
-  <div id="exitWrap"><span class="dlabel">Doors here</span><div id="exits"></div></div>
-  <div id="drawerWrap"><div class="dlabel">Item drawer</div><div id="drawer"></div><div id="selHint"></div></div>
 </div>
 </div>
 <div id="debug" hidden>
@@ -137,6 +361,48 @@
 
 <script type="module">
 // __GAME_CODE__ (build.py fills this in from engine/ and game/)
+
+// The frame's pictures, redrawn as pixel art: the logo in two flat colours, the dwarf's face as a small portrait.
+function pixelArt(src, w, h, paint) {
+  return new Promise((done) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d"); g.drawImage(im, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h); paint(d.data, w, h); g.putImageData(d, 0, 0);
+      done(c.toDataURL());
+    };
+    im.src = src;
+  });
+}
+const hex = (name) => { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)); };
+// Logo: anything bright enough becomes solid ink, with a one-pixel drop shadow down and to the right.
+function drawLogo() {
+  if (!IMAGES.crest) { $("crestLogo").hidden = true; $("gameTitle").classList.remove("sr"); return; }
+  const h = 28, im = new Image();
+  im.onload = () => pixelArt(IMAGES.crest, Math.round(im.width * h / im.height) + 1, h + 1, (p, w, hh) => {
+    const ink = hex("--logo-ink"), sh = hex("--logo-shadow"), on = new Uint8Array(w * hh);
+    for (let i = 0; i < w * hh; i++) on[i] = Math.max(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]) * p[i * 4 + 3] / 255 > 85 ? 1 : 0;
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, edge = x === w - 1 || y === hh - 1;
+      const col = on[i] && !edge ? ink : (x && y && on[i - w - 1]) ? sh : null;
+      p[i * 4 + 3] = col ? 255 : 0; if (col) [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]] = col;
+    }
+  }).then((url) => { $("crestLogo").src = url; });
+  im.src = IMAGES.crest;
+}
+drawLogo();
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", drawLogo);
+// Portrait: 32x32 pixels, a few warm shades per channel.
+if (IMAGES.cameo) pixelArt(IMAGES.cameo, 32, 32, (p) => {
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2], y = .3 * r + .59 * g + .11 * b;
+    const q = (v) => Math.round(Math.min(255, v) / 255 * 5) / 5 * 255;
+    p[i] = q(y * 1.08 + 18); p[i + 1] = q(y * .92 + 6); p[i + 2] = q(y * .7);
+  }
+}).then((url) => { $("cameo").src = url; });
+else $("cameo").hidden = true;
 </script>
 </body>
 </html>
