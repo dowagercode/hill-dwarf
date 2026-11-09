@@ -455,3 +455,14 @@ function songSeek(t) {
   b.onclick = (e) => { e.stopPropagation(); showCredits(); };
   $("playBtn").parentElement.appendChild(b);
 }
+
+// ---------- debug panel placement ----------
+// The kit puts the panel below the game, where it opens off-screen. Float it over the right side
+// instead, with its own scrollbar, and open it when #debug is added to the address (no reload needed).
+{
+  const st = document.createElement("style");
+  st.textContent = `#debug { position: fixed; top: 10px; right: 10px; width: 360px; max-width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6); }`;
+  document.head.appendChild(st);
+  window.addEventListener("hashchange", () => { if (/debug/.test(location.hash)) $("debug").hidden = false; });
+}
