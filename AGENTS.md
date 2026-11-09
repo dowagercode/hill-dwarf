@@ -23,12 +23,17 @@ A point-and-click adventure for the dungeon synth album *Hill Dwarf* and its EP 
 2. If you added or changed dialogue: `voice/.venv/bin/python voice/make_voices.py`
 3. `python3 build.py`
 4. Test Chapter I:
-   `python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/run "$(cat tests/play.js)"`
+   `CDP_PORT=$((9400 + RANDOM % 500)) python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/run-$RANDOM "$(cat tests/play.js)"`
+
+   Always give each test run its own random `CDP_PORT`, as above. Another session may be testing at the same time, and on the shared default port the two runs drive the same browser: you get the other session's chapter, odd errors, or empty results. (`cdp.py` already gives each run its own throwaway browser profile, so the port is the only thing you need to vary.)
 
 ## Working alongside another assistant
 
 Claude Code and Gemini both work in this project, sometimes at the same time.
 
+- Each session works in its own folder (a git worktree), never two in the same folder. `~/Code/hill-dwarf` is the main one; `~/Code/hill-dwarf-2` is the second. If another session's changes show up in your `git status`, you're sharing a folder: stop and say so.
+- To make another folder: `git worktree add ../hill-dwarf-N -b <branch>`, then link the voice tools git doesn't track: `ln -s ~/Code/hill-dwarf/voice/.venv ../hill-dwarf-N/voice/.venv` (and the same for `voice/models`). Remove it when done with `git worktree remove ../hill-dwarf-N`.
+- A branch can only be checked out in one folder at a time. Merge finished work into `main`; if `game.html` conflicts, don't fix it by hand, just run `python3 build.py` again.
 - Work on your own git branch. Commit small, finished steps with clear messages.
 - Stick to the chapter files your task is about. Don't reformat or tidy files you weren't asked to touch.
 - `010-settings.js`, `015-chapters.js` and `005-voice-lines.js` are shared by every chapter. Change them only when the task needs it, and say so in your commit message.
