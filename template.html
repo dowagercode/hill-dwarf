@@ -7,196 +7,218 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-  /* The page around the game is a temple front: a stone lintel with the title, two rune pillars,
-     and a stone step with the controls. Night-time stone by default, pale marble in light mode. */
+  /* The page around the game is a temple front drawn like a 16-bit console game: flat colours, hard pixel
+     outlines, no blur or gradients. A stone lintel with the title, two rune pillars, and a stone step with
+     the controls. Night-time stone by default, pale stone in light mode. --p is one "art pixel". */
   :root {
-    --bg: #0b0910; --bg-glow: #261b33; --ink: #ece2cc; --muted: #a39780;
-    --stone-lo: #15111a; --stone: #2b2531; --stone-hi: #4d4555; --stone-edge: #6a6070;
-    --gold: #c9a24a; --gold-hi: #f2d68c; --gold-dim: #7d6430;
-    --rune: #ffcf7a; --rune-glow: rgba(255, 170, 70, .85); --window-glow: rgba(255, 160, 80, .22);
-    --btn: #241e2a; --btn-hi: #3a3241; --btn-ink: #f2d68c; --btn-on: #c9a24a; --btn-on-ink: #1a1208;
-    --leather: #4a2c1a; --leather-lo: #2a170d; --well: #140d09; --line: #3a2f44;
-    --logo-filter: none; --logo-blend: screen;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-    --paper: none;
+    --p: 2px;
+    --bg0: #0a0710; --bg1: #110b1a; --bg2: #181024; --bg3: #20162f;
+    --ink: #f0e4c8; --muted: #a89a80;
+    --k0: #0c0812; --k1: #2a2236; --k2: #443a54; --k3: #665a7a; --k4: #9488a8;   /* stone, dark to light */
+    --g0: #4a2c10; --g1: #9a6a1c; --g2: #d8a838; --g3: #fce890;                   /* gold, dark to light */
+    --r0: #5a1c06; --r1: #c86418; --r2: #f0a828; --r3: #ffe878;                   /* rune glow colours */
+    --lit: #6e5266;                                                                  /* the game's light on the pillars */
+    --btn: #443a54; --btn-hi: #665a7a; --btn-lo: #2a2236; --btn-ink: #fce890;
+    --parch: #ecd8a4; --parch-hi: #fff4cc; --parch-lo: #c8a868; --dark-ink: #2a1808; --red-ink: #a02818;
+    --leather: #5c3620; --leather-hi: #7c4c2c; --leather-lo: #2e180c; --well: #1c100a;
+    --logo-ink: #fce890; --logo-shadow: #0c0812;
+    --pxf: "Press Start 2P", monospace;
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: #e6dbc2; --bg-glow: #f6efdc; --ink: #2a2018; --muted: #6e604c;
-      --stone-lo: #9d9384; --stone: #cfc6b5; --stone-hi: #f1ebdf; --stone-edge: #ffffff;
-      --gold: #9a7428; --gold-hi: #6b4e14; --gold-dim: #b8995a;
-      --rune: #8a2c14; --rune-glow: rgba(138, 44, 20, .25); --window-glow: rgba(120, 80, 30, .25);
-      --btn: #e2d9c6; --btn-hi: #f6f1e6; --btn-ink: #4a3410; --btn-on: #7a5a1c; --btn-on-ink: #fff6e0;
-      --line: #c2b59a; --logo-filter: invert(1); --logo-blend: multiply;
+      --bg0: #d4c6a8; --bg1: #ddd0b4; --bg2: #e6dbc2; --bg3: #efe6d2; --ink: #2a2018; --muted: #6e604c;
+      --k0: #3a3040; --k1: #8a8070; --k2: #b0a690; --k3: #d0c8b4; --k4: #f2ecde;
+      --g0: #4a2c10; --g1: #8a5c14; --g2: #b88a2c; --g3: #e8c860;
+      --r0: #c4b8a0; --r1: #6a1808; --r2: #8a2c14; --r3: #b04020; --lit: #e8d4a8;
+      --btn: #d0c8b4; --btn-hi: #f2ecde; --btn-lo: #a49a84; --btn-ink: #4a2c10;
+      --logo-ink: #4a2c10; --logo-shadow: #e8c860;
     }
   }
   :root[data-theme="light"] {
-    --bg: #e6dbc2; --bg-glow: #f6efdc; --ink: #2a2018; --muted: #6e604c;
-    --stone-lo: #9d9384; --stone: #cfc6b5; --stone-hi: #f1ebdf; --stone-edge: #ffffff;
-    --gold: #9a7428; --gold-hi: #6b4e14; --gold-dim: #b8995a;
-    --rune: #8a2c14; --rune-glow: rgba(138, 44, 20, .25); --window-glow: rgba(120, 80, 30, .25);
-    --btn: #e2d9c6; --btn-hi: #f6f1e6; --btn-ink: #4a3410; --btn-on: #7a5a1c; --btn-on-ink: #fff6e0;
-    --line: #c2b59a; --logo-filter: invert(1); --logo-blend: multiply;
+    --bg0: #d4c6a8; --bg1: #ddd0b4; --bg2: #e6dbc2; --bg3: #efe6d2; --ink: #2a2018; --muted: #6e604c;
+    --k0: #3a3040; --k1: #8a8070; --k2: #b0a690; --k3: #d0c8b4; --k4: #f2ecde;
+    --g0: #4a2c10; --g1: #8a5c14; --g2: #b88a2c; --g3: #e8c860;
+    --r0: #c4b8a0; --r1: #6a1808; --r2: #8a2c14; --r3: #b04020; --lit: #e8d4a8;
+    --btn: #d0c8b4; --btn-hi: #f2ecde; --btn-lo: #a49a84; --btn-ink: #4a2c10;
+    --logo-ink: #4a2c10; --logo-shadow: #e8c860;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); }
-  body { font: 15px/1.4 var(--serif); padding: 10px 16px 24px; overflow-x: hidden; min-height: 100vh;
-    background: radial-gradient(ellipse 80% 60% at 50% 35%, var(--bg-glow), var(--bg) 70%) fixed, var(--bg); }
+  html, body { margin: 0; background: var(--bg0); color: var(--ink); }
+  /* The sky is a few flat bands, like a SNES backdrop. */
+  body { font: 10px/1.8 var(--pxf); padding: 10px 16px 24px; overflow-x: hidden; min-height: 100vh;
+    background: linear-gradient(var(--bg3) 0 10%, var(--bg2) 10% 24%, var(--bg1) 24% 46%, var(--bg0) 46%) fixed, var(--bg0); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
-  button { font: 600 13px var(--serif); letter-spacing: .3px; color: var(--btn-ink); cursor: pointer;
-    background: linear-gradient(var(--btn-hi), var(--btn)); border: 1px solid var(--gold-dim); border-radius: 4px;
-    padding: 6px 11px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 2px rgba(0, 0, 0, .4); }
-  button:hover { border-color: var(--gold); }
-  button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
-  button[aria-pressed="true"] { background: linear-gradient(var(--gold-hi), var(--btn-on)); color: var(--btn-on-ink); border-color: var(--gold); }
+  img, svg { image-rendering: pixelated; }
+  /* Buttons are little bevelled blocks: light edge top-left, dark edge bottom-right. */
+  button { font: 8px/1 var(--pxf); color: var(--btn-ink); cursor: pointer; background: var(--btn);
+    border: var(--p) solid var(--k0); border-radius: 0; padding: 8px 6px 7px;
+    box-shadow: inset var(--p) var(--p) 0 var(--btn-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--btn-lo); }
+  button:hover { background: var(--btn-hi); }
+  button:active { box-shadow: inset var(--p) var(--p) 0 var(--btn-lo), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--btn-hi); }
+  button:focus-visible { outline: var(--p) solid var(--g3); outline-offset: var(--p); }
+  button[aria-pressed="true"] { background: var(--g2); color: var(--g0);
+    box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1); }
 
   /* ---------- the temple front ---------- */
-  #game { --pw: clamp(46px, 7vw, 96px); --gap: clamp(8px, 1.4vw, 18px);
+  #game { --pw: clamp(48px, 7vw, 96px); --gap: clamp(10px, 1.4vw, 18px);
     --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((100vh - 400px) * 4 / 3))); }
   #shrine { display: grid; justify-content: center; column-gap: var(--gap);
     grid-template-columns: var(--pw) var(--sw) var(--pw);
     grid-template-areas: "lintel lintel lintel" "pl stage pr" "pl hud pr" "plinth plinth plinth"; }
   #lintel { grid-area: lintel; position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 28px);
-    padding: 6px 16px 12px; margin: 0 calc(var(--gap) * -1 - 6px);
-    background: linear-gradient(var(--stone-hi), var(--stone) 30%, var(--stone-lo));
-    border-top: 2px solid var(--gold-dim); border-bottom: 2px solid var(--gold-dim); border-radius: 3px 3px 0 0;
-    box-shadow: inset 0 1px 0 var(--stone-edge), 0 6px 14px rgba(0, 0, 0, .45); }
-  #lintel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;   /* dentil frieze */
-    background: repeating-linear-gradient(90deg, var(--stone-hi) 0 8px, var(--stone-lo) 8px 13px); opacity: .8; }
+    padding: 10px 16px 22px; margin: 0 calc(var(--gap) * -1 - 6px); border: var(--p) solid var(--k0);
+    background: linear-gradient(var(--k4) 0 var(--p), var(--k3) var(--p) calc(var(--p) * 3), var(--k2) calc(var(--p) * 3)); }
+  #lintel::before { content: ""; position: absolute; left: 0; right: 0; bottom: 10px; height: var(--p); background: var(--g2); }   /* gold line */
+  #lintel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;   /* dentil blocks */
+    border-top: var(--p) solid var(--k0);
+    background: repeating-linear-gradient(90deg, var(--k3) 0 8px, var(--k1) 8px 10px, var(--k0) 10px 12px); }
   #crest { display: flex; align-items: center; gap: clamp(8px, 2vw, 16px); min-width: 0; }
   #crest h1 { margin: 0; line-height: 0; }
-  #crestLogo { height: clamp(28px, 5vw, 44px); width: auto; max-width: 62vw; filter: var(--logo-filter); mix-blend-mode: var(--logo-blend); }
-  #cameo { width: clamp(36px, 5vw, 46px); aspect-ratio: 5 / 6; border-radius: 50%; object-fit: cover; flex: none;
-    filter: sepia(.35) contrast(1.05); border: 2px solid var(--gold);
-    box-shadow: 0 0 0 3px var(--stone-lo), 0 0 0 4px var(--gold-dim), 0 0 16px var(--rune-glow); }
-  .orn { color: var(--gold); font-size: clamp(14px, 2vw, 20px); letter-spacing: 6px; opacity: .85; white-space: nowrap; }
+  #crestLogo { height: clamp(28px, 4.5vw, 56px); width: auto; max-width: 62vw; }
+  #cameo { width: clamp(32px, 5vw, 48px); aspect-ratio: 1; object-fit: cover; flex: none; background: var(--k0);
+    box-shadow: 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 2) var(--g1), 0 0 0 calc(var(--p) * 3) var(--k0); }
+  #gameTitle:not(.sr) { font: clamp(12px, 2.4vw, 20px)/1.4 var(--pxf); color: var(--g3); text-shadow: var(--p) var(--p) 0 var(--k0); }
+  .orn { display: flex; align-items: center; gap: 8px; }
+  .orn svg { height: 16px; width: auto; fill: var(--g2); filter: drop-shadow(var(--p) var(--p) 0 var(--k0)); }
 
   .pillar { display: flex; flex-direction: column; align-items: center; min-height: 0; }
   #pillarL { grid-area: pl; } #pillarR { grid-area: pr; }
   .pillar svg.cap, .pillar svg.base { display: block; width: 100%; height: auto; flex: none; }
-  .shaft { position: relative; flex: 1; width: 64%; overflow: hidden; display: grid; place-items: center;
+  /* Shaft: flat bands for the round, an outline each side, and a joint line between stone blocks. */
+  .shaft { position: relative; flex: 1; width: 66.667%; overflow: hidden; display: grid; place-items: center;
     background:
-      repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 7px, rgba(255, 255, 255, .07) 7px 9px, transparent 9px 11px),
-      linear-gradient(90deg, var(--stone-lo), var(--stone) 22%, var(--stone-hi) 46%, var(--stone) 74%, var(--stone-lo)); }
-  .shaft::after { content: ""; position: absolute; inset: 0; pointer-events: none; }   /* the game's light on the inner side */
-  #pillarL .shaft::after { background: linear-gradient(90deg, transparent 55%, var(--window-glow)); }
-  #pillarR .shaft::after { background: linear-gradient(270deg, transparent 55%, var(--window-glow)); }
-  .runes { width: 46%; height: auto; max-height: 92%; fill: none; stroke: var(--rune); stroke-width: 1.5; stroke-linecap: square;
-    filter: drop-shadow(0 0 2px var(--rune-glow)) drop-shadow(0 0 6px var(--rune-glow)); animation: runeGlow 5s ease-in-out infinite; }
-  #pillarR .runes { animation-delay: -2.5s; }
-  @keyframes runeGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-  .mote { position: absolute; bottom: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--rune);
-    box-shadow: 0 0 6px var(--rune-glow); opacity: 0; animation: rise 9s linear infinite; }
+      repeating-linear-gradient(180deg, transparent 0 46px, var(--k1) 46px 48px),
+      linear-gradient(90deg, var(--k0) 0 var(--p), var(--k1) var(--p) 16%, var(--k2) 16% 34%, var(--k3) 34% 46%,
+        var(--k4) 46% 54%, var(--k3) 54% 66%, var(--k2) 66% 84%, var(--k1) 84% calc(100% - var(--p)), var(--k0) calc(100% - var(--p))); }
+  .shaft::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--p) * 2); background: var(--lit); }   /* lit inner edge */
+  #pillarL .shaft::after { right: var(--p); } #pillarR .shaft::after { left: var(--p); }
+  .runes { position: relative; z-index: 1; width: 46%; height: auto; max-height: 92%; fill: none; stroke: var(--r2); stroke-width: 2;
+    stroke-linecap: square; stroke-linejoin: miter; filter: drop-shadow(var(--p) var(--p) 0 var(--r0));
+    animation: runeCycle 2.4s infinite; }
+  #pillarR .runes { animation-delay: -1.2s; }
+  /* Palette cycling: the runes step through their colours instead of fading. */
+  @keyframes runeCycle { 0% { stroke: var(--r1); } 25% { stroke: var(--r2); } 50% { stroke: var(--r3); } 75% { stroke: var(--r2); } 100% { stroke: var(--r1); } }
+  .runes { animation-timing-function: steps(1, end); }
+  .mote { position: absolute; z-index: 1; bottom: -6px; width: calc(var(--p) * 2); height: calc(var(--p) * 2); background: var(--r3);
+    box-shadow: var(--p) var(--p) 0 var(--r0); opacity: 0; animation: rise 9s steps(48) infinite; }
   .mote:nth-of-type(1) { left: 20%; animation-delay: 0s; } .mote:nth-of-type(2) { left: 70%; animation-delay: -3s; }
-  .mote:nth-of-type(3) { left: 45%; animation-delay: -6s; } .mote:nth-of-type(4) { left: 85%; animation-delay: -1.5s; animation-duration: 12s; }
-  @keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .6; }
+  .mote:nth-of-type(3) { left: 45%; animation-delay: -6s; } .mote:nth-of-type(4) { left: 82%; animation-delay: -1.5s; animation-duration: 12s; }
+  @keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; }
     100% { transform: translate(6px, -60vh); opacity: 0; } }
-  .c-hi { fill: var(--stone-hi); } .c-md { fill: url(#gStone); } .c-dk { fill: var(--stone-lo); } .c-gd { fill: var(--gold-dim); }
-  .c-ring { fill: none; stroke: var(--gold-dim); stroke-width: 1.4; }
+  .k0 { fill: var(--k0); } .k1 { fill: var(--k1); } .k2 { fill: var(--k2); } .k3 { fill: var(--k3); } .k4 { fill: var(--k4); }
+  .g1 { fill: var(--g1); } .g2 { fill: var(--g2); }
 
-  #plinth { grid-area: plinth; margin: 0 calc(var(--gap) * -1 - 10px); padding: 8px 14px 10px;
-    background: linear-gradient(var(--stone-hi), var(--stone) 18%, var(--stone-lo));
-    border-top: 2px solid var(--gold-dim); border-radius: 0 0 3px 3px; box-shadow: 0 8px 16px rgba(0, 0, 0, .5); }
-  #plinth.row { gap: 5px; }
-  #plinth button { font-size: 12px; padding: 5px 9px; }
-  #plinth .vol { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--gold-hi); }
-  #plinth .vol input { width: 62px; accent-color: var(--gold); }
+  #plinth { grid-area: plinth; margin: 0 calc(var(--gap) * -1 - 10px); padding: 10px 14px 12px; border: var(--p) solid var(--k0);
+    background: linear-gradient(var(--g2) 0 var(--p), var(--k4) var(--p) calc(var(--p) * 2), var(--k3) calc(var(--p) * 2) calc(var(--p) * 4),
+      var(--k2) calc(var(--p) * 4) calc(100% - var(--p) * 3), var(--k1) calc(100% - var(--p) * 3));
+    box-shadow: 0 calc(var(--p) * 3) 0 rgba(0, 0, 0, .35); }
+  #plinth.row { gap: 4px; }
+  #plinth .vol { display: inline-flex; align-items: center; gap: 4px; font: 8px/1 var(--pxf); color: var(--btn-ink); }
+  #plinth .vol input { -webkit-appearance: none; appearance: none; width: 48px; height: 10px; margin: 0; background: var(--k1);
+    border: var(--p) solid var(--k0); box-shadow: inset 0 var(--p) 0 var(--k0); }
+  #plinth .vol input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 16px; border-radius: 0; cursor: pointer;
+    background: var(--g2); border: var(--p) solid var(--k0); box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1); }
+  #plinth .vol input::-moz-range-thumb { width: 6px; height: 12px; border-radius: 0; background: var(--g2); border: var(--p) solid var(--k0); }
 
-  #stage { grid-area: stage; position: relative; margin: 14px 0 0; aspect-ratio: 4 / 3; background: #000; overflow: hidden; border-radius: 2px;
+  /* The game window: square pixel rings, no glow. */
+  #stage { grid-area: stage; position: relative; margin: 16px 0 0; aspect-ratio: 4 / 3; background: #000; overflow: hidden;
     width: var(--sw); --u: 2px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
-    box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px var(--stone-lo), 0 0 0 6px var(--gold-dim), 0 0 40px var(--window-glow); }
+    box-shadow: 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 3) var(--g1), 0 0 0 calc(var(--p) * 4) var(--k0); }
   #c { display: block; width: 100%; height: 100%; }
-  .px { font-family: "Press Start 2P", monospace; }
+  .px { font-family: var(--pxf); }
   #hover { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); font-size: calc(var(--u) * 7); color: #fff;
     text-shadow: calc(var(--u)) calc(var(--u)) 0 #000; pointer-events: none; }
-  /* Dialogue: a parchment scroll in a gold frame, speaker names in red ink. */
+  /* Dialogue: a flat parchment window with a gold pixel border, speaker names in red ink. */
   #box { position: absolute; left: 4%; right: 4%; bottom: 4%; min-height: 26%; padding: calc(var(--u) * 7) calc(var(--u) * 9);
-    background: var(--paper) center / calc(var(--u) * 128) auto, #e3d2a8; color: #2b1d0e;
-    border: calc(var(--u) * 1.5) solid #8a6a30; border-radius: calc(var(--u) * 2);
-    box-shadow: inset 0 0 0 calc(var(--u) * .75) #edd593, inset 0 0 calc(var(--u) * 16) rgba(90, 55, 15, .55),
-      0 0 0 calc(var(--u)) #1e1208, 0 calc(var(--u) * 2) calc(var(--u) * 8) rgba(0, 0, 0, .6);
+    background: #ecd8a4; color: #2a1808; border: calc(var(--u) * 1.5) solid #9a6a1c;
+    box-shadow: inset 0 0 0 calc(var(--u) * .5) #fce890, inset calc(var(--u) * 1.5) calc(var(--u) * 1.5) 0 #fff4cc,
+      inset calc(var(--u) * -1.5) calc(var(--u) * -1.5) 0 #c8a868, 0 0 0 calc(var(--u)) #0c0812, calc(var(--u) * 2) calc(var(--u) * 2) 0 calc(var(--u)) rgba(0, 0, 0, .5);
     font-size: calc(var(--u) * 7.5); line-height: 1.7; cursor: pointer; }
-  #box::before, #box::after { content: "✦"; position: absolute; top: calc(var(--u) * -5.5); font: calc(var(--u) * 8) / 1 var(--serif);
-    color: #c9a24a; text-shadow: 0 0 calc(var(--u) * 2) #000; }
+  #box::before, #box::after { content: ""; position: absolute; top: calc(var(--u) * -3); width: calc(var(--u) * 4); height: calc(var(--u) * 4);
+    background: #fce890; box-shadow: inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #d8a838, 0 0 0 calc(var(--u)) #0c0812; }
   #box::before { left: calc(var(--u) * 3); } #box::after { right: calc(var(--u) * 3); }
-  #boxName { color: #7a1f12; margin-bottom: calc(var(--u) * 3); }
+  #boxName { color: #a02818; margin-bottom: calc(var(--u) * 3); }
   #boxName:empty { display: none; }
-  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); color: #7a1f12; animation: blink .8s steps(2) infinite; }
+  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); color: #a02818; animation: blink .8s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
   #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
     font-size: calc(var(--u) * 7); line-height: 1.8; }
-  .note { max-width: 760px; margin: 14px auto 0; color: var(--muted); font-size: 14px; font-style: italic; text-align: center; }
-  .choice { display: block; width: 100%; background: none; border: 0; box-shadow: none; color: #2b1d0e; text-shadow: none; font-size: calc(var(--u) * 7.5);
-    padding: calc(var(--u) * 2) calc(var(--u) * 2); margin: 0 calc(var(--u) * -2); cursor: pointer; text-align: left; border-radius: calc(var(--u)); }
-  .choice:hover, .choice:focus-visible { color: #7a1f12; background: rgba(122, 31, 18, .1); outline: none; }
+  .note { max-width: 760px; margin: 18px auto 0; color: var(--muted); font-size: 8px; line-height: 2; text-align: center; }
+  .choice { display: block; width: 100%; background: none; border: 0; box-shadow: none; color: #2a1808; text-shadow: none; font-size: calc(var(--u) * 7.5);
+    line-height: 1.5; padding: calc(var(--u) * 2) calc(var(--u) * 2); margin: 0 calc(var(--u) * -2); cursor: pointer; text-align: left; }
+  .choice:hover, .choice:focus-visible { color: #a02818; background: #dcc48c; box-shadow: none; outline: none; }
+  .choice:hover::before, .choice:focus-visible::before { content: "▶ "; }
   /* A picture shown full-window (the intro close-up), cropped to fill the frame, with its caption on a plaque. */
   #peek { position: absolute; inset: 0; background: #000; cursor: pointer; }
   #peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: #000; }
   #peek::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    box-shadow: inset 0 0 calc(var(--u) * 30) rgba(0, 0, 0, .75), inset 0 0 0 calc(var(--u) * 3) rgba(201, 162, 74, .55); }
+    box-shadow: inset 0 0 0 calc(var(--u)) #0c0812, inset 0 0 0 calc(var(--u) * 3) #d8a838, inset 0 0 0 calc(var(--u) * 4) #0c0812; }
   #peekCap { position: absolute; z-index: 1; left: calc(var(--u) * 8); bottom: calc(var(--u) * 8); white-space: nowrap;
-    padding: calc(var(--u) * 4) calc(var(--u) * 9); color: #2b1d0e; font-size: calc(var(--u) * 7); line-height: 1.4;
-    background: var(--paper) center / calc(var(--u) * 128) auto, #e3d2a8; border: calc(var(--u)) solid #8a6a30;
-    box-shadow: inset 0 0 calc(var(--u) * 8) rgba(90, 55, 15, .5), 0 0 0 calc(var(--u) * .75) #1e1208, 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(0, 0, 0, .7); }
+    padding: calc(var(--u) * 4) calc(var(--u) * 9); color: #2a1808; font-size: calc(var(--u) * 7); line-height: 1.4;
+    background: #ecd8a4; border: calc(var(--u)) solid #9a6a1c;
+    box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #fff4cc, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #c8a868,
+      0 0 0 calc(var(--u) * .75) #0c0812, calc(var(--u) * 2) calc(var(--u) * 2) 0 rgba(0, 0, 0, .6); }
   #peekCap:empty { display: none; }
-  #peekCap::after { content: " ▼"; color: #7a1f12; animation: blink .8s steps(2) infinite; }
+  #peekCap::after { content: " ▼"; color: #a02818; animation: blink .8s steps(2) infinite; }
 
   /* Title screen: the cover, a gold Play button, and stone buttons beside it. */
-  #title { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #1d1626, #000 75%);
+  #title { position: absolute; inset: 0; background: linear-gradient(#20162f 0 18%, #181024 18% 40%, #110b1a 40% 70%, #000 70%);
     display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
-  #coverText { color: #f2d68c; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6; }
+  #coverText { color: #fce890; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6;
+    text-shadow: calc(var(--u)) calc(var(--u)) 0 #0c0812; }
   #title img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
-  #title button { font: max(10px, calc(var(--u) * 6)) "Press Start 2P", monospace; padding: calc(var(--u) * 4) calc(var(--u) * 6); border-radius: calc(var(--u) * 1.5);
-    color: #f2d68c; background: linear-gradient(#3a3241, #1d1822); border: calc(var(--u) * .75) solid #7d6430; text-shadow: 0 1px 0 #000; }
-  #title button:hover { border-color: #f2d68c; box-shadow: 0 0 calc(var(--u) * 5) rgba(255, 190, 90, .45); }
-  #title #playBtn { font-size: max(13px, calc(var(--u) * 8)); color: #1a1208; text-shadow: 0 1px 0 rgba(255, 240, 200, .6);
-    background: linear-gradient(#f6e0a0, #c9a24a 60%, #9a7428); border-color: #f2d68c;
-    box-shadow: 0 0 0 calc(var(--u) * .75) #1e1208, 0 0 calc(var(--u) * 8) rgba(255, 190, 90, .45); }
+  #title button { font: max(10px, calc(var(--u) * 6)) var(--pxf); padding: calc(var(--u) * 4) calc(var(--u) * 6);
+    color: #fce890; background: #443a54; border: calc(var(--u) * .75) solid #0c0812; text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 #000;
+    box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #665a7a, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #2a2236; }
+  #title button:hover { background: #665a7a; }
+  #title #playBtn { font-size: max(13px, calc(var(--u) * 8)); color: #4a2c10; text-shadow: none; background: #d8a838;
+    box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #fce890, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #9a6a1c; }
+  #title #playBtn:hover { background: #fce890; }
 
   /* ---------- the HUD: quest scroll, doorways, satchel ---------- */
-  #hud { grid-area: hud; width: var(--sw); margin: 14px 0 12px; display: grid; gap: 8px; align-content: start; }
-  .dlabel { font: 700 12px var(--serif); color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;
+  #hud { grid-area: hud; width: var(--sw); margin: 18px 0 14px; display: grid; gap: 10px; align-content: start; }
+  .dlabel { font: 8px/1 var(--pxf); color: var(--g2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
     display: flex; align-items: center; gap: 8px; }
-  .dlabel::before, .dlabel::after { content: "✦"; font-size: 9px; color: var(--gold-dim); }
-  #goal, #side { position: relative; color: #2b1d0e; border-radius: 2px; padding: 9px 22px; font-weight: 600; font-size: 15px;
-    background: var(--paper) center / 256px auto, #e3d2a8;
-    box-shadow: inset 0 0 18px rgba(90, 55, 15, .45), 0 2px 6px rgba(0, 0, 0, .4); }
-  #goal::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: -4px; right: -4px; pointer-events: none;   /* scroll rolls */
-    background: linear-gradient(90deg, #6e4a20, #c9a46a 45%, #6e4a20) left / 9px 100% no-repeat,
-      linear-gradient(90deg, #6e4a20, #c9a46a 45%, #6e4a20) right / 9px 100% no-repeat; border-radius: 5px;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
-  #goal::before, #side::before { font-style: normal; font-variant: small-caps; color: #7a1f12; font-weight: 700; letter-spacing: .5px; }
-  #goal::before { content: "Quest · "; }
-  #side { font-style: italic; font-weight: 500; font-size: 14px; }
-  #side::before { content: "Side quest · "; }
+  .dlabel::before, .dlabel::after { content: ""; width: calc(var(--p) * 2); height: calc(var(--p) * 2); background: var(--g1); flex: none; }
+  #goal, #side { position: relative; color: var(--dark-ink); padding: 10px 24px 9px; font-size: 10px; line-height: 1.8;
+    background: var(--parch); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 var(--parch-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--parch-lo); }
+  #goal::after { content: ""; position: absolute; top: calc(var(--p) * -3); bottom: calc(var(--p) * -3); left: calc(var(--p) * -3); right: calc(var(--p) * -3);
+    pointer-events: none;   /* scroll rolls */
+    background: linear-gradient(90deg, var(--k0) 0 2px, #7a4e20 2px 4px, #c89850 4px 8px, #7a4e20 8px 10px, var(--k0) 10px 12px) left / 12px 100% no-repeat,
+      linear-gradient(90deg, var(--k0) 0 2px, #7a4e20 2px 4px, #c89850 4px 8px, #7a4e20 8px 10px, var(--k0) 10px 12px) right / 12px 100% no-repeat; }
+  #goal::before, #side::before { color: var(--red-ink); }
+  #goal::before { content: "QUEST: "; }
+  #side { font-size: 9px; }
+  #side::before { content: "SIDE QUEST: "; }
   #exitWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   #exitWrap .dlabel { margin: 0; }
   #exits { display: flex; flex-wrap: wrap; gap: 8px; }
-  #exits button { padding: 9px 14px 6px; font-size: 13px; border-radius: 14px 14px 2px 2px;   /* little arched doorways */
-    background: linear-gradient(var(--stone-hi), var(--stone) 40%, var(--stone-lo)); border-color: var(--gold-dim); }
-  #exits button:hover { box-shadow: 0 0 10px var(--rune-glow); border-color: var(--gold); }
-  #drawerWrap { position: relative; border-radius: 6px; padding: 10px 14px 12px;
-    background: radial-gradient(ellipse at 30% 0%, rgba(255, 210, 150, .12), transparent 60%), linear-gradient(var(--leather), var(--leather-lo));
-    box-shadow: inset 0 0 0 1px #0006, inset 0 0 22px rgba(0, 0, 0, .55), 0 3px 8px rgba(0, 0, 0, .45);
-    outline: 1.5px dashed rgba(230, 190, 120, .45); outline-offset: -6px; }
-  #drawerWrap .dlabel { color: #e9c983; }
-  #drawerWrap .dlabel::before, #drawerWrap .dlabel::after { color: #a8834a; }
+  /* Little stepped-arch doorways. */
+  #exits button { padding: 12px 14px 7px; border: 0;
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px,
+      calc(100% - 2px) 6px, 100% 6px, 100% 100%, 0 100%, 0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px); }
+  #drawerWrap { position: relative; padding: 12px 14px 14px; background: var(--leather); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 var(--leather-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--leather-lo);
+    outline: var(--p) dashed #c89858; outline-offset: -8px; }
+  #drawerWrap .dlabel { color: #f0cc80; }
+  #drawerWrap .dlabel::before, #drawerWrap .dlabel::after { background: #c89858; }
   #drawer { display: flex; flex-wrap: wrap; gap: 8px; }
-  #drawer .empty { color: #c9b08a; font-size: 14px; font-style: italic; }
-  #drawer .item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    width: 78px; min-height: 64px; padding: 6px 4px 5px; border-radius: 4px; color: #ecd9b0; font-size: 11.5px; line-height: 1.15; text-align: center;
-    background: radial-gradient(circle at 50% 35%, #2a1c13, var(--well)); border: 1px solid #8a6a38;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 220, 160, .12); transition: transform .12s, box-shadow .12s; }
-  #drawer .item:hover { border-color: #e2bd6e; }
-  #drawer .item .ico { font-size: 24px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
-  #drawer .item[aria-pressed="true"] { background: radial-gradient(circle at 50% 35%, #5a3f1c, #24160b); color: #fff2cc; border-color: #f2d68c;
-    transform: translateY(-2px); box-shadow: 0 0 0 2px #c9a24a, 0 0 16px rgba(255, 190, 90, .7); }
-  #selHint { font-size: 14px; font-style: italic; color: #f2d68c; margin-top: 8px; }
+  #drawer .empty { color: #d8c098; font-size: 8px; line-height: 2; }
+  #drawer .item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    width: 88px; min-height: 68px; padding: 8px 4px 6px; color: #f0dcb0; font-size: 7px; line-height: 1.5; text-align: center;
+    background: var(--well); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 #000, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #4a3020; }
+  #drawer .item:hover { background: #2e1c10; }
+  #drawer .item .ico { font-size: 24px; line-height: 1; filter: drop-shadow(var(--p) var(--p) 0 #000); }
+  #drawer .item[aria-pressed="true"] { background: #6a4818; color: #fff4cc; transform: translateY(calc(var(--p) * -1));
+    box-shadow: inset var(--p) var(--p) 0 #a07028, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #3a240c, 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 2) var(--k0); }
+  #selHint { font-size: 8px; line-height: 2; color: #fce890; margin-top: 8px; }
   #selHint:empty { display: none; }
 
-  #game:fullscreen { background: radial-gradient(ellipse 80% 60% at 50% 35%, var(--bg-glow), var(--bg) 70%), var(--bg);
+  #game:fullscreen { background: linear-gradient(var(--bg3) 0 10%, var(--bg2) 10% 24%, var(--bg1) 24% 46%, var(--bg0) 46%), var(--bg0);
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; overflow: auto; }
   #game:fullscreen { --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((100vh - 400px) * 4 / 3))); }
 
@@ -208,60 +230,51 @@
     .orn { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .runes, .mote { animation: none; } .mote { display: none; } .runes { opacity: .85; }
+    .runes, .mote { animation: none; } .mote { display: none; }
   }
 
   #tags { position: absolute; inset: 0; pointer-events: none; }
   .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
-    font: calc(var(--u) * 4.5) / 1.4 "Press Start 2P", monospace; color: #f2d68c; background: rgba(14, 10, 18, .7); border: calc(var(--u) * .5) solid rgba(201, 162, 74, .6);
-    border-radius: calc(var(--u) * 1.5); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: 0 1px 0 #000; }
-  .tag:hover { background: rgba(242, 214, 140, .95); color: #1a1208; border-color: #f2d68c; text-shadow: none; }
+    font: calc(var(--u) * 4.5) / 1.4 var(--pxf); color: #fce890; background: rgba(12, 8, 18, .8); border: calc(var(--u) * .5) solid #9a6a1c;
+    padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 #000; }
+  .tag:hover { background: #fce890; color: #2a1808; border-color: #0c0812; text-shadow: none; }
   .tag.edge { transform: translate(-50%, -50%); }
   #debug { width: min(100%, 860px); margin: 14px auto 0; padding: 10px 12px;
-    border: 2px dashed var(--gold-dim); border-radius: 8px; background: var(--btn); display: grid; gap: 8px; font-size: 13px; }
+    border: var(--p) dashed var(--g1); background: var(--k1); display: grid; gap: 8px; font-size: 9px; }
   .dbgHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   #dbgPoints { display: flex; flex-wrap: wrap; gap: 5px; }
-  #dbgPoints button, #debug .dbgRow button { padding: 4px 8px; font-size: 12px; }
+  #dbgPoints button, #debug .dbgRow button { padding: 6px 8px; font-size: 8px; }
   .dbgRow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
   #debug select { font: 13px system-ui, sans-serif; padding: 3px; max-width: 220px; }
-  .dbgNote { color: var(--muted); font-size: 12px; }
+  .dbgNote { color: var(--muted); font-size: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="gStone" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" style="stop-color: var(--stone-lo)"/><stop offset=".22" style="stop-color: var(--stone)"/>
-      <stop offset=".46" style="stop-color: var(--stone-hi)"/><stop offset=".74" style="stop-color: var(--stone)"/>
-      <stop offset="1" style="stop-color: var(--stone-lo)"/>
-    </linearGradient>
-  </defs>
-</svg>
 <div id="game">
 <div id="shrine">
   <header id="lintel">
-    <span class="orn" aria-hidden="true">☾ ✦</span>
+    <span class="orn" aria-hidden="true"><svg viewBox="0 0 5 8" shape-rendering="crispEdges"><path d="M2 0h3v1h-3zM1 1h2v1h-2zM0 2h2v4h-2zM1 6h2v1h-2zM2 7h3v1h-3z"/></svg><svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z"/></svg></span>
     <div id="crest">
       <img id="cameo" alt="The Hill Dwarf">
       <h1><img id="crestLogo" alt=""><span id="gameTitle" class="sr">Point-and-Click Game</span></h1>
     </div>
-    <span class="orn" aria-hidden="true">✦ ☽</span>
+    <span class="orn" aria-hidden="true"><svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="M3 0h1v2h1v1h2v1h-2v1h-1v2h-1v-2h-1v-1h-2v-1h2v-1h1z"/></svg><svg viewBox="0 0 5 8" shape-rendering="crispEdges"><path transform="matrix(-1 0 0 1 5 0)" d="M2 0h3v1h-3zM1 1h2v1h-2zM0 2h2v4h-2zM1 6h2v1h-2zM2 7h3v1h-3z"/></svg></span>
   </header>
 
   <!-- Left pillar: Elder Futhark runes for HILL. -->
   <div class="pillar" id="pillarL" aria-hidden="true">
-    <svg class="cap" viewBox="0 0 100 46">
-      <rect class="c-md" x="10" y="9" width="80" height="2"/><path class="c-md" d="M10 9H90L82 30H18Z"/>
-      <rect class="c-hi" x="0" y="0" width="100" height="9"/><rect class="c-gd" x="0" y="8" width="100" height="1.5"/>
-      <circle class="c-md" cx="12" cy="19" r="9"/><circle class="c-md" cx="88" cy="19" r="9"/>
-      <circle class="c-ring" cx="12" cy="19" r="5.5"/><circle class="c-ring" cx="88" cy="19" r="5.5"/>
-      <circle class="c-gd" cx="12" cy="19" r="2"/><circle class="c-gd" cx="88" cy="19" r="2"/>
-      <rect class="c-hi" x="15" y="30" width="70" height="5" rx="2.5"/><rect class="c-gd" x="17" y="35" width="66" height="1.5"/>
-      <rect class="c-md" x="18" y="36.5" width="64" height="9.5"/>
+    <svg class="cap" viewBox="0 0 24 12" shape-rendering="crispEdges">
+      <rect class="k0" x="0" y="0" width="24" height="1"/><rect class="k4" x="0" y="1" width="24" height="1"/>
+      <rect class="k3" x="0" y="2" width="24" height="2"/><rect class="k0" x="0" y="4" width="24" height="1"/>
+      <rect class="g2" x="1" y="5" width="22" height="1"/>
+      <rect class="k2" x="5" y="6" width="14" height="2"/><rect class="k3" x="5" y="6" width="14" height="1"/><rect class="k0" x="5" y="8" width="14" height="1"/>
+      <rect class="k0" x="0" y="5" width="5" height="5"/><rect class="k3" x="1" y="6" width="3" height="3"/><rect class="g2" x="2" y="7" width="1" height="1"/>
+      <rect class="k0" x="19" y="5" width="5" height="5"/><rect class="k3" x="20" y="6" width="3" height="3"/><rect class="g2" x="21" y="7" width="1" height="1"/>
+      <rect class="g1" x="4" y="9" width="16" height="1"/><rect class="k0" x="4" y="10" width="16" height="2"/><rect class="k2" x="5" y="10" width="14" height="2"/>
     </svg>
     <div class="shaft">
-      <svg class="runes" viewBox="-1 -1 12 90">
+      <svg class="runes" shape-rendering="crispEdges" viewBox="-1 -1 12 90">
         <path d="M2 0V16M8 0V16M2 5L8 11"/>
         <path transform="translate(0 24)" d="M5 0V16"/>
         <path transform="translate(0 48)" d="M3 0V16M3 0L8 5"/>
@@ -269,11 +282,12 @@
       </svg>
       <i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>
     </div>
-    <svg class="base" viewBox="0 0 100 34">
-      <rect class="c-md" x="18" y="0" width="64" height="4.5"/><rect class="c-gd" x="17" y="4" width="66" height="1.5"/>
-      <rect class="c-hi" x="12" y="5.5" width="76" height="7" rx="3.5"/><rect class="c-dk" x="16" y="12.5" width="68" height="4"/>
-      <rect class="c-hi" x="8" y="16.5" width="84" height="7" rx="3.5"/><rect class="c-md" x="2" y="23.5" width="96" height="10.5"/>
-      <rect class="c-gd" x="2" y="23.5" width="96" height="1"/>
+    <svg class="base" viewBox="0 0 24 10" shape-rendering="crispEdges">
+      <rect class="g1" x="4" y="0" width="16" height="1"/>
+      <rect class="k0" x="3" y="1" width="18" height="3"/><rect class="k3" x="4" y="1" width="16" height="2"/><rect class="k4" x="4" y="1" width="16" height="1"/>
+      <rect class="k0" x="2" y="4" width="20" height="1"/><rect class="k1" x="3" y="4" width="18" height="1"/>
+      <rect class="k0" x="1" y="5" width="22" height="2"/><rect class="k3" x="2" y="5" width="20" height="2"/><rect class="k4" x="2" y="5" width="20" height="1"/>
+      <rect class="k0" x="0" y="7" width="24" height="3"/><rect class="k2" x="1" y="8" width="22" height="1"/>
     </svg>
   </div>
 
@@ -291,17 +305,17 @@
 
   <!-- Right pillar: Elder Futhark runes for DWARF. -->
   <div class="pillar" id="pillarR" aria-hidden="true">
-    <svg class="cap" viewBox="0 0 100 46">
-      <rect class="c-md" x="10" y="9" width="80" height="2"/><path class="c-md" d="M10 9H90L82 30H18Z"/>
-      <rect class="c-hi" x="0" y="0" width="100" height="9"/><rect class="c-gd" x="0" y="8" width="100" height="1.5"/>
-      <circle class="c-md" cx="12" cy="19" r="9"/><circle class="c-md" cx="88" cy="19" r="9"/>
-      <circle class="c-ring" cx="12" cy="19" r="5.5"/><circle class="c-ring" cx="88" cy="19" r="5.5"/>
-      <circle class="c-gd" cx="12" cy="19" r="2"/><circle class="c-gd" cx="88" cy="19" r="2"/>
-      <rect class="c-hi" x="15" y="30" width="70" height="5" rx="2.5"/><rect class="c-gd" x="17" y="35" width="66" height="1.5"/>
-      <rect class="c-md" x="18" y="36.5" width="64" height="9.5"/>
+    <svg class="cap" viewBox="0 0 24 12" shape-rendering="crispEdges">
+      <rect class="k0" x="0" y="0" width="24" height="1"/><rect class="k4" x="0" y="1" width="24" height="1"/>
+      <rect class="k3" x="0" y="2" width="24" height="2"/><rect class="k0" x="0" y="4" width="24" height="1"/>
+      <rect class="g2" x="1" y="5" width="22" height="1"/>
+      <rect class="k2" x="5" y="6" width="14" height="2"/><rect class="k3" x="5" y="6" width="14" height="1"/><rect class="k0" x="5" y="8" width="14" height="1"/>
+      <rect class="k0" x="0" y="5" width="5" height="5"/><rect class="k3" x="1" y="6" width="3" height="3"/><rect class="g2" x="2" y="7" width="1" height="1"/>
+      <rect class="k0" x="19" y="5" width="5" height="5"/><rect class="k3" x="20" y="6" width="3" height="3"/><rect class="g2" x="21" y="7" width="1" height="1"/>
+      <rect class="g1" x="4" y="9" width="16" height="1"/><rect class="k0" x="4" y="10" width="16" height="2"/><rect class="k2" x="5" y="10" width="14" height="2"/>
     </svg>
     <div class="shaft">
-      <svg class="runes" viewBox="-1 -1 12 114">
+      <svg class="runes" shape-rendering="crispEdges" viewBox="-1 -1 12 114">
         <path d="M1 0V16M9 0V16M1 0L9 16M9 0L1 16"/>
         <path transform="translate(0 24)" d="M3 0V16M3 0L8 4L3 8"/>
         <path transform="translate(0 48)" d="M3 0V16M3 1L8 6M3 6L8 11"/>
@@ -310,11 +324,12 @@
       </svg>
       <i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>
     </div>
-    <svg class="base" viewBox="0 0 100 34">
-      <rect class="c-md" x="18" y="0" width="64" height="4.5"/><rect class="c-gd" x="17" y="4" width="66" height="1.5"/>
-      <rect class="c-hi" x="12" y="5.5" width="76" height="7" rx="3.5"/><rect class="c-dk" x="16" y="12.5" width="68" height="4"/>
-      <rect class="c-hi" x="8" y="16.5" width="84" height="7" rx="3.5"/><rect class="c-md" x="2" y="23.5" width="96" height="10.5"/>
-      <rect class="c-gd" x="2" y="23.5" width="96" height="1"/>
+    <svg class="base" viewBox="0 0 24 10" shape-rendering="crispEdges">
+      <rect class="g1" x="4" y="0" width="16" height="1"/>
+      <rect class="k0" x="3" y="1" width="18" height="3"/><rect class="k3" x="4" y="1" width="16" height="2"/><rect class="k4" x="4" y="1" width="16" height="1"/>
+      <rect class="k0" x="2" y="4" width="20" height="1"/><rect class="k1" x="3" y="4" width="18" height="1"/>
+      <rect class="k0" x="1" y="5" width="22" height="2"/><rect class="k3" x="2" y="5" width="20" height="2"/><rect class="k4" x="2" y="5" width="20" height="1"/>
+      <rect class="k0" x="0" y="7" width="24" height="3"/><rect class="k2" x="1" y="8" width="22" height="1"/>
     </svg>
   </div>
 
@@ -347,10 +362,47 @@
 <script type="module">
 // __GAME_CODE__ (build.py fills this in from engine/ and game/)
 
-// The frame's pictures: the blackletter logo and the dwarf's face on the lintel, parchment for the quest scroll.
-if (IMAGES.crest) $("crestLogo").src = IMAGES.crest;
-if (IMAGES.cameo) $("cameo").src = IMAGES.cameo; else $("cameo").hidden = true;
-if (IMAGES.paper) document.documentElement.style.setProperty("--paper", `url(${IMAGES.paper})`);
+// The frame's pictures, redrawn as pixel art: the logo in two flat colours, the dwarf's face as a small portrait.
+function pixelArt(src, w, h, paint) {
+  return new Promise((done) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d"); g.drawImage(im, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h); paint(d.data, w, h); g.putImageData(d, 0, 0);
+      done(c.toDataURL());
+    };
+    im.src = src;
+  });
+}
+const hex = (name) => { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)); };
+// Logo: anything bright enough becomes solid ink, with a one-pixel drop shadow down and to the right.
+function drawLogo() {
+  if (!IMAGES.crest) { $("crestLogo").hidden = true; $("gameTitle").classList.remove("sr"); return; }
+  const h = 28, im = new Image();
+  im.onload = () => pixelArt(IMAGES.crest, Math.round(im.width * h / im.height) + 1, h + 1, (p, w, hh) => {
+    const ink = hex("--logo-ink"), sh = hex("--logo-shadow"), on = new Uint8Array(w * hh);
+    for (let i = 0; i < w * hh; i++) on[i] = Math.max(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]) * p[i * 4 + 3] / 255 > 85 ? 1 : 0;
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, edge = x === w - 1 || y === hh - 1;
+      const col = on[i] && !edge ? ink : (x && y && on[i - w - 1]) ? sh : null;
+      p[i * 4 + 3] = col ? 255 : 0; if (col) [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]] = col;
+    }
+  }).then((url) => { $("crestLogo").src = url; });
+  im.src = IMAGES.crest;
+}
+drawLogo();
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", drawLogo);
+// Portrait: 32x32 pixels, a few warm shades per channel.
+if (IMAGES.cameo) pixelArt(IMAGES.cameo, 32, 32, (p) => {
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2], y = .3 * r + .59 * g + .11 * b;
+    const q = (v) => Math.round(Math.min(255, v) / 255 * 5) / 5 * 255;
+    p[i] = q(y * 1.08 + 18); p[i + 1] = q(y * .92 + 6); p[i + 2] = q(y * .7);
+  }
+}).then((url) => { $("cameo").src = url; });
+else $("cameo").hidden = true;
 </script>
 </body>
 </html>
