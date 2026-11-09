@@ -12,6 +12,7 @@ Object.assign(ITEMS, {
 
 function poppyHint() {
   const f = S.flags;
+  if (f.back_poppyHill) return [["Orrin", "Whatever you do, dwarf, don't count those sheep. I mean it."]];
   if (f.poppiesDone) return [["Orrin", "Onward. Breathe through the wool. Don't stop to smell anything."]];
   if (!has("scarf") && !f.got_scarf) return [["Orrin", "Sleep-poppies. Breathe them long enough and you won't wake till spring."],
     ["Orrin", "Here. Cover your nose. A wizard always carries a spare scarf."], ...take("scarf")];
@@ -100,6 +101,47 @@ chapterRoom("poppyHill", {
   });
   const zzz = put(L, planeG(0.6, 0.19), mat({ map: snoreTex(), em: 1 }), -2.6, 0.7, 1.7);
 
+  // ---- coming back: a flock of sheep has wandered onto the hill and fallen asleep ----
+  // The bonus: count them. On a sleep-poppy hill. Orrin warns against it, of course.
+  if (!SPR.sheep) pixelSprite("sheep", [
+    "....wwwwww......",
+    "..wwwwwwwwww....",
+    ".wwwwwwwwwwwwkk.",
+    "wwwwwwwwwwwwkkkk",
+    "wwwwwwwwwwwwkkek",
+    "wwwwwwwwwwwwkkkk",
+    ".wwwwwwwwwwwwkk.",
+    "..kk......kk....",
+  ], { w: "#e8e4d8", k: "#2a2420", e: "#8a8078" });
+  const COUNT = [
+    [["Dwarf", "One sheep."]],
+    [["Dwarf", "Two sheep."]],
+    [["Dwarf", "Three sheep..."], ["", "The dwarf yawns."]],
+    [["Dwarf", "Four... sheep..."], ["", "His eyelids droop. His beard sinks toward his belt."]],
+    [["Dwarf", "Five... shee..."],
+      ["", "The dwarf's chin hits his chest. The wet scarf drips on his nose, and he jerks awake."],
+      ["Dwarf", "Never count sheep on a poppy hill. Grandmother never told me that one. She should have."],
+      ["Sir Wendeline", "I counted six. One of them was Orrin."],
+      ["Orrin", "I was resting my eyes."]],
+  ];
+  const counted = () => f.sheepCounted || (f.sheepCounted = []);
+  const sheep = [[-4.6, 0.4], [-3.6, 2.6], [-0.4, 2.6], [1.6, -1.2], [4.6, -1.4]].map(([x, z], i) => {
+    const c = addChar(L, "sheep", x, z, 0.5, {
+      name: "Sleeping sheep", show: () => !!f.back_poppyHill,
+      say: () => {
+        if (counted().length >= COUNT.length) return [["", "The sheep sleep on, smiling, if sheep can smile."]];
+        if (counted().includes(i)) return [["Dwarf", "I've counted that one. I think. They all look the same."]];
+        counted().push(i); save();
+        return COUNT[counted().length - 1];
+      },
+      stand: [x + 0.7, z + 0.4],
+    });
+    c.show = () => !!f.back_poppyHill;
+    if (i % 2) c.face = -1;
+    const z3 = put(L, planeG(0.45, 0.14), mat({ map: snoreTex(), em: 1 }), x, 0.55, z);
+    return { c, z3, x };
+  });
+
   // The way on, through the deepest poppies.
   gatedExit(L, R, true, "iceCave", "ice caves", () => f.poppiesDone,
     () => !f.got_wetScarf ? [["Dwarf", "The path runs straight through the thickest poppies. One breath of that and I'd be asleep for a week."]]
@@ -128,6 +170,7 @@ chapterRoom("poppyHill", {
     heads.rotation.z = Math.sin(t * 0.8) * 0.004;
     knight.body.rotation.z = f.wendelineAwake ? 0 : Math.PI / 2;
     zzz.visible = !f.wendelineAwake;
+    sheep.forEach((s, i) => { s.z3.visible = !!f.back_poppyHill; s.z3.position.y = 0.55 + Math.sin(t * 1.6 + i * 1.3) * 0.06; });
     zzz.position.y = 0.7 + Math.sin(t * 2) * 0.08;
     if (hazeT >= 0) {
       hazeT += dt;
@@ -146,5 +189,11 @@ sceneGoal("poppyHill", () => {
   return "Cross the poppy hill to the ice caves.";
 });
 RETURNS.poppyHill = () => [["Dwarf", "Still sweet. Still trying to put me to bed. Not today, flowers."]];
+solvedRoom("poppyHill", () => S.flags.poppiesDone,
+  [["", "While the company was in the caves, a flock of sheep wandered onto the hill. Now they're asleep in the poppies, every one of them, snoring."],
+    ["Dwarf", "Poor things. They never stood a chance."],
+    ["Orrin", "Whatever you do, dwarf, don't count those sheep. I mean it."]],
+  [["Dwarf", "Still sweet. Still trying to put me to bed. Not today, flowers."]]);
 checkpoint("Ch III: scarf soaked", "poppyHill", { got_scarf: 1, got_wetScarf: 1 }, ["mallet", "wetScarf"]);
 checkpoint("Ch III: done", "poppyHill", { got_scarf: 1, got_wetScarf: 1, wendelineAwake: 1, poppiesDone: 1 }, ["mallet", "wetScarf"]);
+checkpoint("Ch III: back with the sheep", "poppyHill", { back_poppyHill: 1 }, ["mallet", "wetScarf"]);

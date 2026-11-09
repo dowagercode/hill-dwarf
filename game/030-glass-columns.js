@@ -56,6 +56,7 @@ function runeTex(kind) {
 // What Orrin says, depending on how far along the puzzle is.
 function glassHint() {
   const f = S.flags;
+  if (f.back_glassHall && !f.glassFarewell) return [["Orrin", "Those old dwarves by the arch. Go and look at them, dwarf. Properly."]];
   if (f.glassSolved) return [["Orrin", "Well? The road won't walk itself. Well, it might. It's that sort of road."]];
   if (!has("mallet")) return [["Orrin", "Knuckles won't wake old glass. Your people carried tools for this sort of thing."],
     ["Orrin", "And they left cairns along their roads, full of useful odds and ends. Have a look in one."]];
@@ -155,7 +156,7 @@ chapterRoom("glassHall", {
         ...(first ? [["", "For a moment there are faces in it. Old dwarves, long dead, walking this same road."],
           ["Dwarf", "...Grandfather?"]] : [])];
     }
-    if (f.glassSolved) { ringGlass(c.note); return [["", "The column rings out, " + c.sound + ". The arch is already open."]]; }
+    if (f.glassSolved) { ringGlass(c.note); runeCols[k].flash = 1; return farewell(k) || [["", "The column rings out, " + c.sound + ". The arch is already open."]]; }
     runeCols[k].flash = 1;
     if (GLASS_ORDER[step] === k) {
       ringGlass(c.note);
@@ -183,6 +184,50 @@ chapterRoom("glassHall", {
     ringGlass(c.note);
     return [["", "The column rings, " + c.sound + ". Then the sound fades, and nothing happens."],
       ...(!f.rangOnce ? [() => { f.rangOnce = true; save(); }, ["Orrin", "Lovely. Now, which ones? And in what order?"]] : [])];
+  }
+
+  // ---- coming back: three old dwarves wait by the open arch ----
+  // The bonus: ring the tune backwards (star, anvil, mountain), the old goodbye, and they walk on.
+  // A pale glowing silhouette of the dwarf drawing (the pencil lines alone vanish in the dark).
+  const glowDwarf = (() => {
+    const src = SPR.dwarf.canvas, c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    const x = c.getContext("2d"); x.drawImage(src, 0, 0); x.globalCompositeOperation = "source-in";
+    x.fillStyle = "#c8f0ff"; x.fillRect(0, 0, c.width, c.height);
+    return texOf(c, false);
+  })();
+  const waitM = mat({ map: glowDwarf, color: 0xa8e4ff, em: 1, alpha: 0.5, side: THREE.DoubleSide });
+  const WAIT = [[-1.7, -2.8], [1.7, -2.9], [-2.2, -3.5]], wh = 1.3, ww = wh * SPR.dwarf.w / SPR.dwarf.h;
+  const waiting = WAIT.map(([x, z], i) => {
+    const m = put(L, planeG(ww, wh), waitM, x, 0, z);
+    m.userData.home = [x, z];
+    if (i === 1) m.scale.x = -1;
+    return m;
+  });
+  const waitHot = group(L, 0, 0, 0, 0, {
+    name: "Old dwarves in the glass light",
+    show: () => f.back_glassHall && !f.glassFarewell,
+    say: () => f.ghostHint ? [["Orrin", "Star, anvil, mountain. The tune played backwards, down the hill. That's how dwarves say goodbye."]]
+      : [["", "Three old dwarves stand by the arch, faint as breath on glass. They look at the columns, then at the dwarf."],
+        ["Dwarf", "They're waiting for something."],
+        ["Orrin", "In the old days, dwarves played the road tune again when they left. Backwards, high to low. A goodbye."],
+        ["Orrin", "Star, anvil, mountain. These ones never got theirs."], flag("ghostHint")],
+    stand: [-1.4, -2.2],
+  });
+  WAIT.forEach(([x, z]) => { const b = new THREE.Mesh(boxG(0.7, 1.1, 0.5), mat({ alpha: 0 })); b.position.set(x, 0, z); waitHot.add(b); });
+  const FAREWELL = ["star", "anvil", "mountain"];
+  let fare = 0, leaving = -1;
+  function farewell(k) {
+    if (!f.back_glassHall || f.glassFarewell) return null;
+    if (FAREWELL[fare] !== k) { fare = k === FAREWELL[0] ? 1 : 0; return fare ? [["", "The star column rings, bright and high. By the arch, one of the old dwarves looks up."]] : null; }
+    fare++;
+    if (fare === 1) return [["", "The star column rings, bright and high. By the arch, one of the old dwarves looks up."]];
+    if (fare === 2) return [["", "The anvil column rings. A second old dwarf lifts his head."]];
+    GLASS_ORDER.slice(1).reverse().forEach((n, i) => setTimeout(() => ringGlass(GLASS_RUNES[n].note), 140 * (i + 1)));
+    return [["", "The mountain column rings, deep and low, and the three notes hold together, falling down the hill."],
+      () => { f.glassFarewell = true; save(); leaving = 0; },
+      ["", "The old dwarves bow. Then they turn, and walk through the arch, and fade into the dark of the road."],
+      ["Dwarf", "Safe roads, old ones."],
+      ["Sir Wendeline", "That was the loveliest thing I've ever heard a mallet do."]];
   }
 
   // A cracked column with a light caught inside. It comes in handy much later, in the grotto.
@@ -342,6 +387,14 @@ chapterRoom("glassHall", {
       pane.scale.y = Math.max(0.01, 1 - opening / 2); pane.position.y = 0;
       if (opening >= 2) { pane.visible = false; pulse = 3; }
     }
+    // The old dwarves by the arch: there when the dwarf comes back, until the goodbye is rung.
+    if (leaving >= 0) leaving += dt;
+    waiting.forEach((m, i) => {
+      const [hx, hz] = m.userData.home, k = Math.max(0, leaving - 1.5 - i * 0.6);
+      m.visible = !!f.back_glassHall && (!f.glassFarewell || (leaving >= 0 && k < 4));
+      m.position.set(hx + (0 - hx) * Math.min(1, k / 3), Math.abs(Math.sin(k * 5)) * 0.04 * (k > 0), hz + (-5 - hz) * Math.min(1, k / 3));
+    });
+    waitM.uniforms.uAlpha.value = (0.62 + Math.sin(t * 1.3) * 0.1) * (f.glassFarewell && leaving >= 0 ? Math.max(0, 1 - Math.max(0, leaving - 1.5) / 4) : 1);
     if (mote.visible) mote.position.y = 1.1 + Math.sin(t * 2) * 0.15;
     // Ghosts walk from the left, along behind the columns, and fade into the arch.
     if (ghostT >= 0) {
@@ -370,9 +423,14 @@ Object.defineProperty(ROOM_GOALS, "glassHall", { enumerable: true, get() {
 RETURNS.glassHall = () => S.flags.glassSolved
   ? [["", "The columns are still humming the three notes, very softly."]]
   : [["Orrin", "Back again. The glass hasn't changed its mind."]];
+solvedRoom("glassHall", () => S.flags.glassSolved,
+  [["", "The columns hum the three notes, very softly. And by the open arch, three old dwarves stand in the glass light."],
+    ["Dwarf", "They weren't there before. Were they?"]],
+  [["", "The columns are still humming the three notes, very softly."]]);
 
 CHECKPOINTS.push(
   ["Ch II: have mallet and map", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1 }, ["mallet", "map"]],
   ["Ch II: runes read", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1, runesRead: 1 }, ["mallet", "map"]],
   ["Ch II: arch open", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1, runesRead: 1, glassSolved: 1, sawGhosts: 1 }, ["mallet", "map"]],
+  ["Ch II: back after the arch", "glassHall", { back_glassHall: 1 }, ["mallet", "map"]],
 );

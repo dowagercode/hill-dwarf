@@ -53562,7 +53562,7 @@ function combine(a, b) {
 
 // 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,
 // and the voice credits (each voice with the characters that speak with it).
-const VOICE_LINES = new Set(["00118be3", "009cc4cc", "011633e3", "022ad34f", "02ddde76", "03a00a47", "054a4cad", "05c736d0", "08dcfcd8", "0941f71c", "0b02c2e3", "0b512043", "0bb95bbe", "0c57c735", "0ceaced9", "0d0a8603", "0ea02988", "0f11aba8", "0f268863", "0f5b2625", "0f7a2f60", "0ff6eee5", "103698a8", "10793f10", "126a1c5c", "12ebc513", "13b8ae34", "16aaf56b", "1844f0ad", "18a135e6", "18d6a11d", "19fba6d2", "1c266cbc", "1e028711", "1e12b70b", "1f0cb8f2", "1fb8c3ae", "1fbcaad0", "2006e56e", "215f6539", "216d4714", "221b35ba", "236b0e62", "26409b14", "26564541", "28897b89", "2a934c8f", "2c2cc83a", "2e4b2856", "2e8f7083", "2ff1b475", "30592720", "3068d7cd", "329e8d7c", "331883b5", "33378129", "34b2c251", "35b05bdd", "360a2c4e", "360fa98d", "361f3471", "369e719b", "393e8839", "3a0f4e99", "3aa8dc5a", "3ac4bde9", "3b0a02eb", "3b671742", "3bb1f9c8", "3bd219ff", "3d63dde0", "3d8748f4", "3f1d1719", "3f7e6de4", "3f93e14f", "3fb14abf", "3ffed7bc", "4112d9e8", "41c594b6", "41f22db9", "41f9db1f", "42662fea", "458e31a1", "46c0778b", "4797021d", "4871a88d", "4a67ceb6", "4adf0c2b", "4bfdbc5d", "4c870a8d", "4f5746ac", "53c5deff", "56766710", "56779e78", "573f8e59", "574dc68d", "58518d4b", "5852ccb0", "58e49b30", "59a6f518", "5b1b3337", "5cd8669c", "5f393d68", "615e5690", "63f8f920", "641e8719", "64aaa600", "65379e92", "65640ee2", "662459a5", "662cbc85", "663fbbb7", "669fd040", "674890ef", "678feae5", "6872cf47", "6b93ed17", "6bb32d6c", "6d0cefc5", "6dbdd7da", "6e965556", "6ee2495e", "6fc90bbe", "724b5f7d", "7388eeae", "75463882", "79121f42", "791c33aa", "799bbdf3", "7a5b9f5f", "7aa7f627", "7bf64c2d", "7de6b733", "7e758aee", "7efebec5", "7f129136", "8098cef9", "83636518", "83b1a6dc", "83fecab3", "857f1a9d", "86cd38fd", "873a0fa5", "87759afe", "87ea696b", "88866330", "8bf6ff8c", "8c8a8008", "8d1e4811", "8d59816f", "8d615237", "8edbdde4", "8fe41e15", "90cc0e2a", "913bdbfe", "915b075a", "929c336a", "9497c090", "94d184ed", "95760d2c", "9580f2c7", "96bb612c", "96ca08bd", "975d6c32", "98f4a966", "993ccfb3", "9966b423", "9a65a6b4", "9ab5515b", "9af50805", "9b01a407", "9b165243", "9c80dc58", "9cd811d0", "9d8cc107", "9da7a85e", "9e05d621", "9f05325f", "9f59c39f", "a10b7e8d", "a1290bf6", "a1374797", "a161d022", "a2134f8f", "a242805d", "a362804c", "a5431740", "a6b9f7e0", "a8aff00a", "a96863e0", "a9ec2e69", "aa52cad4", "aaa599e4", "ac5c3f6b", "ad51a7a9", "adfca1cd", "afd68907", "afff8ff5", "b0480c83", "b16dc531", "b1f6812a", "b2396593", "b2a45155", "b3adf586", "b3dc0e37", "b3f78dce", "b4b21752", "b7fb9961", "b82ff5e0", "b8604351", "b89d33b0", "b9152b85", "b9481f59", "b957b4fb", "b9c28bc9", "bab07fbe", "bdb6351e", "bf1f0b67", "bf9570e0", "bff0ccb4", "c0610844", "c0719d1a", "c1424419", "c1bff861", "c2810edf", "c2ef2235", "c30dea5f", "c3534b1a", "c5da9458", "c61feae4", "c630e306", "c7769037", "c81a9211", "c850f8fb", "c8e1d187", "ca093f23", "ca4df1f1", "ccd8d6bc", "cdf159ff", "cf462df1", "d0098e35", "d18b77fc", "d27c5ef4", "d3864108", "d431855f", "d5275b72", "d6420543", "d7621f7d", "d8b72804", "d8fa13c2", "d9ea83ee", "da6ccffd", "daa3bf7b", "dbc620be", "dee56118", "e11d013b", "e1a20c59", "e1d25a89", "e2acc6e8", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e6472e48", "e6906c7b", "e711d1ee", "e71968e2", "e75958d2", "e829faac", "e8a464e8", "ea73c690", "ec2208f3", "ec35d9c7", "ef39c28a", "efc2f28d", "f0b77cd1", "f11bc106", "f292a73f", "f295c5c9", "f79c53e8", "f7f839a2", "f8084902", "f88218bd", "faecc7ab", "fbcbc411", "fc8255a5", "fc84eccc", "ffd224b9"]);
+const VOICE_LINES = new Set(["00118be3", "009cc4cc", "011633e3", "01f65498", "022ad34f", "02be4963", "02ddde76", "03a00a47", "054a4cad", "05c736d0", "08dcfcd8", "0941f71c", "0b02c2e3", "0b512043", "0b6283d6", "0bb95bbe", "0c57c735", "0ceaced9", "0d0a8603", "0ea02988", "0ecd8d38", "0f11aba8", "0f268863", "0f5b2625", "0f7a2f60", "0ff6eee5", "103698a8", "10793f10", "126a1c5c", "12ebc513", "13b8ae34", "168c0c63", "16aaf56b", "1844f0ad", "18a135e6", "18c13ca3", "18d6a11d", "19fba6d2", "1c266cbc", "1e028711", "1e12b70b", "1f0cb8f2", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "215f6539", "216d4714", "221b35ba", "236b0e62", "26409b14", "26564541", "270ff783", "28897b89", "2a934c8f", "2c2cc83a", "2e4b2856", "2e8f7083", "2ff1b475", "30592720", "3068d7cd", "329b43c5", "329e8d7c", "331883b5", "33378129", "34b2c251", "35b05bdd", "360a2c4e", "360fa98d", "361f3471", "36203ab3", "369e719b", "393e8839", "3a0f4e99", "3a56cd84", "3aa8dc5a", "3ac4bde9", "3b0a02eb", "3b671742", "3bb1f9c8", "3bd219ff", "3d63dde0", "3d8748f4", "3dccf7d6", "3f1d1719", "3f7e6de4", "3f93e14f", "3fb14abf", "3ffed7bc", "4112d9e8", "41c594b6", "41f22db9", "41f9db1f", "42662fea", "458e31a1", "46c0778b", "4797021d", "4871a88d", "4a67ceb6", "4adf0c2b", "4bfdbc5d", "4c870a8d", "4f5746ac", "51a4753d", "5224f150", "53c5deff", "5497112e", "56766710", "56779e78", "573f8e59", "574dc68d", "576fe2aa", "58518d4b", "5852ccb0", "58e49b30", "59a6f518", "5a491176", "5b1b3337", "5cd8669c", "5f393d68", "5f6876d7", "615e5690", "63f8f920", "641e8719", "64aaa600", "65379e92", "65640ee2", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "669fd040", "674890ef", "678feae5", "6872cf47", "6b93ed17", "6bb32d6c", "6d0cefc5", "6dbdd7da", "6e837c03", "6e965556", "6ee2495e", "6fc90bbe", "724b5f7d", "7388eeae", "75463882", "79121f42", "791c33aa", "799bbdf3", "7a5b9f5f", "7aa7f627", "7b85a935", "7b86bf85", "7bf64c2d", "7de6b733", "7e758aee", "7efebec5", "7f129136", "804f6fbf", "808ae52f", "8098cef9", "83636518", "83b1a6dc", "83fecab3", "857f1a9d", "86cd38fd", "873a0fa5", "87759afe", "87ea696b", "88866330", "8a3e3c12", "8b50f836", "8bf6ff8c", "8c8a8008", "8d1e4811", "8d59816f", "8d615237", "8edbdde4", "8fe41e15", "90cc0e2a", "913bdbfe", "9146f0ec", "915b075a", "929c336a", "93da4eb5", "9497c090", "94d184ed", "95760d2c", "9580f2c7", "95bf8a81", "96bb612c", "96ca08bd", "974b9879", "975d6c32", "98f4a966", "993ccfb3", "9966b423", "9a13bbb9", "9a65a6b4", "9ab5515b", "9af50805", "9b01a407", "9b165243", "9c80dc58", "9c95bae4", "9cd811d0", "9d761cc4", "9d8cc107", "9da7a85e", "9e05d621", "9e18f7c0", "9f05325f", "9f59c39f", "a03f9758", "a10b7e8d", "a1290bf6", "a1374797", "a161d022", "a2134f8f", "a242805d", "a34760d6", "a362804c", "a3c19ee4", "a5431740", "a6b9f7e0", "a8aff00a", "a96863e0", "a9ec2e69", "aa52cad4", "aaa599e4", "ac5c3f6b", "acf2833c", "ad51a7a9", "adfca1cd", "adfd03d2", "afd68907", "afff8ff5", "b0480c83", "b16dc531", "b1f6812a", "b2396593", "b2a45155", "b2bdc60d", "b3adf586", "b3dc0e37", "b3f78dce", "b4b21752", "b7fb9961", "b82ff5e0", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b9481f59", "b957b4fb", "b9c28bc9", "bab07fbe", "bbbd4e5f", "bdb6351e", "bedda518", "bf1f0b67", "bf9570e0", "bf95c692", "bff0ccb4", "c0610844", "c0719d1a", "c07963ec", "c1424419", "c19b6662", "c1bff861", "c1f9f927", "c2810edf", "c2ef2235", "c30dea5f", "c3534b1a", "c5377518", "c5da9458", "c61feae4", "c630e306", "c7769037", "c81a9211", "c850f8fb", "c8a51892", "c8e1d187", "ca093f23", "ca4df1f1", "ccd8d6bc", "cdf159ff", "cf462df1", "d0098e35", "d15aa5a1", "d18b77fc", "d27704c8", "d27c5ef4", "d3864108", "d431855f", "d5275b72", "d5bfb21f", "d6420543", "d7621f7d", "d8b72804", "d8fa13c2", "d91910c1", "d9ea83ee", "da6ccffd", "daa3bf7b", "dbc620be", "dee56118", "e11d013b", "e1a20c59", "e1d25a89", "e2acc6e8", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e5d54fdf", "e6472e48", "e6906c7b", "e711d1ee", "e71968e2", "e75958d2", "e829faac", "e8a464e8", "e8b51bc8", "e9d62978", "ea73c690", "eb580e22", "ebf7871d", "ec2208f3", "ec35d9c7", "eca17efa", "ed1cc593", "ef39c28a", "efc2f28d", "f0b77cd1", "f11bc106", "f292a73f", "f295c5c9", "f4b6f186", "f79c53e8", "f7f839a2", "f8084902", "f88218bd", "faecc7ab", "fbcbc411", "fc8255a5", "fc84eccc", "ff8d9a0f", "ffd224b9"]);
 const VOICE_CREDITS = [
  {
   "voice": "Norman",
@@ -54494,6 +54494,33 @@ function company(L, o) {
 // Floating "z z z" over a sleeping character.
 function snoreTex() { return C(32, 10, (x) => { x.fillStyle = "#e8e8ff"; x.font = FONT; x.textBaseline = "top"; x.fillText("z z z", 1, 1); }, false); }
 
+// ---- coming back to a solved room ----
+// solvedRoom("id", () => puzzleDone, firstBack, later): once the dwarf walks out of a room with its
+// puzzle done, S.flags.back_<id> is set, so the room can look different when he comes back (read it
+// in L.update, or in a show()). The first time back he hears firstBack; after that, later.
+const SOLVED = {};
+{
+  const plainGoLevel = goLevel;
+  goLevel = function (id, from) {
+    if (L && id !== L.id && SOLVED[L.id] && SOLVED[L.id]()) S.flags["back_" + L.id] = true;
+    return plainGoLevel(id, from);
+  };
+}
+function solvedRoom(id, solved, firstBack, later) {
+  SOLVED[id] = solved;
+  const before = RETURNS[id];
+  RETURNS[id] = (n) => {
+    const f = S.flags;
+    if (f["back_" + id]) {
+      if (f["backSaw_" + id]) return later;
+      f["backSaw_" + id] = true; save();
+      return firstBack;
+    }
+    if (typeof before === "function") return before(n);
+    return (before && before[n - 1]) || [];
+  };
+}
+
 // 20-tavern.js: Chapter I, A Meeting of Heroes at Mossy Tavern.
 // The dwarf meets the company. Their map to the Eye is grown over with moss: sharpen a knife, scrape it clean, hand it over.
 
@@ -54568,7 +54595,9 @@ LV.tavern = () => {
 
   const keeper = addChar(L, "keeper", 1.5, -2.3, 1.15, {
     name: "Old Moss",
-    say: () => S.flags.ch1done ? [["Old Moss", "Off you go, then. Bring back stories. And pay your tab."]]
+    say: () => S.flags.tavernBullseye ? [["Old Moss", "Your tab's a silver lighter. Don't let it go to your head."]]
+      : S.flags.back_tavern ? [["Old Moss", "Back already? Throw a few darts. Hit the middle and I'll knock a silver off your tab."]]
+      : S.flags.ch1done ? [["Old Moss", "Off you go, then. Bring back stories. And pay your tab."]]
       : !S.flags.metHeroes ? [["Old Moss", "Wet one, eh? The ones who sent for you are at the corner table."]]
       : [["Old Moss", "Need something?"],
         { choices: [
@@ -54643,6 +54672,44 @@ LV.tavern = () => {
   put(L, boxG(0.04, 0.22, 0.02), mat({ color: 0x8a5a3a }), 0, 0, 0, 0, null, knife);
   put(L, boxG(0.05, 0.12, 0.04), mat({ color: 0x3a2a1a }), 0, 0.22, 0, 0, null, knife);
 
+  // ---- coming back, after the company has set out ----
+  // Old Moss has hung a dartboard where the map was, and a sign on the heroes' table.
+  // Darts are a bonus: hit the bullseye and he knocks a silver off the dwarf's tab.
+  const f = S.flags, back = () => f.back_tavern;
+  const boardTex = C(32, 32, (x) => {
+    [["#1a1410", 16], ["#d8c8a0", 14], ["#2a2018", 11], ["#c8382a", 8], ["#d8c8a0", 5], ["#2a7a3a", 3], ["#c8382a", 1.5]].forEach(([c, r]) => {
+      x.fillStyle = c; x.beginPath(); x.arc(16, 16, r, 0, Math.PI * 2); x.fill();
+    });
+  });
+  onWall(L, "back", R, boardTex, 0.7, 0.7, -1.6, 1.9, {
+    name: "Dartboard", show: back,
+    say: () => {
+      f.dartRound = (f.dartRound || 0) + 1; save();
+      if (f.tavernBullseye) return [["", "The dwarf throws for fun. Board, board, and one in the wall, for old times' sake."]];
+      if (f.dartRound === 1) return [["", "The dwarf throws three darts. One hits the wall. One hits the floor. One hits a hanging pot, which rings."],
+        ["Old Moss", "That's not the board. That's never been the board."]];
+      if (f.dartRound === 2) return [["", "Three more. One in the edge of the board. One in the herbs. One, somehow, in the ceiling."],
+        ["Dwarf", "The ceiling is closer than it looks."]];
+      if (f.dartRound === 3) return [["", "The dwarf squints, breathes out, and throws. Thunk. Thunk. Thunk. All three in the board."],
+        ["Old Moss", "Not bad. Not the middle, though."]];
+      return [["", "The dwarf throws. The last dart lands dead in the middle, right in the bullseye."],
+        flag("tavernBullseye"),
+        ["Old Moss", "Well, I'll be. Fine. A silver off your tab."],
+        ["Dwarf", "Put it toward the next round."],
+        ["Sir Wendeline", "Remind me never to stand near a dartboard with you."]];
+    },
+    stand: [-1.6, -1.5],
+  }, 0x2a2018);
+  // The darts that stuck: none after the first round, one after the second, three after that.
+  const dartM = mat({ color: 0xc8a040 }), flightM = mat({ color: 0xe8e0c8 });
+  const darts = [[-0.18, 0.12], [0.2, -0.15], [0, 0]].map(([dx, dy]) => {
+    const g = new THREE.Group(); g.position.set(-1.6 + dx, 2.25 + dy, -RD / 2 + 0.17); L.scene.add(g);
+    put(L, boxG(0.02, 0.02, 0.18), dartM, 0, 0, 0, 0, null, g);
+    put(L, boxG(0.07, 0.07, 0.01), flightM, 0, -0.035, 0.09, 0, null, g);
+    return g;
+  });
+  const heroSign = put(L, planeG(0.9, 0.2), mat({ map: signTex("HEROES' TABLE") }), -2.6, 0.82, 0.25);
+
   // Doors: where the dwarf came in, and the road out (once the company is ready).
   onWall(L, "left", R, doorTex("#2a2018", "#5a4430"), 1.1, 2.0, -1.4, 0, {
     name: "Tavern door",
@@ -54673,6 +54740,10 @@ LV.tavern = () => {
     fire.scale.set(1 + Math.sin(t * 11) * 0.08 + flare * 0.2, (1 + Math.sin(t * 7.3) * 0.15) * grow, 1);
     fire2.scale.set(1, (1 + Math.sin(t * 13.1) * 0.25) * grow, 1);
     lamps.forEach((m, i) => m.material.uniforms.uEm.value = 0.85 + Math.sin(t * 5 + i * 2) * 0.15);
+    const r = f.dartRound || 0, stuck = !back() ? 0 : f.tavernBullseye ? 3 : r >= 3 ? 3 : r === 2 ? 1 : 0;
+    darts.forEach((g, i) => (g.visible = i < stuck));
+    darts[2].position.x = -1.6 + (f.tavernBullseye ? 0 : 0.05);   // the bullseye dart, dead centre
+    heroSign.visible = !!back();
     map.children[map.children.length - 1].material.uniforms.map.value = S.flags.mapClean ? T.cleanMap : T.mossyMap;
   };
 
@@ -54680,6 +54751,13 @@ LV.tavern = () => {
     ["Dwarf", "Whoever sent that letter had better be buying."]];
   return L;
 };
+
+solvedRoom("tavern", () => S.flags.ch1done,
+  [["", "Old Moss has been busy while the company was away. Where the map hung, there's a dartboard now."],
+    ["Old Moss", "The wall looked lonely. Hit the middle and I'll knock a silver off your tab."],
+    ["Dwarf", "And someone's put a sign on our table."]],
+  [["Dwarf", "Still smells of wet moss and old ale."]]);
+checkpoint("Ch 1: back after setting out", "tavern", { back_tavern: 1 }, []);
 
 // 30-glass-columns.js: Chapter II, Walking Among the Glass Columns.
 // Night on the moor. The old road runs between columns of glass to a stone arch, sealed with glass.
@@ -54739,6 +54817,7 @@ function runeTex(kind) {
 // What Orrin says, depending on how far along the puzzle is.
 function glassHint() {
   const f = S.flags;
+  if (f.back_glassHall && !f.glassFarewell) return [["Orrin", "Those old dwarves by the arch. Go and look at them, dwarf. Properly."]];
   if (f.glassSolved) return [["Orrin", "Well? The road won't walk itself. Well, it might. It's that sort of road."]];
   if (!has("mallet")) return [["Orrin", "Knuckles won't wake old glass. Your people carried tools for this sort of thing."],
     ["Orrin", "And they left cairns along their roads, full of useful odds and ends. Have a look in one."]];
@@ -54838,7 +54917,7 @@ chapterRoom("glassHall", {
         ...(first ? [["", "For a moment there are faces in it. Old dwarves, long dead, walking this same road."],
           ["Dwarf", "...Grandfather?"]] : [])];
     }
-    if (f.glassSolved) { ringGlass(c.note); return [["", "The column rings out, " + c.sound + ". The arch is already open."]]; }
+    if (f.glassSolved) { ringGlass(c.note); runeCols[k].flash = 1; return farewell(k) || [["", "The column rings out, " + c.sound + ". The arch is already open."]]; }
     runeCols[k].flash = 1;
     if (GLASS_ORDER[step] === k) {
       ringGlass(c.note);
@@ -54866,6 +54945,50 @@ chapterRoom("glassHall", {
     ringGlass(c.note);
     return [["", "The column rings, " + c.sound + ". Then the sound fades, and nothing happens."],
       ...(!f.rangOnce ? [() => { f.rangOnce = true; save(); }, ["Orrin", "Lovely. Now, which ones? And in what order?"]] : [])];
+  }
+
+  // ---- coming back: three old dwarves wait by the open arch ----
+  // The bonus: ring the tune backwards (star, anvil, mountain), the old goodbye, and they walk on.
+  // A pale glowing silhouette of the dwarf drawing (the pencil lines alone vanish in the dark).
+  const glowDwarf = (() => {
+    const src = SPR.dwarf.canvas, c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    const x = c.getContext("2d"); x.drawImage(src, 0, 0); x.globalCompositeOperation = "source-in";
+    x.fillStyle = "#c8f0ff"; x.fillRect(0, 0, c.width, c.height);
+    return texOf(c, false);
+  })();
+  const waitM = mat({ map: glowDwarf, color: 0xa8e4ff, em: 1, alpha: 0.5, side: THREE.DoubleSide });
+  const WAIT = [[-1.7, -2.8], [1.7, -2.9], [-2.2, -3.5]], wh = 1.3, ww = wh * SPR.dwarf.w / SPR.dwarf.h;
+  const waiting = WAIT.map(([x, z], i) => {
+    const m = put(L, planeG(ww, wh), waitM, x, 0, z);
+    m.userData.home = [x, z];
+    if (i === 1) m.scale.x = -1;
+    return m;
+  });
+  const waitHot = group(L, 0, 0, 0, 0, {
+    name: "Old dwarves in the glass light",
+    show: () => f.back_glassHall && !f.glassFarewell,
+    say: () => f.ghostHint ? [["Orrin", "Star, anvil, mountain. The tune played backwards, down the hill. That's how dwarves say goodbye."]]
+      : [["", "Three old dwarves stand by the arch, faint as breath on glass. They look at the columns, then at the dwarf."],
+        ["Dwarf", "They're waiting for something."],
+        ["Orrin", "In the old days, dwarves played the road tune again when they left. Backwards, high to low. A goodbye."],
+        ["Orrin", "Star, anvil, mountain. These ones never got theirs."], flag("ghostHint")],
+    stand: [-1.4, -2.2],
+  });
+  WAIT.forEach(([x, z]) => { const b = new THREE.Mesh(boxG(0.7, 1.1, 0.5), mat({ alpha: 0 })); b.position.set(x, 0, z); waitHot.add(b); });
+  const FAREWELL = ["star", "anvil", "mountain"];
+  let fare = 0, leaving = -1;
+  function farewell(k) {
+    if (!f.back_glassHall || f.glassFarewell) return null;
+    if (FAREWELL[fare] !== k) { fare = k === FAREWELL[0] ? 1 : 0; return fare ? [["", "The star column rings, bright and high. By the arch, one of the old dwarves looks up."]] : null; }
+    fare++;
+    if (fare === 1) return [["", "The star column rings, bright and high. By the arch, one of the old dwarves looks up."]];
+    if (fare === 2) return [["", "The anvil column rings. A second old dwarf lifts his head."]];
+    GLASS_ORDER.slice(1).reverse().forEach((n, i) => setTimeout(() => ringGlass(GLASS_RUNES[n].note), 140 * (i + 1)));
+    return [["", "The mountain column rings, deep and low, and the three notes hold together, falling down the hill."],
+      () => { f.glassFarewell = true; save(); leaving = 0; },
+      ["", "The old dwarves bow. Then they turn, and walk through the arch, and fade into the dark of the road."],
+      ["Dwarf", "Safe roads, old ones."],
+      ["Sir Wendeline", "That was the loveliest thing I've ever heard a mallet do."]];
   }
 
   // A cracked column with a light caught inside. It comes in handy much later, in the grotto.
@@ -55025,6 +55148,14 @@ chapterRoom("glassHall", {
       pane.scale.y = Math.max(0.01, 1 - opening / 2); pane.position.y = 0;
       if (opening >= 2) { pane.visible = false; pulse = 3; }
     }
+    // The old dwarves by the arch: there when the dwarf comes back, until the goodbye is rung.
+    if (leaving >= 0) leaving += dt;
+    waiting.forEach((m, i) => {
+      const [hx, hz] = m.userData.home, k = Math.max(0, leaving - 1.5 - i * 0.6);
+      m.visible = !!f.back_glassHall && (!f.glassFarewell || (leaving >= 0 && k < 4));
+      m.position.set(hx + (0 - hx) * Math.min(1, k / 3), Math.abs(Math.sin(k * 5)) * 0.04 * (k > 0), hz + (-5 - hz) * Math.min(1, k / 3));
+    });
+    waitM.uniforms.uAlpha.value = (0.62 + Math.sin(t * 1.3) * 0.1) * (f.glassFarewell && leaving >= 0 ? Math.max(0, 1 - Math.max(0, leaving - 1.5) / 4) : 1);
     if (mote.visible) mote.position.y = 1.1 + Math.sin(t * 2) * 0.15;
     // Ghosts walk from the left, along behind the columns, and fade into the arch.
     if (ghostT >= 0) {
@@ -55053,11 +55184,16 @@ Object.defineProperty(ROOM_GOALS, "glassHall", { enumerable: true, get() {
 RETURNS.glassHall = () => S.flags.glassSolved
   ? [["", "The columns are still humming the three notes, very softly."]]
   : [["Orrin", "Back again. The glass hasn't changed its mind."]];
+solvedRoom("glassHall", () => S.flags.glassSolved,
+  [["", "The columns hum the three notes, very softly. And by the open arch, three old dwarves stand in the glass light."],
+    ["Dwarf", "They weren't there before. Were they?"]],
+  [["", "The columns are still humming the three notes, very softly."]]);
 
 CHECKPOINTS.push(
   ["Ch II: have mallet and map", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1 }, ["mallet", "map"]],
   ["Ch II: runes read", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1, runesRead: 1 }, ["mallet", "map"]],
   ["Ch II: arch open", "glassHall", { ch1done: 1, knocked: 1, got_mallet: 1, metGlassOrrin: 1, runesRead: 1, glassSolved: 1, sawGhosts: 1 }, ["mallet", "map"]],
+  ["Ch II: back after the arch", "glassHall", { back_glassHall: 1 }, ["mallet", "map"]],
 );
 
 // 40-poppy-hill.js: Chapter III, Poppies on the Hill.
@@ -55074,6 +55210,7 @@ Object.assign(ITEMS, {
 
 function poppyHint() {
   const f = S.flags;
+  if (f.back_poppyHill) return [["Orrin", "Whatever you do, dwarf, don't count those sheep. I mean it."]];
   if (f.poppiesDone) return [["Orrin", "Onward. Breathe through the wool. Don't stop to smell anything."]];
   if (!has("scarf") && !f.got_scarf) return [["Orrin", "Sleep-poppies. Breathe them long enough and you won't wake till spring."],
     ["Orrin", "Here. Cover your nose. A wizard always carries a spare scarf."], ...take("scarf")];
@@ -55162,6 +55299,47 @@ chapterRoom("poppyHill", {
   });
   const zzz = put(L, planeG(0.6, 0.19), mat({ map: snoreTex(), em: 1 }), -2.6, 0.7, 1.7);
 
+  // ---- coming back: a flock of sheep has wandered onto the hill and fallen asleep ----
+  // The bonus: count them. On a sleep-poppy hill. Orrin warns against it, of course.
+  if (!SPR.sheep) pixelSprite("sheep", [
+    "....wwwwww......",
+    "..wwwwwwwwww....",
+    ".wwwwwwwwwwwwkk.",
+    "wwwwwwwwwwwwkkkk",
+    "wwwwwwwwwwwwkkek",
+    "wwwwwwwwwwwwkkkk",
+    ".wwwwwwwwwwwwkk.",
+    "..kk......kk....",
+  ], { w: "#e8e4d8", k: "#2a2420", e: "#8a8078" });
+  const COUNT = [
+    [["Dwarf", "One sheep."]],
+    [["Dwarf", "Two sheep."]],
+    [["Dwarf", "Three sheep..."], ["", "The dwarf yawns."]],
+    [["Dwarf", "Four... sheep..."], ["", "His eyelids droop. His beard sinks toward his belt."]],
+    [["Dwarf", "Five... shee..."],
+      ["", "The dwarf's chin hits his chest. The wet scarf drips on his nose, and he jerks awake."],
+      ["Dwarf", "Never count sheep on a poppy hill. Grandmother never told me that one. She should have."],
+      ["Sir Wendeline", "I counted six. One of them was Orrin."],
+      ["Orrin", "I was resting my eyes."]],
+  ];
+  const counted = () => f.sheepCounted || (f.sheepCounted = []);
+  const sheep = [[-4.6, 0.4], [-3.6, 2.6], [-0.4, 2.6], [1.6, -1.2], [4.6, -1.4]].map(([x, z], i) => {
+    const c = addChar(L, "sheep", x, z, 0.5, {
+      name: "Sleeping sheep", show: () => !!f.back_poppyHill,
+      say: () => {
+        if (counted().length >= COUNT.length) return [["", "The sheep sleep on, smiling, if sheep can smile."]];
+        if (counted().includes(i)) return [["Dwarf", "I've counted that one. I think. They all look the same."]];
+        counted().push(i); save();
+        return COUNT[counted().length - 1];
+      },
+      stand: [x + 0.7, z + 0.4],
+    });
+    c.show = () => !!f.back_poppyHill;
+    if (i % 2) c.face = -1;
+    const z3 = put(L, planeG(0.45, 0.14), mat({ map: snoreTex(), em: 1 }), x, 0.55, z);
+    return { c, z3, x };
+  });
+
   // The way on, through the deepest poppies.
   gatedExit(L, R, true, "iceCave", "ice caves", () => f.poppiesDone,
     () => !f.got_wetScarf ? [["Dwarf", "The path runs straight through the thickest poppies. One breath of that and I'd be asleep for a week."]]
@@ -55190,6 +55368,7 @@ chapterRoom("poppyHill", {
     heads.rotation.z = Math.sin(t * 0.8) * 0.004;
     knight.body.rotation.z = f.wendelineAwake ? 0 : Math.PI / 2;
     zzz.visible = !f.wendelineAwake;
+    sheep.forEach((s, i) => { s.z3.visible = !!f.back_poppyHill; s.z3.position.y = 0.55 + Math.sin(t * 1.6 + i * 1.3) * 0.06; });
     zzz.position.y = 0.7 + Math.sin(t * 2) * 0.08;
     if (hazeT >= 0) {
       hazeT += dt;
@@ -55208,8 +55387,14 @@ sceneGoal("poppyHill", () => {
   return "Cross the poppy hill to the ice caves.";
 });
 RETURNS.poppyHill = () => [["Dwarf", "Still sweet. Still trying to put me to bed. Not today, flowers."]];
+solvedRoom("poppyHill", () => S.flags.poppiesDone,
+  [["", "While the company was in the caves, a flock of sheep wandered onto the hill. Now they're asleep in the poppies, every one of them, snoring."],
+    ["Dwarf", "Poor things. They never stood a chance."],
+    ["Orrin", "Whatever you do, dwarf, don't count those sheep. I mean it."]],
+  [["Dwarf", "Still sweet. Still trying to put me to bed. Not today, flowers."]]);
 checkpoint("Ch III: scarf soaked", "poppyHill", { got_scarf: 1, got_wetScarf: 1 }, ["mallet", "wetScarf"]);
 checkpoint("Ch III: done", "poppyHill", { got_scarf: 1, got_wetScarf: 1, wendelineAwake: 1, poppiesDone: 1 }, ["mallet", "wetScarf"]);
+checkpoint("Ch III: back with the sheep", "poppyHill", { back_poppyHill: 1 }, ["mallet", "wetScarf"]);
 
 // 50-ice-cave.js: Chapter IV, Deep in the Cave of the Ice Elves.
 // A cave of blue ice. The way on is a door of solid ice, and a silent ice elf watches.
@@ -55358,6 +55543,44 @@ chapterRoom("iceCave", {
   L.entries.potionShop = [DOOR[0], -1.6];
   let melt = f.iceDoorOpen ? 1 : 0, glowT = 0;
 
+  // ---- coming back: the meltwater has frozen into a slide, and the wall elves have stepped out ----
+  // The bonus: slide on it. The elves like that.
+  const back = () => !!f.back_iceCave;
+  const slickM = mat({ color: 0xe8f8ff, em: 0.55, alpha: 0.85, scroll: [0.02, 0] });
+  const slick = put(L, floorG(4.8, 0.9), slickM, 1.4, 0.015, 2.4);
+  let sliding = 0;
+  function slide() {
+    sliding = 2.2; L.player.speed = 7; L.player.target = new THREE.Vector2(3.6, 2.4);
+    f.iceSlides = (f.iceSlides || 0) + 1; save();
+  }
+  group(L, 1.4, 0, 2.4, 0, {
+    name: "Frozen meltwater", show: back,
+    say: () => {
+      const n = f.iceSlides || 0;
+      if (n === 0) return [slide, ["", "The dwarf takes a run at it, and slides. Arms out. Beard flying. All the way across."],
+        ["Dwarf", "Wheee! Ahem. I mean: the ice is sound."]];
+      if (n === 1) return [slide, ["", "Again. This time he spins, twice, and stops with a bow."],
+        ["", "Sir Wendeline takes a run at it too. Armour, meet ice. Clang. Clang. Clang."],
+        ["Sir Wendeline", "I meant to do that."]];
+      if (n === 2) return [slide, ["", "The dwarf slides. Behind him, without a sound, the ice elf glides the whole slick backwards, spins, and stops."],
+        ["Ice elf", "Again, small warm one."],
+        ["Dwarf", "It talks, and it likes sliding! Best cave yet."]];
+      return [slide, ["", "Whoosh. The dwarf is getting rather good at this."]];
+    },
+    stand: [-1.0, 2.4],
+  }).add(new THREE.Mesh(boxG(4.8, 0.1, 0.9), mat({ alpha: 0 })));
+  const outElves = [[-3.8, -1.8], [-1.0, -2.5], [4.2, -1.6]].map(([x, z], i) => {
+    const c = addChar(L, "iceElf", x, z, 1.1, {
+      name: "Ice elves", show: back,
+      say: () => (f.iceSlides || 0) >= 3 ? [["Ice elf", "..."], ["", "One of them waves, very slowly."]]
+        : [["Ice elf", "..."], ["", "The elves have stepped out of the walls. They look at the slick of ice, then at the dwarf. They wait."]],
+      stand: [x + (x < 0 ? 0.8 : -0.8), Math.max(-1.6, z + 0.7)],
+    }, "Ice elf");
+    c.show = back;
+    if (x > 0) c.face = -1;
+    return c;
+  });
+
   // ---- the company ----
   company(L, {
     w: [-3.2, 2.2], o: [2.2, 1.6],
@@ -55371,7 +55594,8 @@ chapterRoom("iceCave", {
             ["Orrin", "Ha! Now we're cooking. Well, not cooking. Bouncing."]]],
           ["Nothing.", () => [["Sir Wendeline", "Then let's not stand still. Feet freeze."]]],
         ] }],
-    oSay: () => f.iceDoorOpen ? [["Orrin", "Light remembers warmth. I'll write that down. Later. When my fingers work."]]
+    oSay: () => f.back_iceCave && !f.iceSlides ? [["Orrin", "The meltwater froze into a slide. I'm too old for slides. You are not."]]
+      : f.iceDoorOpen ? [["Orrin", "Light remembers warmth. I'll write that down. Later. When my fingers work."]]
       : !f.lightIn ? [["Orrin", "That slit up there. Daylight, if someone tall could clear the snow. Someone in armour, perhaps."]]
       : [["Orrin", "Each mirror turns. Get the beam from the slit to the first, to the second, to the third, and onto the door."],
         ["Orrin", "Watch where it goes after each turn. Light only ever goes straight until something stops it."]],
@@ -55393,7 +55617,11 @@ chapterRoom("iceCave", {
   trace();
   L.update = (t, dt) => {
     snow.visible = !f.lightIn;
+    slick.visible = back();
+    slickM.uniforms.uEm.value = 0.5 + Math.sin(t * 1.5) * 0.08;
+    if (sliding > 0) { sliding -= dt; if (sliding <= 0) L.player.speed = 2.4; }
     mirrors.forEach((m, i) => { m.g.rotation.y += (-(steps[i] * Math.PI / 4) - m.g.rotation.y) * Math.min(1, dt * 8); });
+    wallElves.forEach((m) => (m.visible = !back()));
     wallElves.forEach((m, i) => { m.material.uniforms.uAlpha.value = 0.25 + (m.userData.turn ? 0.2 : 0) + Math.sin(t * 0.7 + i) * 0.05; });
     beamM.uniforms.uAlpha.value = 0.65 + Math.sin(t * 6) * 0.15;
     if (elfGlide !== null) { const [mx, mz] = MIRRORS[elfGlide]; elf.target = new THREE.Vector2(mx + 0.6, Math.max(-1.9, mz + 0.6)); elfGlide = null; }
@@ -55420,8 +55648,14 @@ sceneGoal("iceCave", () => {
   return "Turn the ice mirrors so the beam of light reaches the ice door.";
 });
 RETURNS.iceCave = () => [["", "The ice elf is where it was, watching. It nods, very slightly."]];
+solvedRoom("iceCave", () => S.flags.iceDoorOpen,
+  [["", "The meltwater from the ice door has frozen again, into a long, smooth slick across the floor."],
+    ["", "And the elves in the walls have stepped out of them. They stand about the cave, watching the warm ones come back."],
+    ["Orrin", "They've made something for us, I think. Or for sliding."]],
+  [["", "The ice elves are still watching. One of them nods, very slightly."]]);
 checkpoint("Ch IV: light in", "iceCave", { lightIn: 1, elfPointed: 1 }, ["mallet"]);
 checkpoint("Ch IV: door melted", "iceCave", { lightIn: 1, elfPointed: 1, iceDoorOpen: 1, mirrorSteps: [3, 3, 3] }, ["mallet"]);
+checkpoint("Ch IV: back to the slide", "iceCave", { back_iceCave: 1 }, ["mallet"]);
 
 // 60-potion-cabinet.js: Chapter V, The Potion Master's Cabinet.
 

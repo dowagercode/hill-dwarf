@@ -145,6 +145,44 @@ chapterRoom("iceCave", {
   L.entries.potionShop = [DOOR[0], -1.6];
   let melt = f.iceDoorOpen ? 1 : 0, glowT = 0;
 
+  // ---- coming back: the meltwater has frozen into a slide, and the wall elves have stepped out ----
+  // The bonus: slide on it. The elves like that.
+  const back = () => !!f.back_iceCave;
+  const slickM = mat({ color: 0xe8f8ff, em: 0.55, alpha: 0.85, scroll: [0.02, 0] });
+  const slick = put(L, floorG(4.8, 0.9), slickM, 1.4, 0.015, 2.4);
+  let sliding = 0;
+  function slide() {
+    sliding = 2.2; L.player.speed = 7; L.player.target = new THREE.Vector2(3.6, 2.4);
+    f.iceSlides = (f.iceSlides || 0) + 1; save();
+  }
+  group(L, 1.4, 0, 2.4, 0, {
+    name: "Frozen meltwater", show: back,
+    say: () => {
+      const n = f.iceSlides || 0;
+      if (n === 0) return [slide, ["", "The dwarf takes a run at it, and slides. Arms out. Beard flying. All the way across."],
+        ["Dwarf", "Wheee! Ahem. I mean: the ice is sound."]];
+      if (n === 1) return [slide, ["", "Again. This time he spins, twice, and stops with a bow."],
+        ["", "Sir Wendeline takes a run at it too. Armour, meet ice. Clang. Clang. Clang."],
+        ["Sir Wendeline", "I meant to do that."]];
+      if (n === 2) return [slide, ["", "The dwarf slides. Behind him, without a sound, the ice elf glides the whole slick backwards, spins, and stops."],
+        ["Ice elf", "Again, small warm one."],
+        ["Dwarf", "It talks, and it likes sliding! Best cave yet."]];
+      return [slide, ["", "Whoosh. The dwarf is getting rather good at this."]];
+    },
+    stand: [-1.0, 2.4],
+  }).add(new THREE.Mesh(boxG(4.8, 0.1, 0.9), mat({ alpha: 0 })));
+  const outElves = [[-3.8, -1.8], [-1.0, -2.5], [4.2, -1.6]].map(([x, z], i) => {
+    const c = addChar(L, "iceElf", x, z, 1.1, {
+      name: "Ice elves", show: back,
+      say: () => (f.iceSlides || 0) >= 3 ? [["Ice elf", "..."], ["", "One of them waves, very slowly."]]
+        : [["Ice elf", "..."], ["", "The elves have stepped out of the walls. They look at the slick of ice, then at the dwarf. They wait."]],
+      stand: [x + (x < 0 ? 0.8 : -0.8), Math.max(-1.6, z + 0.7)],
+    }, "Ice elf");
+    c.show = back;
+    if (x > 0) c.face = -1;
+    return c;
+  });
+
   // ---- the company ----
   company(L, {
     w: [-3.2, 2.2], o: [2.2, 1.6],
@@ -158,7 +196,8 @@ chapterRoom("iceCave", {
             ["Orrin", "Ha! Now we're cooking. Well, not cooking. Bouncing."]]],
           ["Nothing.", () => [["Sir Wendeline", "Then let's not stand still. Feet freeze."]]],
         ] }],
-    oSay: () => f.iceDoorOpen ? [["Orrin", "Light remembers warmth. I'll write that down. Later. When my fingers work."]]
+    oSay: () => f.back_iceCave && !f.iceSlides ? [["Orrin", "The meltwater froze into a slide. I'm too old for slides. You are not."]]
+      : f.iceDoorOpen ? [["Orrin", "Light remembers warmth. I'll write that down. Later. When my fingers work."]]
       : !f.lightIn ? [["Orrin", "That slit up there. Daylight, if someone tall could clear the snow. Someone in armour, perhaps."]]
       : [["Orrin", "Each mirror turns. Get the beam from the slit to the first, to the second, to the third, and onto the door."],
         ["Orrin", "Watch where it goes after each turn. Light only ever goes straight until something stops it."]],
@@ -180,7 +219,11 @@ chapterRoom("iceCave", {
   trace();
   L.update = (t, dt) => {
     snow.visible = !f.lightIn;
+    slick.visible = back();
+    slickM.uniforms.uEm.value = 0.5 + Math.sin(t * 1.5) * 0.08;
+    if (sliding > 0) { sliding -= dt; if (sliding <= 0) L.player.speed = 2.4; }
     mirrors.forEach((m, i) => { m.g.rotation.y += (-(steps[i] * Math.PI / 4) - m.g.rotation.y) * Math.min(1, dt * 8); });
+    wallElves.forEach((m) => (m.visible = !back()));
     wallElves.forEach((m, i) => { m.material.uniforms.uAlpha.value = 0.25 + (m.userData.turn ? 0.2 : 0) + Math.sin(t * 0.7 + i) * 0.05; });
     beamM.uniforms.uAlpha.value = 0.65 + Math.sin(t * 6) * 0.15;
     if (elfGlide !== null) { const [mx, mz] = MIRRORS[elfGlide]; elf.target = new THREE.Vector2(mx + 0.6, Math.max(-1.9, mz + 0.6)); elfGlide = null; }
@@ -207,5 +250,11 @@ sceneGoal("iceCave", () => {
   return "Turn the ice mirrors so the beam of light reaches the ice door.";
 });
 RETURNS.iceCave = () => [["", "The ice elf is where it was, watching. It nods, very slightly."]];
+solvedRoom("iceCave", () => S.flags.iceDoorOpen,
+  [["", "The meltwater from the ice door has frozen again, into a long, smooth slick across the floor."],
+    ["", "And the elves in the walls have stepped out of them. They stand about the cave, watching the warm ones come back."],
+    ["Orrin", "They've made something for us, I think. Or for sliding."]],
+  [["", "The ice elves are still watching. One of them nods, very slightly."]]);
 checkpoint("Ch IV: light in", "iceCave", { lightIn: 1, elfPointed: 1 }, ["mallet"]);
 checkpoint("Ch IV: door melted", "iceCave", { lightIn: 1, elfPointed: 1, iceDoorOpen: 1, mirrorSteps: [3, 3, 3] }, ["mallet"]);
+checkpoint("Ch IV: back to the slide", "iceCave", { back_iceCave: 1 }, ["mallet"]);

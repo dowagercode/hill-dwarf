@@ -72,7 +72,9 @@ LV.tavern = () => {
 
   const keeper = addChar(L, "keeper", 1.5, -2.3, 1.15, {
     name: "Old Moss",
-    say: () => S.flags.ch1done ? [["Old Moss", "Off you go, then. Bring back stories. And pay your tab."]]
+    say: () => S.flags.tavernBullseye ? [["Old Moss", "Your tab's a silver lighter. Don't let it go to your head."]]
+      : S.flags.back_tavern ? [["Old Moss", "Back already? Throw a few darts. Hit the middle and I'll knock a silver off your tab."]]
+      : S.flags.ch1done ? [["Old Moss", "Off you go, then. Bring back stories. And pay your tab."]]
       : !S.flags.metHeroes ? [["Old Moss", "Wet one, eh? The ones who sent for you are at the corner table."]]
       : [["Old Moss", "Need something?"],
         { choices: [
@@ -147,6 +149,44 @@ LV.tavern = () => {
   put(L, boxG(0.04, 0.22, 0.02), mat({ color: 0x8a5a3a }), 0, 0, 0, 0, null, knife);
   put(L, boxG(0.05, 0.12, 0.04), mat({ color: 0x3a2a1a }), 0, 0.22, 0, 0, null, knife);
 
+  // ---- coming back, after the company has set out ----
+  // Old Moss has hung a dartboard where the map was, and a sign on the heroes' table.
+  // Darts are a bonus: hit the bullseye and he knocks a silver off the dwarf's tab.
+  const f = S.flags, back = () => f.back_tavern;
+  const boardTex = C(32, 32, (x) => {
+    [["#1a1410", 16], ["#d8c8a0", 14], ["#2a2018", 11], ["#c8382a", 8], ["#d8c8a0", 5], ["#2a7a3a", 3], ["#c8382a", 1.5]].forEach(([c, r]) => {
+      x.fillStyle = c; x.beginPath(); x.arc(16, 16, r, 0, Math.PI * 2); x.fill();
+    });
+  });
+  onWall(L, "back", R, boardTex, 0.7, 0.7, -1.6, 1.9, {
+    name: "Dartboard", show: back,
+    say: () => {
+      f.dartRound = (f.dartRound || 0) + 1; save();
+      if (f.tavernBullseye) return [["", "The dwarf throws for fun. Board, board, and one in the wall, for old times' sake."]];
+      if (f.dartRound === 1) return [["", "The dwarf throws three darts. One hits the wall. One hits the floor. One hits a hanging pot, which rings."],
+        ["Old Moss", "That's not the board. That's never been the board."]];
+      if (f.dartRound === 2) return [["", "Three more. One in the edge of the board. One in the herbs. One, somehow, in the ceiling."],
+        ["Dwarf", "The ceiling is closer than it looks."]];
+      if (f.dartRound === 3) return [["", "The dwarf squints, breathes out, and throws. Thunk. Thunk. Thunk. All three in the board."],
+        ["Old Moss", "Not bad. Not the middle, though."]];
+      return [["", "The dwarf throws. The last dart lands dead in the middle, right in the bullseye."],
+        flag("tavernBullseye"),
+        ["Old Moss", "Well, I'll be. Fine. A silver off your tab."],
+        ["Dwarf", "Put it toward the next round."],
+        ["Sir Wendeline", "Remind me never to stand near a dartboard with you."]];
+    },
+    stand: [-1.6, -1.5],
+  }, 0x2a2018);
+  // The darts that stuck: none after the first round, one after the second, three after that.
+  const dartM = mat({ color: 0xc8a040 }), flightM = mat({ color: 0xe8e0c8 });
+  const darts = [[-0.18, 0.12], [0.2, -0.15], [0, 0]].map(([dx, dy]) => {
+    const g = new THREE.Group(); g.position.set(-1.6 + dx, 2.25 + dy, -RD / 2 + 0.17); L.scene.add(g);
+    put(L, boxG(0.02, 0.02, 0.18), dartM, 0, 0, 0, 0, null, g);
+    put(L, boxG(0.07, 0.07, 0.01), flightM, 0, -0.035, 0.09, 0, null, g);
+    return g;
+  });
+  const heroSign = put(L, planeG(0.9, 0.2), mat({ map: signTex("HEROES' TABLE") }), -2.6, 0.82, 0.25);
+
   // Doors: where the dwarf came in, and the road out (once the company is ready).
   onWall(L, "left", R, doorTex("#2a2018", "#5a4430"), 1.1, 2.0, -1.4, 0, {
     name: "Tavern door",
@@ -177,6 +217,10 @@ LV.tavern = () => {
     fire.scale.set(1 + Math.sin(t * 11) * 0.08 + flare * 0.2, (1 + Math.sin(t * 7.3) * 0.15) * grow, 1);
     fire2.scale.set(1, (1 + Math.sin(t * 13.1) * 0.25) * grow, 1);
     lamps.forEach((m, i) => m.material.uniforms.uEm.value = 0.85 + Math.sin(t * 5 + i * 2) * 0.15);
+    const r = f.dartRound || 0, stuck = !back() ? 0 : f.tavernBullseye ? 3 : r >= 3 ? 3 : r === 2 ? 1 : 0;
+    darts.forEach((g, i) => (g.visible = i < stuck));
+    darts[2].position.x = -1.6 + (f.tavernBullseye ? 0 : 0.05);   // the bullseye dart, dead centre
+    heroSign.visible = !!back();
     map.children[map.children.length - 1].material.uniforms.map.value = S.flags.mapClean ? T.cleanMap : T.mossyMap;
   };
 
@@ -184,3 +228,10 @@ LV.tavern = () => {
     ["Dwarf", "Whoever sent that letter had better be buying."]];
   return L;
 };
+
+solvedRoom("tavern", () => S.flags.ch1done,
+  [["", "Old Moss has been busy while the company was away. Where the map hung, there's a dartboard now."],
+    ["Old Moss", "The wall looked lonely. Hit the middle and I'll knock a silver off your tab."],
+    ["Dwarf", "And someone's put a sign on our table."]],
+  [["Dwarf", "Still smells of wet moss and old ale."]]);
+checkpoint("Ch 1: back after setting out", "tavern", { back_tavern: 1 }, []);

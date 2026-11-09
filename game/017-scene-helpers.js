@@ -39,3 +39,30 @@ function company(L, o) {
 
 // Floating "z z z" over a sleeping character.
 function snoreTex() { return C(32, 10, (x) => { x.fillStyle = "#e8e8ff"; x.font = FONT; x.textBaseline = "top"; x.fillText("z z z", 1, 1); }, false); }
+
+// ---- coming back to a solved room ----
+// solvedRoom("id", () => puzzleDone, firstBack, later): once the dwarf walks out of a room with its
+// puzzle done, S.flags.back_<id> is set, so the room can look different when he comes back (read it
+// in L.update, or in a show()). The first time back he hears firstBack; after that, later.
+const SOLVED = {};
+{
+  const plainGoLevel = goLevel;
+  goLevel = function (id, from) {
+    if (L && id !== L.id && SOLVED[L.id] && SOLVED[L.id]()) S.flags["back_" + L.id] = true;
+    return plainGoLevel(id, from);
+  };
+}
+function solvedRoom(id, solved, firstBack, later) {
+  SOLVED[id] = solved;
+  const before = RETURNS[id];
+  RETURNS[id] = (n) => {
+    const f = S.flags;
+    if (f["back_" + id]) {
+      if (f["backSaw_" + id]) return later;
+      f["backSaw_" + id] = true; save();
+      return firstBack;
+    }
+    if (typeof before === "function") return before(n);
+    return (before && before[n - 1]) || [];
+  };
+}

@@ -39,3 +39,4 @@ Claude Code and Gemini both work in this project, sometimes at the same time.
 - Plain, short lines of dialogue. The narrator speaker is `""`.
 - Every new speaker needs a voice in `CAST` (`voice/make_voices.py`) and in `010-settings.js`.
 - Add a `CHECKPOINTS` entry for each room before and after its puzzle.
+- When the dwarf comes back to a room after solving its puzzle, the room should look different, and it should have a small optional bonus to play with. Use `solvedRoom()` in `017-scene-helpers.js` (it sets `S.flags.back_<room>`), and add a checkpoint for the return visit.
