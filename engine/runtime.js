@@ -121,7 +121,7 @@ function speak(name, text) {
   if (!words) return;
   const c = castFor(name), u = new SpeechSynthesisUtterance(words);
   if (c.voice) u.voice = c.voice;
-  u.pitch = c.pitch; u.rate = c.rate; u.volume = c.volume ?? 1;
+  u.pitch = c.pitch; u.rate = c.rate; u.volume = (c.volume ?? 1) * (typeof voiceLevel === "function" ? voiceLevel() : 1);
   const done = () => {
     if (!speaking) return;
     speaking = false; clearTimeout(speakTimer);

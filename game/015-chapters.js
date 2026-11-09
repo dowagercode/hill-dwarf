@@ -39,7 +39,12 @@ const MUSIC_LUFS = -27, MUSIC_LUFS_TALKING = -35;   // where the music sits, alo
 const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0 };
 MUSIC.el.loop = true;
 try { MUSIC.on = localStorage.getItem(SAVE_KEY + "-music") !== "off"; } catch {}
-const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 1] ?? -10)) / 20));
+// The volume sliders (0-100, 50 = the normal mix). Music can go up to 4x louder; voices up to full.
+const LEVELS = { music: 50, voice: 80 };
+try { Object.assign(LEVELS, JSON.parse(localStorage.getItem(SAVE_KEY + "-levels") || "{}")); } catch {}
+const musicLevel = () => (LEVELS.music / 50) ** 2;
+const voiceLevel = () => LEVELS.voice / 100;
+const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 1] ?? -10)) / 20) * musicLevel());
 // Every frame: ease the volume toward where it should be (fading out first when the song changes).
 {
   let last = performance.now();
@@ -76,6 +81,23 @@ function setMusic(on) {
   const b = document.createElement("button"); b.id = "musicBtn";
   $("readBtn").after(b); b.onclick = () => setMusic(!MUSIC.on);
   setMusic(MUSIC.on);
+  const st = document.createElement("style");
+  st.textContent = `.vol { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c8c0e0; }
+    .vol input { width: 80px; accent-color: #b57cf0; }`;
+  document.head.appendChild(st);
+  let after = b;
+  [["music", "Music volume"], ["voice", "Voice volume"]].forEach(([k, label]) => {
+    const l = document.createElement("label"); l.className = "vol";
+    l.innerHTML = `${label.split(" ")[0]} <input type="range" min="0" max="100" step="1" aria-label="${label}">`;
+    const r = l.querySelector("input"); r.value = LEVELS[k];
+    r.oninput = () => {
+      LEVELS[k] = +r.value;
+      try { localStorage.setItem(SAVE_KEY + "-levels", JSON.stringify(LEVELS)); } catch {}
+      if (k === "voice") VOICE_AUDIO.volume = voiceLevel();
+    };
+    r.onclick = r.onpointerdown = (e) => e.stopPropagation();
+    after.after(l); after = l;
+  });
 }
 
 // ---------- title cards ----------
@@ -108,6 +130,9 @@ function showCard(n, done) {
   let over = false;
   const end = () => {
     if (over) return; over = true; clearTimeout(timer);
+    // Black behind the card first, so the room you're leaving doesn't show while the card fades.
+    fade.style.transition = "none"; fade.style.opacity = 1;
+    requestAnimationFrame(() => { fade.style.transition = ""; });
     d.classList.remove("show");
     setTimeout(() => { d.hidden = true; busy = false; done && done(); }, 800);
   };
@@ -236,7 +261,7 @@ speak = function (name, text) {
     if (pendingNext) { pendingNext = false; next(); }
   };
   VOICE_AUDIO.onended = VOICE_AUDIO.onerror = done;
-  VOICE_AUDIO.src = "game/voice/" + id + ".mp3";
+  VOICE_AUDIO.src = "game/voice/" + id + ".mp3"; VOICE_AUDIO.volume = voiceLevel();
   speaking = true;
   clearTimeout(speakTimer); speakTimer = setTimeout(done, words.length * 110 + 4000);
   VOICE_AUDIO.play().catch(done);
