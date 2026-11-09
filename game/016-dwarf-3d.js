@@ -4,7 +4,7 @@
 // with a pencil-hatch texture to match the drawing.
 // Unlike the flat drawing, it turns to face the way it walks.
 
-const DWARF3D = { on: false, spin: null };   // spin: a fixed angle, for looking at the model (tests)
+const DWARF3D = { on: false, spin: null, size: 0.8 };   // size: about the drawing's height   // spin: a fixed angle, for looking at the model (tests)
 try { DWARF3D.on = localStorage.getItem(SAVE_KEY + "-dwarf3d") === "1"; } catch {}
 
 // Builds the model. Feet at y = 0, about 1.3 tall (the drawing's height), facing +z.
@@ -51,21 +51,25 @@ function buildDwarf3D() {
   add(cloak, M.cloak, 0, 0.18 + 0.12, -0.02);
   add(new THREE.CylinderGeometry(0.17, 0.27, 0.16, 10, 1, true).translate(0, 0.08, 0), M.hood, 0, 0.64, 0);
 
-  // Head and face.
+  // Head and face (slightly narrower than the hood, so no corners poke through).
   const head = new THREE.Group(); head.position.set(0, 0.84, 0.01); g.add(head);
-  add(new THREE.BoxGeometry(0.2, 0.2, 0.19), M.skin, 0, 0.05, 0, head);
-  [-0.045, 0.045].forEach((x) => add(new THREE.BoxGeometry(0.03, 0.025, 0.01), M.eye, x, 0.08, 0.1, head));
-  add(new THREE.BoxGeometry(0.045, 0.05, 0.04), M.skin, 0, 0.035, 0.11, head);     // nose
-  // A short, full orange beard and moustache.
-  add(new THREE.BoxGeometry(0.22, 0.12, 0.08), M.beard, 0, -0.04, 0.08, head);
-  add(new THREE.ConeGeometry(0.11, 0.17, 6).rotateX(Math.PI).translate(0, -0.17, 0.08), M.beard, 0, 0, 0, head);
-  add(new THREE.BoxGeometry(0.16, 0.035, 0.04), M.beardDark, 0, 0.005, 0.115, head);
-  // Red hair peeking out of the hood: tufts at the temples and a bit of fringe.
-  [-1, 1].forEach((sd) => add(new THREE.BoxGeometry(0.05, 0.1, 0.08), M.hair, sd * 0.11, 0.07, 0.04, head));
-  add(new THREE.BoxGeometry(0.13, 0.04, 0.04), M.hair, -0.02, 0.15, 0.09, head);
-  // The hood: a dome over the head, open at the front, with a soft point falling back.
-  add(new THREE.SphereGeometry(0.155, 8, 6, Math.PI * 0.8, Math.PI * 1.4, 0, Math.PI * 0.62), M.hood, 0, 0.07, -0.005, head);
-  add(new THREE.ConeGeometry(0.09, 0.2, 6).rotateX(-1.2).translate(0, 0.1, -0.16), M.hood, 0, 0.0, 0, head);
+  add(new THREE.BoxGeometry(0.17, 0.18, 0.16), M.skin, 0, 0.04, 0.01, head);
+  [-0.04, 0.04].forEach((x) => add(new THREE.BoxGeometry(0.03, 0.025, 0.01), M.eye, x, 0.06, 0.095, head));
+  add(new THREE.BoxGeometry(0.045, 0.05, 0.04), M.skin, 0, 0.02, 0.105, head);     // nose
+  // A long orange beard, from the cheeks down over the chest to the belt.
+  add(new THREE.BoxGeometry(0.19, 0.1, 0.07), M.beard, 0, -0.04, 0.075, head);
+  add(new THREE.ConeGeometry(0.11, 0.46, 6).rotateX(Math.PI).translate(0, -0.3, 0.1), M.beard, 0, 0, 0, head);
+  add(new THREE.ConeGeometry(0.05, 0.3, 5).rotateX(Math.PI).translate(0.04, -0.27, 0.13), M.beardDark, 0, 0, 0, head);
+  add(new THREE.BoxGeometry(0.15, 0.035, 0.04), M.beardDark, 0, -0.005, 0.105, head);     // moustache
+  // Red hair peeking out from under the hood: tufts at the temples and a fringe under the brim.
+  [-1, 1].forEach((sd) => add(new THREE.BoxGeometry(0.04, 0.1, 0.06), M.hair, sd * 0.09, 0.04, 0.06, head));
+  add(new THREE.BoxGeometry(0.15, 0.035, 0.03), M.hair, -0.01, 0.115, 0.085, head);
+  // The hood covers the whole head: a closed crown over the top and forehead, and sides that
+  // come round to frame the face, with a soft point falling back.
+  add(new THREE.SphereGeometry(0.17, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.36), M.hood, 0, 0.06, -0.01, head);
+  add(new THREE.SphereGeometry(0.17, 10, 6, Math.PI * 0.72, Math.PI * 1.56, Math.PI * 0.36, Math.PI * 0.4), M.hood, 0, 0.06, -0.01, head);
+  add(new THREE.TorusGeometry(0.11, 0.025, 4, 10, Math.PI * 1.15).rotateZ(-Math.PI * 0.075), M.hood, 0, 0.06, 0.1, head);   // the brim round the face
+  add(new THREE.ConeGeometry(0.09, 0.2, 6).rotateX(-1.2).translate(0, 0.1, -0.17), M.hood, 0, 0.0, 0, head);
 
   // Right arm forward, gripping a knotted walking stick; left arm down by the satchel.
   const arm = new THREE.Group(); arm.position.set(0.2, 0.68, 0.02); g.add(arm);
@@ -113,7 +117,7 @@ function buildDwarf3D() {
         // was floating): the swinging legs carry the walk.
         const moving = !!p.target, w = p.walkT * 11;
         m.position.y = moving ? 0 : p.body.position.y;
-        m.scale.setScalar(0.8);   // about the drawing's size: staff tip near 1.2, head near 0.9
+        m.scale.setScalar(DWARF3D.size);
         u.legs[0].rotation.x = moving ? Math.sin(w) * 0.6 : 0;
         u.legs[1].rotation.x = moving ? -Math.sin(w) * 0.6 : 0;
         u.staff.rotation.x = moving ? Math.sin(w) * 0.12 : 0;
