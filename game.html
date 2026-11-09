@@ -53559,7 +53559,7 @@ function combine(a, b) {
 
 // 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,
 // and the voice credits (each voice with the characters that speak with it).
-const VOICE_LINES = new Set(["00118be3", "009cc4cc", "011633e3", "02ddde76", "054a4cad", "05c736d0", "08dcfcd8", "0941f71c", "0b02c2e3", "0bb95bbe", "0c57c735", "0ea02988", "0f11aba8", "0f268863", "0f5b2625", "0f7a2f60", "0ff6eee5", "103698a8", "126a1c5c", "13b8ae34", "16aaf56b", "1844f0ad", "18a135e6", "1c266cbc", "1e028711", "1e12b70b", "1f0cb8f2", "1fb8c3ae", "1fbcaad0", "2006e56e", "215f6539", "216d4714", "221b35ba", "22219cb9", "26409b14", "26564541", "28897b89", "2a934c8f", "2c2cc83a", "2ff1b475", "3068d7cd", "329e8d7c", "33378129", "35b05bdd", "360a2c4e", "360fa98d", "361f3471", "369e719b", "3a0f4e99", "3aa8dc5a", "3b671742", "3d8748f4", "3f1d1719", "3f550282", "3f93e14f", "3fb14abf", "3ffed7bc", "4112d9e8", "41c594b6", "41f9db1f", "42662fea", "46c0778b", "4871a88d", "4a67ceb6", "4bfdbc5d", "53c5deff", "54a7c333", "56766710", "58518d4b", "5852ccb0", "5b1b3337", "5f393d68", "615e5690", "63f8f920", "641e8719", "64aaa600", "65379e92", "65640ee2", "662459a5", "662cbc85", "674890ef", "6872cf47", "6b93ed17", "6bb32d6c", "6d0cefc5", "6e965556", "6ee2495e", "7388eeae", "79121f42", "799bbdf3", "7a5b9f5f", "7aa7f627", "7bf64c2d", "7de6b733", "7e758aee", "7efebec5", "7f129136", "8098cef9", "83636518", "83b1a6dc", "83fecab3", "857f1a9d", "87ea696b", "88866330", "8bf6ff8c", "8d1e4811", "8d59816f", "8d615237", "8edbdde4", "8fe41e15", "90cc0e2a", "913bdbfe", "929c336a", "9497c090", "94d184ed", "96ca08bd", "993ccfb3", "9966b423", "9a65a6b4", "9ab5515b", "9d8cc107", "9da7a85e", "9e05d621", "a080384b", "a1374797", "a2134f8f", "a5431740", "a8aff00a", "a96863e0", "aa52cad4", "aaa599e4", "ac5c3f6b", "ad51a7a9", "adfca1cd", "afd68907", "afff8ff5", "b16dc531", "b1f6812a", "b2396593", "b3adf586", "b3dc0e37", "b3f78dce", "b4b21752", "b82ff5e0", "b8604351", "b89d33b0", "b9152b85", "b9481f59", "b9c28bc9", "bdb6351e", "bf1f0b67", "bf9570e0", "bff0ccb4", "c0610844", "c143b556", "c2810edf", "c2ef2235", "c3534b1a", "c5da9458", "c610751b", "c61feae4", "c7769037", "c81a9211", "c850f8fb", "c8e1d187", "ca093f23", "ccd8d6bc", "cdf159ff", "cf462df1", "d0098e35", "d18b77fc", "d27c5ef4", "d3864108", "d431855f", "d5275b72", "d6420543", "d8fa13c2", "d9ea83ee", "da6ccffd", "dbc620be", "dee56118", "e1a20c59", "e1d25a89", "e38ebb4e", "e3f551d6", "e711d1ee", "e827560f", "e8a464e8", "ea73c690", "ec2208f3", "ec35d9c7", "ef39c28a", "efc2f28d", "eff5788a", "f11bc106", "f295c5c9", "f5c50715", "f7f839a2", "f88218bd", "fc8255a5", "fc84eccc", "ffd224b9"]);
+const VOICE_LINES = new Set(["00118be3", "009cc4cc", "011633e3", "02ddde76", "03a00a47", "054a4cad", "05c736d0", "08dcfcd8", "0941f71c", "0b02c2e3", "0bb95bbe", "0c57c735", "0ea02988", "0f11aba8", "0f268863", "0f5b2625", "0f7a2f60", "0ff6eee5", "103698a8", "126a1c5c", "13b8ae34", "16aaf56b", "1844f0ad", "18a135e6", "18d6a11d", "1c266cbc", "1e028711", "1e12b70b", "1f0cb8f2", "1fb8c3ae", "1fbcaad0", "2006e56e", "215f6539", "216d4714", "221b35ba", "26409b14", "26564541", "28897b89", "2a934c8f", "2c2cc83a", "2ff1b475", "3068d7cd", "329e8d7c", "33378129", "35b05bdd", "360a2c4e", "360fa98d", "361f3471", "369e719b", "3a0f4e99", "3aa8dc5a", "3b671742", "3bb1f9c8", "3d8748f4", "3f1d1719", "3f93e14f", "3fb14abf", "3ffed7bc", "4112d9e8", "41c594b6", "41f22db9", "41f9db1f", "42662fea", "46c0778b", "4871a88d", "4a67ceb6", "4adf0c2b", "4bfdbc5d", "4f5746ac", "53c5deff", "54a7c333", "56766710", "58518d4b", "5852ccb0", "5b1b3337", "5f393d68", "615e5690", "63f8f920", "641e8719", "64aaa600", "65379e92", "65640ee2", "662459a5", "662cbc85", "674890ef", "6872cf47", "6b93ed17", "6bb32d6c", "6d0cefc5", "6e965556", "6ee2495e", "7388eeae", "79121f42", "799bbdf3", "7a5b9f5f", "7aa7f627", "7bf64c2d", "7de6b733", "7e758aee", "7efebec5", "7f129136", "8098cef9", "83636518", "83b1a6dc", "83fecab3", "857f1a9d", "87ea696b", "88866330", "8bf6ff8c", "8d1e4811", "8d59816f", "8d615237", "8edbdde4", "8fe41e15", "90cc0e2a", "913bdbfe", "929c336a", "9497c090", "94d184ed", "96ca08bd", "993ccfb3", "9966b423", "9a65a6b4", "9ab5515b", "9af50805", "9c80dc58", "9cd811d0", "9d8cc107", "9da7a85e", "9e05d621", "a1374797", "a2134f8f", "a5431740", "a8aff00a", "a96863e0", "aa52cad4", "aaa599e4", "ac5c3f6b", "ad51a7a9", "adfca1cd", "afd68907", "afff8ff5", "b16dc531", "b1f6812a", "b2396593", "b3adf586", "b3dc0e37", "b3f78dce", "b4b21752", "b82ff5e0", "b8604351", "b89d33b0", "b9152b85", "b9481f59", "b9c28bc9", "bdb6351e", "bf1f0b67", "bf9570e0", "bff0ccb4", "c0610844", "c2810edf", "c2ef2235", "c30dea5f", "c3534b1a", "c5da9458", "c61feae4", "c7769037", "c81a9211", "c850f8fb", "c8e1d187", "ca093f23", "ccd8d6bc", "cdf159ff", "cf462df1", "d0098e35", "d18b77fc", "d27c5ef4", "d3864108", "d431855f", "d5275b72", "d6420543", "d8fa13c2", "d9ea83ee", "da6ccffd", "dbc620be", "dee56118", "e1a20c59", "e1d25a89", "e2acc6e8", "e38ebb4e", "e3f551d6", "e711d1ee", "e71968e2", "e8a464e8", "ea73c690", "ec2208f3", "ec35d9c7", "ef39c28a", "efc2f28d", "f11bc106", "f295c5c9", "f5c50715", "f7f839a2", "f88218bd", "fc8255a5", "fc84eccc", "ffd224b9"]);
 const VOICE_CREDITS = [
  {
   "voice": "Norman",
@@ -55238,6 +55238,7 @@ chapterRoom("princessRoom", {
 });
 
 // 100-trolloc-rain.js: Chapter IX, Will the Trollocs Attack in the Rain?
+// The trollocs here are our own: small, mean bog trolls who carry torches and hate rain because it puts them out.
 
 chapterRoom("rainCamp", {
   ch: 9, name: "The Castle Walls", outdoor: true, w: 12, d: 8,
@@ -55246,13 +55247,15 @@ chapterRoom("rainCamp", {
   light: { amb: 0x404858, dir: [0.2, -1, -0.2], dirCol: 0x303848, pts: [[[-2, 1.6, -2], 0xff9a40, 4], [[3, 1.6, -2], 0xff9a40, 4]] },
   fog: [0x0e1218, 5, 18],
   goal: "Keep watch from the walls.",
-  onEnter: [["", "Night, and rain. From the castle walls, the forest is full of shapes."],
-    ["Dwarf", "Trollocs. Dozens. They hate the rain, they say. Let's hope they hate it enough."]],
+  onEnter: [["", "Night, and rain. From the castle walls, the forest is full of shapes, and the shapes are carrying torches."],
+    ["Dwarf", "Trollocs. Bog trolls, knee-high to a pony and twice as mean. Dozens of them."],
+    ["Dwarf", "They can't abide rain. It puts their torches out, and a trolloc in the dark is just a frightened lump. Keep raining. Please keep raining."]],
 }, (L) => {
   // The wall's battlements, at the back.
   for (let x = -7; x <= 7; x += 1.1) put(L, boxG(0.6, 1.1, 0.5), mat({ map: T.stone, color: 0x606068 }), x, 0, -3.0);
   [-2, 3].forEach((x) => { put(L, boxG(0.08, 1.4, 0.08), mat({ color: 0x3a2a1a }), x, 0, -2.6); put(L, boxG(0.14, 0.2, 0.14), mat({ color: 0xffa040, em: 1 }), x, 1.4, -2.6); });
-  const crenel = group(L, 0.5, 0, -2.7, 0, { name: "Battlements", say: [["", "Beyond the wall: trees, rain, and yellow eyes that blink and vanish."]], stand: [0.5, -1.6] });
+  const crenel = group(L, 0.5, 0, -2.7, 0, { name: "Battlements", say: [["", "Beyond the wall: trees, rain, and torches bobbing between the trunks."],
+    ["", "Now and then one hisses out, and somewhere down there a trolloc wails like a kettle."]], stand: [0.5, -1.6] });
   put(L, boxG(0.6, 1.1, 0.5), mat({ map: T.stone, color: 0x707078 }), 0, 0, 0, 0, null, crenel);
 
   // Torches moving through the forest beyond the wall, closer and closer.
@@ -55271,31 +55274,55 @@ chapterRoom("rainCamp", {
 });
 
 // 110-belltower.js: Chapter X, Balefire from the Belltower.
+// Balefire in its old meaning: a great signal fire. The belltower holds the castle's warning beacon,
+// and the dwarf lights it so the villages see the trollocs coming.
 
 chapterRoom("belltower", {
   ch: 10, name: "The Belltower", w: 7, d: 6, h: 3.6,
   wall: "stone", floor: "wood", ceil: 0x060806,
   back: ["rainCamp", "castle walls"], next: ["fogMoor", "moors"],
-  light: { amb: 0x304030, dir: [0, -1, -0.2], dirCol: 0x203020, pts: [[[1.6, 1.4, -1.4], 0xe0f0ff, 7], [[0, 2.5, 2], 0x405070, 6]] },
+  light: { amb: 0x304030, dir: [0, -1, -0.2], dirCol: 0x203020, pts: [[[1.6, 1.4, -1.4], 0xffa050, 7], [[0, 2.5, 2], 0x405070, 6]] },
   fog: [0x06080c, 6, 16],
-  goal: "Loose the balefire from the belltower.",
-  onEnter: [["", "Up among the bells. Through the slatted windows, the whole forest below, and the torches in it."],
-    ["", "On an iron stand, a bar of white fire hangs in the air, too bright to look at. Balefire."],
-    ["Dwarf", "They say balefire doesn't just burn a thing. It burns it out of the world, as if it had never been."]],
+  onEnter: [["", "Up among the bells. Through the slatted windows, the whole forest below, and the torches in it, creeping closer."],
+    ["", "On an iron stand sits a brazier piled high with pitch-soaked wood: the castle's balefire, the old warning beacon."],
+    ["Dwarf", "Light that, and every village from here to the moors will see it and bar their doors."]],
 }, (L) => {
+  const f = S.flags;
   const bell = group(L, -0.8, 0, -1.4, 0, { name: "The great bell", say: [["", "The dwarf taps the bell with a knuckle. It hums for a long, long time."]], stand: [-0.8, -0.6] });
   put(L, new THREE.CylinderGeometry(0.35, 0.75, 1.1, 8, 1, true), mat({ color: 0x8a6a2a, side: THREE.DoubleSide }), 0, 1.6, 0, 0, null, bell);
   put(L, boxG(0.12, 0.6, 0.12), mat({ color: 0x3a2a1a }), 0, 2.7, 0, 0, null, bell);
   put(L, boxG(3.4, 0.2, 0.2), mat({ map: T.wood }), -0.8, 3.2, -1.4);
 
-  const fireBox = group(L, 1.6, 0, -1.4, 0, { name: "Balefire", say: [["Dwarf", "It doesn't feel hot. It feels... hungry. Like it wants to unmake something."]], stand: [1.2, -0.6] });
+  // The beacon: a brazier of pitch-soaked wood, unlit until the dwarf lights it.
+  const fireBox = group(L, 1.6, 0, -1.4, 0, {
+    name: "Balefire",
+    say: () => f.beaconLit ? [["Dwarf", "Hot enough to singe a beard at ten paces. Ask me how I know."]]
+      : [["", "The dwarf strikes flint over the pitch. It catches with a roar, and the balefire goes up, huge and orange, roaring through the slats."],
+        () => { f.beaconLit = true; save(); },
+        ["", "Far off across the dark, first one, then another, then a third: answering fires on the hills."],
+        ["Dwarf", "There. Now everyone knows. Including the trollocs."]],
+    stand: [1.2, -0.6],
+  });
   put(L, new THREE.CylinderGeometry(0.45, 0.3, 0.7, 7), mat({ color: 0x2a2a2a }), 0, 0.35, 0, 0, null, fireBox);
-  const flame = put(L, boxG(0.09, 1.1, 0.09), mat({ color: 0xf4faff, em: 1 }), 0, 0.85, 0, 0, null, fireBox);
-  const halo = put(L, boxG(0.3, 1.25, 0.3), mat({ color: 0xc8e0ff, em: 1, alpha: 0.25 }), 0, 0.78, 0, 0, null, fireBox);
+  [0, 1, 2].forEach((k) => put(L, boxG(0.7, 0.08, 0.08), mat({ map: T.wood, color: 0x4a3420 }), 0, 0.74 + k * 0.07, 0, k * 1.05, null, fireBox));
+  const flame = put(L, boxG(0.35, 1.1, 0.35), mat({ color: 0xffb040, em: 1 }), 0, 0.75, 0, 0, null, fireBox);
+  const halo = put(L, boxG(0.6, 1.3, 0.6), mat({ color: 0xff8a30, em: 1, alpha: 0.25 }), 0, 0.72, 0, 0, null, fireBox);
   // Slatted belfry windows on both side walls.
   [-1, 1].forEach((s) => { for (let k = 0; k < 6; k++) put(L, boxG(0.05, 0.08, 1.4), mat({ map: T.wood, color: 0x5a4a3a }), s * 3.45, 1.2 + k * 0.25, -0.6); put(L, boxG(0.02, 1.5, 1.4), mat({ color: 0x8aa0c0, em: 0.6 }), s * 3.49, 1.1, -0.6); });
-  L.update = (t) => { flame.scale.set(1 + Math.sin(t * 30) * 0.15, 1, 1 + Math.sin(t * 27) * 0.15); halo.scale.set(1 + Math.sin(t * 4) * 0.1, 1, 1 + Math.sin(t * 4) * 0.1); };
+  // Unlit: a few embers. Lit: a big fire that grows in over a second or so.
+  let size = f.beaconLit ? 1 : 0.06;
+  L.update = (t, dt) => {
+    size += ((f.beaconLit ? 1 : 0.06) - size) * Math.min(1, dt * 2);
+    flame.scale.set((1 + Math.sin(t * 13) * 0.12) * size, (1 + Math.sin(t * 9) * 0.2) * size, (1 + Math.sin(t * 11) * 0.12) * size);
+    halo.scale.set((1 + Math.sin(t * 4) * 0.1) * size, size, (1 + Math.sin(t * 4) * 0.1) * size);
+    halo.visible = size > 0.2;
+  };
 });
+
+Object.defineProperty(ROOM_GOALS, "belltower", { enumerable: true, get() {
+  return S.flags.beaconLit ? "The beacon is lit. Run for the moors." : "Light the balefire, the castle's warning beacon.";
+} });
+CHECKPOINTS.push(["Ch X: beacon lit", "belltower", { beaconLit: 1 }, []]);
 
 // 120-moonlit-fog.js: Chapter XI, Running Through the Moonlit Fog.
 
