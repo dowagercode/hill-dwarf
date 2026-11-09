@@ -18,7 +18,7 @@ function poppyHint() {
     ["Orrin", "Here. Cover your nose. A wizard always carries a spare scarf."], ...take("scarf")];
   if (has("scarf")) return [["Orrin", "Dry wool won't stop that smell. Wet it, in the brook there."]];
   if (!f.wendelineAwake) return [["Orrin", "Now wake Wendeline. Something loud. Something... metal."]];
-  return [["Orrin", "Good. Off we go, before I start yawning again."]];
+  return [["Orrin", "Good. Off we go, before I start yawning again. Poppies were always my weakness."]];
 }
 
 chapterRoom("poppyHill", {

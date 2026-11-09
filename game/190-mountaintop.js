@@ -2,6 +2,14 @@
 // The end of the road. The Eye looks like it does on the EP cover: a jagged red sunburst of flame
 // around a golden eye, on a crown of grey rock, with mist circling the peak.
 // Clicking it makes it bloom: the flames fold back and unfold as petals of red-gold light.
+// The twist: Orrin was never helping. He has wanted the Eye for three hundred years, and it only
+// opens for an honest heart, so he sent the letter that brought the dwarf here. When it blooms he
+// shows himself, puts Sir Wendeline under a spell, and attacks. The battle is a memory puzzle:
+// petals from the road float around the dwarf, and each of Orrin's three attacks has one answer.
+//   1. A beam of light   -> the ice cave's mirror turns it back ("light only goes straight...").
+//   2. Wendeline, bewitched, marches on the dwarf -> the glass columns ring her awake (as on Poppy Hill).
+//   3. Orrin tears at the mountain -> poppies; he gave his spare scarf to the dwarf. Wendeline breaks
+//      his staff and he crumbles to dust. Then the Eye blooms freely and the old ending plays.
 
 chapterRoom("mountaintop", {
   ch: 18, name: "The Mountaintop", outdoor: true, w: 10, d: 7,
@@ -12,7 +20,9 @@ chapterRoom("mountaintop", {
   goal: "Witness the phenomenon at the mountaintop.",
   onEnter: [["", "At the top of Horned Mountain, between the two horns, the Eye. Up close, it isn't an eye at all."],
     ["", "It is a bud, wrapped in red flame. And it is waiting for the dwarf."],
-    ["Dwarf", "...Oh."]],
+    ["Dwarf", "...Oh."],
+    ["Sir Wendeline", "We made it. All three of us. I can hardly believe it."],
+    ["Orrin", "At last."]],
 }, (L) => {
   const f = S.flags;
 
@@ -55,12 +65,9 @@ chapterRoom("mountaintop", {
   // ---- the Eye ----
   const bloom = group(L, 0, 2.7, -2.9, 0, {
     name: "Bloominglightmatter",
-    say: () => [["", "The dwarf steps closer. The red flames fold back, like petals, and the eye beneath them opens wide."],
-      () => { f.bloomOpen = true; save(); },
-      ["", "Petals of light unfold, and unfold, and keep unfolding, more than there could ever be room for."],
-      ["", "In each one, the dwarf sees a place from the road: the tavern, the glass columns, the poppies, the spring."],
-      ["Dwarf", "It wasn't watching us. It was remembering us."],
-      () => showCredits()],   // the end, for now
+    say: () => f.orrinGone ? ENDING()
+      : f.revealed ? [["", "The Eye hangs open, and Orrin wants it. The petals of memory float around the dwarf."], battleHint()]
+      : REVEAL(),
     stand: [0, -0.6],
   });
   const layer = (tex, size, z, alpha) => put(L, planeG(size, size).translate(0, -size / 2, 0), mat({ map: tex, em: 1, alpha, side: THREE.DoubleSide }), 0, 0, z, 0, null, bloom);
@@ -108,4 +115,203 @@ chapterRoom("mountaintop", {
     mist.forEach((m, i) => { m.rotation.z = t * (0.05 + i * 0.03) * (i % 2 ? -1 : 1); });
     motes.forEach((m) => { m.position.y += dt * (0.3 + open * 0.4 + rush * 2.5); if (m.position.y > 4.5) m.position.y = 0; });
   };
+
+  // ================= the twist and the final battle =================
+  // phase: 0 before the reveal, 1 Orrin's beam, 2 Wendeline bewitched, 3 Orrin tears at the mountain, 4 over
+  const phase = () => f.orrinGone ? 4 : !f.revealed ? 0 : !f.beamBack ? 1 : !f.knightFree ? 2 : 3;
+  const V = (x, z) => new THREE.Vector2(x, z);
+
+  // ---- the company ----
+  const knightLines = () => !f.revealed ? [["Sir Wendeline", "Every step of that road, and here we are. Go on, friend. It's waiting for you."]]
+    : !f.knightFree ? [["", "Sir Wendeline stares straight through the dwarf, eyes glowing violet. She doesn't know him."], battleHint()]
+    : !f.orrinGone ? [["Sir Wendeline", "I'm with you, friend. Do whatever it is you do."]]
+    : [["Sir Wendeline", "I will never trust a pointy hat again."]];
+  const orrinLines = () => !f.revealed ? [["Orrin", "Go on, little dwarf. All the way to the top. It's waiting just for you."]]
+    : [taunt(), battleHint()];
+  const { knight, wizard } = company(L, {
+    w: [-2.6, 0.5], o: [2.5, 0.3], wSay: knightLines, oSay: orrinLines,
+    wUse: { mallet: () => phase() === 2 ? useMemory("glass") : [["Sir Wendeline", "Not now, friend."]] },
+  });
+  // Where everyone stands if the room is opened mid-battle (from a save or the debug menu)
+  if (f.revealed && !f.orrinGone) wizard.pos.set(1.4, -1.0);
+  if (phase() === 2) knight.pos.set(-1.0, 0.7);
+  let orrinFade = 0;   // 1 → 0 while Orrin crumbles
+  wizard.show = () => !f.orrinGone || orrinFade > 0;
+  wizard.body.userData.hot.show = () => !f.orrinGone;
+
+  // ---- the lines ----
+  const ENDING = () => [["", "With nothing left to hold it shut, the Eye blooms all the way open."],
+    ["", "Petals of light unfold, and unfold, and keep unfolding, more than there could ever be room for."],
+    ["", "In each one, the dwarf sees a place from the road: the tavern, the glass columns, the poppies, the spring."],
+    ["Dwarf", "It wasn't watching us. It was remembering us."],
+    ["Sir Wendeline", "Then let it remember this part too. The part where we won."],
+    () => showCredits()];
+
+  const REVEAL = () => [["", "The dwarf steps closer. The red flames fold back, like petals, and the eye beneath them opens wide."],
+    () => { f.bloomOpen = true; save(); },
+    ["", "Petals of light drift loose and circle the dwarf. In each one, a place from the road."],
+    ["Dwarf", "It wasn't watching us. It was remem..."],
+    ["Orrin", "Yes, yes. Very touching. Step aside now, little dwarf."],
+    () => { wizard.target = V(1.4, -1.0); },
+    ["Sir Wendeline", "Orrin? What are you doing?"],
+    ["Orrin", "What I came for. Three hundred years I have climbed this mountain, and three hundred years it stayed shut."],
+    ["Orrin", "It only opens for an honest heart. Mine stopped counting a long time ago."],
+    ["Orrin", "So I found the most honest little dwarf under all the hills, and I sent him a letter. Sealed with green wax."],
+    ["Dwarf", "You told us that was all you knew. A red eye. Doesn't blink."],
+    ["Orrin", "I lied. Wizards do that. You'd be amazed how often."],
+    ["Sir Wendeline", "Get away from it, you old snake!"],
+    () => { f.revealed = true; save(); renderExits(); },
+    ["Orrin", "Sit, sir knight. Stay. Good knight."],
+    ["", "Violet light coils around Sir Wendeline. Her sword arm drops. Her eyes go blank."],
+    ["Orrin", "And you, dwarf. Thank you for every step. Thank you for every hint I ever gave you."],
+    ["Orrin", "Here is one last one. Stand very still."],
+    ["", "Orrin raises his staff, and a beam of crackling light comes straight for the dwarf."],
+    ["", "Around the dwarf, the petals of memory hang in the air, waiting to be picked."]];
+
+  const WRONG = {
+    tavern: "The dwarf remembers the warm tavern, the rain on the shutters, the smell of old ale. Lovely. Also no help at all.",
+    potion: "The dwarf remembers Thistlebone's cabinet. A whiff of burnt sugar and turnip drifts up. Nothing else happens.",
+    glass: "A clear note rings out across the mountaintop. Very pretty. It doesn't help with this.",
+    poppy: "A puff of red poppies drifts out, and the wind blows it away long before it reaches anyone.",
+    ice: "The petal turns cold and bright, like a mirror. It shows the dwarf his own worried face. Not helpful right now.",
+  };
+  const TAUNTS = [["Orrin", "Is that the best you've got? I've seen turnips put up a better fight."],
+    ["Orrin", "Keep trying, little dwarf. I have all the time in the world. I made sure of it."],
+    ["Orrin", "No hints this time, I'm afraid. I'm off duty."],
+    ["Orrin", "Ha! Memories. Memories won't save you."]];
+  let tauntN = 0;
+  const taunt = () => TAUNTS[tauntN++ % TAUNTS.length];
+  // The dwarf thinks it through, now that the hint-giver is the enemy
+  const battleHint = () => [
+    ["Dwarf", "Go on, then. Let's see what's at the top."],
+    ["Dwarf", "That beam is light. And light only goes straight until something stops it. Or turns it round."],
+    ["Dwarf", "On Poppy Hill she slept through everything. What finally woke her up?"],
+    ["Dwarf", "He looks tired. And his spare scarf is round my neck..."],
+    ["Dwarf", "It's over. I think."],
+  ][phase()];
+
+  function useMemory(key) {
+    const p = phase();
+    if (p === 1 && key === "ice") return [
+      ["", "The dwarf grabs the petal of the ice cave. It turns cold and bright and hard, like one of the elves' mirrors."],
+      ["Dwarf", "Light only ever goes straight until something stops it. You taught me that."],
+      () => { f.beamBack = true; save(); rush = 1; },
+      ["", "The beam hits the mirror and bounces straight back. It knocks Orrin's hat clean off his head."],
+      ["Orrin", "My hat! Do you know how old that hat is?"],
+      ["Orrin", "Fine. Sir Wendeline, be a dear. Your sword. Him."],
+      () => { knight.target = V(-1.0, 0.7); },
+      ["", "Sir Wendeline marches forward, eyes glowing violet, sword raised."],
+      ["Sir Wendeline", "Must... obey..."]];
+    if (p === 2 && key === "glass") return [
+      ["", "The dwarf grabs the petal of the glass columns. It rings out, clear and sweet, like the columns on the moor."],
+      () => { try { ringGlass(784); setTimeout(() => ringGlass(1047), 380); } catch {} },
+      ["Dwarf", "Wendeline! Remember Poppy Hill? You wouldn't wake up for anything, until something rang."],
+      () => { f.knightFree = true; save(); rush = 1; },
+      ["", "The violet light shatters like thin glass. Sir Wendeline blinks."],
+      ["Sir Wendeline", "Dwarf? Why is my sword pointing at you? ...Oh. Orrin."],
+      () => { knight.target = V(-1.6, 0.9); },
+      ["Sir Wendeline", "You'll answer for that, wizard."],
+      ["Orrin", "Enough! If the light won't come to me, I'll tear it out of the mountain, roots and all!"],
+      ["", "Orrin's staff burns black, and the whole peak begins to shake."]];
+    if (p === 3 && key === "poppy") return [
+      ["", "The dwarf grabs the petal of the poppy hill. It bursts into a cloud of red sleep-poppies, right in Orrin's face."],
+      () => { f.orrinAsleep = true; save(); poppyT = 4; },
+      ["", "The dwarf pulls a scarf up over his nose."],
+      ["Orrin", "Poppies? Ha! A wizard always carries a spare sc..."],
+      ["Orrin", "...I gave it to you."],
+      ["Dwarf", "You did. Thank you for that one."],
+      ["", "Orrin yawns. His knees wobble. The black fire on his staff sputters and goes out."],
+      ["Sir Wendeline", "My turn."],
+      ["", "Sir Wendeline brings her sword down on Orrin's staff. It snaps in two, and three hundred years of stolen magic pour out of it."],
+      () => { f.orrinGone = true; save(); orrinFade = 1; rush = 1; renderExits(); },
+      ["Orrin", "No... my light... three hundred years..."],
+      ["", "With no magic left to hold him together, the old wizard crumbles into grey dust, and the mountain wind carries him away."],
+      ["", "The shaking stops."],
+      ["Sir Wendeline", "Are you hurt, friend?"],
+      ["Dwarf", "Only my feelings. I liked him."],
+      ...ENDING()];
+    return [["", WRONG[key]], taunt(), battleHint()];
+  }
+
+  // ---- the petals of memory: one for each finished chapter, floating around the dwarf ----
+  const MEMORIES = [["tavern", "🍺", "the tavern in the rain"], ["glass", "🔔", "the glass columns"],
+    ["poppy", "🌺", "the poppies on the hill"], ["ice", "🪞", "the cave of ice mirrors"], ["potion", "⚗️", "the potion master's cabinet"]];
+  const petals = MEMORIES.map(([key, icon, place], i) => {
+    const x = -2.6 + i * 1.3, y = 1.5 + (i % 2) * 0.55;
+    const g = group(L, x, y, -1.7, 0, { name: "Memory: " + place, show: () => f.revealed && !f.orrinGone, say: () => useMemory(key), stand: [0, -0.4] });
+    put(L, new THREE.CircleGeometry(0.34, 6).scale(0.8, 1.15, 1), mat({ color: 0xffc070, em: 1, alpha: 0.55, side: THREE.DoubleSide }), 0, 0, -0.01, 0, null, g);
+    const iconTex = C(32, 32, (c) => { c.font = "22px serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(icon, 16, 17); }, false);
+    put(L, planeG(0.42, 0.42).translate(0, -0.21, 0), mat({ map: iconTex, em: 1, alpha: 1, side: THREE.DoubleSide }), 0, 0, 0, 0, null, g);
+    return { g, x, y, i };
+  });
+
+  // ---- spell effects ----
+  // Orrin's beam, from his staff to the dwarf
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 5), mat({ color: 0xc890ff, em: 1, alpha: 0.85 }));
+  L.scene.add(beam);
+  const up = new THREE.Vector3(0, 1, 0), a3 = new THREE.Vector3(), b3 = new THREE.Vector3();
+  // Rings of violet light around the bewitched knight
+  const spellRings = [0.3, 0.75].map((y) => { const r = put(L, new THREE.TorusGeometry(0.42, 0.04, 4, 16), mat({ color: 0xb070ff, em: 1, alpha: 0.75 }), 0, y, 0, 0, null, knight.root); r.rotation.x = Math.PI / 2; return r; });
+  // A dark glow behind Orrin once he shows himself
+  const aura = put(L, new THREE.CircleGeometry(0.75, 12), mat({ color: 0x5a1890, em: 1, alpha: 0.45, side: THREE.DoubleSide }), 0, 0.8, -0.06, 0, null, wizard.root);
+  // Zzz while he nods off, and a cloud of poppy petals
+  const snore = put(L, planeG(0.6, 0.2), mat({ map: snoreTex(), em: 1, alpha: 0.9 }), 0.3, 1.55, 0, 0, null, wizard.root);
+  const poppies = []; let poppyT = 0;
+  for (let k = 0; k < 36; k++) poppies.push(put(L, planeG(0.09, 0.09), mat({ color: k % 3 ? 0xd8281a : 0xff6a4a, em: 0.8, alpha: 0.9, side: THREE.DoubleSide }), 0, -5, 0));
+  // Grey dust when he crumbles
+  const dust = []; for (let k = 0; k < 40; k++) dust.push(put(L, boxG(0.05, 0.05, 0.05), mat({ color: 0x9a9490, em: 0.4 }), 0, -5, 0));
+
+  const baseUpdate = L.update;
+  L.update = (t, dt) => {
+    baseUpdate(t, dt);
+    const p = phase();
+    // the beam
+    beam.visible = p === 1 && !!L.player;
+    if (beam.visible) {
+      a3.set(wizard.pos.x - 0.25, 1.15, wizard.pos.y); b3.set(L.player.pos.x, 0.75, L.player.pos.y);
+      const len = a3.distanceTo(b3);
+      beam.position.copy(a3).add(b3).multiplyScalar(0.5);
+      beam.quaternion.setFromUnitVectors(up, b3.clone().sub(a3).normalize());
+      const w = 1 + Math.sin(t * 40) * 0.35; beam.scale.set(w, len, w);
+    }
+    // the knight's spell
+    spellRings.forEach((r, i) => { r.visible = f.revealed && !f.knightFree; r.position.y = 0.3 + i * 0.45 + Math.sin(t * 3 + i) * 0.08; r.rotation.z = t * (i ? -1.5 : 1.5); });
+    // Orrin's aura grows while he tears at the mountain, and the Eye shakes
+    aura.visible = f.revealed && !f.orrinAsleep && p < 4;
+    aura.scale.setScalar((p === 3 ? 1.5 : 1) + Math.sin(t * 6) * 0.08);
+    bloom.position.x = p === 3 && !f.orrinAsleep ? Math.sin(t * 37) * 0.04 : 0;
+    // petals of memory bob gently
+    petals.forEach(({ g, y, i }) => { g.position.y = y + Math.sin(t * 1.4 + i) * 0.08; g.rotation.z = Math.sin(t + i) * 0.15; });
+    // zzz and poppies
+    snore.visible = !!f.orrinAsleep && p < 4;
+    poppyT = Math.max(0, poppyT - dt);
+    poppies.forEach((m, k) => {
+      if (poppyT <= 0) { m.position.y = -5; return; }
+      const age = 4 - poppyT, ang = k * 2.4 + age * 1.5, r = 0.2 + age * 0.35;
+      m.position.set(wizard.pos.x + Math.cos(ang) * r, 1.6 - age * 0.35 + Math.sin(k) * 0.3, wizard.pos.y + Math.sin(ang) * r * 0.5);
+      m.rotation.z = t * 3 + k;
+    });
+    // Orrin crumbles: he shrinks and sinks while dust blows off the mountain
+    if (orrinFade > 0) {
+      orrinFade = Math.max(0, orrinFade - dt * 0.35);
+      wizard.root.scale.set(1, orrinFade, 1);
+      dust.forEach((m, k) => {
+        const age = 1 - orrinFade;
+        m.position.set(wizard.pos.x + age * (1.5 + (k % 7) * 0.4), 0.3 + (k % 10) * 0.12 + age * (0.5 + (k % 5) * 0.3), wizard.pos.y - age * (k % 4) * 0.3);
+        m.visible = orrinFade > 0;
+      });
+    } else dust.forEach((m) => { m.visible = false; });
+  };
 });
+
+sceneGoal("mountaintop", () => {
+  const f = S.flags;
+  return f.orrinGone ? "The Eye is free." : !f.revealed ? "Witness the phenomenon at the mountaintop."
+    : !f.beamBack ? "Orrin is attacking! Pick a petal of memory to turn his beam back."
+    : !f.knightFree ? "Wake Sir Wendeline from Orrin's spell with a memory."
+    : "Stop Orrin before he tears the light out of the mountain!";
+});
+checkpoint("Ch XVIII: Orrin shows himself", "mountaintop", { bloomOpen: 1, revealed: 1 });
+checkpoint("Ch XVIII: beam turned back", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1 });
+checkpoint("Ch XVIII: Wendeline freed", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1 });
+checkpoint("Ch XVIII: Orrin defeated", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1, orrinAsleep: 1, orrinGone: 1 });
