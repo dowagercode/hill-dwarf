@@ -26,6 +26,9 @@ const CHAPTERS = [
 // Which record each chapter's song is from, shown small on its title card.
 const ALBUM_OF = (n) => n <= 12 ? "" : "Wayward Wanderings on the Merchants' Highway";
 const ROOM_CHAPTER = {};
+// Debug settings (see the Skip section of the debug panel, at the bottom of this file).
+const DBG = { skipCards: false, skipTalk: false, fastWalk: false };
+try { Object.assign(DBG, JSON.parse(localStorage.getItem(SAVE_KEY + "-debug") || "{}")); } catch {}
 const nn = (n) => String(n).padStart(2, "0");
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII"];
 
@@ -56,15 +59,58 @@ const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 
       if (a.volume === 0 || a.paused) {
         MUSIC.ch = MUSIC.next; MUSIC.next = 0;
         a.src = "game/music/" + nn(MUSIC.ch) + ".mp3"; a.volume = 0;
-        if (MUSIC.on) a.play().catch(() => {});
+        a.play().catch(() => {});
+        songReset();
       }
     } else if (MUSIC.ch) {
-      const want = musicGain(MUSIC.ch, typeof speaking !== "undefined" && speaking ? MUSIC_LUFS_TALKING : MUSIC_LUFS);
+      const want = !MUSIC.on ? 0 : musicGain(MUSIC.ch, typeof speaking !== "undefined" && speaking ? MUSIC_LUFS_TALKING : MUSIC_LUFS);
       a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * (want < a.volume ? 6 : 1.5))));
+      songTick(a.currentTime);
     }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+}
+// ---------- song events ----------
+// game/006-song-maps.js (from tools/song_maps.py) maps each song's beats, hits, rises, sections and
+// energy. While a room's own song plays, the room can react:
+//   L.onBeat = (i, t) => {}        every beat
+//   L.onHit = (i, t) => {}         the strongest attacks
+//   L.onRise = (i, t) => {}        where the song swells
+//   L.onSection = (i, s) => {}     a new section starts; s = { t, end, energy, mood: "quiet"|"middle"|"loud" }
+//   L.cues = [[seconds, () => {}], ...]   your own moments
+// and any L.update can read SONG: { t, ch, energy (0-1, smooth), beat (0-1 since the last beat), section }.
+// Everything fires again each time the song loops.
+const SONG = { ch: 0, t: 0, energy: 0, beat: 0, section: null };
+const songPos = { t: -1, beat: 0, hit: 0, rise: 0, sec: 0 };
+function songReset() { Object.assign(songPos, { t: -1, beat: 0, hit: 0, rise: 0, sec: 0 }); }
+function songTick(t) {
+  const map = typeof SONG_MAPS !== "undefined" && SONG_MAPS[MUSIC.ch];
+  if (!map) return;
+  if (t < songPos.t - 0.5) songReset();   // the song looped
+  const from = songPos.t;
+  const room = L && ROOM_CHAPTER[L.id] === MUSIC.ch ? L : null;
+  const fire = (list, key, fn) => {
+    while (songPos[key] < list.length && list[songPos[key]] <= t) {
+      const i = songPos[key]++;
+      if (room && fn && list[i] > from) fn(i, list[i]);
+    }
+  };
+  fire(map.beats, "beat", room && room.onBeat);
+  fire(map.hits, "hit", room && room.onHit);
+  fire(map.rises, "rise", room && room.onRise);
+  const starts = map.sections.map((s) => s.t);
+  fire(starts, "sec", room && room.onSection && ((i) => room.onSection(i, map.sections[i])));
+  if (room && room.cues) room.cues.forEach(([ct, fn]) => { if (ct > from && ct <= t) fn(); });
+  songPos.t = t;
+  // Smooth readings for animation.
+  const e = map.energy, k = Math.min(e.length - 1, t * 4), i0 = Math.floor(k);
+  const target = e.length ? e[i0] + (e[Math.min(e.length - 1, i0 + 1)] - e[i0]) * (k - i0) : 0;
+  SONG.energy += (target - SONG.energy) * 0.15;
+  const b = map.beats, bi = Math.max(0, songPos.beat - 1);
+  SONG.beat = b.length > 1 ? Math.min(1, Math.max(0, (t - b[bi]) / ((b[bi + 1] ?? b[bi] + 0.5) - b[bi]))) : 0;
+  SONG.section = map.sections[Math.max(0, songPos.sec - 1)] || null;
+  SONG.t = t; SONG.ch = MUSIC.ch;
 }
 function playTrack(ch) {
   if ((MUSIC.next || MUSIC.ch) === ch) return;
@@ -74,8 +120,8 @@ function setMusic(on) {
   MUSIC.on = on;
   try { localStorage.setItem(SAVE_KEY + "-music", on ? "on" : "off"); } catch {}
   const b = $("musicBtn"); if (b) { b.textContent = "Music: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", on); }
-  if (on && MUSIC.ch) { MUSIC.el.volume = 0; MUSIC.el.play().catch(() => {}); }
-  else MUSIC.el.pause();
+  // Off just mutes the song (the tick fades it to 0), so the scene's song events keep their timing.
+  if (MUSIC.ch && MUSIC.el.paused) MUSIC.el.play().catch(() => {});
 }
 {
   const b = document.createElement("button"); b.id = "musicBtn";
@@ -118,6 +164,7 @@ function setMusic(on) {
 }
 // Shows chapter n's card, then calls done. Click to skip.
 function showCard(n, done) {
+  if (DBG.skipCards) { if (done) done(); return; }
   const d = $("card"), img = d.querySelector("img");
   d.querySelector(".num").textContent = "CHAPTER " + ROMAN[n];
   // Songs with a lettered title card show it; the rest show their title as text.
@@ -268,3 +315,104 @@ speak = function (name, text) {
 };
 stopSpeaking = function () { VOICE_AUDIO.pause(); stopSystem(); };
 if (location.hash.startsWith("#shot")) window.__voice = { lineId, has: (id) => typeof VOICE_LINES !== "undefined" && VOICE_LINES.has(id), audio: VOICE_AUDIO };
+
+// ---------- Shift+M: song timing readout ----------
+// Shows the song's time, section, energy and tempo, to help pick moments for L.cues.
+{
+  const hud = document.createElement("div"); hud.id = "songHud"; hud.hidden = true;
+  hud.style.cssText = "position:absolute;left:8px;bottom:8px;z-index:40;background:rgba(0,0,0,.75);color:#d8f0c8;font:11px/1.5 monospace;padding:6px 9px;border-radius:4px;pointer-events:none;white-space:pre";
+  $("fade").after(hud);
+  window.addEventListener("keydown", (e) => { if (e.shiftKey && e.key.toLowerCase() === "m") hud.hidden = !hud.hidden; });
+  const mmss = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+  const show = () => {
+    if (!hud.hidden && SONG.ch) {
+      const m = SONG_MAPS[SONG.ch], s = SONG.section, si = m.sections.indexOf(s);
+      const bar = "#".repeat(Math.round(SONG.energy * 20)).padEnd(20, ".");
+      hud.textContent = `${ROMAN[SONG.ch]}. ${CHAPTERS[SONG.ch - 1]}\n${mmss(SONG.t)} / ${mmss(m.dur)}   ${m.bpm} bpm   ${SONG.beat < 0.15 ? "*" : " "}\n` +
+        `section ${si + 1}/${m.sections.length} (${s ? s.mood : "?"})\nenergy [${bar}]`;
+    }
+    requestAnimationFrame(show);
+  };
+  requestAnimationFrame(show);
+}
+if (location.hash.startsWith("#shot")) window.__song = { SONG, MUSIC };
+
+// ---------- debug panel: Skip section ----------
+// Adds to the kit's debug panel (#debug in the address, or Shift+D): skip title cards and talk,
+// fast walking, jump to any chapter, and move around inside the current song to test timed moments.
+// Esc skips the current conversation at any time.
+function skipTalk() {
+  if (!talking() || choosing) return;
+  stopSpeaking();
+  for (let i = 0; i < 300 && talking() && !choosing; i++) { if (typing) finishType(); next(); }
+  stopSpeaking();
+}
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && talking()) { e.preventDefault(); skipTalk(); } });
+// Jump the song to t seconds without firing every event in between.
+function songSeek(t) {
+  const map = SONG_MAPS[MUSIC.ch]; if (!map) return;
+  t = Math.max(0, Math.min(map.dur - 0.5, t));
+  MUSIC.el.currentTime = t;
+  const after = (list) => { const i = list.findIndex((x) => x > t); return i < 0 ? list.length : i; };
+  Object.assign(songPos, { t, beat: after(map.beats), hit: after(map.hits), rise: after(map.rises), sec: after(map.sections.map((s) => s.t)) });
+}
+{
+  const saveDbg = () => { try { localStorage.setItem(SAVE_KEY + "-debug", JSON.stringify(DBG)); } catch {} };
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="dbgHead"><b>Skip</b></div>
+    <div class="dbgRow">
+      <label><input type="checkbox" data-k="skipCards"> Skip title cards</label>
+      <label><input type="checkbox" data-k="skipTalk"> Skip all talk</label>
+      <label><input type="checkbox" data-k="fastWalk"> Fast walk</label>
+      <label><input type="checkbox" id="dbgHud"> Song readout (Shift+M)</label>
+    </div>
+    <div class="dbgRow"><label>Chapter <select id="dbgChapter"></select></label> <button id="dbgChGo">Go</button></div>
+    <div class="dbgRow"><b style="font-size:12px">Song:</b> <span id="dbgSongPos" class="dbgNote"></span>
+      <button data-seek="-10">−10s</button><button data-seek="10">+10s</button>
+      <button data-next="rises">Next swell</button><button data-next="hits">Next hit</button></div>
+    <div class="dbgRow" id="dbgSections"></div>
+    <div class="dbgNote">Esc skips the current conversation. Skip settings are remembered.</div>`;
+  $("debug").appendChild(box);
+  box.querySelectorAll("[data-k]").forEach((cb) => {
+    cb.checked = !!DBG[cb.dataset.k];
+    cb.onchange = () => { DBG[cb.dataset.k] = cb.checked; saveDbg(); if (cb.checked && cb.dataset.k === "skipTalk") skipTalk(); };
+  });
+  const hudBox = box.querySelector("#dbgHud");
+  hudBox.onchange = () => { $("songHud").hidden = !hudBox.checked; };
+  // Chapters, in order, each going to its room.
+  const sel = box.querySelector("#dbgChapter");
+  // Filled in once the chapter files (which load after this one) have registered their rooms.
+  const fillChapters = () => Object.entries(ROOM_CHAPTER).sort((a, b) => a[1] - b[1]).forEach(([room, n]) => {
+    const o = document.createElement("option"); o.value = room; o.textContent = ROMAN[n] + ". " + CHAPTERS[n - 1]; sel.appendChild(o);
+  });
+  box.querySelector("#dbgChGo").onclick = () => debugJump(sel.value);
+  box.querySelectorAll("[data-seek]").forEach((b) => (b.onclick = () => songSeek(MUSIC.el.currentTime + +b.dataset.seek)));
+  box.querySelectorAll("[data-next]").forEach((b) => (b.onclick = () => {
+    const list = SONG_MAPS[MUSIC.ch]?.[b.dataset.next] || [], t = MUSIC.el.currentTime;
+    const n = list.find((x) => x > t + 0.2); if (n != null) songSeek(n - 1.5);   // land just before it
+  }));
+  // Section buttons for whichever song is playing, plus the live position.
+  let shownCh = 0;
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const refresh = () => {
+    if (!sel.options.length) fillChapters();
+    if (!$("debug").hidden && MUSIC.ch) {
+      if (shownCh !== MUSIC.ch) {
+        shownCh = MUSIC.ch;
+        const row = box.querySelector("#dbgSections"); row.textContent = "";
+        SONG_MAPS[MUSIC.ch].sections.forEach((s, i) => {
+          const b = document.createElement("button"); b.textContent = `${i + 1}: ${mmss(s.t)} ${s.mood}`;
+          b.onclick = () => songSeek(s.t); row.appendChild(b);
+        });
+      }
+      const s = SONG.section, si = s ? SONG_MAPS[MUSIC.ch].sections.indexOf(s) + 1 : 0;
+      box.querySelector("#dbgSongPos").textContent = `${ROMAN[MUSIC.ch]} ${mmss(MUSIC.el.currentTime)} / ${mmss(SONG_MAPS[MUSIC.ch].dur)}, section ${si}`;
+      hudBox.checked = !$("songHud").hidden;
+    }
+    // Skip all talk / fast walk act every frame.
+    if (DBG.skipTalk && talking() && !choosing) skipTalk();
+    if (L && L.player) L.player.speed = DBG.fastWalk ? 9.6 : 2.4;
+    requestAnimationFrame(refresh);
+  };
+  requestAnimationFrame(refresh);
+}

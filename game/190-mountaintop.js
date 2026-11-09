@@ -31,8 +31,12 @@ chapterRoom("mountaintop", {
   put(L, new THREE.SphereGeometry(0.4, 8, 6), mat({ color: 0xfff4e0, em: 1 }), 0, 0, 0.1, 0, null, bloom);
   const motes = [];
   scatter(L, 40, [-4.5, 4.5, -3, 1], (x, z) => motes.push(put(L, boxG(0.05, 0.05, 0.05), mat({ color: 0xffe8ff, em: 1 }), x, rnd() * 4, z)));
+  // The bloom opens wider as the song grows; where it swells, the motes rush upward.
+  let rush = 0;
+  L.onRise = () => { rush = 1; };
   L.update = (t, dt) => {
-    rings.forEach((r, i) => { r.rotation.z = t * (0.1 + i * 0.05) * (i % 2 ? -1 : 1); r.scale.setScalar(0.6 + 0.4 * Math.min(1, t * 0.05) + Math.sin(t + i) * 0.04); });
-    motes.forEach((m) => { m.position.y += dt * 0.4; if (m.position.y > 4.5) m.position.y = 0; });
+    rush = Math.max(0, rush - dt * 0.4);
+    rings.forEach((r, i) => { r.rotation.z = t * (0.1 + i * 0.05) * (i % 2 ? -1 : 1); r.scale.setScalar(0.5 + SONG.energy * 0.65 + Math.sin(t + i) * 0.04); });
+    motes.forEach((m) => { m.position.y += dt * (0.4 + rush * 2.5); if (m.position.y > 4.5) m.position.y = 0; });
   };
 });

@@ -8,7 +8,7 @@ B = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
 PORT = 9333
 url, prefix, steps = sys.argv[1], sys.argv[2], sys.argv[3:]
 prof = os.path.join(SP, "prof-cdp")  # browser profile kept next to this script
-proc = subprocess.Popen([B, "--headless=new", "--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+proc = subprocess.Popen([B, "--headless=new", "--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required",
                          f"--remote-debugging-port={PORT}", f"--user-data-dir={prof}", "--window-size=900,800", "about:blank"],
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:

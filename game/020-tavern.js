@@ -168,9 +168,14 @@ LV.tavern = () => {
   L.fog = [0x100c08, 9, 20]; L.bg = 0x100c08;
   cam(L, [0, 2.9, 6.6], [0, 1.0, -0.9], 52);
 
-  L.update = (t) => {
-    fire.scale.set(1 + Math.sin(t * 11) * 0.08, 1 + Math.sin(t * 7.3) * 0.15, 1);
-    fire2.scale.set(1, 1 + Math.sin(t * 13.1) * 0.25, 1);
+  // The fire follows the song: taller when it's louder, and it flares on the big hits.
+  let flare = 0;
+  L.onHit = () => { flare = 1; };
+  L.update = (t, dt) => {
+    flare = Math.max(0, flare - dt * 2.5);
+    const grow = 0.75 + SONG.energy * 0.5 + flare * 0.45;
+    fire.scale.set(1 + Math.sin(t * 11) * 0.08 + flare * 0.2, (1 + Math.sin(t * 7.3) * 0.15) * grow, 1);
+    fire2.scale.set(1, (1 + Math.sin(t * 13.1) * 0.25) * grow, 1);
     lamps.forEach((m, i) => m.material.uniforms.uEm.value = 0.85 + Math.sin(t * 5 + i * 2) * 0.15);
     map.children[map.children.length - 1].material.uniforms.map.value = S.flags.mapClean ? T.cleanMap : T.mossyMap;
   };

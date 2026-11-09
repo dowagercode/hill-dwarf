@@ -25,5 +25,15 @@ chapterRoom("glassHall", {
     ["", "For a moment, there are faces in the glass. Old dwarves, long dead, walking this same road."]], stand: [-1, -0.9] });
   put(L, new THREE.CylinderGeometry(0.3, 0.3, 3.6, 6).translate(0, 1.8, 0), glass, 0, 0, 0, 0, null, col);
 
+  // The columns pulse on every beat and flash where the song swells; the skylight follows its energy.
+  let pulse = 0;
+  L.onBeat = () => { pulse = Math.max(pulse, 1); };
+  L.onRise = () => { pulse = 2.5; };
+  L.update = (t, dt) => {
+    pulse = Math.max(0, pulse - dt * 3);
+    glass.uniforms.uEm.value = 0.3 + SONG.energy * 0.35 + pulse * 0.22;
+    beam.uniforms.uAlpha.value = 0.08 + SONG.energy * 0.25;
+  };
+
   onWall(L, "back", R, TEX.arch, 1.5, 2.5, 3.2, 0.2, { name: "Carved archway", say: [["Dwarf", "Two pillars and an empty arch. The road beyond it is painted on the wall. Painted, or real?"]], stand: [3.2, -1.6] });
 });
