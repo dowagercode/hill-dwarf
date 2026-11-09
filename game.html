@@ -53559,7 +53559,7 @@ function combine(a, b) {
 
 // 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,
 // and the voice credits (each voice with the characters that speak with it).
-const VOICE_LINES = new Set(["00118be3", "009cc4cc", "011633e3", "02ddde76", "03a00a47", "054a4cad", "05c736d0", "08dcfcd8", "0941f71c", "0b02c2e3", "0bb95bbe", "0c57c735", "0ea02988", "0f11aba8", "0f268863", "0f5b2625", "0f7a2f60", "0ff6eee5", "103698a8", "126a1c5c", "13b8ae34", "16aaf56b", "1844f0ad", "18a135e6", "18d6a11d", "1c266cbc", "1e028711", "1e12b70b", "1f0cb8f2", "1fb8c3ae", "1fbcaad0", "2006e56e", "215f6539", "216d4714", "221b35ba", "26409b14", "26564541", "28897b89", "2a934c8f", "2c2cc83a", "2ff1b475", "3068d7cd", "329e8d7c", "33378129", "35b05bdd", "360a2c4e", "360fa98d", "361f3471", "369e719b", "3a0f4e99", "3aa8dc5a", "3b671742", "3bb1f9c8", "3d8748f4", "3f1d1719", "3f93e14f", "3fb14abf", "3ffed7bc", "4112d9e8", "41c594b6", "41f22db9", "41f9db1f", "42662fea", "46c0778b", "4871a88d", "4a67ceb6", "4adf0c2b", "4bfdbc5d", "4f5746ac", "53c5deff", "56766710", "58518d4b", "5852ccb0", "5b1b3337", "5f393d68", "615e5690", "63f8f920", "641e8719", "64aaa600", "65379e92", "65640ee2", "662459a5", "662cbc85", "674890ef", "6872cf47", "6b93ed17", "6bb32d6c", "6d0cefc5", "6e965556", "6ee2495e", "7388eeae", "79121f42", "799bbdf3", "7a5b9f5f", "7aa7f627", "7bf64c2d", "7de6b733", "7e758aee", "7efebec5", "7f129136", "8098cef9", "83636518", "83b1a6dc", "83fecab3", "857f1a9d", "86cd38fd", "87ea696b", "88866330", "8bf6ff8c", "8d1e4811", "8d59816f", "8d615237", "8edbdde4", "8fe41e15", "90cc0e2a", "913bdbfe", "929c336a", "9497c090", "94d184ed", "9580f2c7", "96ca08bd", "993ccfb3", "9966b423", "9a65a6b4", "9ab5515b", "9af50805", "9c80dc58", "9cd811d0", "9d8cc107", "9da7a85e", "9e05d621", "a1374797", "a2134f8f", "a5431740", "a8aff00a", "a96863e0", "aa52cad4", "aaa599e4", "ac5c3f6b", "ad51a7a9", "adfca1cd", "afd68907", "afff8ff5", "b16dc531", "b1f6812a", "b2396593", "b3adf586", "b3dc0e37", "b3f78dce", "b4b21752", "b82ff5e0", "b8604351", "b89d33b0", "b9152b85", "b9481f59", "b9c28bc9", "bdb6351e", "bf1f0b67", "bf9570e0", "bff0ccb4", "c0610844", "c2810edf", "c2ef2235", "c30dea5f", "c3534b1a", "c5da9458", "c61feae4", "c7769037", "c81a9211", "c850f8fb", "c8e1d187", "ca093f23", "ccd8d6bc", "cdf159ff", "cf462df1", "d0098e35", "d18b77fc", "d27c5ef4", "d3864108", "d431855f", "d5275b72", "d6420543", "d8fa13c2", "d9ea83ee", "da6ccffd", "dbc620be", "dee56118", "e1a20c59", "e1d25a89", "e2acc6e8", "e38ebb4e", "e3f551d6", "e711d1ee", "e71968e2", "e8a464e8", "ea73c690", "ec2208f3", "ec35d9c7", "ef39c28a", "efc2f28d", "f11bc106", "f295c5c9", "f5c50715", "f7f839a2", "f88218bd", "fc8255a5", "fc84eccc", "ffd224b9"]);
+const VOICE_LINES = new Set(["00118be3", "009cc4cc", "011633e3", "022ad34f", "02ddde76", "03a00a47", "054a4cad", "05c736d0", "08dcfcd8", "0941f71c", "0b02c2e3", "0b512043", "0bb95bbe", "0c57c735", "0ceaced9", "0d0a8603", "0ea02988", "0f11aba8", "0f268863", "0f5b2625", "0f7a2f60", "0ff6eee5", "103698a8", "10793f10", "126a1c5c", "12ebc513", "13b8ae34", "16aaf56b", "1844f0ad", "18a135e6", "18d6a11d", "19fba6d2", "1c266cbc", "1e028711", "1e12b70b", "1f0cb8f2", "1fb8c3ae", "1fbcaad0", "2006e56e", "215f6539", "216d4714", "221b35ba", "236b0e62", "26409b14", "26564541", "28897b89", "2a934c8f", "2c2cc83a", "2e4b2856", "2e8f7083", "2ff1b475", "30592720", "3068d7cd", "329e8d7c", "331883b5", "33378129", "34b2c251", "35b05bdd", "360a2c4e", "360fa98d", "361f3471", "369e719b", "393e8839", "3a0f4e99", "3aa8dc5a", "3ac4bde9", "3b0a02eb", "3b671742", "3bb1f9c8", "3bd219ff", "3d63dde0", "3d8748f4", "3f1d1719", "3f7e6de4", "3f93e14f", "3fb14abf", "3ffed7bc", "4112d9e8", "41c594b6", "41f22db9", "41f9db1f", "42662fea", "458e31a1", "46c0778b", "4797021d", "4871a88d", "4a67ceb6", "4adf0c2b", "4bfdbc5d", "4c870a8d", "4f5746ac", "53c5deff", "56766710", "56779e78", "573f8e59", "574dc68d", "58518d4b", "5852ccb0", "58e49b30", "59a6f518", "5b1b3337", "5cd8669c", "5f393d68", "615e5690", "63f8f920", "641e8719", "64aaa600", "65379e92", "65640ee2", "662459a5", "662cbc85", "663fbbb7", "669fd040", "674890ef", "678feae5", "6872cf47", "6b93ed17", "6bb32d6c", "6d0cefc5", "6dbdd7da", "6e965556", "6ee2495e", "6fc90bbe", "724b5f7d", "7388eeae", "75463882", "79121f42", "791c33aa", "799bbdf3", "7a5b9f5f", "7aa7f627", "7bf64c2d", "7de6b733", "7e758aee", "7efebec5", "7f129136", "8098cef9", "83636518", "83b1a6dc", "83fecab3", "857f1a9d", "86cd38fd", "873a0fa5", "87759afe", "87ea696b", "88866330", "8bf6ff8c", "8c8a8008", "8d1e4811", "8d59816f", "8d615237", "8edbdde4", "8fe41e15", "90cc0e2a", "913bdbfe", "915b075a", "929c336a", "9497c090", "94d184ed", "95760d2c", "9580f2c7", "96bb612c", "96ca08bd", "975d6c32", "98f4a966", "993ccfb3", "9966b423", "9a65a6b4", "9ab5515b", "9af50805", "9b01a407", "9b165243", "9c80dc58", "9cd811d0", "9d8cc107", "9da7a85e", "9e05d621", "9f05325f", "9f59c39f", "a10b7e8d", "a1290bf6", "a1374797", "a161d022", "a2134f8f", "a242805d", "a362804c", "a5431740", "a6b9f7e0", "a8aff00a", "a96863e0", "a9ec2e69", "aa52cad4", "aaa599e4", "ac5c3f6b", "ad51a7a9", "adfca1cd", "afd68907", "afff8ff5", "b0480c83", "b16dc531", "b1f6812a", "b2396593", "b2a45155", "b3adf586", "b3dc0e37", "b3f78dce", "b4b21752", "b7fb9961", "b82ff5e0", "b8604351", "b89d33b0", "b9152b85", "b9481f59", "b957b4fb", "b9c28bc9", "bab07fbe", "bdb6351e", "bf1f0b67", "bf9570e0", "bff0ccb4", "c0610844", "c0719d1a", "c1424419", "c1bff861", "c2810edf", "c2ef2235", "c30dea5f", "c3534b1a", "c5da9458", "c61feae4", "c630e306", "c7769037", "c81a9211", "c850f8fb", "c8e1d187", "ca093f23", "ca4df1f1", "ccd8d6bc", "cdf159ff", "cf462df1", "d0098e35", "d18b77fc", "d27c5ef4", "d3864108", "d431855f", "d5275b72", "d6420543", "d7621f7d", "d8b72804", "d8fa13c2", "d9ea83ee", "da6ccffd", "daa3bf7b", "dbc620be", "dee56118", "e11d013b", "e1a20c59", "e1d25a89", "e2acc6e8", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e6472e48", "e6906c7b", "e711d1ee", "e71968e2", "e75958d2", "e829faac", "e8a464e8", "ea73c690", "ec2208f3", "ec35d9c7", "ef39c28a", "efc2f28d", "f0b77cd1", "f11bc106", "f292a73f", "f295c5c9", "f79c53e8", "f7f839a2", "f8084902", "f88218bd", "faecc7ab", "fbcbc411", "fc8255a5", "fc84eccc", "ffd224b9"]);
 const VOICE_CREDITS = [
  {
   "voice": "Norman",
@@ -53609,6 +53609,15 @@ const VOICE_CREDITS = [
   ],
   "source": "OHF-Voice voice datasets",
   "license": "CC0"
+ },
+ {
+  "voice": "Alba",
+  "model": "en_GB-alba-medium",
+  "characters": [
+   "Ice elf"
+  ],
+  "source": "University of Edinburgh DataShare (datashare.ed.ac.uk/handle/10283/3270)",
+  "license": "CC BY 4.0"
  },
  {
   "voice": "Southern English Female",
@@ -54416,6 +54425,48 @@ function buildDwarf3D() {
 }
 if (location.hash.startsWith("#shot")) window.__dwarf3d = DWARF3D;
 
+// 017-scene-helpers.js: small helpers the chapter scenes share.
+
+// A goal line that follows a chapter's puzzle: sceneGoal("roomId", () => "text").
+function sceneGoal(id, fn) {
+  Object.defineProperty(ROOM_GOALS, id, { enumerable: true, configurable: true, get: fn });
+}
+
+// A debug-menu checkpoint (Shift+D) for a step inside a chapter.
+function checkpoint(name, room, flags = {}, items = []) { CHECKPOINTS.push([name, room, flags, items]); }
+
+// The way on, locked until the puzzle is done.
+// open(): true when the player may leave. locked(): what the dwarf hears when it's still shut.
+// Outdoors it's a signpost at the right edge; indoors a door on the right wall.
+function gatedExit(L, R, outdoor, to, place, open, locked) {
+  const w = R[0], x = w / 2 - (outdoor ? 0.6 : 0), stand = [w / 2 - 0.8, 1.2];
+  const go = { name: (outdoor ? "Path to the " : "Door to the ") + place, go: to, show: open, stand };
+  const shut = { name: (outdoor ? "Path to the " : "Door to the ") + place, show: () => !open(), say: locked, stand };
+  if (outdoor) { exitPost(L, x, 1.0, go, place.toUpperCase()); exitPost(L, x, 1.0, shut, place.toUpperCase()); }
+  else { onWall(L, "right", R, doorTex("#16120e", "#3e3226"), 1.1, 2.0, 1.2, 0, go); onWall(L, "right", R, doorTex("#16120e", "#3e3226"), 1.1, 2.0, 1.2, 0, shut); }
+  L.entries[to] = [Math.min(w / 2 - 1.3, 3.4), 1.4];
+}
+
+// Sir Wendeline and Orrin, who travel with the dwarf.
+// o: { w: [x, z], o: [x, z], wSay, oSay (lines or functions), wUse, oUse (item uses) }.
+// Orrin is the one who gives hints, so oSay is usually the chapter's hint function.
+function company(L, o) {
+  const lines = (v, d) => () => (typeof v === "function" ? v() : v) || d;
+  const knight = addChar(L, "knight", o.w[0], o.w[1], 1.2, {
+    name: "Sir Wendeline", say: lines(o.wSay, [["Sir Wendeline", "I'm right behind you, friend."]]),
+    use: o.wUse || {}, stand: [o.w[0] + 0.8, o.w[1] + 0.5],
+  });
+  const wizard = addChar(L, "wizard", o.o[0], o.o[1], 1.25, {
+    name: "Orrin", say: lines(o.oSay, [["Orrin", "Hm? Carry on. I'm thinking."]]),
+    use: o.oUse || {}, stand: [o.o[0] - 0.8, o.o[1] + 0.5],
+  });
+  wizard.face = -1;
+  return { knight, wizard };
+}
+
+// Floating "z z z" over a sleeping character.
+function snoreTex() { return C(32, 10, (x) => { x.fillStyle = "#e8e8ff"; x.font = FONT; x.textBaseline = "top"; x.fillText("z z z", 1, 1); }, false); }
+
 // 20-tavern.js: Chapter I, A Meeting of Heroes at Mossy Tavern.
 // The dwarf meets the company. Their map to the Eye is grown over with moss: sharpen a knife, scrape it clean, hand it over.
 
@@ -54983,53 +55034,184 @@ CHECKPOINTS.push(
 );
 
 // 40-poppy-hill.js: Chapter III, Poppies on the Hill.
-// Out of the hall and up onto an open hill, red with poppies.
+// Out onto an open hill, red with sleep-poppies. Sir Wendeline lies down "for a moment" and is asleep.
+// The puzzle: Orrin's scarf, soaked in the brook, keeps the sweet smell out; the tuning mallet on
+// Wendeline's helmet wakes her. Then the path through the poppies is safe.
+// Song moments: the poppies nod with the beat; at 1:05 they breathe out a pink haze;
+// at 1:52 (the swell) Orrin nods off mid-sentence if the puzzle isn't done.
+
+Object.assign(ITEMS, {
+  scarf: ["🧣", "Orrin's scarf"],
+  wetScarf: ["🧣", "Wet scarf"],
+});
+
+function poppyHint() {
+  const f = S.flags;
+  if (f.poppiesDone) return [["Orrin", "Onward. Breathe through the wool. Don't stop to smell anything."]];
+  if (!has("scarf") && !f.got_scarf) return [["Orrin", "Sleep-poppies. Breathe them long enough and you won't wake till spring."],
+    ["Orrin", "Here. Cover your nose. A wizard always carries a spare scarf."], ...take("scarf")];
+  if (has("scarf")) return [["Orrin", "Dry wool won't stop that smell. Wet it, in the brook there."]];
+  if (!f.wendelineAwake) return [["Orrin", "Now wake Wendeline. Something loud. Something... metal."]];
+  return [["Orrin", "Good. Off we go, before I start yawning again."]];
+}
 
 chapterRoom("poppyHill", {
   ch: 3, name: "The Poppy Hill", outdoor: true, w: 12, d: 8,
   floor: "grass",
-  back: ["glassHall", "glass hall"], next: ["iceCave", "ice caves"],
+  back: ["glassHall", "glass road"],
   light: { amb: 0x9a9890, dir: [0.4, -1, -0.3], dirCol: 0x8a8070, pts: [] },
   fog: [0xc8c4b4, 10, 42],
-  goal: "Cross the poppy hill.",
-  onEnter: [["", "Out of the dark, onto a hill so red with poppies it looks like it's bleeding."],
-    ["Dwarf", "The air smells sweet. Too sweet. I could lie down right here..."]],
-}, (L) => {
+  onEnter: [["", "Out from between the columns, onto a hill so red with poppies it looks like it's bleeding."],
+    ["Dwarf", "The air smells sweet. Too sweet. I could lie down right here..."],
+    ["Sir Wendeline", "Just for a moment. A knight may rest her eyes for a... a moment..."],
+    ["", "Sir Wendeline sits down among the poppies, lies back, and begins to snore."],
+    ["Orrin", "Oh, marvellous."]],
+}, (L, R) => {
+  const f = S.flags;
   const red = mat({ color: 0xc81818, em: 0.4 }), stem = mat({ color: 0x3a5a22 });
-  scatter(L, 160, [-9, 9, -6, 5], (x, z) => {
+  // The poppy heads nod with the beat, so keep them in one group per row of the hill.
+  const heads = new THREE.Group(); L.scene.add(heads);
+  scatter(L, 170, [-9, 9, -6, 5], (x, z) => {
+    if (x > 2.2 && x < 5.6 && z > 0.6 && z < 3.2) return;   // the brook
     put(L, boxG(0.02, 0.22, 0.02), stem, x, 0, z);
-    put(L, boxG(0.12, 0.08, 0.12), red, x, 0.22, z);
+    put(L, boxG(0.12, 0.08, 0.12), red, x, 0.22, z, 0, null, heads);
   });
-  // Seed pods among the flowers, and mountains far away.
   scatter(L, 40, [-9, 9, -6, 4], (x, z) => { put(L, boxG(0.02, 0.4, 0.02), stem, x, 0, z); put(L, new THREE.SphereGeometry(0.06, 5, 4), mat({ color: 0x7a9a6a }), x, 0.42, z); });
   [[-14, 9, 6], [-4, 12, 8], [8, 10, 7], [18, 13, 6]].forEach(([x, r, h]) => put(L, new THREE.ConeGeometry(r, h, 5).translate(0, h / 2, 0), mat({ color: 0x7a8090, fog: 0.85 }), x, -0.5, -30));
-  const patch = group(L, -0.6, 0, -0.8, 0, { name: "Poppies", say: [["Dwarf", "They turn their heads to follow me. Flowers shouldn't do that."]], stand: [-0.6, 0] });
+
+  const patch = group(L, -0.6, 0, -0.8, 0, {
+    name: "Poppies",
+    say: () => f.got_wetScarf ? [["Dwarf", "Through the wet wool they smell of nothing at all. Ha. Take that, flowers."]]
+      : [["Dwarf", "They turn their heads to follow me. Flowers shouldn't do that."], ["", "The dwarf yawns, enormously."]],
+    stand: [-0.6, 0],
+  });
   [[0, 0], [0.3, 0.1], [-0.25, 0.2], [0.1, -0.25]].forEach(([x, z]) => { put(L, boxG(0.03, 0.4, 0.03), stem, x, 0, z, 0, null, patch); put(L, boxG(0.2, 0.12, 0.2), red, x, 0.4, z, 0, null, patch); });
 
-  const rock = group(L, 2.6, 0, -1.8, 0.4, { name: "Standing stone", say: [["", "A grey stone, leaning. Someone has scratched a little hill dwarf into it, holding a poppy."]], stand: [2.4, -1.0] });
+  const rock = group(L, 2.6, 0, -1.8, 0.4, {
+    name: "Standing stone",
+    say: [["", "A grey stone, leaning. Someone has scratched a little hill dwarf into it, holding a poppy."],
+      ["", "Look closer: the little dwarf has a cloth tied over his nose. And drops of water, dripping off it."],
+      ["Dwarf", "Clever little fellow."]],
+    stand: [2.4, -1.0],
+  });
   put(L, boxG(0.7, 1.8, 0.4), mat({ map: T.stone, color: 0x9a9a90 }), 0, 0, 0, 0, null, rock);
+
+  // The brook, running across the front of the hill.
+  const water = mat({ color: 0x6aa0c8, em: 0.35, alpha: 0.8, scroll: [0.2, 0] });
+  const brook = group(L, 3.9, 0, 1.9, 0, {
+    name: "Brook",
+    say: () => [["", "A little brook, cold and clear, chattering over the stones."],
+      ...(has("scarf") ? [["Dwarf", "Cold enough to wake the dead. Or soak a scarf."]] : [["", "The dwarf splashes his face. For a moment, his head clears."]])],
+    use: {
+      scarf: () => [["", "The dwarf dunks Orrin's scarf in the brook and wrings it out."],
+        () => { remove("scarf"); add("wetScarf", "got_wetScarf"); },
+        ["", "Then he ties it over his nose and beard. The sweet smell is gone. His head is clear as a bell."],
+        ["Dwarf", "Bit drippy. Worth it."]],
+      wetScarf: () => [["Dwarf", "It's wet enough. Any wetter and I'll drown."]],
+      mallet: () => [["Dwarf", "The brook doesn't need waking. It's the only thing on this hill that's awake."]],
+    },
+    stand: [3.6, 1.0],
+  });
+  put(L, floorG(3.6, 1.2), water, 0, 0.02, 0, 0.25, null, brook);
+  [[-1.2, 0.2], [0.4, -0.3], [1.3, 0.25]].forEach(([x, z]) => put(L, boxG(0.25, 0.1, 0.2), mat({ map: T.stone, color: 0x8a8a90 }), x, 0.02, z, 0, null, brook));
+
+  // ---- the company: Wendeline asleep in the poppies, Orrin yawning ----
+  const { knight } = company(L, {
+    w: [-2.6, 1.6], o: [0.8, 0.6],
+    wSay: () => f.wendelineAwake ? [["Sir Wendeline", "I was not asleep. I was keeping watch with my eyes shut."]]
+      : [["Sir Wendeline", "Mmf. Five more minutes, mother."], ["", "Shaking her does nothing. She just snores louder."]],
+    wUse: {
+      mallet: () => f.wendelineAwake ? [["Sir Wendeline", "Once was plenty, thank you."]]
+        : [["", "The dwarf raps the mallet on Sir Wendeline's helmet. CLANG. It rings like a church bell."],
+          () => { f.wendelineAwake = true; save(); },
+          ["Sir Wendeline", "Who rang? Is it supper? Is it war?"],
+          ["Sir Wendeline", "...Oh. Poppies. Right. I'll hold my breath."],
+          ...(f.got_wetScarf ? [] : [["Orrin", "You'll want something over your nose too, dwarf. Or you'll be next."]])],
+      wetScarf: () => [["Dwarf", "A wet face won't wake her. Something louder."]],
+      scarf: () => [["Dwarf", "Tucking her in won't help. She needs waking."]],
+    },
+    oSay: poppyHint,
+    oUse: { scarf: () => [["Orrin", "Wet it, dwarf. Wet. In the brook."]], mallet: () => [["Orrin", "Not me! Her! The one snoring!"]] },
+  });
+  const zzz = put(L, planeG(0.6, 0.19), mat({ map: snoreTex(), em: 1 }), -2.6, 0.7, 1.7);
+
+  // The way on, through the deepest poppies.
+  gatedExit(L, R, true, "iceCave", "ice caves", () => f.poppiesDone,
+    () => !f.got_wetScarf ? [["Dwarf", "The path runs straight through the thickest poppies. One breath of that and I'd be asleep for a week."]]
+      : !f.wendelineAwake ? [["Dwarf", "Not without Wendeline. Knights are heavy, but she's ours."]]
+      : [["", "Huh. It should be open."]]);
+  const check = () => { if (f.got_wetScarf && f.wendelineAwake && !f.poppiesDone) { f.poppiesDone = true; save(); renderExits(); } };
+
+  // ---- song moments ----
+  const haze = [];
+  for (let i = 0; i < 40; i++) { const m = put(L, boxG(0.07, 0.07, 0.07), mat({ color: 0xffa0c0, em: 1, alpha: 0.6 }), (rnd() - 0.5) * 16, -1, -4 + rnd() * 8); haze.push(m); }
+  let hazeT = -1, nod = 0;
+  L.onBeat = () => { nod = 1; };
+  L.cues = [
+    [65, () => {
+      hazeT = 0;
+      if (!talking() && !f.got_wetScarf) say([["", "The poppies sigh, all together. A sweet pink haze rolls up over the hill."], ["", "The dwarf's knees wobble. His eyelids weigh a ton each."]]);
+    }],
+    [112, () => {
+      if (!talking() && !f.poppiesDone) say([["Orrin", "As I was saying, the trick is... the trick is to..."], ["", "Orrin's chin drops onto his chest. Then it bobs up again."], ["Orrin", "...Where was I? Oh yes. Hurry up."]]);
+    }],
+  ];
+  L.update = (t, dt) => {
+    check();
+    nod = Math.max(0, nod - dt * 4);
+    heads.position.y = -nod * 0.03;
+    heads.rotation.z = Math.sin(t * 0.8) * 0.004;
+    knight.body.rotation.z = f.wendelineAwake ? 0 : Math.PI / 2;
+    zzz.visible = !f.wendelineAwake;
+    zzz.position.y = 0.7 + Math.sin(t * 2) * 0.08;
+    if (hazeT >= 0) {
+      hazeT += dt;
+      haze.forEach((m, i) => { m.position.y = hazeT * (0.3 + (i % 5) * 0.08); m.material.uniforms.uAlpha.value = Math.max(0, 0.6 - hazeT / 12); });
+      if (hazeT > 12) { hazeT = -1; haze.forEach((m) => (m.position.y = -1)); }
+    }
+  };
 });
 
+sceneGoal("poppyHill", () => {
+  const f = S.flags;
+  if (f.poppiesDone) return "Cross the poppy hill to the ice caves.";
+  if (!f.got_scarf) return "Don't fall asleep. Ask Orrin what to do about the poppies.";
+  if (has("scarf")) return "Find a way to keep the sweet smell out.";
+  if (!f.wendelineAwake) return "Wake Sir Wendeline. Something loud, something metal.";
+  return "Cross the poppy hill to the ice caves.";
+});
+RETURNS.poppyHill = () => [["Dwarf", "Still sweet. Still trying to put me to bed. Not today, flowers."]];
+checkpoint("Ch III: scarf soaked", "poppyHill", { got_scarf: 1, got_wetScarf: 1 }, ["mallet", "wetScarf"]);
+checkpoint("Ch III: done", "poppyHill", { got_scarf: 1, got_wetScarf: 1, wendelineAwake: 1, poppiesDone: 1 }, ["mallet", "wetScarf"]);
+
 // 50-ice-cave.js: Chapter IV, Deep in the Cave of the Ice Elves.
+// A cave of blue ice. The way on is a door of solid ice, and a silent ice elf watches.
+// The puzzle: Sir Wendeline knocks the snow out of a high slit, and a beam of daylight comes in.
+// Turn three ice mirrors so the beam bounces onto the ice door, and it melts. Then the elf speaks.
+// Song moments: at 1:26 more elves turn their heads inside the walls; at 2:44, if the beam still
+// isn't on the door, the elf glides over and turns one mirror the right way.
 
 chapterRoom("iceCave", {
   ch: 4, name: "The Cave of the Ice Elves", w: 10, d: 7, h: 3.4,
   wall: "ice", floor: "ice", ceil: 0x8ab0c8,
-  back: ["poppyHill", "poppy hill"], next: ["potionShop", "potion master's"],
+  back: ["poppyHill", "poppy hill"],
   doorCols: ["#4a6a80", "#0a1420"],
   light: { amb: 0x6080a0, dir: [0, -1, -0.2], dirCol: 0x406080, pts: [[[0, 2.5, -1], 0xa0e0ff, 7], [[-3, 1, 1], 0x6090c0, 4]] },
   fog: [0x0a1a28, 6, 18],
-  goal: "Find a way through the cave of the ice elves.",
   onEnter: [["", "Deep in the hill, the cave walls turn to blue ice. Something moves inside the ice."],
-    ["Ice elf", "..."], ["Dwarf", "Er. Hello. Cold in here, isn't it?"]],
-}, (L) => {
+    ["Ice elf", "..."], ["Dwarf", "Er. Hello. Cold in here, isn't it?"],
+    ["Sir Wendeline", "The way on is that door at the back. Solid ice, by the look of it."],
+    ["Orrin", "And no fire to melt it. Hm. There's light, though. Somewhere above us."]],
+}, (L, R) => {
+  const f = S.flags;
   const ice = mat({ color: 0xc0e8ff, em: 0.35 });
   scatter(L, 22, [-4.6, 4.6, -3.2, 3.2], (x, z) => {
     const h = 0.4 + rnd() * 0.9;
     put(L, new THREE.ConeGeometry(0.12 + rnd() * 0.1, h, 5).rotateX(Math.PI).translate(0, 3.4 - h / 2, 0), ice, x, 0, z);
   });
-  scatter(L, 8, [-4.5, 4.5, -3.3, -2.6], (x, z) => put(L, new THREE.ConeGeometry(0.3, 0.6 + rnd(), 5).translate(0, 0.5, 0), ice, x, 0, z));
+  scatter(L, 8, [-4.5, 4.5, -3.3, -2.9], (x, z) => { if (Math.abs(x - 3) > 0.9) put(L, new THREE.ConeGeometry(0.3, 0.6 + rnd(), 5).translate(0, 0.5, 0), ice, x, 0, z); });
 
+  // ---- the elves: one in the room, more frozen in the walls ----
   if (!SPR.iceElf) pixelSprite("iceElf", [
     "....wwwww.....",
     "...wwwwwww....",
@@ -55045,13 +55227,174 @@ chapterRoom("iceCave", {
     "...cc...cc....",
     "...kk...kk....",
   ], { w: "#f0f8ff", s: "#c8e4f4", a: "#c8e4f4", b: "#4ab0ff", c: "#7aaad0", k: "#3a5a7a" });
-  const elf = addChar(L, "iceElf", 1.8, -1.6, 1.25, {
+  const elf = addChar(L, "iceElf", 0.6, -1.9, 1.25, {
     name: "Ice elf",
-    say: [["Ice elf", "..."], ["", "The ice elf just looks at the dwarf, unblinking. Its breath doesn't fog."]],
-    stand: [1.0, -0.9],
+    say: () => f.iceDoorOpen ? [["Ice elf", "The cold keeps us. The light remembers us. Go, small warm one. Go well."]]
+      : f.elfPointed ? [["", "The ice elf looks at the mirrors, then at the door, then back at the dwarf. It waits."]]
+      : [["Ice elf", "..."], ["", "The ice elf just looks at the dwarf, unblinking. Its breath doesn't fog."],
+        ["", "Then, slowly, it lifts one thin blue finger, and points: up at the slit in the wall, then at the mirrors, then at the door."],
+        () => { f.elfPointed = true; save(); }],
+    stand: [0.2, -1.2],
   }, "Ice elf");
   elf.face = -1;
+  const wallElves = [-3.4, -1.6, 1.6].map((x) => { const m = put(L, planeG(0.7, 1.1), mat({ map: SPR.iceElf.tex, color: 0x90c0e0, em: 0.4, alpha: 0.35 }), x, 0.6, -3.42); return m; });
+
+  // ---- the light: a slit high in the left wall, packed with snow ----
+  const slit = group(L, -4.95, 1.0, 1.0, Math.PI / 2, {
+    name: "Slit in the wall",
+    say: () => f.lightIn ? [["", "Daylight pours through the slit, sharp and white."]]
+      : [["", "High up the wall, a slit to the outside, packed with snow. A little grey light leaks round the edges."],
+        ["Dwarf", "Too high for me. Most things are."]],
+    use: { mallet: () => f.lightIn ? [["Dwarf", "It's clear."]] : [["Dwarf", "I can't reach it. Not even with the mallet. Someone taller, then."]] },
+    stand: [-3.9, 1.2],
+  });
+  put(L, planeG(0.25, 0.6), mat({ color: 0xffffff, em: 1 }), 0, 0, 0, 0, null, slit);
+  const snow = put(L, boxG(0.32, 0.66, 0.1), mat({ color: 0xf0f4f8 }), 0, -0.03, 0.02, 0, null, slit);
+
+  // ---- three ice mirrors, each turning in 45-degree steps ----
+  // The beam is worked out flat on the floor plan (x, z). A mirror at angle a reflects the beam
+  // off the line (cos a, sin a). The right answer is 135 degrees (step 3) for all three.
+  const SOURCE = [-4.9, 1.0], DOOR = [3.0, -3.4];
+  const MIRRORS = [[-2.0, 1.0], [-2.0, -2.3], [3.0, -2.3]];
+  if (!f.mirrorSteps) f.mirrorSteps = [1, 0, 2];
+  const steps = f.mirrorSteps;
+  const glassM = mat({ color: 0xe0f4ff, em: 0.6, alpha: 0.75, side: THREE.DoubleSide });
+  const mirrors = MIRRORS.map(([x, z], i) => {
+    const g = group(L, x, 0, z, 0, {
+      name: ["First", "Second", "Third"][i] + " ice mirror",
+      say: () => turnMirror(i),
+      use: { mallet: () => turnMirror(i) },
+      stand: [x + (i === 2 ? -0.9 : 0.9), Math.max(-1.6, z + 0.8)],
+    });
+    put(L, boxG(0.3, 0.2, 0.3), mat({ map: T.ice, color: 0x8ab0c8 }), 0, 0, 0, 0, null, g);
+    const pane = put(L, boxG(1.0, 1.3, 0.06), glassM, 0, 0.2, 0, 0, null, g);
+    return { g, pane };
+  });
+  function turnMirror(i) {
+    if (f.iceDoorOpen) return [["Dwarf", "I'll leave it be. It did its job."]];
+    if (!f.frost) { f.frost = true; save(); }
+    steps[i] = (steps[i] + 1) % 4; save(); trace();
+    const lines = [["", "The dwarf puts his shoulder to the mirror. It grinds round on the ice with a squeal."]];
+    if (!f.lightIn) lines.push(["Dwarf", "Not much use without light to bounce."]);
+    else if (beamHitsDoor) lines.push(["", "The beam leaps from mirror to mirror, all the way to the ice door, and the door starts to glow."]);
+    return lines;
+  }
+
+  // Follow the beam from the slit, bouncing off the mirrors, until it hits a wall or the door.
+  let beamHitsDoor = false;
+  const beam = new THREE.Group(); L.scene.add(beam);
+  const beamM = mat({ color: 0xfff8d0, em: 1, alpha: 0.8 });
+  function trace() {
+    beam.clear(); beamHitsDoor = false;
+    if (!f.lightIn) return;
+    let p = SOURCE.slice(), d = [1, 0];
+    const pts = [p.slice()];
+    for (let bounce = 0; bounce < 8; bounce++) {
+      // The nearest mirror ahead, on the line of the beam.
+      let best = null, bestT = 1e9;
+      MIRRORS.forEach(([mx, mz], i) => {
+        const t = (mx - p[0]) * d[0] + (mz - p[1]) * d[1];
+        const off = Math.abs((mx - p[0]) * d[1] - (mz - p[1]) * d[0]);
+        if (t > 0.05 && off < 0.2 && t < bestT) { bestT = t; best = i; }
+      });
+      // Where the beam would leave the room, or reach the door.
+      const toWall = Math.min(d[0] > 0 ? (4.95 - p[0]) / d[0] : d[0] < 0 ? (-4.95 - p[0]) / d[0] : 1e9,
+        d[1] > 0 ? (3.45 - p[1]) / d[1] : d[1] < 0 ? (-3.4 - p[1]) / d[1] : 1e9);
+      if (best === null || bestT > toWall) {
+        p = [p[0] + d[0] * toWall, p[1] + d[1] * toWall]; pts.push(p);
+        beamHitsDoor = Math.abs(p[0] - DOOR[0]) < 0.6 && Math.abs(p[1] - DOOR[1]) < 0.1;
+        break;
+      }
+      p = MIRRORS[best].slice(); pts.push(p.slice());
+      const a = steps[best] * Math.PI / 4, m = [Math.cos(a), Math.sin(a)], dm = d[0] * m[0] + d[1] * m[1];
+      d = [2 * dm * m[0] - d[0], 2 * dm * m[1] - d[1]].map((v) => Math.round(v * 1000) / 1000);
+    }
+    for (let k = 1; k < pts.length; k++) {
+      const [ax, az] = pts[k - 1], [bx, bz] = pts[k], len = Math.hypot(bx - ax, bz - az);
+      const seg = put(L, boxG(len, 0.06, 0.06), beamM, (ax + bx) / 2, 0.97, (az + bz) / 2, -Math.atan2(bz - az, bx - ax));
+      beam.attach(seg);
+    }
+  }
+
+  // ---- the ice door at the back, and the way on ----
+  const doorM = mat({ color: 0xa8d8f0, em: 0.5, alpha: 0.85 });
+  const door = put(L, boxG(1.3, 2.3, 0.2), doorM, DOOR[0], 0, -3.35);
+  door.visible = !f.iceDoorOpen;
+  onWall(L, "back", R, doorTex("#4a6a80", "#0a1420"), 1.1, 2.0, DOOR[0], 0, { name: "Door to the potion master's", go: "potionShop", show: () => f.iceDoorOpen, stand: [DOOR[0], -1.7] });
+  group(L, DOOR[0], 0, -3.2, 0, {
+    name: "Ice door", show: () => !f.iceDoorOpen,
+    say: () => [["", "A door of solid ice, thick as a dwarf is wide. On the other side, blurry, a warm orange light."],
+      ...(f.lightIn ? [] : [["Orrin", "Fire would melt it. We have no fire. But light... light might do."]])],
+    use: { mallet: () => [["", "Tink. Tink. The mallet barely scratches it. This ice is old, and stubborn."]] },
+    stand: [DOOR[0], -1.7],
+  }).add(new THREE.Mesh(boxG(1.3, 2.3, 0.1), mat({ alpha: 0 })));
+  L.entries.potionShop = [DOOR[0], -1.6];
+  let melt = f.iceDoorOpen ? 1 : 0, glowT = 0;
+
+  // ---- the company ----
+  company(L, {
+    w: [-3.2, 2.2], o: [2.2, 1.6],
+    wSay: () => f.lightIn ? [["Sir Wendeline", "Turn them carefully. The elf's watching, and I don't think it likes mess."]]
+      : [["Sir Wendeline", "Cold enough to freeze the words in your mouth."],
+        { choices: [
+          ["Can you reach that slit?", () => [["Sir Wendeline", "Stand back."],
+            ["", "She jumps, swings her sword pommel, and knocks the snow clean out of the slit. Daylight spears into the cave."],
+            () => { f.lightIn = true; save(); trace(); },
+            ["", "The beam hits the first ice mirror and splashes off it, somewhere useless."],
+            ["Orrin", "Ha! Now we're cooking. Well, not cooking. Bouncing."]]],
+          ["Nothing.", () => [["Sir Wendeline", "Then let's not stand still. Feet freeze."]]],
+        ] }],
+    oSay: () => f.iceDoorOpen ? [["Orrin", "Light remembers warmth. I'll write that down. Later. When my fingers work."]]
+      : !f.lightIn ? [["Orrin", "That slit up there. Daylight, if someone tall could clear the snow. Someone in armour, perhaps."]]
+      : [["Orrin", "Each mirror turns. Get the beam from the slit to the first, to the second, to the third, and onto the door."],
+        ["Orrin", "Watch where it goes after each turn. Light only ever goes straight until something stops it."]],
+  });
+
+  // ---- song moments ----
+  let elfGlide = null;
+  L.cues = [
+    [86, () => { wallElves.forEach((m) => (m.userData.turn = 1)); if (!talking()) say([["", "Inside the walls, the frozen elves all turn their heads at once, to look at the dwarf."]]); }],
+    [164, () => {
+      if (talking() || f.iceDoorOpen || !f.lightIn) return;
+      const wrong = steps.findIndex((s) => s !== 3);
+      if (wrong < 0) return;
+      elfGlide = wrong;
+      say([["", "The ice elf glides across the floor without a sound, lays one hand on a mirror, and turns it."],
+        () => { steps[wrong] = 3; save(); trace(); }, ["Ice elf", "..."], ["Dwarf", "Thank you? I think?"]]);
+    }],
+  ];
+  trace();
+  L.update = (t, dt) => {
+    snow.visible = !f.lightIn;
+    mirrors.forEach((m, i) => { m.g.rotation.y += (-(steps[i] * Math.PI / 4) - m.g.rotation.y) * Math.min(1, dt * 8); });
+    wallElves.forEach((m, i) => { m.material.uniforms.uAlpha.value = 0.25 + (m.userData.turn ? 0.2 : 0) + Math.sin(t * 0.7 + i) * 0.05; });
+    beamM.uniforms.uAlpha.value = 0.65 + Math.sin(t * 6) * 0.15;
+    if (elfGlide !== null) { const [mx, mz] = MIRRORS[elfGlide]; elf.target = new THREE.Vector2(mx + 0.6, Math.max(-1.9, mz + 0.6)); elfGlide = null; }
+    // The door glows while the beam is on it, then melts on the next beat of the song.
+    if (beamHitsDoor && !f.iceDoorOpen) {
+      glowT += dt; doorM.uniforms.uEm.value = Math.min(1, 0.5 + glowT * 0.3);
+      if (glowT > 2.5 && SONG.beat < 0.1) {
+        f.iceDoorOpen = true; save(); renderExits();
+        if (!talking()) say([["", "The ice door glows white, sags, and runs away in a rush of meltwater."],
+          ["Ice elf", "The cold keeps us. The light remembers us. Go, small warm one. Go well."],
+          ["Dwarf", "It talks!"], ["Orrin", "It chooses when to. Like all the best wizards."]]);
+      }
+    } else if (!f.iceDoorOpen) { glowT = 0; doorM.uniforms.uEm.value = 0.5; }
+    if (f.iceDoorOpen && melt < 1) melt = Math.min(1, melt + dt * 0.6);
+    door.scale.y = Math.max(0.01, 1 - melt); door.visible = melt < 1;
+    doorM.uniforms.uAlpha.value = 0.85 * (1 - melt * 0.8);
+  };
 });
+
+sceneGoal("iceCave", () => {
+  const f = S.flags;
+  if (f.iceDoorOpen) return "The ice door has melted. Go on to the potion master's.";
+  if (!f.lightIn) return "The ice door won't budge. Let some light into the cave.";
+  return "Turn the ice mirrors so the beam of light reaches the ice door.";
+});
+RETURNS.iceCave = () => [["", "The ice elf is where it was, watching. It nods, very slightly."]];
+checkpoint("Ch IV: light in", "iceCave", { lightIn: 1, elfPointed: 1 }, ["mallet"]);
+checkpoint("Ch IV: door melted", "iceCave", { lightIn: 1, elfPointed: 1, iceDoorOpen: 1, mirrorSteps: [3, 3, 3] }, ["mallet"]);
 
 // 60-potion-cabinet.js: Chapter V, The Potion Master's Cabinet.
 

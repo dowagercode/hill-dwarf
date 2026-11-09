@@ -1,27 +1,150 @@
 // 40-poppy-hill.js: Chapter III, Poppies on the Hill.
-// Out of the hall and up onto an open hill, red with poppies.
+// Out onto an open hill, red with sleep-poppies. Sir Wendeline lies down "for a moment" and is asleep.
+// The puzzle: Orrin's scarf, soaked in the brook, keeps the sweet smell out; the tuning mallet on
+// Wendeline's helmet wakes her. Then the path through the poppies is safe.
+// Song moments: the poppies nod with the beat; at 1:05 they breathe out a pink haze;
+// at 1:52 (the swell) Orrin nods off mid-sentence if the puzzle isn't done.
+
+Object.assign(ITEMS, {
+  scarf: ["🧣", "Orrin's scarf"],
+  wetScarf: ["🧣", "Wet scarf"],
+});
+
+function poppyHint() {
+  const f = S.flags;
+  if (f.poppiesDone) return [["Orrin", "Onward. Breathe through the wool. Don't stop to smell anything."]];
+  if (!has("scarf") && !f.got_scarf) return [["Orrin", "Sleep-poppies. Breathe them long enough and you won't wake till spring."],
+    ["Orrin", "Here. Cover your nose. A wizard always carries a spare scarf."], ...take("scarf")];
+  if (has("scarf")) return [["Orrin", "Dry wool won't stop that smell. Wet it, in the brook there."]];
+  if (!f.wendelineAwake) return [["Orrin", "Now wake Wendeline. Something loud. Something... metal."]];
+  return [["Orrin", "Good. Off we go, before I start yawning again."]];
+}
 
 chapterRoom("poppyHill", {
   ch: 3, name: "The Poppy Hill", outdoor: true, w: 12, d: 8,
   floor: "grass",
-  back: ["glassHall", "glass hall"], next: ["iceCave", "ice caves"],
+  back: ["glassHall", "glass road"],
   light: { amb: 0x9a9890, dir: [0.4, -1, -0.3], dirCol: 0x8a8070, pts: [] },
   fog: [0xc8c4b4, 10, 42],
-  goal: "Cross the poppy hill.",
-  onEnter: [["", "Out of the dark, onto a hill so red with poppies it looks like it's bleeding."],
-    ["Dwarf", "The air smells sweet. Too sweet. I could lie down right here..."]],
-}, (L) => {
+  onEnter: [["", "Out from between the columns, onto a hill so red with poppies it looks like it's bleeding."],
+    ["Dwarf", "The air smells sweet. Too sweet. I could lie down right here..."],
+    ["Sir Wendeline", "Just for a moment. A knight may rest her eyes for a... a moment..."],
+    ["", "Sir Wendeline sits down among the poppies, lies back, and begins to snore."],
+    ["Orrin", "Oh, marvellous."]],
+}, (L, R) => {
+  const f = S.flags;
   const red = mat({ color: 0xc81818, em: 0.4 }), stem = mat({ color: 0x3a5a22 });
-  scatter(L, 160, [-9, 9, -6, 5], (x, z) => {
+  // The poppy heads nod with the beat, so keep them in one group per row of the hill.
+  const heads = new THREE.Group(); L.scene.add(heads);
+  scatter(L, 170, [-9, 9, -6, 5], (x, z) => {
+    if (x > 2.2 && x < 5.6 && z > 0.6 && z < 3.2) return;   // the brook
     put(L, boxG(0.02, 0.22, 0.02), stem, x, 0, z);
-    put(L, boxG(0.12, 0.08, 0.12), red, x, 0.22, z);
+    put(L, boxG(0.12, 0.08, 0.12), red, x, 0.22, z, 0, null, heads);
   });
-  // Seed pods among the flowers, and mountains far away.
   scatter(L, 40, [-9, 9, -6, 4], (x, z) => { put(L, boxG(0.02, 0.4, 0.02), stem, x, 0, z); put(L, new THREE.SphereGeometry(0.06, 5, 4), mat({ color: 0x7a9a6a }), x, 0.42, z); });
   [[-14, 9, 6], [-4, 12, 8], [8, 10, 7], [18, 13, 6]].forEach(([x, r, h]) => put(L, new THREE.ConeGeometry(r, h, 5).translate(0, h / 2, 0), mat({ color: 0x7a8090, fog: 0.85 }), x, -0.5, -30));
-  const patch = group(L, -0.6, 0, -0.8, 0, { name: "Poppies", say: [["Dwarf", "They turn their heads to follow me. Flowers shouldn't do that."]], stand: [-0.6, 0] });
+
+  const patch = group(L, -0.6, 0, -0.8, 0, {
+    name: "Poppies",
+    say: () => f.got_wetScarf ? [["Dwarf", "Through the wet wool they smell of nothing at all. Ha. Take that, flowers."]]
+      : [["Dwarf", "They turn their heads to follow me. Flowers shouldn't do that."], ["", "The dwarf yawns, enormously."]],
+    stand: [-0.6, 0],
+  });
   [[0, 0], [0.3, 0.1], [-0.25, 0.2], [0.1, -0.25]].forEach(([x, z]) => { put(L, boxG(0.03, 0.4, 0.03), stem, x, 0, z, 0, null, patch); put(L, boxG(0.2, 0.12, 0.2), red, x, 0.4, z, 0, null, patch); });
 
-  const rock = group(L, 2.6, 0, -1.8, 0.4, { name: "Standing stone", say: [["", "A grey stone, leaning. Someone has scratched a little hill dwarf into it, holding a poppy."]], stand: [2.4, -1.0] });
+  const rock = group(L, 2.6, 0, -1.8, 0.4, {
+    name: "Standing stone",
+    say: [["", "A grey stone, leaning. Someone has scratched a little hill dwarf into it, holding a poppy."],
+      ["", "Look closer: the little dwarf has a cloth tied over his nose. And drops of water, dripping off it."],
+      ["Dwarf", "Clever little fellow."]],
+    stand: [2.4, -1.0],
+  });
   put(L, boxG(0.7, 1.8, 0.4), mat({ map: T.stone, color: 0x9a9a90 }), 0, 0, 0, 0, null, rock);
+
+  // The brook, running across the front of the hill.
+  const water = mat({ color: 0x6aa0c8, em: 0.35, alpha: 0.8, scroll: [0.2, 0] });
+  const brook = group(L, 3.9, 0, 1.9, 0, {
+    name: "Brook",
+    say: () => [["", "A little brook, cold and clear, chattering over the stones."],
+      ...(has("scarf") ? [["Dwarf", "Cold enough to wake the dead. Or soak a scarf."]] : [["", "The dwarf splashes his face. For a moment, his head clears."]])],
+    use: {
+      scarf: () => [["", "The dwarf dunks Orrin's scarf in the brook and wrings it out."],
+        () => { remove("scarf"); add("wetScarf", "got_wetScarf"); },
+        ["", "Then he ties it over his nose and beard. The sweet smell is gone. His head is clear as a bell."],
+        ["Dwarf", "Bit drippy. Worth it."]],
+      wetScarf: () => [["Dwarf", "It's wet enough. Any wetter and I'll drown."]],
+      mallet: () => [["Dwarf", "The brook doesn't need waking. It's the only thing on this hill that's awake."]],
+    },
+    stand: [3.6, 1.0],
+  });
+  put(L, floorG(3.6, 1.2), water, 0, 0.02, 0, 0.25, null, brook);
+  [[-1.2, 0.2], [0.4, -0.3], [1.3, 0.25]].forEach(([x, z]) => put(L, boxG(0.25, 0.1, 0.2), mat({ map: T.stone, color: 0x8a8a90 }), x, 0.02, z, 0, null, brook));
+
+  // ---- the company: Wendeline asleep in the poppies, Orrin yawning ----
+  const { knight } = company(L, {
+    w: [-2.6, 1.6], o: [0.8, 0.6],
+    wSay: () => f.wendelineAwake ? [["Sir Wendeline", "I was not asleep. I was keeping watch with my eyes shut."]]
+      : [["Sir Wendeline", "Mmf. Five more minutes, mother."], ["", "Shaking her does nothing. She just snores louder."]],
+    wUse: {
+      mallet: () => f.wendelineAwake ? [["Sir Wendeline", "Once was plenty, thank you."]]
+        : [["", "The dwarf raps the mallet on Sir Wendeline's helmet. CLANG. It rings like a church bell."],
+          () => { f.wendelineAwake = true; save(); },
+          ["Sir Wendeline", "Who rang? Is it supper? Is it war?"],
+          ["Sir Wendeline", "...Oh. Poppies. Right. I'll hold my breath."],
+          ...(f.got_wetScarf ? [] : [["Orrin", "You'll want something over your nose too, dwarf. Or you'll be next."]])],
+      wetScarf: () => [["Dwarf", "A wet face won't wake her. Something louder."]],
+      scarf: () => [["Dwarf", "Tucking her in won't help. She needs waking."]],
+    },
+    oSay: poppyHint,
+    oUse: { scarf: () => [["Orrin", "Wet it, dwarf. Wet. In the brook."]], mallet: () => [["Orrin", "Not me! Her! The one snoring!"]] },
+  });
+  const zzz = put(L, planeG(0.6, 0.19), mat({ map: snoreTex(), em: 1 }), -2.6, 0.7, 1.7);
+
+  // The way on, through the deepest poppies.
+  gatedExit(L, R, true, "iceCave", "ice caves", () => f.poppiesDone,
+    () => !f.got_wetScarf ? [["Dwarf", "The path runs straight through the thickest poppies. One breath of that and I'd be asleep for a week."]]
+      : !f.wendelineAwake ? [["Dwarf", "Not without Wendeline. Knights are heavy, but she's ours."]]
+      : [["", "Huh. It should be open."]]);
+  const check = () => { if (f.got_wetScarf && f.wendelineAwake && !f.poppiesDone) { f.poppiesDone = true; save(); renderExits(); } };
+
+  // ---- song moments ----
+  const haze = [];
+  for (let i = 0; i < 40; i++) { const m = put(L, boxG(0.07, 0.07, 0.07), mat({ color: 0xffa0c0, em: 1, alpha: 0.6 }), (rnd() - 0.5) * 16, -1, -4 + rnd() * 8); haze.push(m); }
+  let hazeT = -1, nod = 0;
+  L.onBeat = () => { nod = 1; };
+  L.cues = [
+    [65, () => {
+      hazeT = 0;
+      if (!talking() && !f.got_wetScarf) say([["", "The poppies sigh, all together. A sweet pink haze rolls up over the hill."], ["", "The dwarf's knees wobble. His eyelids weigh a ton each."]]);
+    }],
+    [112, () => {
+      if (!talking() && !f.poppiesDone) say([["Orrin", "As I was saying, the trick is... the trick is to..."], ["", "Orrin's chin drops onto his chest. Then it bobs up again."], ["Orrin", "...Where was I? Oh yes. Hurry up."]]);
+    }],
+  ];
+  L.update = (t, dt) => {
+    check();
+    nod = Math.max(0, nod - dt * 4);
+    heads.position.y = -nod * 0.03;
+    heads.rotation.z = Math.sin(t * 0.8) * 0.004;
+    knight.body.rotation.z = f.wendelineAwake ? 0 : Math.PI / 2;
+    zzz.visible = !f.wendelineAwake;
+    zzz.position.y = 0.7 + Math.sin(t * 2) * 0.08;
+    if (hazeT >= 0) {
+      hazeT += dt;
+      haze.forEach((m, i) => { m.position.y = hazeT * (0.3 + (i % 5) * 0.08); m.material.uniforms.uAlpha.value = Math.max(0, 0.6 - hazeT / 12); });
+      if (hazeT > 12) { hazeT = -1; haze.forEach((m) => (m.position.y = -1)); }
+    }
+  };
 });
+
+sceneGoal("poppyHill", () => {
+  const f = S.flags;
+  if (f.poppiesDone) return "Cross the poppy hill to the ice caves.";
+  if (!f.got_scarf) return "Don't fall asleep. Ask Orrin what to do about the poppies.";
+  if (has("scarf")) return "Find a way to keep the sweet smell out.";
+  if (!f.wendelineAwake) return "Wake Sir Wendeline. Something loud, something metal.";
+  return "Cross the poppy hill to the ice caves.";
+});
+RETURNS.poppyHill = () => [["Dwarf", "Still sweet. Still trying to put me to bed. Not today, flowers."]];
+checkpoint("Ch III: scarf soaked", "poppyHill", { got_scarf: 1, got_wetScarf: 1 }, ["mallet", "wetScarf"]);
+checkpoint("Ch III: done", "poppyHill", { got_scarf: 1, got_wetScarf: 1, wendelineAwake: 1, poppiesDone: 1 }, ["mallet", "wetScarf"]);
