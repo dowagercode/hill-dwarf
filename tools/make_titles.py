@@ -1,4 +1,5 @@
-"""Draws every chapter title in 16-bit pixel blackletter and saves game/art/title-NN.png.
+"""Draws every chapter title in 16-bit pixel blackletter and saves game/art/title-NN.png,
+plus the "Hill Dwarf" logo on the stone lintel above the game (game/art/lintel-logo.png).
 
 usage: python3 tools/make_titles.py [font.ttf] [--preview]
 The font is only used to draw the pictures; it is not copied into the game.
@@ -19,6 +20,8 @@ src = (ROOT / "game/015-chapters.js").read_text()
 block = src[src.index("const CHAPTERS = ["):src.index("];", src.index("const CHAPTERS = ["))]
 titles = re.findall(r'^\s*"((?:[^"\\]|\\.)*)",', block, re.M)
 assert len(titles) == 18, len(titles)
+# [file name, text, font size in pixels, widest line before splitting]
+jobs = [[f"title-{i + 1:02d}", t, 24, 250] for i, t in enumerate(titles)] + [["lintel-logo", "Hill Dwarf", 32, 999]]
 
 out = ROOT / "tests/out"; out.mkdir(parents=True, exist_ok=True)
 page = out / "titles.html"
@@ -32,7 +35,8 @@ body {{ background: #000; margin: 0; }}</style><body><canvas id="c"></canvas>"""
 js = r"""
 (async () => {
   await document.fonts.load("24px BL");
-  const titles = %s, SIZE = 24, MAXW = 250, PAD = 3, out = {};
+  const jobs = %s, PAD = 3, out = {};
+  let SIZE, MAXW;
   const BANDS = [[255, 244, 200], [246, 220, 150], [226, 186, 96], [184, 136, 58]];
   const OUTLINE = [36, 20, 10], SHADOW = [92, 30, 16];
   const c = document.getElementById("c"), x = c.getContext("2d");
@@ -47,7 +51,9 @@ js = r"""
     }
     return best;
   };
-  titles.forEach((t, i) => {
+  for (const [name, t, size, maxw] of jobs) {
+    SIZE = size; MAXW = maxw;
+    await document.fonts.load(SIZE + "px BL");
     const ls = lines(t);
     x.font = SIZE + "px BL";
     const LH = SIZE + 2;
@@ -75,11 +81,11 @@ js = r"""
       else d[p * 4 + 3] = 0;
     }
     x.putImageData(im, 0, 0);
-    out[String(i + 1).padStart(2, "0")] = c.toDataURL("image/png");
-  });
+    out[name] = c.toDataURL("image/png");
+  }
   return JSON.stringify(out);
 })()
-""" % json.dumps(titles)
+""" % json.dumps(jobs)
 
 r = subprocess.run([sys.executable, str(ROOT / "tests/cdp.py"), page.as_uri(), str(out / "titles"), js], capture_output=True, text=True, timeout=180)
 line = next((l for l in r.stdout.splitlines() if l.startswith("step 1 {")), None)
@@ -89,5 +95,5 @@ imgs = json.loads(line[len("step 1 "):])
 dest = out / "titles-preview" if preview else ROOT / "game/art"
 dest.mkdir(exist_ok=True)
 for k, v in imgs.items():
-    (dest / f"title-{k}.png").write_bytes(base64.b64decode(v.split(",", 1)[1]))
-print(f"wrote {len(imgs)} titles to {dest.relative_to(ROOT)} using {font.name}")
+    (dest / f"{k}.png").write_bytes(base64.b64decode(v.split(",", 1)[1]))
+print(f"wrote {len(imgs)} pictures to {dest.relative_to(ROOT)} using {font.name}")
