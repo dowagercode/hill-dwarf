@@ -90,16 +90,39 @@ chapterRoom("glassHall", {
 
   // ---- the glass columns ----
   // Plain ones fill the moor; four near the arch have runes and ring when struck.
-  const glass = mat({ color: 0xa8e0f0, alpha: 0.4, em: 0.5 });
-  const colG = (r, h) => new THREE.CylinderGeometry(r, r, h, 6).translate(0, h / 2, 0);
+  // The glass catches the light: bright vertical streaks drift slowly round each column, and each
+  // one throws a faint glint across the wet heather in front of it, like a reflection.
+  const streak = C(32, 8, (x) => {
+    const g = x.createLinearGradient(0, 0, 32, 0);
+    g.addColorStop(0, "#4a6a84"); g.addColorStop(0.5, "#8ab4cc"); g.addColorStop(1, "#4a6a84");
+    x.fillStyle = g; x.fillRect(0, 0, 32, 8);
+    x.fillStyle = "#ffffff"; x.fillRect(6, 0, 3, 8); x.fillRect(11, 0, 1, 8);
+    x.fillStyle = "#d8f4ff"; x.fillRect(21, 0, 2, 8);
+  });
+  const glass = mat({ map: streak, color: 0xc8f0ff, alpha: 0.5, em: 0.5, scroll: [0.03, 0] });
+  const glint = mat({ color: 0x9adfff, em: 0.9, alpha: 0.14 });
+  const colG = (r, h) => new THREE.CylinderGeometry(r, r, h, 8).translate(0, h / 2, 0);
+  const column = (x, z, r, h) => {
+    put(L, colG(r, h), glass, x, 0, z);
+    put(L, floorG(r * 1.4, h * 0.3), glint, x, 0.015, z + r + h * 0.15);
+  };
+  // Keep clear of the road, the arch, the four rune columns and the walking area.
+  const keepClear = [[0, -3.3, 1.8], ...Object.values(GLASS_RUNES).map((c) => [c.x, c.z, 0.9]), [4.6, 2.6, 0.9], [1.9, 2.7, 0.9]];
   const spots = [];
-  for (let i = 0; i < 46; i++) {
-    const x = -13 + rnd() * 26, z = -13 + rnd() * 9.5;
-    if (Math.abs(x) < 1.6 || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 1.3)) continue;
+  for (let i = 0; i < 600 && spots.length < 130; i++) {
+    const x = -14 + rnd() * 28, z = -15 + rnd() * 12.4;
+    if (Math.abs(x) < 1.5 || keepClear.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)) continue;
+    if (spots.some(([a, b]) => Math.hypot(a - x, b - z) < 0.95)) continue;
     spots.push([x, z]);
-    put(L, colG(0.22 + rnd() * 0.12, 3.5 + rnd() * 3), glass, x, 0, z);
+    column(x, z, 0.2 + rnd() * 0.14, 3.2 + rnd() * 3.4);
   }
-  [[-6.6, -1.2], [-7.2, 1.8], [6.6, -1.0], [7.4, 2.2]].forEach(([x, z]) => put(L, colG(0.28, 5), glass, x, 0, z));
+  // A thicker stand at both sides of the walk, framing the road.
+  for (let i = 0; i < 24; i++) {
+    const side = i % 2 ? 1 : -1, x = side * (6.3 + rnd() * 6), z = -2.6 + rnd() * 5.6;
+    if (spots.some(([a, b]) => Math.hypot(a - x, b - z) < 0.95)) continue;
+    spots.push([x, z]);
+    column(x, z, 0.24 + rnd() * 0.08, 4 + rnd() * 2);
+  }
 
   const runeCols = {};
   let step = 0;   // how many of the three are ringing right now
@@ -286,6 +309,7 @@ chapterRoom("glassHall", {
     pulse = Math.max(0, pulse - dt * 3);
     const glow = 0.3 + SONG.energy * 0.35 + pulse * 0.22;
     glass.uniforms.uEm.value = glow;
+    glint.uniforms.uAlpha.value = 0.08 + glow * 0.14;
     Object.values(runeCols).forEach((c) => {
       c.flash = Math.max(0, c.flash - dt * 1.5);
       c.m.uniforms.uEm.value = Math.min(1, glow + c.lit * 0.4 + c.flash * 0.4);
