@@ -5,3 +5,4 @@ voice/.venv
 voice/models
 tools/blender/renders/
 *.blend1
+voice/tries

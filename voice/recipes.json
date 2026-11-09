@@ -1,0 +1,92 @@
+{
+ "Narrator": [
+  "en_US-norman-medium",
+  0,
+  1.05,
+  null
+ ],
+ "Dwarf": [
+  "en_GB-northern_english_male-medium",
+  -2,
+  1.05,
+  null
+ ],
+ "Sir Wendeline": [
+  "en_GB-cori-medium",
+  0,
+  1.0,
+  null
+ ],
+ "Orrin": [
+  "en_US-john-medium",
+  -1,
+  1.15,
+  null
+ ],
+ "Old Moss": [
+  "en_US-joe-medium",
+  -3,
+  1.1,
+  null
+ ],
+ "Ice elf": [
+  "en_GB-alba-medium",
+  3,
+  1.3,
+  "aecho=0.8:0.7:60:0.3"
+ ],
+ "Princess": [
+  "en_GB-southern_english_female-low",
+  0,
+  1.05,
+  null
+ ],
+ "Raccoon bandit": [
+  "en_US-joe-medium",
+  5,
+  0.9,
+  null
+ ],
+ "Turnip": [
+  "en_GB-alba-medium",
+  7,
+  0.85,
+  null
+ ],
+ "Beetle": [
+  "en_GB-northern_english_male-medium",
+  -7,
+  1.3,
+  null
+ ],
+ "Lost soul": [
+  "en_GB-cori-medium",
+  2,
+  1.2,
+  "aecho=0.8:0.8:120|240:0.4|0.25"
+ ],
+ "Villager": [
+  "en_US-john-medium",
+  1,
+  1.0,
+  null
+ ],
+ "Green King": [
+  "en_US-norman-medium",
+  -3,
+  1.1,
+  null
+ ],
+ "The bride": [
+  "en_GB-southern_english_female-low",
+  2,
+  1.0,
+  null
+ ],
+ "Master Thistlebone": [
+  "en_US-norman-medium",
+  4,
+  1.2,
+  "vibrato=f=5.5:d=0.25"
+ ]
+}
