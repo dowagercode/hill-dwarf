@@ -465,7 +465,7 @@ else $("cameo").hidden = true;
 const COVERS = IMAGES.cover && IMAGES["cover-bw"] ? [
   { img: IMAGES["cover-bw"], title: "Hill Dwarf", sub: "Album · Chapters I–XII",
     alt: "Black-and-white cover: the hill dwarf with his staff on a shelf of fungus" },
-  { img: IMAGES.cover, title: "Wayward Wanderings on the Merchants' Highway", sub: "EP · Chapters XIII–XVIII",
+  { img: IMAGES.cover, title: "Wayward Wanderings on the Merchants' Highway", sub: "EP · Chapters XIII–XVIII", credit: "Artwork by High Priest of Saturn",
     alt: "Painted map of the Merchants' Highway, with the Eye above the mountain" },
 ] : null;
 
@@ -483,7 +483,7 @@ if (COVERS && !location.hash.startsWith("#shot")) {
   const gate = $("gate"), art = $("gateArt"), view = $("gateView"), top = $("gateTop"), cap = $("gateCap"), hint = $("gateHint");
   $("gateBase").src = COVERS[0].img; $("gateBase").alt = COVERS[0].alt;
   top.src = COVERS[1].img; top.alt = COVERS[1].alt;
-  const label = (i) => { cap.innerHTML = `<b>${COVERS[i].title}</b><span>${COVERS[i].sub}</span>`; };
+  const label = (i) => { cap.innerHTML = `<b>${COVERS[i].title}</b><span>${COVERS[i].sub}</span>${COVERS[i].credit ? `<span>${COVERS[i].credit}</span>` : ""}`; };
   label(0);
   let flipped = false, swapTimer;
   art.onclick = (e) => {

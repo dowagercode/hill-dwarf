@@ -447,7 +447,8 @@ function songSeek(t) {
       <h2>MUSIC</h2><p class="who">Hill Dwarf</p>
       <p><i>Hill Dwarf</i> · Chapters I–XII</p><p><i>Wayward Wanderings on the Merchants' Highway</i> · Chapters XIII–XVIII</p>
       <h2>VOICES</h2><p class="small">Spoken by Piper, open-source text-to-speech, with voices from rhasspy/piper-voices.</p>${voices}
-      <h2>PICTURES</h2><p>Album art and the dwarf by Hill Dwarf</p>
+      <h2>PICTURES</h2><p><i>Hill Dwarf</i> album art and the dwarf by Hill Dwarf</p>
+      <p><i>Wayward Wanderings on the Merchants' Highway</i> artwork by <span class="who">High Priest of Saturn</span></p>
       <p class="small">Archway, princess woodcut and parchment: public-domain images via rawpixel</p>
       <h2>MADE WITH</h2><p>The point-and-click kit from <i>Mysteries of Manor Konsz</i></p>
       <p class="small">three.js · Press Start 2P font by CodeMan38 · Piper · librosa</p>
