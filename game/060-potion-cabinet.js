@@ -76,6 +76,9 @@ function riser(L, kind, life, size) {
 }
 
 // ---------- 1. The Crooked Wood ----------
+// Has the dwarf knocked on Thistlebone's door? (Its own flag: Chapter II's "knocked" is for the glass columns.
+// Saves from before the split that are already past the knock count too.)
+const hutKnocked = () => !!(S.flags.hutKnocked || S.flags.cabinetOpen || S.flags.potionDone);
 chapterRoom("hutWood", {
   ch: 5, name: "The Crooked Wood", outdoor: true, w: 12, d: 8,
   floor: "leaves", floorColor: 0x8a9a7a,
@@ -120,16 +123,16 @@ chapterRoom("hutWood", {
   const doorAt = [HX + 0.45 * HS, HZ + 1.05 * HS], stand = [HX + 0.45 * HS, -1.5];
   const doorBox = () => new THREE.Mesh(boxG(0.8 * HS, 1.4 * HS, 0.1).translate(0, 0.3 * HS, 0), mat({ alpha: 0 }));
   group(L, doorAt[0], 0, doorAt[1], 0, {
-    name: "The potion master's door", show: () => !f.knocked,
+    name: "The potion master's door", show: () => !hutKnocked(),
     say: () => [["", "The dwarf knocks. Inside, glass clinks, something bubbles, and someone giggles."],
       ["", "The door creaks open. A face peers down from very high up: long, pale, and grinning. The grin is much too wide."],
       ["Master Thistlebone", "Visitors! Oh, how lovely. Do come in. Mind the jars. Some of them bite."],
       ["Master Thistlebone", "And Orrin! Still chasing that eye on the mountain? Three hundred years now, isn't it?"],
       ["Orrin", "Hush, Thistlebone. You're thinking of someone else."],
-      () => { f.knocked = true; save(); renderExits(); setTimeout(() => goLevel("potionShop", "hutWood"), 0); }],
+      () => { f.hutKnocked = true; save(); renderExits(); setTimeout(() => goLevel("potionShop", "hutWood"), 0); }],
     stand,
   }).add(doorBox());
-  group(L, doorAt[0], 0, doorAt[1], 0, { name: "Door to the potion master's", go: "potionShop", show: () => !!f.knocked, stand }).add(doorBox());
+  group(L, doorAt[0], 0, doorAt[1], 0, { name: "Door to the potion master's", go: "potionShop", show: () => !!hutKnocked(), stand }).add(doorBox());
   L.entries.potionShop = [stand[0], stand[1] + 0.3];
 
   const sign = group(L, -0.6, 0, -1.9, 0.15, {
@@ -165,9 +168,9 @@ chapterRoom("hutWood", {
   // ---- the company ----
   company(L, {
     w: [-2.4, 2.5], o: [3.4, 1.2],
-    wSay: () => f.knocked ? [["Sir Wendeline", "After you. I insist. No, really, I insist."]]
+    wSay: () => hutKnocked() ? [["Sir Wendeline", "After you. I insist. No, really, I insist."]]
       : [["Sir Wendeline", "I've fought trolls. I've fought a bear. I don't like the look of that hut."]],
-    oSay: () => f.knocked ? [["Orrin", "In we go. Don't drink anything. Don't touch anything. Don't let him improve you."]]
+    oSay: () => hutKnocked() ? [["Orrin", "In we go. Don't drink anything. Don't touch anything. Don't let him improve you."]]
       : [["Orrin", "Thistlebone has been brewing in these woods since before I had a beard. Clever. Very clever."],
         ["Orrin", "Too clever. Knock on his door, dwarf. Politely."]],
   });
@@ -191,7 +194,7 @@ chapterRoom("hutWood", {
     toes.forEach((m, i) => { m.position.y = 0.06 + Math.max(0, Math.sin(t * 5 + i * 1.7)) * 0.025; });
   };
 });
-sceneGoal("hutWood", () => S.flags.knocked ? "Go into the potion master's hut." : "Knock on the potion master's door.");
+sceneGoal("hutWood", () => hutKnocked() ? "Go into the potion master's hut." : "Knock on the potion master's door.");
 RETURNS.hutWood = () => [["", "Green smoke still puffs from the crooked chimney. Somewhere inside, something giggles."]];
 
 // ---------- 2. The lab ----------
@@ -517,7 +520,7 @@ solvedRoom("potionShop", () => !!S.flags.potionDone,
   [["", "The lab smells of burnt sugar again. Thistlebone is stirring something new, and humming."],
     ["Master Thistlebone", "My apprentice! Come here, come here. I have a little something for you."]],
   [["Master Thistlebone", "Hee hee. Hello again, apprentice."]]);
-checkpoint("Ch V: knocked", "potionShop", { knocked: 1 }, ["mallet"]);
-checkpoint("Ch V: cabinet open", "potionShop", { knocked: 1, cabinetOpen: 1 }, ["mallet"]);
-checkpoint("Ch V: potion brewed", "potionShop", { knocked: 1, cabinetOpen: 1, potionDone: 1 }, ["mallet"]);
-checkpoint("Ch V: back for the tonic", "potionShop", { knocked: 1, cabinetOpen: 1, potionDone: 1, back_potionShop: 1 }, ["mallet"]);
+checkpoint("Ch V: knocked", "potionShop", { hutKnocked: 1 }, ["mallet"]);
+checkpoint("Ch V: cabinet open", "potionShop", { hutKnocked: 1, cabinetOpen: 1 }, ["mallet"]);
+checkpoint("Ch V: potion brewed", "potionShop", { hutKnocked: 1, cabinetOpen: 1, potionDone: 1 }, ["mallet"]);
+checkpoint("Ch V: back for the tonic", "potionShop", { hutKnocked: 1, cabinetOpen: 1, potionDone: 1, back_potionShop: 1 }, ["mallet"]);
