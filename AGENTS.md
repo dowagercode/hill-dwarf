@@ -1,0 +1,41 @@
+# Hill Dwarf: rules for coding assistants
+
+Shared by Claude Code (`CLAUDE.md`) and Gemini CLI (`GEMINI.md`). Both point here, so change the rules in this file only.
+
+## What this is
+
+A point-and-click adventure for the dungeon synth album *Hill Dwarf* and its EP *Wayward Wanderings on the Merchants' Highway*: one chapter per song, 18 chapters. Built on the point-and-click kit. **Read `GUIDE.md` before making rooms or dialogue**, then look at `game/`.
+
+## Where things are
+
+- `game/`: the story. Files are joined in name order.
+  - `010-settings.js`: title, cast, items, combos, checkpoints, `loadArt()`.
+  - `015-chapters.js`: chapter titles, music loudness, title cards.
+  - `020-tavern.js` is Chapter I. `030-…` to `190-…` are Chapters II–XVIII, one file each.
+  - `005-voice-lines.js`: **written by `voice/make_voices.py`. Never edit it by hand.**
+  - `art/`, `music/` (NN.mp3 per chapter), `voice/` (recorded clips).
+- `engine/`: the shared engine. Leave it alone unless the task is to change how the engine works.
+- `game.html`: **built output. Never edit it.** Regenerate it with `build.py`.
+
+## Every time you change something
+
+1. Edit files in `game/` (or `engine/`, `template.html`).
+2. If you added or changed dialogue: `voice/.venv/bin/python voice/make_voices.py`
+3. `python3 build.py`
+4. Test Chapter I:
+   `python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/run "$(cat tests/play.js)"`
+
+## Working alongside another assistant
+
+Claude Code and Gemini both work in this project, sometimes at the same time.
+
+- Work on your own git branch. Commit small, finished steps with clear messages.
+- Stick to the chapter files your task is about. Don't reformat or tidy files you weren't asked to touch.
+- `010-settings.js`, `015-chapters.js` and `005-voice-lines.js` are shared by every chapter. Change them only when the task needs it, and say so in your commit message.
+- Before starting, run `git status` and `git log --oneline -5` to see what changed since you last looked.
+
+## Style
+
+- Plain, short lines of dialogue. The narrator speaker is `""`.
+- Every new speaker needs a voice in `CAST` (`voice/make_voices.py`) and in `010-settings.js`.
+- Add a `CHECKPOINTS` entry for each room before and after its puzzle.

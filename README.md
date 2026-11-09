@@ -4,7 +4,7 @@ A point-and-click adventure for the dungeon synth album *Hill Dwarf*, one chapte
 
 - Open **`game.html`** to play. Keep the `game/music/` and `game/voice/` folders next to it: the songs and voices load from there.
 - After changing anything in `game/`, run `python3 build.py`.
-- Chapters, title cards and music: `game/015-chapters.js`. Chapter I is `020-tavern.js`; chapters II–XII are `030-…` to `130-…`, one plain room each made with `chapterRoom()`.
+- Chapters, title cards and music: `game/015-chapters.js`. Chapter I is `020-tavern.js`; chapters II–XVIII are `030-…` to `190-…`, one plain room each made with `chapterRoom()`.
 - Test Chapter I: `python3 build.py && python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/run "$(cat tests/play.js)"`
 
 ## Voices
