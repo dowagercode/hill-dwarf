@@ -16,6 +16,7 @@ Every line is recorded ahead of time with Piper (open-source, offline). After ad
 
 Characters are cast in `CAST` at the top of `voice/make_voices.py`. Lines without a recording use the browser's voices. Licenses and the credits the voices need: `voice/CREDITS.md`.
 First-time setup: `python3 -m venv voice/.venv && voice/.venv/bin/pip install piper-tts`, then download the models listed in CREDITS.md into `voice/models/`.
+The recorder also needs `ffmpeg` on the PATH. Without Homebrew: `voice/.venv/bin/pip install imageio-ffmpeg`, link its binary to `voice/.venv/bin/ffmpeg`, and run the recorder with `PATH="$PWD/voice/.venv/bin:$PATH"`. The models download with `voice/.venv/bin/python -m piper.download_voices --data-dir voice/models <name> …`.
 
 ## Timing scenes to the music
 
