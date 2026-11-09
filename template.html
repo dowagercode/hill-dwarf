@@ -211,6 +211,52 @@
     .runes, .mote { animation: none; } .mote { display: none; } .runes { opacity: .85; }
   }
 
+  /* ---------- the gate: the album art in a gilded frame, shown in front of everything at the start ---------- */
+  #gate { --side: max(220px, min(calc(100vw - 72px), calc(100dvh - 230px), 760px));
+    position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 16px; overflow: auto;
+    background: radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in srgb, var(--bg-glow) 94%, transparent), color-mix(in srgb, var(--bg) 97%, transparent) 72%);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .7s ease; }
+  #gate.out { opacity: 0; pointer-events: none; }
+  #gateFig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: gateRise 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes gateRise { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+  /* The frame: a bevelled gold molding, a thin black line, then the picture. */
+  #gateArt { position: relative; display: block; padding: clamp(10px, 1.8vw, 16px); border: 0; border-radius: 3px; cursor: pointer;
+    background: linear-gradient(135deg, #f6e0a0, #9a7428 18%, #f2d68c 36%, #7d6430 55%, #e9c983 74%, #8a6a30);
+    box-shadow: inset 0 0 0 1px rgba(255, 240, 200, .5), 0 0 0 1px #1e1208, 0 0 0 5px var(--stone), 0 0 0 6px var(--gold-dim),
+      0 24px 60px rgba(0, 0, 0, .6), 0 0 90px var(--window-glow);
+    transition: box-shadow .4s ease, transform .4s ease; }
+  #gateArt:hover { transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px rgba(255, 240, 200, .5), 0 0 0 1px #1e1208, 0 0 0 5px var(--stone), 0 0 0 6px var(--gold),
+      0 28px 64px rgba(0, 0, 0, .6), 0 0 110px rgba(255, 180, 90, .32); }
+  #gateArt:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 10px; }
+  #gateView { position: relative; display: block; width: var(--side); aspect-ratio: 1; overflow: hidden; background: #000;
+    box-shadow: 0 0 0 2px #1e1208, 0 0 0 3px rgba(242, 214, 140, .35); }
+  #gateView img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #gateBW { clip-path: circle(0% at var(--x, 50%) var(--y, 50%)); transition: clip-path 1.1s cubic-bezier(.65, 0, .35, 1); }
+  #gate.flip #gateBW { clip-path: circle(145% at var(--x, 50%) var(--y, 50%)); }
+  #gateView::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 40px rgba(0, 0, 0, .55); }
+  .gc { position: absolute; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+    font: 13px/1 var(--serif); color: #2b1d0e; background: radial-gradient(circle at 35% 30%, #fff1c4, #c9a24a 45%, #7d6430);
+    box-shadow: 0 0 0 1px #1e1208, 0 2px 5px rgba(0, 0, 0, .55); pointer-events: none; }
+  .gc.tl { top: -9px; left: -9px; } .gc.tr { top: -9px; right: -9px; } .gc.bl { bottom: -9px; left: -9px; } .gc.br { bottom: -9px; right: -9px; }
+  /* A parchment plaque under the frame naming the record. */
+  #gateCap { min-width: min(100%, 300px); padding: 8px 26px 9px; text-align: center; color: #2b1d0e; border-radius: 2px;
+    background: var(--paper) center / 256px auto, #e3d2a8; border: 1px solid #8a6a30;
+    box-shadow: inset 0 0 14px rgba(90, 55, 15, .45), 0 0 0 1px #1e1208, 0 4px 12px rgba(0, 0, 0, .5); transition: opacity .35s ease; }
+  #gateCap.swap { opacity: 0; }
+  #gateCap b { display: block; font: 700 17px/1.3 var(--serif); font-variant: small-caps; letter-spacing: 1px; color: #7a1f12; }
+  #gateCap span { display: block; font: italic 13px/1.4 var(--serif); }
+  #gateHint { margin: -4px 0 0; color: var(--muted); font-size: 13px; font-style: italic; text-align: center; }
+  #gateGo { font: 13px "Press Start 2P", monospace; padding: 11px 22px; border-radius: 3px; color: #1a1208; text-shadow: 0 1px 0 rgba(255, 240, 200, .6);
+    background: linear-gradient(#f6e0a0, #c9a24a 60%, #9a7428); border: 1px solid #f2d68c;
+    box-shadow: 0 0 0 1px #1e1208, 0 0 16px rgba(255, 190, 90, .45); }
+  #gateGo:hover { box-shadow: 0 0 0 1px #1e1208, 0 0 26px rgba(255, 190, 90, .7); }
+  @media (prefers-reduced-motion: reduce) {
+    #gateFig { animation: none; } #gateArt, #gateArt:hover { transform: none; }
+    #gateBW { clip-path: none; opacity: 0; transition: opacity .4s; } #gate.flip #gateBW { clip-path: none; opacity: 1; }
+  }
+
   #tags { position: absolute; inset: 0; pointer-events: none; }
   .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
     font: calc(var(--u) * 4.5) / 1.4 "Press Start 2P", monospace; color: #f2d68c; background: rgba(14, 10, 18, .7); border: calc(var(--u) * .5) solid rgba(201, 162, 74, .6);
@@ -238,6 +284,18 @@
     </linearGradient>
   </defs>
 </svg>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Album covers" hidden>
+  <figure id="gateFig">
+    <button id="gateArt" aria-label="Turn to the other cover">
+      <span id="gateView"><img id="gateColor" alt=""><img id="gateBW" alt=""></span>
+      <i class="gc tl" aria-hidden="true">✦</i><i class="gc tr" aria-hidden="true">✦</i>
+      <i class="gc bl" aria-hidden="true">✦</i><i class="gc br" aria-hidden="true">✦</i>
+    </button>
+    <figcaption id="gateCap" aria-live="polite"></figcaption>
+  </figure>
+  <p id="gateHint">Click the painting</p>
+  <button id="gateGo">Enter</button>
+</div>
 <div id="game">
 <div id="shrine">
   <header id="lintel">
@@ -351,6 +409,44 @@
 if (IMAGES.crest) $("crestLogo").src = IMAGES.crest;
 if (IMAGES.cameo) $("cameo").src = IMAGES.cameo; else $("cameo").hidden = true;
 if (IMAGES.paper) document.documentElement.style.setProperty("--paper", `url(${IMAGES.paper})`);
+
+// The gate: before the title screen, the painted cover (art/cover) in a gilded frame. Clicking it spreads the
+// black-and-white cover (art/cover-bw) out from where you clicked; clicking again turns it back. Tests skip it.
+if (IMAGES.cover && IMAGES["cover-bw"] && !location.hash.startsWith("#shot")) {
+  const gate = $("gate"), art = $("gateArt"), view = $("gateView"), cap = $("gateCap"), hint = $("gateHint");
+  const covers = [
+    { title: "Wayward Wanderings on the Merchants' Highway", sub: "EP · Chapters XIII–XVIII", alt: "Painted map of the Merchants' Highway, with the Eye above the mountain" },
+    { title: "Hill Dwarf", sub: "Album · Chapters I–XII", alt: "Black-and-white cover: the hill dwarf with his staff on a shelf of fungus" },
+  ];
+  $("gateColor").src = IMAGES.cover; $("gateColor").alt = covers[0].alt;
+  $("gateBW").src = IMAGES["cover-bw"]; $("gateBW").alt = covers[1].alt;
+  const label = (i) => { cap.innerHTML = `<b>${covers[i].title}</b><span>${covers[i].sub}</span>`; };
+  label(0);
+  let flipped = false, swapTimer;
+  art.onclick = (e) => {
+    const r = view.getBoundingClientRect();   // the reveal grows from the click (or the middle, from the keyboard)
+    const x = e.detail ? ((e.clientX - r.left) / r.width) * 100 : 50, y = e.detail ? ((e.clientY - r.top) / r.height) * 100 : 50;
+    const bw = $("gateBW");   // move the centre without animating it, so only the circle's size animates
+    bw.style.transition = "none";
+    view.style.setProperty("--x", x + "%"); view.style.setProperty("--y", y + "%");
+    getComputedStyle(bw).clipPath; bw.style.transition = "";
+    flipped = !flipped;
+    gate.classList.toggle("flip", flipped);
+    hint.textContent = flipped ? "Click again to turn it back" : "Click the painting";
+    cap.classList.add("swap"); clearTimeout(swapTimer);
+    swapTimer = setTimeout(() => { label(flipped ? 1 : 0); cap.classList.remove("swap"); }, 350);
+  };
+  const close = () => {
+    if (gate.classList.contains("out")) return;
+    gate.classList.add("out"); document.body.style.overflow = "";
+    setTimeout(() => { gate.hidden = true; }, 700);
+    $("playBtn").focus({ preventScroll: true });
+  };
+  $("gateGo").onclick = close;
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !gate.hidden) close(); });
+  gate.hidden = false; document.body.style.overflow = "hidden";
+  $("gateGo").focus({ preventScroll: true });
+}
 </script>
 </body>
 </html>
