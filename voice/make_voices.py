@@ -28,7 +28,32 @@ MODELS = ROOT / "voice" / "models"
 OUT = ROOT / "game" / "voice"
 LOUDNESS = -20  # LUFS. Every clip ends up this loud; the music is set to sit under it.
 
-# Speaker name in the dialogue -> (Piper voice, pitch shift in semitones, speed: >1 is slower, extra ffmpeg filter)
+# Ready-made sound effects for CAST. Use a name ("ghost"), join several with "+" ("radio+cave"),
+# or write any ffmpeg audio filter by hand. Hear them all with: voice/try_voice.py --effects
+EFFECTS = {
+    "echo": "aecho=0.8:0.7:60:0.3",                      # a little ring, like an icy room
+    "cave": "aecho=0.8:0.85:90|180|300:0.45|0.3|0.2",    # deep, rocky echo
+    "hall": "aecho=0.8:0.9:400|800:0.25|0.12",           # huge stone hall, for giants and gods
+    "ghost": "aecho=0.8:0.8:120|240:0.4|0.25",           # faraway, hollow
+    "quaver": "vibrato=f=5.5:d=0.25",                    # old and thin
+    "tremble": "tremolo=f=7:d=0.4",                      # scared, or very cold
+    "whisper": "afftfilt=real='hypot(re,im)*cos((random(0)*2-1)*2*3.14)':imag='hypot(re,im)*sin((random(1)*2-1)*2*3.14)':win_size=128:overlap=0.8",
+    "robot": "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75",  # flat, buzzing: golems, clockwork
+    "radio": "highpass=f=400,lowpass=f=3200",            # thin and small, like through a horn or a wall
+    "muffled": "lowpass=f=700",                          # underwater, inside a jar, behind a door
+    "swarm": "chorus=0.5:0.9:50|60|40:0.4|0.32|0.3:0.25|0.4|0.3:2|2.3|1.3",   # many voices at once
+    "magic": "flanger=delay=3:depth=4:speed=0.3",        # shimmering, enchanted
+    "crunchy": "acrusher=bits=8:mode=log:aa=1",          # gravelly, broken
+}
+
+
+def effect_filter(extra):
+    """Turns "radio+cave" into the ffmpeg filters for each named effect (other text is used as-is)."""
+    return ",".join(EFFECTS.get(part.strip(), part.strip()) for part in extra.split("+")) if extra else None
+
+
+# Speaker name in the dialogue -> (Piper voice, pitch shift in semitones, speed: >1 is slower, effect from EFFECTS or an ffmpeg filter)
+# Changing a speaker's recipe here re-records all of that speaker's lines next run.
 CAST = {
     "": ("en_US-norman-medium", 0, 1.05, None),                       # the narrator
     "Dwarf": ("en_GB-northern_english_male-medium", -2, 1.05, None),
@@ -120,12 +145,17 @@ def find_lines():
 def main():
     OUT.mkdir(exist_ok=True)
     lines = find_lines()
+    # Each speaker's recipe from last time. A speaker whose recipe changed gets all their lines re-recorded.
+    recipes_file = ROOT / "voice" / "recipes.json"
+    recipes = {s or "Narrator": list(r) for s, r in CAST.items()}
+    old = json.loads(recipes_file.read_text()) if recipes_file.exists() else recipes
+    changed = {s for s in CAST if old.get(s or "Narrator") != recipes[s or "Narrator"]}
     voices = {}
     made = 0
     with tempfile.TemporaryDirectory() as tmp:
         for speaker, words in sorted(lines):
             out = OUT / (line_id(speaker, words) + ".mp3")
-            if out.exists():
+            if out.exists() and speaker not in changed:
                 continue
             model, semis, speed, extra = CAST[speaker]
             if model not in voices:
@@ -138,7 +168,7 @@ def main():
             f = 2 ** (semis / 12)
             filters = [f"asetrate={rate * f:.0f}", f"aresample={rate}", f"atempo={1 / f:.4f}"] if semis else []
             if extra:
-                filters.append(extra)
+                filters.append(effect_filter(extra))
             filters.append(f"loudnorm=I={LOUDNESS}:TP=-1.5:LRA=11")
             subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(wav), "-af", ",".join(filters),
                             "-ac", "1", "-ar", "22050", "-codec:a", "libmp3lame", "-b:a", "48k", str(out)], check=True)
@@ -149,6 +179,7 @@ def main():
     stale = [p for p in OUT.glob("*.mp3") if p.stem not in keep]
     for p in stale:
         p.unlink()
+    recipes_file.write_text(json.dumps(recipes, indent=1) + "\n")
     credits = write_credits(lines)
     (ROOT / "game" / "005-voice-lines.js").write_text(
         "// 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,\n"

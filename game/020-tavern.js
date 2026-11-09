@@ -124,7 +124,7 @@ LV.tavern = () => {
     use: {
       map: () => [["Sir Wendeline", "The road to the Eye! You found it under all that moss."],
         () => { remove("map"); S.flags.ch1done = true; save(); renderExits(); },
-        ["Orrin", "Then the company is complete: a knight, a wizard, and a dwarf."],
+        ["Orrin", "Then the company is complete: a knight, a wizard, and a dwarf. Everything I need."],
         ["Sir Wendeline", "We leave tonight. Through the glass columns, where the old road begins."]],
     },
     stand: [-2.4, 1.5],

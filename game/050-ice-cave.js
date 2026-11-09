@@ -43,7 +43,8 @@ chapterRoom("iceCave", {
   ], { w: "#f0f8ff", s: "#c8e4f4", a: "#c8e4f4", b: "#4ab0ff", c: "#7aaad0", k: "#3a5a7a" });
   const elf = addChar(L, "iceElf", 0.6, -1.9, 1.25, {
     name: "Ice elf",
-    say: () => f.iceDoorOpen ? [["Ice elf", "The cold keeps us. The light remembers us. Go, small warm one. Go well."]]
+    say: () => f.iceDoorOpen ? [["Ice elf", "The cold keeps us. The light remembers us. Go, small warm one. Go well."],
+        ["Ice elf", "And watch the tall one in the hat. He has passed this way before. Many times."]]
       : f.elfPointed ? [["", "The ice elf looks at the mirrors, then at the door, then back at the dwarf. It waits."]]
       : [["Ice elf", "..."], ["", "The ice elf just looks at the dwarf, unblinking. Its breath doesn't fog."],
         ["", "Then, slowly, it lifts one thin blue finger, and points: up at the slit in the wall, then at the mirrors, then at the door."],
