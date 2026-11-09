@@ -7,31 +7,105 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+  /* The page around the game is a temple front: a stone lintel with the title, two rune pillars,
+     and a stone step with the controls. Night-time stone by default, pale marble in light mode. */
   :root {
-    --bg: #ece8f4; --ink: #241b38; --muted: #6a6080; --btn: #fff; --btn-ink: #241b38;
-    --btn-on: #5a2a8a; --btn-on-ink: #fff; --line: #cfc6e0;
+    --bg: #0b0910; --bg-glow: #261b33; --ink: #ece2cc; --muted: #a39780;
+    --stone-lo: #15111a; --stone: #2b2531; --stone-hi: #4d4555; --stone-edge: #6a6070;
+    --gold: #c9a24a; --gold-hi: #f2d68c; --gold-dim: #7d6430;
+    --rune: #ffcf7a; --rune-glow: rgba(255, 170, 70, .85); --window-glow: rgba(255, 160, 80, .22);
+    --btn: #241e2a; --btn-hi: #3a3241; --btn-ink: #f2d68c; --btn-on: #c9a24a; --btn-on-ink: #1a1208;
+    --leather: #4a2c1a; --leather-lo: #2a170d; --well: #140d09; --line: #3a2f44;
+    --logo-filter: none; --logo-blend: screen;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --paper: none;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #120e1c; --ink: #ece6f8; --muted: #a59bbd; --btn: #221a33; --btn-ink: #ece6f8;
-      --btn-on: #b77cf0; --btn-on-ink: #120e1c; --line: #3a2f52;
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #e6dbc2; --bg-glow: #f6efdc; --ink: #2a2018; --muted: #6e604c;
+      --stone-lo: #9d9384; --stone: #cfc6b5; --stone-hi: #f1ebdf; --stone-edge: #ffffff;
+      --gold: #9a7428; --gold-hi: #6b4e14; --gold-dim: #b8995a;
+      --rune: #8a2c14; --rune-glow: rgba(138, 44, 20, .25); --window-glow: rgba(120, 80, 30, .25);
+      --btn: #e2d9c6; --btn-hi: #f6f1e6; --btn-ink: #4a3410; --btn-on: #7a5a1c; --btn-on-ink: #fff6e0;
+      --line: #c2b59a; --logo-filter: invert(1); --logo-blend: multiply;
     }
   }
-  :root[data-theme="dark"] {
-    --bg: #120e1c; --ink: #ece6f8; --muted: #a59bbd; --btn: #221a33; --btn-ink: #ece6f8;
-    --btn-on: #b77cf0; --btn-on-ink: #120e1c; --line: #3a2f52;
+  :root[data-theme="light"] {
+    --bg: #e6dbc2; --bg-glow: #f6efdc; --ink: #2a2018; --muted: #6e604c;
+    --stone-lo: #9d9384; --stone: #cfc6b5; --stone-hi: #f1ebdf; --stone-edge: #ffffff;
+    --gold: #9a7428; --gold-hi: #6b4e14; --gold-dim: #b8995a;
+    --rune: #8a2c14; --rune-glow: rgba(138, 44, 20, .25); --window-glow: rgba(120, 80, 30, .25);
+    --btn: #e2d9c6; --btn-hi: #f6f1e6; --btn-ink: #4a3410; --btn-on: #7a5a1c; --btn-on-ink: #fff6e0;
+    --line: #c2b59a; --logo-filter: invert(1); --logo-blend: multiply;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); }
-  body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 10px 16px 24px; overflow-x: hidden; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; margin-bottom: 10px; }
-  h1 { font: 12px/1.6 "Press Start 2P", monospace; margin: 0; letter-spacing: .5px; }
-  .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  button { font: 600 13px system-ui, sans-serif; background: var(--btn); color: var(--btn-ink); border: 1px solid var(--line);
-    border-radius: 8px; padding: 7px 11px; cursor: pointer; }
-  button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-ink); border-color: var(--btn-on); }
-  #stage { position: relative; margin: 0 auto; aspect-ratio: 4 / 3; background: #000; overflow: hidden; border-radius: 4px;
-    width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; --u: 2px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  body { font: 15px/1.4 var(--serif); padding: 10px 16px 24px; overflow-x: hidden; min-height: 100vh;
+    background: radial-gradient(ellipse 80% 60% at 50% 35%, var(--bg-glow), var(--bg) 70%) fixed, var(--bg); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+  button { font: 600 13px var(--serif); letter-spacing: .3px; color: var(--btn-ink); cursor: pointer;
+    background: linear-gradient(var(--btn-hi), var(--btn)); border: 1px solid var(--gold-dim); border-radius: 4px;
+    padding: 6px 11px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 2px rgba(0, 0, 0, .4); }
+  button:hover { border-color: var(--gold); }
+  button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: linear-gradient(var(--gold-hi), var(--btn-on)); color: var(--btn-on-ink); border-color: var(--gold); }
+
+  /* ---------- the temple front ---------- */
+  #game { --pw: clamp(46px, 7vw, 96px); --gap: clamp(8px, 1.4vw, 18px);
+    --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((100vh - 400px) * 4 / 3))); }
+  #shrine { display: grid; justify-content: center; column-gap: var(--gap);
+    grid-template-columns: var(--pw) var(--sw) var(--pw);
+    grid-template-areas: "lintel lintel lintel" "pl stage pr" "pl hud pr" "plinth plinth plinth"; }
+  #lintel { grid-area: lintel; position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 28px);
+    padding: 6px 16px 12px; margin: 0 calc(var(--gap) * -1 - 6px);
+    background: linear-gradient(var(--stone-hi), var(--stone) 30%, var(--stone-lo));
+    border-top: 2px solid var(--gold-dim); border-bottom: 2px solid var(--gold-dim); border-radius: 3px 3px 0 0;
+    box-shadow: inset 0 1px 0 var(--stone-edge), 0 6px 14px rgba(0, 0, 0, .45); }
+  #lintel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;   /* dentil frieze */
+    background: repeating-linear-gradient(90deg, var(--stone-hi) 0 8px, var(--stone-lo) 8px 13px); opacity: .8; }
+  #crest { display: flex; align-items: center; gap: clamp(8px, 2vw, 16px); min-width: 0; }
+  #crest h1 { margin: 0; line-height: 0; }
+  #crestLogo { height: clamp(28px, 5vw, 44px); width: auto; max-width: 62vw; filter: var(--logo-filter); mix-blend-mode: var(--logo-blend); }
+  #cameo { width: clamp(36px, 5vw, 46px); aspect-ratio: 5 / 6; border-radius: 50%; object-fit: cover; flex: none;
+    filter: sepia(.35) contrast(1.05); border: 2px solid var(--gold);
+    box-shadow: 0 0 0 3px var(--stone-lo), 0 0 0 4px var(--gold-dim), 0 0 16px var(--rune-glow); }
+  .orn { color: var(--gold); font-size: clamp(14px, 2vw, 20px); letter-spacing: 6px; opacity: .85; white-space: nowrap; }
+
+  .pillar { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+  #pillarL { grid-area: pl; } #pillarR { grid-area: pr; }
+  .pillar svg.cap, .pillar svg.base { display: block; width: 100%; height: auto; flex: none; }
+  .shaft { position: relative; flex: 1; width: 64%; overflow: hidden; display: grid; place-items: center;
+    background:
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 7px, rgba(255, 255, 255, .07) 7px 9px, transparent 9px 11px),
+      linear-gradient(90deg, var(--stone-lo), var(--stone) 22%, var(--stone-hi) 46%, var(--stone) 74%, var(--stone-lo)); }
+  .shaft::after { content: ""; position: absolute; inset: 0; pointer-events: none; }   /* the game's light on the inner side */
+  #pillarL .shaft::after { background: linear-gradient(90deg, transparent 55%, var(--window-glow)); }
+  #pillarR .shaft::after { background: linear-gradient(270deg, transparent 55%, var(--window-glow)); }
+  .runes { width: 46%; height: auto; max-height: 92%; fill: none; stroke: var(--rune); stroke-width: 1.5; stroke-linecap: square;
+    filter: drop-shadow(0 0 2px var(--rune-glow)) drop-shadow(0 0 6px var(--rune-glow)); animation: runeGlow 5s ease-in-out infinite; }
+  #pillarR .runes { animation-delay: -2.5s; }
+  @keyframes runeGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .mote { position: absolute; bottom: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--rune);
+    box-shadow: 0 0 6px var(--rune-glow); opacity: 0; animation: rise 9s linear infinite; }
+  .mote:nth-of-type(1) { left: 20%; animation-delay: 0s; } .mote:nth-of-type(2) { left: 70%; animation-delay: -3s; }
+  .mote:nth-of-type(3) { left: 45%; animation-delay: -6s; } .mote:nth-of-type(4) { left: 85%; animation-delay: -1.5s; animation-duration: 12s; }
+  @keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .6; }
+    100% { transform: translate(6px, -60vh); opacity: 0; } }
+  .c-hi { fill: var(--stone-hi); } .c-md { fill: url(#gStone); } .c-dk { fill: var(--stone-lo); } .c-gd { fill: var(--gold-dim); }
+  .c-ring { fill: none; stroke: var(--gold-dim); stroke-width: 1.4; }
+
+  #plinth { grid-area: plinth; margin: 0 calc(var(--gap) * -1 - 10px); padding: 8px 14px 10px;
+    background: linear-gradient(var(--stone-hi), var(--stone) 18%, var(--stone-lo));
+    border-top: 2px solid var(--gold-dim); border-radius: 0 0 3px 3px; box-shadow: 0 8px 16px rgba(0, 0, 0, .5); }
+  #plinth.row { gap: 5px; }
+  #plinth button { font-size: 12px; padding: 5px 9px; }
+  #plinth .vol { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--gold-hi); }
+  #plinth .vol input { width: 62px; accent-color: var(--gold); }
+
+  #stage { grid-area: stage; position: relative; margin: 14px 0 0; aspect-ratio: 4 / 3; background: #000; overflow: hidden; border-radius: 2px;
+    width: var(--sw); --u: 2px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px var(--stone-lo), 0 0 0 6px var(--gold-dim), 0 0 40px var(--window-glow); }
   #c { display: block; width: 100%; height: 100%; }
   .px { font-family: "Press Start 2P", monospace; }
   #hover { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); font-size: calc(var(--u) * 7); color: #fff;
@@ -47,45 +121,83 @@
   #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
   #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
     font-size: calc(var(--u) * 7); line-height: 1.8; }
-  .note { max-width: 760px; margin: 12px auto 0; color: var(--muted); font-size: 13px; text-align: center; }
-  .choice { display: block; background: none; border: 0; color: #fff; font-size: calc(var(--u) * 7.5); padding: calc(var(--u) * 2) 0;
+  .note { max-width: 760px; margin: 14px auto 0; color: var(--muted); font-size: 14px; font-style: italic; text-align: center; }
+  .choice { display: block; background: none; border: 0; box-shadow: none; color: #fff; font-size: calc(var(--u) * 7.5); padding: calc(var(--u) * 2) 0;
     cursor: pointer; text-align: left; border-radius: 0; }
   .choice:hover, .choice:focus-visible { color: #ffd23f; outline: none; }
   #peek { position: absolute; inset: 0; background: rgba(8, 6, 20, .92); display: grid; grid-template-rows: 1fr auto;
     padding: calc(var(--u) * 8); gap: calc(var(--u) * 4); cursor: pointer; }
   #peek img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: #fff; border-radius: calc(var(--u) * 2); }
   #peekCap { color: #fff; text-align: center; font-size: calc(var(--u) * 6.5); line-height: 1.6; }
-  #hud { width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; margin: 10px auto 0; display: grid; gap: 8px; }
-  #goal, #side { border-radius: 8px; padding: 9px 12px; font-weight: 600; }
-  #goal { background: var(--btn-on); color: var(--btn-on-ink); }
-  #goal::before { content: "Goal: "; opacity: .75; }
-  #side { background: var(--btn); border: 1px solid var(--line); }
-  #drawerWrap { background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-  .dlabel { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
-  #drawer { display: flex; flex-wrap: wrap; gap: 6px; }
-  #drawer .empty { color: var(--muted); font-size: 13px; }
-  .item { display: inline-flex; align-items: center; gap: 6px; }
-  .item .ico { font-size: 20px; line-height: 1; }
-  #selHint { font-size: 13px; color: var(--muted); margin-top: 6px; }
-  #selHint:empty { display: none; }
   #title { position: absolute; inset: 0; background: #000; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
   #coverText { color: #ffd23f; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6; }
   #title img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
   #title button { font: 16px "Press Start 2P", monospace; padding: 12px 18px; background: #5a2a8a; color: #fff; border: 0; }
-  #game:fullscreen { background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; overflow: auto; }
-  #game:fullscreen #stage, #game:fullscreen #hud { width: min(100%, calc((100vh - 220px) * 4 / 3)); }
+
+  /* ---------- the HUD: quest scroll, doorways, satchel ---------- */
+  #hud { grid-area: hud; width: var(--sw); margin: 14px 0 12px; display: grid; gap: 8px; align-content: start; }
+  .dlabel { font: 700 12px var(--serif); color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px; }
+  .dlabel::before, .dlabel::after { content: "✦"; font-size: 9px; color: var(--gold-dim); }
+  #goal, #side { position: relative; color: #2b1d0e; border-radius: 2px; padding: 9px 22px; font-weight: 600; font-size: 15px;
+    background: var(--paper) center / 256px auto, #e3d2a8;
+    box-shadow: inset 0 0 18px rgba(90, 55, 15, .45), 0 2px 6px rgba(0, 0, 0, .4); }
+  #goal::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: -4px; right: -4px; pointer-events: none;   /* scroll rolls */
+    background: linear-gradient(90deg, #6e4a20, #c9a46a 45%, #6e4a20) left / 9px 100% no-repeat,
+      linear-gradient(90deg, #6e4a20, #c9a46a 45%, #6e4a20) right / 9px 100% no-repeat; border-radius: 5px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+  #goal::before, #side::before { font-style: normal; font-variant: small-caps; color: #7a1f12; font-weight: 700; letter-spacing: .5px; }
+  #goal::before { content: "Quest · "; }
+  #side { font-style: italic; font-weight: 500; font-size: 14px; }
+  #side::before { content: "Side quest · "; }
   #exitWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   #exitWrap .dlabel { margin: 0; }
-  #exits { display: flex; flex-wrap: wrap; gap: 6px; }
-  #exits button { padding: 5px 9px; font-size: 13px; }
+  #exits { display: flex; flex-wrap: wrap; gap: 8px; }
+  #exits button { padding: 9px 14px 6px; font-size: 13px; border-radius: 14px 14px 2px 2px;   /* little arched doorways */
+    background: linear-gradient(var(--stone-hi), var(--stone) 40%, var(--stone-lo)); border-color: var(--gold-dim); }
+  #exits button:hover { box-shadow: 0 0 10px var(--rune-glow); border-color: var(--gold); }
+  #drawerWrap { position: relative; border-radius: 6px; padding: 10px 14px 12px;
+    background: radial-gradient(ellipse at 30% 0%, rgba(255, 210, 150, .12), transparent 60%), linear-gradient(var(--leather), var(--leather-lo));
+    box-shadow: inset 0 0 0 1px #0006, inset 0 0 22px rgba(0, 0, 0, .55), 0 3px 8px rgba(0, 0, 0, .45);
+    outline: 1.5px dashed rgba(230, 190, 120, .45); outline-offset: -6px; }
+  #drawerWrap .dlabel { color: #e9c983; }
+  #drawerWrap .dlabel::before, #drawerWrap .dlabel::after { color: #a8834a; }
+  #drawer { display: flex; flex-wrap: wrap; gap: 8px; }
+  #drawer .empty { color: #c9b08a; font-size: 14px; font-style: italic; }
+  #drawer .item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    width: 78px; min-height: 64px; padding: 6px 4px 5px; border-radius: 4px; color: #ecd9b0; font-size: 11.5px; line-height: 1.15; text-align: center;
+    background: radial-gradient(circle at 50% 35%, #2a1c13, var(--well)); border: 1px solid #8a6a38;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 220, 160, .12); transition: transform .12s, box-shadow .12s; }
+  #drawer .item:hover { border-color: #e2bd6e; }
+  #drawer .item .ico { font-size: 24px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+  #drawer .item[aria-pressed="true"] { background: radial-gradient(circle at 50% 35%, #5a3f1c, #24160b); color: #fff2cc; border-color: #f2d68c;
+    transform: translateY(-2px); box-shadow: 0 0 0 2px #c9a24a, 0 0 16px rgba(255, 190, 90, .7); }
+  #selHint { font-size: 14px; font-style: italic; color: #f2d68c; margin-top: 8px; }
+  #selHint:empty { display: none; }
+
+  #game:fullscreen { background: radial-gradient(ellipse 80% 60% at 50% 35%, var(--bg-glow), var(--bg) 70%), var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; overflow: auto; }
+  #game:fullscreen { --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((100vh - 400px) * 4 / 3))); }
+
+  /* Phones: no room for pillars, so the lintel and step frame the game on their own. */
+  @media (max-width: 640px) {
+    #game { --pw: 0px; --gap: 0px; --sw: max(280px, calc(100vw - 32px)); }
+    .pillar { display: none; }
+    #lintel, #plinth { margin: 0; }
+    .orn { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .runes, .mote { animation: none; } .mote { display: none; } .runes { opacity: .85; }
+  }
+
   #tags { position: absolute; inset: 0; pointer-events: none; }
   .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
     font: calc(var(--u) * 4.5) / 1.4 "Press Start 2P", monospace; color: #fff; background: rgba(8, 10, 24, .55);
     border-radius: calc(var(--u) * 1.5); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: 0 1px 0 #000; }
   .tag:hover { background: rgba(255, 210, 63, .92); color: #10122a; text-shadow: none; }
   .tag.edge { transform: translate(-50%, -50%); }
-  #debug { width: min(100%, calc((100vh - 300px) * 4 / 3)); min-width: 280px; margin: 10px auto 0; padding: 10px 12px;
-    border: 2px dashed var(--btn-on); border-radius: 8px; background: var(--btn); display: grid; gap: 8px; font-size: 13px; }
+  #debug { width: min(100%, 860px); margin: 14px auto 0; padding: 10px 12px;
+    border: 2px dashed var(--gold-dim); border-radius: 8px; background: var(--btn); display: grid; gap: 8px; font-size: 13px; }
   .dbgHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   #dbgPoints { display: flex; flex-wrap: wrap; gap: 5px; }
   #dbgPoints button, #debug .dbgRow button { padding: 4px 8px; font-size: 12px; }
@@ -96,32 +208,108 @@
 </style>
 </head>
 <body>
-<header>
-  <h1 id="gameTitle">Point-and-Click Game</h1>
-  <div class="row">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gStone" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color: var(--stone-lo)"/><stop offset=".22" style="stop-color: var(--stone)"/>
+      <stop offset=".46" style="stop-color: var(--stone-hi)"/><stop offset=".74" style="stop-color: var(--stone)"/>
+      <stop offset="1" style="stop-color: var(--stone-lo)"/>
+    </linearGradient>
+  </defs>
+</svg>
+<div id="game">
+<div id="shrine">
+  <header id="lintel">
+    <span class="orn" aria-hidden="true">☾ ✦</span>
+    <div id="crest">
+      <img id="cameo" alt="The Hill Dwarf">
+      <h1><img id="crestLogo" alt=""><span id="gameTitle" class="sr">Point-and-Click Game</span></h1>
+    </div>
+    <span class="orn" aria-hidden="true">✦ ☽</span>
+  </header>
+
+  <!-- Left pillar: Elder Futhark runes for HILL. -->
+  <div class="pillar" id="pillarL" aria-hidden="true">
+    <svg class="cap" viewBox="0 0 100 46">
+      <rect class="c-md" x="10" y="9" width="80" height="2"/><path class="c-md" d="M10 9H90L82 30H18Z"/>
+      <rect class="c-hi" x="0" y="0" width="100" height="9"/><rect class="c-gd" x="0" y="8" width="100" height="1.5"/>
+      <circle class="c-md" cx="12" cy="19" r="9"/><circle class="c-md" cx="88" cy="19" r="9"/>
+      <circle class="c-ring" cx="12" cy="19" r="5.5"/><circle class="c-ring" cx="88" cy="19" r="5.5"/>
+      <circle class="c-gd" cx="12" cy="19" r="2"/><circle class="c-gd" cx="88" cy="19" r="2"/>
+      <rect class="c-hi" x="15" y="30" width="70" height="5" rx="2.5"/><rect class="c-gd" x="17" y="35" width="66" height="1.5"/>
+      <rect class="c-md" x="18" y="36.5" width="64" height="9.5"/>
+    </svg>
+    <div class="shaft">
+      <svg class="runes" viewBox="-1 -1 12 90">
+        <path d="M2 0V16M8 0V16M2 5L8 11"/>
+        <path transform="translate(0 24)" d="M5 0V16"/>
+        <path transform="translate(0 48)" d="M3 0V16M3 0L8 5"/>
+        <path transform="translate(0 72)" d="M3 0V16M3 0L8 5"/>
+      </svg>
+      <i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>
+    </div>
+    <svg class="base" viewBox="0 0 100 34">
+      <rect class="c-md" x="18" y="0" width="64" height="4.5"/><rect class="c-gd" x="17" y="4" width="66" height="1.5"/>
+      <rect class="c-hi" x="12" y="5.5" width="76" height="7" rx="3.5"/><rect class="c-dk" x="16" y="12.5" width="68" height="4"/>
+      <rect class="c-hi" x="8" y="16.5" width="84" height="7" rx="3.5"/><rect class="c-md" x="2" y="23.5" width="96" height="10.5"/>
+      <rect class="c-gd" x="2" y="23.5" width="96" height="1"/>
+    </svg>
+  </div>
+
+  <div id="stage" class="px">
+    <canvas id="c" width="320" height="240"></canvas>
+    <div id="hover"></div>
+    <div id="tags"></div>
+    <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><div id="boxMore">▼</div></div>
+    <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
+    <div id="fade"></div>
+    <div id="title"><img src="" id="coverImg" alt=""><div id="coverText" class="px"></div>
+      <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button></div></div>
+    <div id="msg">Loading…</div>
+  </div>
+
+  <!-- Right pillar: Elder Futhark runes for DWARF. -->
+  <div class="pillar" id="pillarR" aria-hidden="true">
+    <svg class="cap" viewBox="0 0 100 46">
+      <rect class="c-md" x="10" y="9" width="80" height="2"/><path class="c-md" d="M10 9H90L82 30H18Z"/>
+      <rect class="c-hi" x="0" y="0" width="100" height="9"/><rect class="c-gd" x="0" y="8" width="100" height="1.5"/>
+      <circle class="c-md" cx="12" cy="19" r="9"/><circle class="c-md" cx="88" cy="19" r="9"/>
+      <circle class="c-ring" cx="12" cy="19" r="5.5"/><circle class="c-ring" cx="88" cy="19" r="5.5"/>
+      <circle class="c-gd" cx="12" cy="19" r="2"/><circle class="c-gd" cx="88" cy="19" r="2"/>
+      <rect class="c-hi" x="15" y="30" width="70" height="5" rx="2.5"/><rect class="c-gd" x="17" y="35" width="66" height="1.5"/>
+      <rect class="c-md" x="18" y="36.5" width="64" height="9.5"/>
+    </svg>
+    <div class="shaft">
+      <svg class="runes" viewBox="-1 -1 12 114">
+        <path d="M1 0V16M9 0V16M1 0L9 16M9 0L1 16"/>
+        <path transform="translate(0 24)" d="M3 0V16M3 0L8 4L3 8"/>
+        <path transform="translate(0 48)" d="M3 0V16M3 1L8 6M3 6L8 11"/>
+        <path transform="translate(0 72)" d="M3 0V16M3 0L8 4L3 8L8 16"/>
+        <path transform="translate(0 96)" d="M3 0V16M3 6L8 1M3 11L8 6"/>
+      </svg>
+      <i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>
+    </div>
+    <svg class="base" viewBox="0 0 100 34">
+      <rect class="c-md" x="18" y="0" width="64" height="4.5"/><rect class="c-gd" x="17" y="4" width="66" height="1.5"/>
+      <rect class="c-hi" x="12" y="5.5" width="76" height="7" rx="3.5"/><rect class="c-dk" x="16" y="12.5" width="68" height="4"/>
+      <rect class="c-hi" x="8" y="16.5" width="84" height="7" rx="3.5"/><rect class="c-md" x="2" y="23.5" width="96" height="10.5"/>
+      <rect class="c-gd" x="2" y="23.5" width="96" height="1"/>
+    </svg>
+  </div>
+
+  <div id="hud">
+    <div id="goal" aria-live="polite"></div>
+    <div id="side" hidden></div>
+    <div id="exitWrap"><span class="dlabel">Doors here</span><div id="exits"></div></div>
+    <div id="drawerWrap"><div class="dlabel">Item drawer</div><div id="drawer"></div><div id="selHint"></div></div>
+  </div>
+
+  <div id="plinth" class="row">
     <button id="readBtn" aria-pressed="true">Voices: on</button>
     <button id="fullBtn">Full screen</button>
     <button id="ps1Btn" aria-pressed="true">PS1 look: on</button>
     <button id="restartBtn">Start over</button>
   </div>
-</header>
-<div id="game">
-<div id="stage" class="px">
-  <canvas id="c" width="320" height="240"></canvas>
-  <div id="hover"></div>
-  <div id="tags"></div>
-  <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><div id="boxMore">▼</div></div>
-  <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
-  <div id="fade"></div>
-  <div id="title"><img src="" id="coverImg" alt=""><div id="coverText" class="px"></div>
-    <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button></div></div>
-  <div id="msg">Loading…</div>
-</div>
-<div id="hud">
-  <div id="goal" aria-live="polite"></div>
-  <div id="side" hidden></div>
-  <div id="exitWrap"><span class="dlabel">Doors here</span><div id="exits"></div></div>
-  <div id="drawerWrap"><div class="dlabel">Item drawer</div><div id="drawer"></div><div id="selHint"></div></div>
 </div>
 </div>
 <div id="debug" hidden>
@@ -137,6 +325,11 @@
 
 <script type="module">
 // __GAME_CODE__ (build.py fills this in from engine/ and game/)
+
+// The frame's pictures: the blackletter logo and the dwarf's face on the lintel, parchment for the quest scroll.
+if (IMAGES.crest) $("crestLogo").src = IMAGES.crest;
+if (IMAGES.cameo) $("cameo").src = IMAGES.cameo; else $("cameo").hidden = true;
+if (IMAGES.paper) document.documentElement.style.setProperty("--paper", `url(${IMAGES.paper})`);
 </script>
 </body>
 </html>
