@@ -58,6 +58,7 @@ chapterRoom("keep", {
     stand: [0, -1.2],
   });
   put(L, new THREE.ConeGeometry(0.8, 0.6, 7).translate(0, 0.3, 0), mat({ color: 0xc8a840, em: 0.3 }), 0, 0, 0, 0, null, loot);
+  solidCircle(L, 0, -2.2, 0.6);
   [[-0.3, 0.45, 0.2, 0xe8e8f0], [0.25, 0.4, -0.1, 0xd0b050], [0.05, 0.6, 0.05, 0xf0d070]].forEach(([x, y, z, c]) =>
     put(L, boxG(0.12, 0.04, 0.08), mat({ color: c, em: 0.5 }), x, y, z, x * 4, null, loot));
 
@@ -69,6 +70,7 @@ chapterRoom("keep", {
       : f.raccoonsGone ? restScene()
       : [["Raccoon bandit", "Our fire! Ours! Warm your own hands."]],
   });
+  solidCircle(L, 1.4, -1.6, 0.5);   // the fire
   const ring = mat({ map: T.stone, color: 0x8a8278 });
   for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; put(L, boxG(0.2, 0.14, 0.16), ring, Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42, -a, null, camp); }
   const logs = [0.4, -0.5, 1.6].map((a) => put(L, new THREE.CylinderGeometry(0.05, 0.05, 0.7, 5).rotateZ(Math.PI / 2), mat({ color: 0x3a2414 }), 0, 0.06, 0, a, null, camp));
@@ -130,6 +132,7 @@ chapterRoom("keep", {
   });
 
   // ---- the rain barrel, with grit at the bottom ----
+  solidCircle(L, 4.3, -2.6, 0.4);   // the rain barrel
   const barrel = group(L, 4.3, 0, -2.6, 0, {
     name: "Rain barrel", stand: [3.8, -1.6],
     say: [["", "A barrel under a crack in the wall, full of rainwater. There's a layer of wet grit at the bottom."]],

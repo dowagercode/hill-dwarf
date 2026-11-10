@@ -74,7 +74,7 @@ chapterRoom("beetleRoad", {
     put(L, boxG(0.16, 0.22, 0.04), mat({ color: 0x5a6a3a }), x, 0.1, z, rnd() * 3);
   });
   [[-4.6, -2.6], [4.8, -2.4], [-2.8, 3.3], [3.9, 3.2]].forEach(([x, z]) =>
-    put(L, new THREE.DodecahedronGeometry(0.28, 0), mat({ map: T.stone, color: 0x8a8070 }), x, 0.15, z));
+    { put(L, new THREE.DodecahedronGeometry(0.28, 0), mat({ map: T.stone, color: 0x8a8070 }), x, 0.15, z); solidCircle(L, x, z, 0.26); });
   // Older than the road: standing stones and a dolmen on the hillside west of it.
   menhir(L, -3.6, -4.4, 1.9, { lean: -0.1 });
   dolmen(L, -5.6, -8, 1.5, 0.5);
@@ -172,6 +172,7 @@ chapterRoom("beetleRoad", {
         ["Dwarf", "I can't shift it alone."], flag("triedFlip")],
   }, "Beetle");
   stuck.show = stuckShown;
+  solidCircle(L, STUCK[0], STUCK[1], 0.4, () => stuckShown() || (!!f.beetleRighted && !f.got_husk));   // the soldier, then its empty shell
   // After it's turned over: the pale soldier, and the empty shell it climbed out of.
   const pale = addChar(L, "beetlePale", ...STUCK, 1.45, null, "Beetle");
   let paleState = "hidden";   // hidden | out | joined

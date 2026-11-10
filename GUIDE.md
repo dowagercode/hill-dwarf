@@ -44,11 +44,16 @@ Room settings: `L.light = { amb, dir, dirCol, pts: [[[x,y,z], color, radius], â€
 | `onWall(L, "back"/"left"/"right", R, tex, w, h, along, y, hot, frameColor)` | A picture or door on a wall |
 | `addChar(L, sprite, x, z, height, hot)` | A character (faces the camera, walks, hops when talking) |
 | `C(w, h, (x) => {â€¦})` | A pixel texture drawn with canvas commands; `noise(x,w,h,colors,n)` adds speckles |
+| `solid(L, x, z, w, d)`, `solidCircle(L, x, z, r)`, `solidOf(L, object, pad)` | Makes floor area solid: the dwarf and his friends walk around it (box centred on x,z, round footprint, or the footprint of a group). An optional last argument `show` switches it off while it returns false. Or put `solid: true` in a `hot` object to use its own footprint. `menhir`, `cairn`, `fallenStone` and `dolmen` are solid already |
 | `doorTex(edge, fill)`, `signTex("TEXT")`, `label(lines, w, h, bg, fg, border)` | Doors, signs, and labels |
 | `drawingTex(IMAGES.x, width)` | A scanned drawing as a texture (in `loadArt`) |
 | `pixelSprite(name, rows, palette)`, `imageSprite(name, IMAGES.x, width)` | Character sprites, from text rows or from a drawing |
 
 Starter textures: `T.wood`, `T.plaster`, `T.stone`, `T.grass`, `T.checker`, `T.crate`. Add your own in `loadArt()`.
+
+### Solid things
+
+Characters walk straight through anything that is not solid. Mark furniture, pillars and so on with `solid(...)` or `solidCircle(...)` (floor x,z, same units as `L.walk`). Click-walking plans a route around them, keys slide along them, followers go round too, and a click on a solid goes to the nearest free spot. Use the footprint of the table top, not its benches, if people should be able to sit there. **Keep every `stand` point (and `L.start`, `L.entries`) at least 0.2 clear of a solid**: `tests/solid.js` walks every room and fails if a stand point is inside one or can't be reached.
 
 ## Clickable things (the `hot` object)
 
@@ -59,6 +64,7 @@ Starter textures: `T.wood`, `T.plaster`, `T.stone`, `T.grass`, `T.checker`, `T.c
   run: () => {},                        // or: any code
   use: { itemId: () => [...lines] },    // using an item from the drawer on it
   show: () => !S.flags.got_x,           // only there while this is true
+  solid: true,                          // optional: its footprint blocks walking (see Solid things)
   stand: [x, z] }                       // where the player walks to first
 ```
 

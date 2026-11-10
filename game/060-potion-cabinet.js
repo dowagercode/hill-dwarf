@@ -124,6 +124,7 @@ chapterRoom("hutWood", {
   // Glass jars on the windowsill.
   [[-1.0, 0x8aff6a], [-0.75, 0xff6aa0], [-0.5, 0x6aa0ff]].forEach(([x, c]) => put(L, boxG(0.1, 0.16, 0.1), mat({ color: c, em: 0.7 }), x, 1.1, 1.05, 0, null, hut));
 
+  solid(L, HX, HZ, 2.8 * HS, 2.0 * HS);   // the hut
   const doorAt = [HX + 0.45 * HS, HZ + 1.05 * HS], stand = [HX + 0.45 * HS, -1.5];
   const doorBox = () => new THREE.Mesh(boxG(0.8 * HS, 1.4 * HS, 0.1).translate(0, 0.3 * HS, 0), mat({ alpha: 0 }));
   group(L, doorAt[0], 0, doorAt[1], 0, {
@@ -147,6 +148,7 @@ chapterRoom("hutWood", {
     stand: [-0.6, -1.0],
   });
   put(L, boxG(0.08, 1.0, 0.08), mat({ map: T.wood }), 0, 0, 0, 0, null, sign);
+  solidCircle(L, -0.6, -1.9, 0.12);
   put(L, planeG(0.9, 0.42), mat({ map: label(["THISTLEBONE", "POTIONS"], 64, 30, "#d8c8a0", "#2a1e14", "#4a3a2a") }), 0, 0.85, 0.05, 0, null, sign);
 
   // His turnip patch, by the hut. The turnips have... toes. A hint of what's coming.
@@ -162,6 +164,7 @@ chapterRoom("hutWood", {
   });
   const soil = mat({ color: 0x3a2a1e }), purple = mat({ color: 0xa04a8a, em: 0.2 }), leaf = mat({ color: 0x4a8a2a }), toe = mat({ color: 0xd8c8b0 });
   put(L, boxG(1.8, 0.12, 0.9), soil, 0, 0, 0, 0, null, patch);
+  solid(L, -2.6, -1.6, 1.8, 0.9);
   const toes = [];
   [[-0.6, -0.2], [0, 0.15], [0.6, -0.15], [-0.3, 0.3], [0.35, -0.35]].forEach(([x, z]) => {
     put(L, new THREE.SphereGeometry(0.13, 6, 4), purple, x, 0.17, z, 0, null, patch);
@@ -363,6 +366,7 @@ chapterRoom("potionShop", {
     stand: [-2.4, -1.4],
   });
   put(L, boxG(3.0, 0.1, 0.1), mat({ color: 0x3a2a1a }), 0, 0.4, 0, 0, null, shelf);
+  solid(L, -2.4, -2.9, 3.0, 0.7);
   scatter(L, 9, [-4, 4, -2.8, 0.5], (x, z) => put(L, boxG(0.08, 0.35 + rnd() * 0.25, 0.08), mat({ color: [0x4a6a2a, 0x6a5a2a, 0x7a3a3a][(rnd() * 3) | 0] }), x, 2.5, z));
 
   // ---- the cauldron, bubbling green ----
@@ -378,6 +382,7 @@ chapterRoom("potionShop", {
   put(L, new THREE.CylinderGeometry(0.55, 0.42, 0.6, 9), mat({ color: 0x1c1c1c }), 0, 0.5, 0, 0, null, cauldron);
   put(L, new THREE.TorusGeometry(0.55, 0.05, 4, 9).rotateX(Math.PI / 2), mat({ color: 0x2a2a2a }), 0, 0.8, 0, 0, null, cauldron);
   [0, 2.1, 4.2].forEach((a) => put(L, boxG(0.06, 0.25, 0.06), mat({ color: 0x1a1a1a }), Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35, 0, null, cauldron));
+  solidCircle(L, CX, CZ, 0.55);
   const brewM = mat({ color: 0x80ff60, em: 1 });
   const brew = put(L, new THREE.CircleGeometry(0.5, 9).rotateX(-Math.PI / 2), brewM, 0, 0.76, 0, 0, null, cauldron);
   put(L, new THREE.ConeGeometry(0.3, 0.25, 6).translate(0, 0.12, 0), mat({ color: 0xff7a2a, em: 1 }), 0, 0, 0, 0, null, cauldron);   // the fire under it
@@ -390,6 +395,7 @@ chapterRoom("potionShop", {
     stand: [2.6, 1.4],
   });
   put(L, boxG(1.6, 0.8, 0.7), mat({ map: T.wood }), 0, 0, 0, 0, null, bench);
+  solid(L, 2.6, 0.5, 1.6, 0.7);
   const glass = mat({ color: 0xd0f0ff, em: 0.4, alpha: 0.5 });
   [[-0.5, 0xff6aa0], [-0.15, 0x6aa0ff], [0.2, 0xffd23f]].forEach(([x, c]) => {
     put(L, new THREE.SphereGeometry(0.13, 7, 5), glass, x, 0.93, 0.05, 0, null, bench);
@@ -422,6 +428,7 @@ chapterRoom("potionShop", {
   });
   const cabM = mat({ color: 0x1a1410 }), drawerM = mat({ color: 0x3a2a1e }), knob = mat({ color: 0xc8a040, em: 0.3 });
   put(L, boxG(1.4, 2.3, 0.5), cabM, 0, 0, 0, 0, null, cab);
+  solid(L, KX, KZ, 1.4, 0.5);
   // The drawers inside, seen when the doors open.
   for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) {
     put(L, boxG(0.36, 0.3, 0.02), drawerM, -0.4 + c * 0.4, 0.35 + r * 0.38, 0.26, 0, null, cab);
