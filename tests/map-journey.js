@@ -45,6 +45,7 @@
   const shown = () => [...document.querySelectorAll("#mapView .dot.jd")].filter((d) => d.style.visibility !== "hidden").length;
   const s1 = shown(); await w(500); ok(shown() > s1, "first arrival: the road keeps drawing in (" + s1 + " -> " + shown() + ")");
   ok(!document.querySelector('#mapView .mk[data-ch="3"]'), "first arrival: chapter III marker not there yet");
+  ok(window.viewMap.painted().reached === 2 && !window.viewMap.painted().drawn.includes(3), "first arrival: road inked only to II, III's landmark not drawn yet");
   // non-interactive
   const mk1 = document.querySelector('#mapView .mk[data-ch="1"]'); mk1 && mk1.click();
   ok(VM.playing || !$("card").hidden, "marker click does not travel");
@@ -54,6 +55,7 @@
   ok(getComputedStyle($("mapClose")).display === "none" && getComputedStyle($("mapView").querySelector(".mk")).pointerEvents === "none", "Close button hidden, markers inert");
   const tj = performance.now(); while (VM.playing && performance.now() - tj < 6000) await w(30);
   ok(!VM.playing, "journey ends by itself");
+  ok(window.viewMap.painted().drawn.includes(3) && window.viewMap.painted().reached === 3, "arrival: III's landmark and the road to it are drawn");
   const took = performance.now() - t0; ok(took > 1800 && took < 3500, "first-time journey takes about 2-3 s (" + Math.round(took) + " ms)");
   await w(300);
   ok(!$("card").hidden, "ends in the title card");
@@ -65,7 +67,13 @@
   M.goLevel("hutWood", "poppyHill"); await w(300); // chapter V, but IV never visited: road runs through IV
   ok(VM.playing, "skip test: journey playing");
   const dotsPath = document.querySelectorAll("#mapView .dot.jd").length;
-  const nearIV = [...document.querySelectorAll("#mapView .dot.jd")].some((d) => Math.hypot(parseFloat(d.style.left) - 47.8, parseFloat(d.style.top) - 90) < 0.5);
+  const nearIV = [...document.querySelectorAll("#mapView .dot.jd")].some((d) => Math.hypot(parseFloat(d.style.left) - VM.pos[4][0], parseFloat(d.style.top) - VM.pos[4][1]) < 1.2);
+  // every dot lies on the road polyline, and the dots run from place III to place V without cutting corners
+  const onRoad = (x, y) => VM.road.some((p, i) => { if (!i) return false; const q = VM.road[i - 1], dx = p[0] - q[0], dy = p[1] - q[1], t = Math.max(0, Math.min(1, ((x - q[0]) * dx + (y - q[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] + dx * t - x, q[1] + dy * t - y) < 0.05; });
+  const jd = [...document.querySelectorAll("#mapView .dot.jd")].map((d) => [parseFloat(d.style.left), parseFloat(d.style.top)]);
+  ok(jd.length > 5 && jd.every(([x, y]) => onRoad(x, y)), "journey dots all lie on the road polyline (" + jd.length + " dots)");
+  ok(Math.hypot(jd[0][0] - VM.pos[3][0], jd[0][1] - VM.pos[3][1]) < 0.1 && Math.hypot(jd[jd.length - 1][0] - VM.pos[5][0], jd[jd.length - 1][1] - VM.pos[5][1]) < 0.1, "dots run from place III to place V");
+  ok(jd.some(([x, y]) => Math.hypot(x - VM.pos[3][0], y - VM.pos[3][1]) > 3) && Math.max(...jd.map(([x, y], i) => i ? Math.hypot(x - jd[i - 1][0], y - jd[i - 1][1]) : 0)) < 3.2, "dots are evenly spaced along the road, not jumping");
   ok(nearIV, "non-adjacent trip (III to V) follows the road through chapter IV's place (" + dotsPath + " dots)");
   $("mapView").click(); await w(150);
   ok(!VM.playing && !vis(), "click skips the journey");

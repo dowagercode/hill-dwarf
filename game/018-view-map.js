@@ -1,37 +1,32 @@
-// 018-view-map.js: the "View map" button (and the M key). Opens the EP painting with a marker for
-// each chapter's place on the road. Only places already visited (S.flags.seen) are shown and can be
+// 018-view-map.js: the "View map" button (and the M key). Opens the dwarf's old map: a pixel-art parchment
+// map drawn in code (game/018-view-map-art.js, no picture) with a marker for each chapter's place on
+// the road. The road is inked up to the furthest chapter reached, and only places already visited (S.flags.seen) are shown and can be
 // travelled to. It needs the old map from Chapter I (S.flags.got_map). Travelling just calls
 // goLevel, so the chapter card and song play as usual and no story flags change.
 // The journey: when the company moves into a different chapter (and the map is found), 015-chapters.js
 // calls showJourney(from, to, done) before the card. The map comes up by itself, can't be used, and
-// the little dwarf walks the road from one chapter's place to the other, through the chapters between.
+// the little dwarf walks the drawn road (the polyline MAP_ROAD) from one chapter's place to the other, through the chapters between.
 // A new chapter's stretch of road draws itself in dot by dot and its marker pops in at the end (~2.5s);
 // a place already visited just gets the dwarf walking an existing road (~1s). Click, Enter, Space or
 // Escape skips it. It is skipped without the map, with a missing MAP_POS, with "Skip title cards"
 // (DBG.skipCards) or with prefers-reduced-motion. done() fires exactly once, whatever happens.
 // A room can hold the map back during a cutscene with L.noMap = true (or a function returning true).
 
-// Where each chapter sits on the painting, in percent of the picture [x, y]: bottom left up the road to the eye.
-const MAP_POS = {
-  1: [11.7, 83.9], 2: [18.9, 90.2], 3: [33.3, 91.8], 4: [47.8, 90.0], 5: [58.3, 86.1], 6: [45.0, 70.4],
-  7: [27.8, 73.6], 8: [12.4, 48.9], 9: [16.7, 38.3], 10: [24.4, 31.3], 11: [33.3, 41.3], 12: [28.3, 36.1],
-  13: [44.4, 35.8], 14: [61.1, 79.4], 15: [65.6, 72.2], 16: [71.1, 65.0], 17: [79.4, 56.7], 18: [83.3, 47.8],
-};
 {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const st = document.createElement("style");
   st.textContent = `#mapView { position: fixed; inset: 0; z-index: 70; background: rgba(10, 6, 2, .94); display: flex; align-items: center; justify-content: center;
       font: 8px/1.4 var(--pxf); color: var(--btn-ink); }
     #mapView[hidden] { display: none; }
-    #mapBox { position: relative; width: min(calc(100vw - 16px), calc(100vh - 16px)); aspect-ratio: 1; border: var(--p, 3px) solid var(--k0, #000); background: #000; touch-action: manipulation; }
-    #mapBox > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+    #mapBox { position: relative; width: min(calc(100vw - 16px), calc(100vh - 16px)); aspect-ratio: 1; border: var(--p, 3px) solid var(--k0, #000); background: #cbb27c; touch-action: manipulation; }
+    #mapBox > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; user-select: none; }
     #mapView .mk { position: absolute; transform: translate(-50%, -50%); min-width: 26px; padding: 6px 4px 5px; font: inherit; font-size: 8px; text-align: center;
       image-rendering: pixelated; z-index: 2; }
     #mapView .mk.sel { background: var(--g3); outline: 3px solid #fff8d8; z-index: 4; }
     #mapView .mk.here { background: #b03a20; color: #fff4d8; box-shadow: inset 3px 3px 0 #e8683c, inset -3px -3px 0 #6a1808; animation: mkPulse 1.2s steps(2) infinite; }
     #mapView .mk.here.sel { background: #b03a20; }
     @keyframes mkPulse { 50% { transform: translate(-50%, -50%) scale(1.15); } }
-    #mapView .dot { position: absolute; width: 7px; height: 7px; margin: -3px 0 0 -3px; background: rgba(240, 220, 160, .55); box-shadow: 0 0 0 1px rgba(0,0,0,.5); z-index: 1; pointer-events: none; }
+    #mapView .dot { position: absolute; width: 7px; height: 7px; margin: -3px 0 0 -3px; z-index: 1; pointer-events: none; }
     #mapCap { position: absolute; right: 4%; bottom: 3%; max-width: 40%; z-index: 5; padding: 8px 12px; text-align: left;
       background: #2a1808; color: #f0e0b0; border: var(--p, 3px) solid #b88a2c; line-height: 1.6; }
     #mapCap b { color: #ffe878; }
@@ -45,18 +40,24 @@ const MAP_POS = {
     #mapRooms button.here { background: #b03a20; color: #fff4d8; }
     #mapView.jny .mk, #mapView.jny #mapClose, #mapView.jny #mapRooms { pointer-events: none; }
     #mapView.jny #mapClose, #mapView.jny #mapCap { display: none; }
-    #mapView .dot.jd { width: 9px; height: 9px; margin: -4px 0 0 -4px; background: #f0dca0; box-shadow: 0 0 0 1px #3a2008; }
+    #mapView .dot.jd { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #a02a14; box-shadow: 0 0 0 1px #f2e2b0; }
     #mapView .you { position: absolute; width: 3px; height: 3px; z-index: 5; pointer-events: none; transform: translate(-6px, -21px);
       filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); animation: youHop .4s steps(1) infinite; }
     @keyframes youHop { 50% { transform: translate(-6px, -25px); } }
     #mapView .mk.pop { animation: mkPop .5s steps(4) 1; }
     @keyframes mkPop { 0% { transform: translate(-50%, -50%) scale(0); } 60% { transform: translate(-50%, -50%) scale(1.5); } 100% { transform: translate(-50%, -50%) scale(1); } }
+    @media (max-width: 560px), (max-height: 560px) {   /* a small window: smaller markers, caption and button, so the landmarks show */
+      #mapView .mk { min-width: 18px; padding: 4px 2px 3px; font-size: 6px; }
+      #mapCap { font-size: 6px; padding: 5px 7px; max-width: 34%; }
+      #mapClose { font-size: 6px; padding: 5px 6px; }
+      #mapRooms { font-size: 6px; min-width: 110px; } #mapRooms button { font-size: 6px; }
+    }
     #mapBtn[disabled] { opacity: .5; cursor: not-allowed; }`;
   document.head.appendChild(st);
 
   const ov = document.createElement("div"); ov.id = "mapView"; ov.hidden = true;
   ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Map of the journey");
-  ov.innerHTML = `<div id="mapBox"><img alt="Painted map: a winding road up to a mountain with a red eye"><div id="mapMarks"></div>
+  ov.innerHTML = `<div id="mapBox"><canvas id="mapCanvas" role="img" aria-label="Hand-drawn map: the road the company has walked, from the mossy tavern, with a landmark at each chapter's place"></canvas><div id="mapMarks"></div>
     <div id="mapRooms" hidden></div><div id="mapCap"></div><button id="mapClose" type="button">Close (Esc)</button></div>`;
   $("game").appendChild(ov);
   const marks = ov.querySelector("#mapMarks"), cap = ov.querySelector("#mapCap"), roomsEl = ov.querySelector("#mapRooms");
@@ -95,11 +96,6 @@ const MAP_POS = {
   }
   function render() {
     marks.textContent = "";
-    const seenN = new Set(chs.map((c) => c.n));
-    for (let n = 1; n <= CHAPTERS.length; n++) if (!seenN.has(n) && MAP_POS[n]) {   // faint unlabelled dots: not clickable
-      const d = document.createElement("i"); d.className = "dot"; d.setAttribute("aria-hidden", "true");
-      d.style.left = MAP_POS[n][0] + "%"; d.style.top = MAP_POS[n][1] + "%"; marks.appendChild(d);
-    }
     chs.forEach((c, i) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "mk"; b.dataset.ch = c.n;
       b.textContent = ROMAN[c.n]; b.style.left = MAP_POS[c.n][0] + "%"; b.style.top = MAP_POS[c.n][1] + "%";
@@ -139,11 +135,17 @@ const MAP_POS = {
     closeMap();
     if (!same && LV[id] && visited(id)) goLevel(id);   // the chapter card and song play if the chapter changes
   }
+  // Draw the map for the chapters visited now (plus `extra`, a chapter the dwarf has just arrived in).
+  const mapCanvas = ov.querySelector("#mapCanvas");
+  let painted = { reached: 0, drawn: [] };
+  function paint(extra) {
+    const ns = new Set(chs.map((c) => c.n)); if (extra) ns.add(extra);
+    painted = paintMap(mapCanvas, ns.size ? Math.max(...ns) : 0, ns);
+  }
   function openMap() {
     if (open || jny || !canOpen()) return false;
     chs = visitedChapters(); sel = Math.max(0, chs.findIndex((c) => c.n === here())); listFor = null;
-    const img = ov.querySelector("img"); if (!img.src && IMAGES["ep-map"]) img.src = IMAGES["ep-map"];
-    open = true; ov.hidden = false; heldKeys.clear(); render(); return true;
+    paint(); open = true; ov.hidden = false; heldKeys.clear(); render(); return true;
   }
   function closeMap() { open = false; ov.hidden = true; listFor = null; }
 
@@ -157,19 +159,20 @@ const MAP_POS = {
     const fin = () => { if (!over) { over = true; try { done && done(); } catch (e) { console.error(e); } } };   // exactly once
     if (jny || !hasMap() || from === to || !MAP_POS[from] || !MAP_POS[to] || (typeof DBG !== "undefined" && DBG.skipCards)
       || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return fin();
-    // The way: through every chapter's place between from and to, as dots about every 2.2% of the picture.
-    const stops = []; for (let n = from; n !== to; n += to > from ? 1 : -1) stops.push(n); stops.push(to);
-    if (stops.some((n) => !MAP_POS[n])) return fin();
-    const pts = [];
-    for (let i = 0; i + 1 < stops.length; i++) {
-      const [ax, ay] = MAP_POS[stops[i]], [bx, by] = MAP_POS[stops[i + 1]], k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 2.2));
-      for (let j = i ? 1 : 0; j <= k; j++) pts.push([ax + (bx - ax) * j / k, ay + (by - ay) * j / k]);
+    // The way: along the drawn road (MAP_ROAD) from one place to the other, through the places between, as dots about every 2.2% of the map.
+    const way = mapRoadBetween(from, to), pts = [];
+    if (way.length < 2) return fin();
+    const cum = [0]; for (let i = 1; i < way.length; i++) cum.push(cum[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+    const total = cum[cum.length - 1], count = Math.max(1, Math.round(total / 2.2));
+    for (let j = 0, k = 1; j <= count; j++) {
+      const d = total * j / count; while (k < way.length - 1 && cum[k] < d) k++;
+      const u = (d - cum[k - 1]) / Math.max(1e-9, cum[k] - cum[k - 1]);
+      pts.push([way[k - 1][0] + (way[k][0] - way[k - 1][0]) * u, way[k - 1][1] + (way[k][1] - way[k - 1][1]) * u]);
     }
     if (open) closeMap();
     chs = visitedChapters(); sel = -1; listFor = null;
     const fresh = !chs.some((c) => c.n === to);                     // first time in this chapter: the road is drawn, not walked
-    const img = ov.querySelector("img"); if (!img.src && IMAGES["ep-map"]) img.src = IMAGES["ep-map"];
-    heldKeys.clear(); render();
+    paint(); heldKeys.clear(); render();
     marks.querySelectorAll(".mk.here").forEach((b) => b.classList.remove("here"));
     marks.querySelectorAll(".mk").forEach((b) => b.classList.remove("sel"));
     const dots = pts.map(([x, y], i) => {
@@ -200,7 +203,7 @@ const MAP_POS = {
         if (!m) {
           m = document.createElement("button"); m.type = "button"; m.className = "mk pop"; m.dataset.ch = to; m.textContent = ROMAN[to];
           m.style.left = MAP_POS[to][0] + "%"; m.style.top = MAP_POS[to][1] + "%"; marks.appendChild(m);
-          marks.querySelectorAll(".dot:not(.jd)").forEach((d) => { if (d.style.left === MAP_POS[to][0] + "%") d.remove(); });
+          paint(to);   // the road up to this place is inked in and its landmark appears
         }
         m.classList.add("here");
       }
@@ -211,7 +214,7 @@ const MAP_POS = {
   }
   window.showJourney = showJourney;
 
-  window.viewMap = { why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
+  window.viewMap = { pos: MAP_POS, road: MAP_ROAD, stop: MAP_STOP, canvas: () => mapCanvas, painted: () => painted, landmarkRect: mapLandmarkRect, why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
 
   btn.onclick = (e) => { e.stopPropagation(); open ? closeMap() : openMap(); };
   ov.querySelector("#mapClose").onclick = (e) => { e.stopPropagation(); closeMap(); };
