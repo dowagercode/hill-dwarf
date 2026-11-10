@@ -101,12 +101,12 @@ function rockG(w, h, d, seed, taper = 0.6, bend = 0) {
   g.computeVertexNormals();
   return g;
 }
-// A standing stone. o: w, d, lean (tilt in radians), ry, sink, taper, bend, color, hot (makes it clickable).
+// A standing stone. o: w, d, lean (tilt in radians), ry, sink, taper, bend, color, fog (0-1, less = shows through fog), hot (makes it clickable).
 // Returns { g: the group, stone: the rock mesh }. Add carvings as children of stone so they lean with it.
 function menhir(L, x, z, h, o = {}) {
   const w = o.w ?? h * 0.4, d = o.d ?? w * 0.55, seed = stoneRnd() * 100;
   const g = group(L, x, 0, z, o.ry || 0, o.hot);
-  const stone = put(L, rockG(w, h, d, seed, o.taper ?? 0.6, o.bend ?? 0), mat({ map: rockTex(), color: o.color ?? 0xffffff, rep: [2, Math.max(1, h / 0.9)] }), 0, -(o.sink || 0), 0, 0, null, g);
+  const stone = put(L, rockG(w, h, d, seed, o.taper ?? 0.6, o.bend ?? 0), mat({ map: rockTex(), color: o.color ?? 0xffffff, fog: o.fog, rep: [2, Math.max(1, h / 0.9)] }), 0, -(o.sink || 0), 0, 0, null, g);
   stone.rotation.z = o.lean || 0;
   // Packing stones and moss around the foot.
   const moss = mat({ color: 0x4f7a34 }), small = mat({ map: rockTex(), color: 0xe0ddd0 });

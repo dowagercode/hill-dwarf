@@ -63,6 +63,10 @@ chapterRoom("mountaintop", {
   scatter(L, 50, [-20, 20, -24, -18], (x, z) => put(L, boxG(0.1, 0.1, 0.1), star, x, 6 + rnd() * 10, z));
 
   // ---- the Eye ----
+  // What's left of a ring of stones around the summit, older than anyone's memory.
+  menhir(L, -4.4, -3.6, 1.6, { lean: 0.1 });
+  menhir(L, 4.6, -3.4, 1.4, { lean: -0.15 });
+  fallenStone(L, -5.6, -1.2, 1.3, { ry: 1.2 });
   const bloom = group(L, 0, 2.7, -2.9, 0, {
     name: "Bloominglightmatter",
     say: () => f.orrinGone ? ENDING()

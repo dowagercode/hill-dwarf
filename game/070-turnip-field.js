@@ -69,6 +69,9 @@ chapterRoom("turnipField", {
 
   // ---- cover ----
   const seen = (k, lines) => () => f["saw_" + k] ? [] : [() => { f["saw_" + k] = true; save(); }, ...lines];
+  // A boundary stone the farmers have always ploughed around, and a cairn of stones cleared from the field.
+  menhir(L, -4.4, -3.3, 1.6, { w: 0.6, lean: 0.06, color: 0xe0dcd0 });
+  cairn(L, 4.0, -3.5, 1.6);
   const crow = group(L, -1.4, 0, 0.9, 0, {
     name: "Scarecrow", stand: COVER[0],
     say: seen("scarecrow", [["", "A scarecrow in a patched coat, its sack face stitched into a frown."], ["Dwarf", "Wide enough to hide behind. Just about."]]),

@@ -25,5 +25,13 @@ chapterRoom("fogMoor", {
     return g;
   };
   scatter(L, 10, [-9, 9, -6, -2.5], (x, z) => tree(x, z));
+  // A row of standing stones, marching off into the fog. The first one is close enough to touch.
+  menhir(L, 2.8, -2.2, 1.9, { lean: 0.08, color: 0xd8e0f0, fog: 0.45, hot: {
+    name: "Standing stone",
+    say: [["", "A standing stone, alone on the moor. Behind it, a row of them, marching off into the fog."],
+      ["Dwarf", "Going the same way I am. Good. Follow the stones."]],
+    stand: [2.5, -1.4],
+  } });
+  [[2.2, -4.2], [1.4, -6], [0.4, -7.8], [-0.6, -9.6]].forEach(([x, z], i) => menhir(L, x, z, 1.8 - i * 0.1, { lean: (i % 2 ? -1 : 1) * 0.1, color: 0xd8e0f0, fog: 0.55 + i * 0.1 }));
   tree(-2, -1.8, { name: "Dead tree", say: [["", "A dead tree, bent as if it's running too."]], stand: [-2, -1.0] });
 });
