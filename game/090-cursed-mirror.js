@@ -336,10 +336,12 @@ chapterRoom("castleStair", {
   });
 
   // ---- the side door: barred, until the dwarf lets the others in ----
+  // At the back of the right wall, where the camera can see it (the front of the side walls is off-screen).
+  const SIDE_Z = -2.1, SIDE_STAND = [w / 2 - 0.8, -1.6];
   const door = () => doorTex("#16120e", "#4a3a28");
-  const bar = put(L, boxG(0.08, 0.12, 1.3), mat({ color: 0x5a3a1e }), -w / 2 + 0.12, 1.0, 1.2);
-  onWall(L, "left", R, door(), 1.1, 2.0, 1.2, 0, {
-    name: "Barred side door", stand: [-w / 2 + 0.8, 1.2], show: () => !f.posternOpen,
+  const bar = put(L, boxG(0.08, 0.12, 1.3), mat({ color: 0x5a3a1e }), w / 2 - 0.12, 1.0, SIDE_Z);
+  onWall(L, "right", R, door(), 1.1, 2.0, SIDE_Z, 0, {
+    name: "Barred side door", stand: SIDE_STAND, show: () => !f.posternOpen,
     say: () => [["", "A low side door, with a heavy wooden bar across it. The other side of it is the castle yard."],
       ["", "The dwarf heaves the bar up out of its brackets. The door creaks open."],
       () => { f.posternOpen = f.companyIn = true; save(); placeCompany(true); renderExits(); },
@@ -347,12 +349,12 @@ chapterRoom("castleStair", {
       ["Sir Wendeline", "You're black from head to toe."],
       ["Dwarf", "Coal chute. Mind the beetles. They're everywhere in here."]],
   });
-  onWall(L, "left", R, door(), 1.1, 2.0, 1.2, 0, {
-    name: "Door to the yard", go: "castleWalls", stand: [-w / 2 + 0.8, 1.2], show: () => !!f.posternOpen,
+  onWall(L, "right", R, door(), 1.1, 2.0, SIDE_Z, 0, {
+    name: "Door to the yard", go: "castleWalls", stand: SIDE_STAND, show: () => !!f.posternOpen,
   });
   // Down the chute before the door's open; through the door after.
   Object.defineProperty(L.entries, "castleWalls", {
-    get: () => f.posternOpen ? [-w / 2 + 1.3, 1.2] : [-3.6, -1.4], enumerable: true, configurable: true,
+    get: () => f.posternOpen ? [w / 2 - 1.3, -1.5] : [-3.6, -1.4], enumerable: true, configurable: true,
   });
 
   // ---- the servants' slate ----
@@ -438,7 +440,7 @@ chapterRoom("castleStair", {
   function placeCompany(walkIn) {
     [knight, wizard].forEach((c) => { c.show = () => !!f.companyIn; c.body.userData.hot.show = () => !!f.companyIn; });
     if (walkIn) {
-      knight.pos.set(-w / 2 + 0.7, 1.2); wizard.pos.set(-w / 2 + 0.7, 1.4);
+      knight.pos.set(w / 2 - 0.7, -1.6); wizard.pos.set(w / 2 - 0.7, -1.4);
       knight.target = V2(-1.9, 0.6); wizard.target = V2(-1.1, 1.6);
     }
   }
