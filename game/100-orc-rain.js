@@ -1,5 +1,5 @@
 // 100-orc-rain.js: Chapter IX, Will the Orcs Attack in the Rain?
-// The orcs here are our own: small, mean bog orcs who carry torches and hate rain because it puts them out.
+// The orcs here are our own: mean bog orcs who carry torches and hate rain because it puts them out.
 
 chapterRoom("rainCamp", {
   ch: 9, name: "The Castle Walls", outdoor: true, w: 12, d: 8,
@@ -9,7 +9,7 @@ chapterRoom("rainCamp", {
   fog: [0x0e1218, 5, 18],
   goal: "Keep watch from the walls.",
   onEnter: [["", "Night, and rain. From the castle walls, the forest is full of shapes, and the shapes are carrying torches."],
-    ["Dwarf", "Orcs. Bog orcs, knee-high to a pony and twice as mean. Dozens of them."],
+    ["Dwarf", "Orcs. Bog orcs, broad as a door and twice as mean. Dozens of them."],
     ["Dwarf", "They can't abide rain. It puts their torches out, and an orc in the dark is just a frightened lump. Keep raining. Please keep raining."]],
 }, (L) => {
   // The wall's battlements, at the back.
@@ -19,9 +19,9 @@ chapterRoom("rainCamp", {
     ["", "Now and then one hisses out, and somewhere down there an orc wails like a kettle."]], stand: [0.5, -1.6] });
   put(L, boxG(0.6, 1.1, 0.5), mat({ map: T.stone, color: 0x707078 }), 0, 0, 0, 0, null, crenel);
 
-  // Torches moving through the forest beyond the wall, closer and closer.
+  // Torches carried at orc height through the forest beyond the wall, closer and closer.
   const torches = [];
-  for (let i = 0; i < 14; i++) torches.push(put(L, boxG(0.1, 0.12, 0.1), mat({ color: 0xff8a30, em: 1, fog: 0.5 }), (rnd() - 0.5) * 18, 0.9 + rnd() * 0.4, -6 - rnd() * 10));
+  for (let i = 0; i < 14; i++) torches.push(put(L, boxG(0.1, 0.12, 0.1), mat({ color: 0xff8a30, em: 1, fog: 0.5 }), (rnd() - 0.5) * 18, 1.4 + rnd() * 0.4, -6 - rnd() * 10));
   // Rain: thin lines falling and starting again at the top.
   const N = 260, pos = new Float32Array(N * 6);
   for (let i = 0; i < N; i++) { const x = (rnd() - 0.5) * 16, y = rnd() * 6, z = -4 + rnd() * 10; pos.set([x, y, z, x - 0.04, y - 0.35, z], i * 6); }
