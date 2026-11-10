@@ -186,13 +186,16 @@ function showCard(n, done) {
   d.onclick = (e) => { e.stopPropagation(); end(); };
 }
 
-// Going to a room in a new chapter plays its card and song first.
+// Going to a room in a new chapter plays its card and song first. With the old map in hand, the
+// View map journey (018-view-map.js) plays just before the card, then the card and song carry on.
 const goLevelPlain = goLevel;
 goLevel = function (id, from) {
   const ch = ROOM_CHAPTER[id];
   if (!ch || ch === MUSIC.ch) return goLevelPlain(id, from);
+  const was = L ? ROOM_CHAPTER[L.id] : MUSIC.ch;
   playTrack(ch);
-  showCard(ch, () => goLevelPlain(id, from));
+  const card = () => showCard(ch, () => goLevelPlain(id, from));
+  if (typeof showJourney === "function") showJourney(was, ch, card); else card();
 };
 
 // ---------- a drawing as a sprite ----------

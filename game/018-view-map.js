@@ -2,6 +2,13 @@
 // each chapter's place on the road. Only places already visited (S.flags.seen) are shown and can be
 // travelled to. It needs the old map from Chapter I (S.flags.got_map). Travelling just calls
 // goLevel, so the chapter card and song play as usual and no story flags change.
+// The journey: when the company moves into a different chapter (and the map is found), 015-chapters.js
+// calls showJourney(from, to, done) before the card. The map comes up by itself, can't be used, and
+// the little dwarf walks the road from one chapter's place to the other, through the chapters between.
+// A new chapter's stretch of road draws itself in dot by dot and its marker pops in at the end (~2.5s);
+// a place already visited just gets the dwarf walking an existing road (~1s). Click, Enter, Space or
+// Escape skips it. It is skipped without the map, with a missing MAP_POS, with "Skip title cards"
+// (DBG.skipCards) or with prefers-reduced-motion. done() fires exactly once, whatever happens.
 // A room can hold the map back during a cutscene with L.noMap = true (or a function returning true).
 
 // Where each chapter sits on the painting, in percent of the picture [x, y]: bottom left up the road to the eye.
@@ -36,6 +43,14 @@ const MAP_POS = {
     #mapRooms button { text-align: left; }
     #mapRooms button.sel { background: var(--g3); outline: 3px solid #fff8d8; }
     #mapRooms button.here { background: #b03a20; color: #fff4d8; }
+    #mapView.jny .mk, #mapView.jny #mapClose, #mapView.jny #mapRooms { pointer-events: none; }
+    #mapView.jny #mapClose, #mapView.jny #mapCap { display: none; }
+    #mapView .dot.jd { width: 9px; height: 9px; margin: -4px 0 0 -4px; background: #f0dca0; box-shadow: 0 0 0 1px #3a2008; }
+    #mapView .you { position: absolute; width: 3px; height: 3px; z-index: 5; pointer-events: none; transform: translate(-6px, -21px);
+      filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); animation: youHop .4s steps(1) infinite; }
+    @keyframes youHop { 50% { transform: translate(-6px, -25px); } }
+    #mapView .mk.pop { animation: mkPop .5s steps(4) 1; }
+    @keyframes mkPop { 0% { transform: translate(-50%, -50%) scale(0); } 60% { transform: translate(-50%, -50%) scale(1.5); } 100% { transform: translate(-50%, -50%) scale(1); } }
     #mapBtn[disabled] { opacity: .5; cursor: not-allowed; }`;
   document.head.appendChild(st);
 
@@ -69,6 +84,7 @@ const MAP_POS = {
   const canOpen = () => hasMap() && !blocked();
 
   // ---- the screen ----
+  let jny = null;   // the journey playing right now ({ skip }), else null
   let open = false, chs = [], sel = 0, listFor = null, listSel = 0;
   const here = () => (L ? ROOM_CHAPTER[L.id] : 0);
   function caption() {
@@ -124,17 +140,82 @@ const MAP_POS = {
     if (!same && LV[id] && visited(id)) goLevel(id);   // the chapter card and song play if the chapter changes
   }
   function openMap() {
-    if (open || !canOpen()) return false;
+    if (open || jny || !canOpen()) return false;
     chs = visitedChapters(); sel = Math.max(0, chs.findIndex((c) => c.n === here())); listFor = null;
     const img = ov.querySelector("img"); if (!img.src && IMAGES["ep-map"]) img.src = IMAGES["ep-map"];
     open = true; ov.hidden = false; heldKeys.clear(); render(); return true;
   }
   function closeMap() { open = false; ov.hidden = true; listFor = null; }
-  window.viewMap = { why, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
+
+  // ---- the journey: the dwarf walks the road between two chapters' places, then done() ----
+  // A tiny dwarf (hat, face, beard), one 3px square per cell; each box-shadow is a cell.
+  const DWARF = [" rr ", "rrrr", "ssss", "sksk", "bbbb", "bbbb", " bb "];
+  const DCOL = { r: "#c8442a", s: "#e8b078", k: "#1a1008", b: "#e8dcc0" };
+  const dwarfShadow = DWARF.flatMap((row, y) => [...row].map((c, x) => DCOL[c] ? `${x * 3}px ${y * 3}px 0 ${DCOL[c]}` : "")).filter(Boolean).join(",");
+  function showJourney(from, to, done) {
+    let over = false;
+    const fin = () => { if (!over) { over = true; try { done && done(); } catch (e) { console.error(e); } } };   // exactly once
+    if (jny || !hasMap() || from === to || !MAP_POS[from] || !MAP_POS[to] || (typeof DBG !== "undefined" && DBG.skipCards)
+      || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return fin();
+    // The way: through every chapter's place between from and to, as dots about every 2.2% of the picture.
+    const stops = []; for (let n = from; n !== to; n += to > from ? 1 : -1) stops.push(n); stops.push(to);
+    if (stops.some((n) => !MAP_POS[n])) return fin();
+    const pts = [];
+    for (let i = 0; i + 1 < stops.length; i++) {
+      const [ax, ay] = MAP_POS[stops[i]], [bx, by] = MAP_POS[stops[i + 1]], k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 2.2));
+      for (let j = i ? 1 : 0; j <= k; j++) pts.push([ax + (bx - ax) * j / k, ay + (by - ay) * j / k]);
+    }
+    if (open) closeMap();
+    chs = visitedChapters(); sel = -1; listFor = null;
+    const fresh = !chs.some((c) => c.n === to);                     // first time in this chapter: the road is drawn, not walked
+    const img = ov.querySelector("img"); if (!img.src && IMAGES["ep-map"]) img.src = IMAGES["ep-map"];
+    heldKeys.clear(); render();
+    marks.querySelectorAll(".mk.here").forEach((b) => b.classList.remove("here"));
+    marks.querySelectorAll(".mk").forEach((b) => b.classList.remove("sel"));
+    const dots = pts.map(([x, y], i) => {
+      const d = document.createElement("i"); d.className = "dot jd"; d.setAttribute("aria-hidden", "true");
+      d.style.left = x + "%"; d.style.top = y + "%"; if (fresh && i) d.style.visibility = "hidden"; marks.appendChild(d); return d;
+    });
+    const you = document.createElement("i"); you.className = "you"; you.setAttribute("aria-hidden", "true"); you.style.boxShadow = dwarfShadow; marks.appendChild(you);
+    const place = (i) => { you.style.left = pts[i][0] + "%"; you.style.top = pts[i][1] + "%"; };
+    place(0);
+    const wasBusy = busy, walkMs = fresh ? 1900 : 800, endMs = fresh ? 700 : 200;
+    busy = true; ov.classList.add("jny"); ov.hidden = false;
+    let timer = 0, raf = 0, popped = false;
+    const finish = () => {   // close the map, give back busy, then carry on to the card
+      if (jny !== me) return; jny = null; clearTimeout(timer); cancelAnimationFrame(raf);
+      ov.classList.remove("jny"); ov.hidden = true; busy = wasBusy; fin();
+    };
+    const me = jny = { skip: finish };
+    timer = setTimeout(finish, walkMs + endMs + 3000);               // safety: never hang the game
+    const t0 = performance.now();
+    const step = (now) => {
+      if (jny !== me) return;
+      const t = Math.max(0, now - t0), i = Math.min(pts.length - 1, Math.floor(Math.min(1, t / walkMs) * (pts.length - 1) + 1e-9));
+      place(i); dots.forEach((d, j) => { if (j <= i) d.style.visibility = ""; });
+      if (i >= pts.length - 1 && !popped) {                          // arrived: the place pops in, or lights up
+        popped = true; cap.style.display = "block";
+        cap.innerHTML = `<b>${ROMAN[to]}.</b> ${esc(CHAPTERS[to - 1])}`;
+        let m = marks.querySelector(`.mk[data-ch="${to}"]`);
+        if (!m) {
+          m = document.createElement("button"); m.type = "button"; m.className = "mk pop"; m.dataset.ch = to; m.textContent = ROMAN[to];
+          m.style.left = MAP_POS[to][0] + "%"; m.style.top = MAP_POS[to][1] + "%"; marks.appendChild(m);
+          marks.querySelectorAll(".dot:not(.jd)").forEach((d) => { if (d.style.left === MAP_POS[to][0] + "%") d.remove(); });
+        }
+        m.classList.add("here");
+      }
+      if (t >= walkMs + endMs) return finish();
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  window.showJourney = showJourney;
+
+  window.viewMap = { why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
 
   btn.onclick = (e) => { e.stopPropagation(); open ? closeMap() : openMap(); };
   ov.querySelector("#mapClose").onclick = (e) => { e.stopPropagation(); closeMap(); };
-  ov.addEventListener("click", (e) => { e.stopPropagation(); if (listFor) { listFor = null; render(); } else if (e.target === ov) closeMap(); });
+  ov.addEventListener("click", (e) => { e.stopPropagation(); if (jny) jny.skip(); else if (listFor) { listFor = null; render(); } else if (e.target === ov) closeMap(); });
   // The map can't stay open if a story moment takes over; the button follows whether the map can be used.
   const watch = () => {
     const ok = hasMap();
@@ -148,6 +229,11 @@ const MAP_POS = {
   // ---- keys: M opens/closes; while open, arrows or h/j/k/l move, Enter travels, Escape closes ----
   const DIR = { arrowleft: [-1, 0], h: [-1, 0], arrowright: [1, 0], l: [1, 0], arrowup: [0, -1], k: [0, -1], arrowdown: [0, 1], j: [0, 1] };
   window.addEventListener("keydown", (e) => {
+    if (jny) {   // the journey is playing: Enter, Space, Escape skip it, every other key does nothing
+      const k = e.key.toLowerCase(); e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat && (k === "enter" || k === " " || k === "escape")) jny.skip();
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return;
     const k = e.key.toLowerCase();
     if (!open) {
