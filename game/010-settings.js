@@ -3,7 +3,7 @@
 
 const TITLE = "Hill Dwarf";
 const SAVE_KEY = "hill-dwarf-save-v1";
-const START_ROOM = "tavern";
+const START_ROOM = "stormWood";   // the prologue (019-stormy-wood.js), then the tavern
 const PLAYER = "dwarf";
 
 // Voices. NARRATOR reads lines with no name ("").
@@ -46,12 +46,9 @@ const COMBOS = {
   },
 };
 
-// Plays once, before the first room's own story.
-const INTRO = [
-  ["", "Far beneath the hills, the dwarves keep their halls of stone."],
-  () => showPeek(IMAGES["dwarf-closeup"], "The Hill Dwarf"),
-  ["", "But one of them has come up into the rain, following a letter sealed with green wax."],
-];
+// Plays once, before the first room's own story. Empty: the opening narration and the dwarf's
+// close-up now play during the prologue scene, at their own moments (019-stormy-wood.js).
+const INTRO = [];
 
 // The goal line. Check the story from the end backwards.
 function goal() {
@@ -74,6 +71,8 @@ const RETURNS = {
 
 // The debug menu (Shift+D): [button name, room, flags to add, items].
 const CHECKPOINTS = [
+  ["Prologue: the stormy wood", "stormWood", {}, []],
+  ["Prologue: at the tavern door", "stormWood", { woodDone: 1 }, []],
   ["Ch 1: start", "tavern", {}, []],
   ["Ch 1: met the heroes", "tavern", { metHeroes: 1, triedMap: 1 }, []],
   ["Ch 1: have sharp knife", "tavern", { got_whetstone: 1, got_oldKnife: 1 }, ["sharpKnife"]],
