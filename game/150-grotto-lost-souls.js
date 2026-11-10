@@ -1,4 +1,84 @@
 // 150-grotto-lost-souls.js: Chapter XIV, Inhabitants of the Grotto of Lost Souls.
+// Three souls drift in the grotto. Each has forgotten its name, and remembers one scrap.
+// The puzzle, "Give them back": the boot, the hat and the doll lying at the mouth belong to the souls.
+//   1. Talk to the souls. Each says what it remembers (a blue hat, a cold foot, a friend with no face).
+//   2. At the mouth, pick up the boot, hat and doll from the pile.
+//   3. Give each thing to its soul. A wrong give is handed back, and the company forgets a little more
+//      (Sir Wendeline's name, the goal line). A sip of Akalea's water on the dwarf sets that right.
+//   4. Once a soul has its thing, a sip of Akalea's water gives it back its name. (The flask is never used up.)
+//   5. Three names back: the souls glow gold, light the far side, and the way on to the village opens.
+// Coming back: the grotto is quiet and softly lit. One tiny light stayed. Tap the stalagmites with
+// the mallet and it dances to the notes.
+
+Object.assign(ITEMS, {
+  boot: ["🥾", "Old boot"],
+  hat: ["🧢", "Pointed blue hat"],
+  doll: ["🪆", "Faceless doll"],
+});
+
+const GROTTO_THINGS = ["boot", "hat", "doll"];
+
+// The three souls. item: the thing that is theirs.
+const GROTTO_SOULS = [
+  { id: "pell", item: "hat", name: "Old Pell", home: [-2.6, -1.4], fin: [3.3, -1.7] },
+  { id: "marrow", item: "boot", name: "Marrow", home: [0.4, -2.0], fin: [3.9, -1.1] },
+  { id: "ansa", item: "doll", name: "Little Ansa", home: [2.8, -0.8], fin: [3.5, -0.3] },
+];
+const soulFlag = (s, k) => !!S.flags[k + "_" + s.id];
+
+// Words that go missing from a line as the company forgets more (f.forgot).
+function forgetful(text) {
+  const n = Math.min(S.flags.soulsFreed ? 0 : (S.flags.forgot || 0), 6);
+  if (!n) return text;
+  return text.split(" ").map((w, i) => (i > 0 && ((i * 5 + 2) % 7) < n ? "..." : w)).join(" ")
+    .replace(/(\.\.\. )+/g, "... ");
+}
+
+// Sir Wendeline loses his own name by stages as the dwarf gets things wrong.
+function wendelineForgets(first) {
+  const g = S.flags.soulsFreed ? 0 : (S.flags.forgot || 0);
+  if (g >= 5) return [["Sir Wendeline", "I was Sir... Sir something. W? Is it W? Friend, do you know my name?"]];
+  if (g >= 3) return [["Sir Wendeline", "Sir... Sir... it begins with a W."]];
+  if (g >= 1) return [["Sir Wendeline", "Sir Wendeline. Sir... Wendeline. Yes. Just checking."]];
+  if (S.flags.soulsFreed) return [["Sir Wendeline", "Sir Wendeline. I'd never forget a name like that. Not now."]];
+  return first;
+}
+
+// Orrin's talk is the hint: it points at the next step.
+function grottoHint() {
+  const f = S.flags, held = GROTTO_THINGS.filter(has);
+  if (f.back_grotto) return [["Orrin", "Tap the stalagmites with your mallet, dwarf. Something small is waiting to be played for."]];
+  if (f.soulsFreed) return [["Orrin", "Well done. On through, then. The village is next, and I'm told it's in a mood."]];
+  if (!f.in_grotto) return [["Orrin", "Lost souls want what you have, dwarf. Your name most of all. Don't give it to them."]];
+  if (!f.metSouls) return [["Orrin", "I never forget anything, dwarf. Not a name, not a face. It's a gift."],
+    ["Orrin", "Talk to the lights. Each one remembers a scrap. Start there."]];
+  if (GROTTO_SOULS.some((s) => soulFlag(s, "thing") && !soulFlag(s, "named")))
+    return [["Orrin", "It has something to hold on to now. Pour the water. The water only holds what is already held."]];
+  if (held.length) return [["Orrin", "A hat for a head. A boot for a foot. A doll for a friend. Match them up, dwarf."],
+    ["Orrin", "Guess wrong and you'll forget a little. Not me, of course. I don't."]];
+  if (GROTTO_THINGS.some((k) => !f["got_" + k])) return [["Orrin", "Those things by the arch. Someone dropped them. Whose, do you suppose?"]];
+  return [["Orrin", "I've forgotten nothing. Nothing at all. Naturally."]];
+}
+
+// The dwarf himself can't be clicked, so a click area rides on him while he holds the flask.
+// Call the result from L.update.
+function dwarfSelfHot(L) {
+  let on = false;
+  const f = S.flags;
+  const selfHot = {
+    name: "The dwarf", show: () => S.sel === "springWater",
+    get stand() { return [L.player.pos.x, L.player.pos.y]; },
+    say: () => [["Dwarf", "Hill dwarf. Here for the Eye."]],
+    use: { springWater: () => f.forgot > 0 && !f.soulsFreed
+      ? [["", "A sip."], () => { f.forgot = 0; save(); renderHud(); }, ["Dwarf", "Hill dwarf. Here for the Eye. Right."]]
+      : [["", "A sip."], ["Dwarf", "Still me. Hill dwarf. Here for the Eye."]] },
+  };
+  return () => {
+    if (on || !L.player || !L.player.root) return;
+    on = true;
+    put(L, boxG(0.7, 1.3, 0.5), mat({ color: 0x000000, alpha: 0.001 }), 0, 0.65, 0, 0, selfHot, L.player.root);
+  };
+}
 
 // ---- outside first: the Grotto Mouth (same song as the grotto, so it runs on inside) ----
 approachScene("grottoMouth", {
@@ -24,22 +104,35 @@ approachScene("grottoMouth", {
   for (let k = 0; k <= 7; k++) { const a = (k / 7) * Math.PI; put(L, boxG(0.4, 0.4, 0.5), stone, 0.4 + Math.cos(a) * 1.3, Math.sin(a) * 1.3 - 0.2, -3.05, 0).rotation.z = a - Math.PI / 2; }
   // The road running in, worn into the dirt.
   put(L, floorG(1.8, 7, 1, 1), mat({ map: T.stone, color: 0x8a8070, rep: [1, 4] }), 0.4, 0.01, 0.5);
-  // Things people dropped on the way in.
+
+  // Things people dropped on the way in. Once the dwarf has met the souls, he can take them.
+  const LEFT = { boot: "boot", hat: "pointed blue hat", doll: "faceless doll" };
   const left = group(L, -1.4, 0, -2.6, 0, {
     name: "Things left behind",
-    say: () => f.saw_leftBehind ? [["", "The boot, the hat, the faceless doll. Nobody has come back for them."]]
-      : [() => { f.saw_leftBehind = true; save(); }, ["", "A boot. A hat. A doll with no face. Things people dropped on the way in, and never came back for."],
-        ["Dwarf", "I'll keep a tight grip on my beard."]],
+    show: () => !GROTTO_THINGS.every((k) => f["got_" + k]),
+    say: () => {
+      if (!f.metSouls) return f.saw_leftBehind ? [["", "The boot, the hat, the faceless doll. Nobody has come back for them."]]
+        : [() => { f.saw_leftBehind = true; save(); }, ["", "A boot. A hat. A doll with no face. Things people dropped on the way in, and never came back for."],
+          ["Dwarf", "I'll keep a tight grip on my beard."]];
+      const rest = GROTTO_THINGS.filter((k) => !f["got_" + k]);
+      return [["", "A boot, a hat, a doll. Somebody in the dark has been missing each of them."],
+        { choices: [...rest.map((k) => ["Take the " + LEFT[k], () => take(k)]), ["Leave them", () => []]] }];
+    },
     stand: [-1.2, -1.8],
   });
-  put(L, boxG(0.2, 0.25, 0.32), mat({ color: 0x4a3222 }), 0, 0, 0, 0.4, null, left);
-  put(L, new THREE.ConeGeometry(0.18, 0.3, 6).translate(0, 0.15, 0), mat({ color: 0x3a3a6a }), 0.4, 0, 0.1, 0, null, left);
-  put(L, boxG(0.14, 0.3, 0.08), mat({ color: 0xd8c8b0 }), -0.35, 0, 0.12, -0.3, null, left);
+  const bootM = put(L, boxG(0.2, 0.25, 0.32), mat({ color: 0x4a3222 }), 0, 0, 0, 0.4, null, left);
+  const hatM = put(L, new THREE.ConeGeometry(0.18, 0.3, 6).translate(0, 0.15, 0), mat({ color: 0x3a3a6a }), 0.4, 0, 0.1, 0, null, left);
+  const dollM = put(L, boxG(0.14, 0.3, 0.08), mat({ color: 0xd8c8b0 }), -0.35, 0, 0.12, -0.3, null, left);
+  put(L, boxG(1.3, 0.5, 0.8), mat({ color: 0, alpha: 0.001 }), 0.05, 0, 0.05, 0, null, left);   // easier to click
+
   // A milestone with names scratched into it.
   const mile = group(L, 2.6, 0, -2.2, -0.2, {
     name: "Milestone",
-    say: [["", "A milestone. Travellers have scratched their names into it, dozens of them. Some names have been scratched out again."],
-      ["Orrin", "The ones who came out cross themselves off. I count... not many crossings-off."]],
+    say: () => f.soulsFreed
+      ? [["", "Three names on the milestone have been freshly crossed off, the scratches still pale: Old Pell. Marrow. Little Ansa."],
+        ["Orrin", "Crossed off from the inside. That's a first."]]
+      : [["", "A milestone. Travellers have scratched their names into it, dozens of them. Some names have been scratched out again."],
+        ["Orrin", "The ones who came out cross themselves off. I count... not many crossings-off."]],
     stand: [2.4, -1.4],
   });
   put(L, boxG(0.45, 0.9, 0.3), stone, 0, 0, 0, 0, null, mile);
@@ -49,16 +142,21 @@ approachScene("grottoMouth", {
 
   company(L, {
     w: [-2.0, 2.5], o: [3.2, 1.2],
-    wSay: () => [["Sir Wendeline", "Sir Wendeline. Sir Wendeline. There. Now I've said it, I'll remember it."]],
-    oSay: () => [["Orrin", "Lost souls want what you have, dwarf. Your name most of all. Don't give it to them."]],
+    wSay: () => wendelineForgets([["Sir Wendeline", "Sir Wendeline. Sir Wendeline. There. Now I've said it, I'll remember it."]]),
+    oSay: grottoHint,
+    wUse: { springWater: () => [["Sir Wendeline", "Keep it for the lights, friend. I'll hold on to my own name. Somehow."]] },
+    oUse: { springWater: () => [["Orrin", "No, thank you. I've never forgotten a thing in my life. And it's been a long life."]] },
   });
+  const selfTick = dwarfSelfHot(L);
 
   const souls = riser(L, "bubble", 4, 0.09, [0xc8d8ff, 0xe0e8ff, 0xb0c8ff]);
   let soulT = 0;
   L.cues = [[46, () => { for (let i = 0; i < 16; i++) souls.spawn(0.4 + (rnd() - 0.5) * 2, 0.3 + rnd() * 0.8, -2.8 + rnd() * 0.6, 1.4); }]];
   L.update = (t, dt) => {
+    selfTick();
+    bootM.visible = !f.got_boot; hatM.visible = !f.got_hat; dollM.visible = !f.got_doll;
     soulT -= dt;
-    if (soulT <= 0) { souls.spawn(0.4 + (rnd() - 0.5) * 1.6, 0.2 + rnd() * 0.6, -2.8); soulT = 0.7 + rnd() - SONG.energy * 0.3; }
+    if (soulT <= 0) { souls.spawn(0.4 + (rnd() - 0.5) * 1.6, 0.2 + rnd() * 0.6, -2.8); soulT = 0.7 + rnd() - (SONG.energy || 0) * 0.3; }
     souls.tick(dt, t * 0.4);
   };
 });
@@ -67,6 +165,10 @@ chapterRoom("grotto", {
   ch: 14, name: "The Grotto of Lost Souls", w: 10, d: 7, h: 3.0,
   wall: "stone", floor: "stone", ceil: 0x05060a,
   back: ["grottoMouth", "grotto mouth"], next: ["village", "village"],
+  nextOpen: () => !!S.flags.soulsFreed,
+  nextLocked: [["", "The way on is a black mouth in the black wall. You can't tell where the dark stops."],
+    ["Dwarf", "Dark as a boot in there."],
+    ["Orrin", "I'd walk in circles until I forgot what legs were for. Not me. Him."]],
   doorCols: ["#1a2030", "#05060a"],
   light: { amb: 0x303848, dir: [0, -1, -0.2], dirCol: 0x202838, pts: [[[0, 1.4, -1], 0x9ab0ff, 6]] },
   fog: [0x04050a, 5, 15],
@@ -74,19 +176,226 @@ chapterRoom("grotto", {
   onEnter: [["", "Under the hill, the grotto opens out. Pale lights drift in the dark, sighing."],
     ["Lost soul", "Have you seen my name? I had it a moment ago..."]],
 }, (L) => {
-  // Drifting souls: faint lights that bob and wander.
-  const souls = [];
-  const lines = [
-    [["Lost soul", "I came in to get out of the rain. That was... how long ago?"]],
-    [["Lost soul", "Don't stay. The grotto keeps whoever forgets why they came."], ["Dwarf", "I'm here for... I'm here for... the Eye. Yes. The Eye."]],
-    [["Lost soul", "Do you have a light? Mine went out."]],
-  ];
-  [[-2.6, -1.4], [0.4, -2.0], [2.8, -0.8]].forEach(([x, z], i) => {
-    const g = group(L, x, 1.3, z, 0, { name: "Lost soul", say: lines[i], stand: [x, Math.min(z + 1.2, 1.5)] });
-    put(L, new THREE.SphereGeometry(0.16, 6, 5), mat({ color: 0xd0e0ff, em: 1, alpha: 0.7 }), 0, 0, 0, 0, null, g);
-    put(L, new THREE.ConeGeometry(0.14, 0.5, 6).rotateX(Math.PI), mat({ color: 0xa0b8ff, em: 0.8, alpha: 0.35 }), 0, -0.35, 0, 0, null, g);
-    souls.push([g, x, z, i * 2.1]);
-  });
+  const f = S.flags;
+  const back = () => !!f.back_grotto;
+  const cold = new THREE.Color(0xd0e0ff), warm = new THREE.Color(0xffd878);
+  const coldCone = new THREE.Color(0xa0b8ff), warmCone = new THREE.Color(0xffb848);
+  const GATHER = [[-0.5, -1.5], [0.5, -1.8], [0.0, -1.1]];
+
+  // ---- the light: cold in the dark, gold once the souls are free, soft when he comes back ----
+  const baseLight = L.light, baseFog = L.fog;
+  const goldLight = { amb: 0x383c48, dir: [0, -1, -0.2], dirCol: 0x282c38, pts: [[[0, 1.4, -1], 0x9ab0ff, 5], [[3.7, 1.3, -1.0], 0xffd070, 6]] };
+  const softLight = { amb: 0x4a4e58, dir: [0, -1, -0.2], dirCol: 0x383c44, pts: [[[0, 1.4, -1], 0xffd890, 7], [[0.6, 1.0, -1.6], 0xffe8a8, 3]] };
+  Object.defineProperty(L, "light", { get: () => back() ? softLight : f.soulsFreed ? goldLight : baseLight, configurable: true });
+  Object.defineProperty(L, "fog", { get: () => back() ? [0x0a0c14, 6, 18] : baseFog, configurable: true });
+  Object.defineProperty(L, "bg", { get: () => L.fog[0], configurable: true });
+
+  // ---- the stalagmites: plain ones, and five that ring (the bonus) ----
   scatter(L, 10, [-4.6, 4.6, -3.3, -2.6], (x, z) => put(L, new THREE.ConeGeometry(0.25, 0.5 + rnd() * 0.8, 5).translate(0, 0.4, 0), mat({ map: T.stone, color: 0x50586a }), x, 0, z));
-  L.update = (t) => souls.forEach(([g, x, z, p]) => g.position.set(x + Math.sin(t * 0.4 + p) * 0.6, 1.3 + Math.sin(t * 1.3 + p) * 0.15, z + Math.cos(t * 0.3 + p) * 0.3));
+  const NOTES = [392, 440, 523, 587, 659];
+  const tapped = new Set();
+  let dance = 0, tinyHit = 0;
+  const tapNote = (k) => {
+    try { ringGlass(NOTES[k]); } catch {}
+    if (!back()) return [["", "Tink. The stalagmite rings, thin and clear, and the dark swallows the note."]];
+    dance = 3; tapped.add(k);
+    const lines = [["", "Tink. The stalagmite rings like a small bell. The little light bobs, and sways."]];
+    if (tapped.size >= 3 && !f.grottoPlayed) lines.push(["", "Three different notes, and the little light dances in a ring, round and round, in time."],
+      ["Dwarf", "A tune. I made a tune."], flag("grottoPlayed"));
+    return lines;
+  };
+  [-3.0, -1.5, 0, 1.5, 3.0].forEach((x, k) => {
+    const h = 0.8 + ((k * 3) % 5) * 0.12;
+    const g = group(L, x, 0, -2.55, 0, {
+      name: "Stalagmite", stand: [x, -1.6],
+      say: () => back() ? [["", "A pillar of stone, grown a hair at a time. It rings if you tap it."]] : [["", "A stalagmite. It has taken a thousand years to grow, and it isn't done."]],
+      use: { mallet: () => tapNote(k) },
+    });
+    put(L, new THREE.ConeGeometry(0.28, h, 6).translate(0, h / 2, 0), mat({ map: T.stone, color: 0x6a7a9a }), 0, 0, 0, 0, null, g);
+  });
+
+  // ---- the three souls: faint lights that bob and wander ----
+  const openers = [
+    [["Lost soul", "I came in to get out of the rain. That was... how long ago?"],
+      ["Lost soul", "I had something on my head. It kept the rain off. Blue, like the evening."]],
+    [["Lost soul", "Don't stay. The grotto keeps whoever forgets why they came."], ["Dwarf", "I'm here for... I'm here for... the Eye. Yes. The Eye."],
+      ["Lost soul", "I walked. Miles and miles. One foot was always colder than the other."]],
+    [["Lost soul", "Do you have a light? Mine went out."],
+      ["Lost soul", "I'm small. I think I was young. I had a friend who never said anything. Never needed a face."]],
+  ];
+  const remembers = [
+    [["Lost soul", "My hat! I kept sheep in it. Up on the hill all night, in the rain. Sheep, yes. So many sheep."], ["Lost soul", "But what did they call me? I can't say."]],
+    [["Lost soul", "My boot! I drove a cart. Salt, I think. Up and down the highway, years of it."], ["Lost soul", "My name is still out of reach. Close, though."]],
+    [["Lost soul", "Oh. It's you. You never said a word. I told you everything."], ["Lost soul", "I remember her. I don't remember me."]],
+  ];
+  const named = [
+    [["Lost soul", "Pell. Old Pell, the shepherd. Thank you, friend. I'll keep the dark for you."]],
+    [["Lost soul", "Marrow. Marrow the carter. And both my feet are warm. Both of them!"]],
+    [["Lost soul", "Ansa. Little Ansa. Now I can tell her my name. She'll listen. She always did."]],
+  ];
+  const wrongGive = [
+    [["Lost soul", "That isn't mine. I think. Is it?"]],
+    [["Lost soul", "No. No, I'd have remembered. Wouldn't I?"]],
+    [["Lost soul", "It's nice. But it isn't mine. Please take it back."]],
+  ];
+  const heldLines = [
+    [["Lost soul", "I remember the hat. I kept sheep in it. Now I need my name."]],
+    [["Lost soul", "Boot, cart, miles. The name is still out of reach."]],
+    [["Lost soul", "She's here. I can feel her. Who am I, though?"]],
+  ];
+  const doneLines = [
+    [["Lost soul", "Go on. Old Pell will hold the light for you."]],
+    [["Lost soul", "Go on through. Marrow knows this road."]],
+    [["Lost soul", "Go on. Little Ansa isn't afraid of the dark now."]],
+  ];
+
+  const souls = GROTTO_SOULS.map((s, i) => {
+    const o = {
+      s, px: f.soulsFreed ? s.fin[0] : s.home[0], pz: f.soulsFreed ? s.fin[1] : s.home[1], warmth: soulFlag(s, "named") ? 1 : 0,
+    };
+    const hot = {
+      get name() { return soulFlag(s, "named") ? s.name : "Lost soul"; },
+      show: () => !back(),
+      get stand() { return [Math.max(-4.2, Math.min(4.2, o.px)), Math.min(o.pz + 1.2, 1.5)]; },
+      say: () => {
+        if (soulFlag(s, "named")) return f.soulsFreed ? doneLines[i] : named[i];
+        if (soulFlag(s, "thing")) return heldLines[i];
+        return [...openers[i], flag("metSouls")];
+      },
+      use: {
+        mallet: () => [["Lost soul", "Please don't. I'm already hardly here."]],
+        husk: () => [["Lost soul", "What is that? A beetle? I don't remember beetles."]],
+        springWater: () => dribble(i),
+        ...Object.fromEntries(GROTTO_THINGS.map((k) => [k, () => give(i, k)])),
+      },
+    };
+    o.g = group(L, o.px, 1.3, o.pz, 0, hot);
+    o.bodyM = put(L, new THREE.SphereGeometry(0.22, 6, 5), mat({ color: 0xd0e0ff, em: 1, alpha: 0.75 }), 0, 0, 0, 0, null, o.g);
+    o.coneM = put(L, new THREE.ConeGeometry(0.2, 0.6, 6).rotateX(Math.PI), mat({ color: 0xa0b8ff, em: 0.8, alpha: 0.35 }), 0, -0.4, 0, 0, null, o.g);
+    put(L, boxG(0.8, 1.0, 0.8), mat({ color: 0, alpha: 0.001 }), 0, -0.6, 0, 0, null, o.g);   // easier to click
+    // The thing it holds once it has it: a hat on the light, a boot under it, a doll hugged to it.
+    const prop = { hat: [new THREE.ConeGeometry(0.26, 0.5, 6).translate(0, 0.25, 0), mat({ color: 0x4a5ac0, em: 0.5 }), 0, 0.14, 0],
+      boot: [boxG(0.26, 0.28, 0.4), mat({ color: 0x8a6a40, em: 0.4 }), 0, -0.8, 0.04],
+      doll: [boxG(0.2, 0.4, 0.1), mat({ color: 0xe8dcc0, em: 0.5 }), 0, -0.3, 0.26] }[s.item];
+    o.prop = put(L, prop[0], prop[1], prop[2], prop[3], prop[4], 0, null, o.g);
+    if (s.item === "boot") o.prop.rotation.y = 0.5;
+    return o;
+  });
+  L.souls = souls.map((o) => o.g);
+
+  function give(i, item) {
+    const s = GROTTO_SOULS[i];
+    if (soulFlag(s, "named")) return [["Lost soul", "Thank you, but I've what I need. Give it to someone who hasn't."]];
+    if (item === s.item) return [["", "The light takes it, gently, and a faint shape gathers round it."],
+      () => { remove(item); f["thing_" + s.id] = true; save(); },
+      ...remembers[i]];
+    return [...wrongGive[i], ["", "The light sighs. The thing stays with the dwarf."],
+      () => { f.forgot = (f.forgot || 0) + 1; save(); renderHud(); },
+      ...(f.forgot === 2 ? [["Sir Wendeline", "Careful, friend. I had a name just now. It begins with a W."]] : [])];
+  }
+
+  function dribble(i) {
+    const s = GROTTO_SOULS[i];
+    if (soulFlag(s, "named")) return [["Lost soul", "A drop was plenty. I won't forget again."]];
+    if (!soulFlag(s, "thing")) return [["", "The water runs straight through. There is nothing for it to hold on to."]];
+    const last = GROTTO_SOULS.every((x) => soulFlag(x, "named") || x === s);
+    return [["", "The dwarf tips a few drops of Akalea's water onto the light. It drinks them in, and holds."],
+      () => { f["named_" + s.id] = true; save(); },
+      ...named[i],
+      ...(last ? freed() : [])];
+  }
+
+  let gatherT = 0;
+  function freed() {
+    return [
+      () => { f.soulsFreed = true; f.forgot = 0; gatherT = 4; save(); applyLight(L); renderExits(); renderHud(); },
+      ["", "All three lights glow warm and gold, and stop wandering. They drift together in the middle of the grotto."],
+      ["", "Then they float to the far side, and the dark there is dark no longer. A way on, lit gold."],
+      ["Lost soul", "Thank you, little traveller. We'd have gone round here forever."],
+      ["Lost soul", "You never told us yours. Good. Keep it."],
+      ["Sir Wendeline", "Sir Wendeline! I have it back, friend. All of it."],
+      ["Orrin", "Hm. Well done. I didn't forget a thing, of course."]];
+  }
+
+  // ---- the company ----
+  company(L, {
+    w: [-1.6, 1.9], o: [2.0, 1.7],
+    wSay: () => wendelineForgets([["Sir Wendeline", "Hold on to your names, friend. I'm holding mine. Sir Wendeline. See?"]]),
+    oSay: grottoHint,
+    wUse: { springWater: () => [["Sir Wendeline", "Keep it for the lights, friend. I'll hold on to my own name. Somehow."]] },
+    oUse: { springWater: () => [["Orrin", "No, thank you. I've never forgotten a thing in my life. And it's been a long life."]] },
+  });
+  const selfTick = dwarfSelfHot(L);
+
+  // ---- the little light that stays, when he comes back ----
+  const TINY = [0.6, 1.0, -1.6];
+  const tiny = group(L, TINY[0], TINY[1], TINY[2], 0, {
+    name: "Little light", show: back, stand: [0.6, -0.6],
+    say: () => f.grottoPlayed ? [["", "The little light hums the last note back, very quietly."], ["Dwarf", "Good ear."]]
+      : [["", "A tiny light, no bigger than a thumbnail, hangs over the stalagmites. It stayed behind."],
+        ["Dwarf", "You like it here?"], ["", "It bobs. Yes."], ["Dwarf", "Dwarves like rock too. Tap, tap."]],
+    use: { mallet: () => [["Dwarf", "Not you. The stalagmites. I wouldn't tap a friend."]] },
+  });
+  const tinyM = put(L, new THREE.SphereGeometry(0.07, 6, 5), mat({ color: 0xffe8a0, em: 1, alpha: 0.9 }), 0, 0, 0, 0, null, tiny);
+  put(L, boxG(0.5, 0.6, 0.5), mat({ color: 0, alpha: 0.001 }), 0, -0.3, 0, 0, null, tiny);
+
+  // ---- the song: souls bob and pulse, and glow brighter on the hits ----
+  let pulse = 0;
+  L.onBeat = (i) => { if (i % 2 === 0) pulse = Math.max(pulse, 0.45); };
+  L.onHit = () => { pulse = 1; tinyHit = 1; };
+  L.update = (t, dt) => {
+    selfTick();
+    const en = SONG.energy || 0;
+    pulse = Math.max(0, pulse - dt * 2.2); tinyHit = Math.max(0, tinyHit - dt * 2);
+    gatherT = Math.max(0, gatherT - dt);
+    souls.forEach((o, i) => {
+      const s = o.s, isNamed = soulFlag(s, "named"), free = !!f.soulsFreed;
+      const [tx, tz] = free ? (gatherT > 0 ? GATHER[i] : s.fin) : s.home;
+      const wander = isNamed ? 0 : 1, p = i * 2.1;
+      const gx = tx + Math.sin(t * 0.4 + p) * 0.6 * wander, gz = tz + Math.cos(t * 0.3 + p) * 0.3 * wander;
+      const k = Math.min(1, dt * (free ? 1.1 : 2));
+      o.px += (gx - o.px) * k; o.pz += (gz - o.pz) * k;
+      o.g.position.set(o.px, 1.3 + Math.sin(t * 1.3 + p) * (0.12 + 0.06 * en), o.pz);
+      o.warmth += ((isNamed ? 1 : 0) - o.warmth) * Math.min(1, dt * 1.5);
+      o.bodyM.material.uniforms.uColor.value.copy(cold).lerp(warm, o.warmth);
+      o.coneM.material.uniforms.uColor.value.copy(coldCone).lerp(warmCone, o.warmth);
+      o.bodyM.material.uniforms.uAlpha.value = Math.min(1, 0.7 + pulse * 0.3 + o.warmth * 0.2);
+      o.coneM.material.uniforms.uAlpha.value = 0.35 + pulse * 0.25 + o.warmth * 0.15;
+      o.g.scale.setScalar(1 + pulse * 0.18);
+      o.prop.visible = soulFlag(s, "thing");
+    });
+    // The little light bobs; tapped notes make it dance in a ring.
+    dance = Math.max(0, dance - dt);
+    const d = Math.min(1, dance);
+    tiny.position.set(TINY[0] + Math.cos(t * 4) * 0.4 * d, TINY[1] + Math.sin(t * 1.5) * 0.08 + Math.abs(Math.sin(t * 6)) * 0.15 * d, TINY[2] + Math.sin(t * 4) * 0.25 * d);
+    tinyM.material.uniforms.uAlpha.value = Math.min(1, 0.7 + tinyHit * 0.3 + d * 0.3);
+    tiny.scale.setScalar(1 + d * 0.3 + tinyHit * 0.2);
+  };
 });
+
+sceneGoal("grottoMouth", () => {
+  const f = S.flags;
+  if (f.soulsFreed || !f.in_grotto) return f.soulsFreed ? "Go through the grotto." : "Go into the grotto.";
+  if (f.metSouls && GROTTO_THINGS.some((k) => !f["got_" + k])) return "Take back what was left behind.";
+  return "Go through the grotto.";
+});
+sceneGoal("grotto", () => {
+  const f = S.flags;
+  if (f.back_grotto) return "Play the stalagmites for the little light.";
+  if (f.soulsFreed) return "Go on through the grotto.";
+  return forgetful(!f.metSouls ? "Get through the grotto without losing yourself." : "Give the lost souls back what they lost.");
+});
+solvedRoom("grotto", () => !!S.flags.soulsFreed,
+  [["", "The grotto is quiet now. Soft light lies along the walls, and the sighing has stopped."],
+    ["", "One tiny light hangs over the stalagmites, all on its own."],
+    ["Dwarf", "One of them stayed."]],
+  [["Dwarf", "Quiet. Nice. I could get used to a hill."]]);
+
+const GROTTO_BASE = ["mallet", "husk", "springWater"];
+const GROTTO_ALL = { in_grotto: 1, metSouls: 1, got_boot: 1, got_hat: 1, got_doll: 1 };
+const GROTTO_FREE = { ...GROTTO_ALL, thing_pell: 1, named_pell: 1, thing_marrow: 1, named_marrow: 1, thing_ansa: 1, named_ansa: 1, soulsFreed: 1 };
+checkpoint("Ch XIV: at the mouth, met the souls", "grottoMouth", { in_grotto: 1, saw_leftBehind: 1, metSouls: 1 }, GROTTO_BASE);
+checkpoint("Ch XIV: holding the boot, hat and doll", "grotto", GROTTO_ALL, [...GROTTO_BASE, "boot", "hat", "doll"]);
+checkpoint("Ch XIV: one soul named", "grotto", { ...GROTTO_ALL, thing_pell: 1, named_pell: 1 }, [...GROTTO_BASE, "boot", "doll"]);
+checkpoint("Ch XIV: the souls are free", "grotto", GROTTO_FREE, GROTTO_BASE);
+checkpoint("Ch XIV: back in the grotto", "grotto", { ...GROTTO_FREE, back_grotto: 1 }, GROTTO_BASE);
