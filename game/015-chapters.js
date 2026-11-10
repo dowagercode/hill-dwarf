@@ -447,6 +447,13 @@ function songSeek(t) {
   const d = document.createElement("div"); d.id = "credits"; d.hidden = true;
   $("fade").after(d);
   const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
+  // Where to hear the music. Only links checked to belong to Hill Dwarf.
+  const LISTEN = [["Bandcamp", "https://hilldwarf.bandcamp.com"],
+                  ["Spotify", "https://open.spotify.com/album/2jnHuUIiBMOLT154OOlX7B"]];
+  const links = LISTEN.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ");
+  st.textContent += ` #listen { position: absolute; right: calc(var(--u, 1px) * 4); top: calc(var(--u, 1px) * 3); z-index: 2;
+      font: max(8px, calc(var(--u, 1px) * 4)) var(--pxf); color: #6e6480; background: rgba(0,0,0,.7); padding: 2px 4px; }
+    #listen a, #credits a { color: #9a8fb0; text-decoration: none; } #listen a:hover, #credits a:hover { color: #fce890; }`;
   window.showCredits = function () {
     const voices = (typeof VOICE_CREDITS !== "undefined" ? VOICE_CREDITS : []).map((v) =>
       `<p><span class="who">${v.characters.map(esc).join(", ")}</span><br>voice: ${esc(v.voice)}<br>
@@ -454,8 +461,10 @@ function songSeek(t) {
     d.innerHTML = `<h1>Hill Dwarf</h1><p class="small">a point-and-click adventure</p>
       <h2>MUSIC</h2><p class="who">Hill Dwarf</p>
       <p><i>Hill Dwarf</i> · Chapters I–XII</p><p><i>Wayward Wanderings on the Merchants' Highway</i> · Chapters XIII–XVIII</p>
+      <p class="small">Listen: ${links}</p>
       <h2>VOICES</h2><p class="small">Spoken by Piper, open-source text-to-speech, with voices from rhasspy/piper-voices.</p>${voices}
-      <h2>PICTURES</h2><p>Album art and the dwarf by Hill Dwarf</p>
+      <h2>PICTURES</h2><p><i>Hill Dwarf</i> album art and the dwarf by Hill Dwarf</p>
+      <p><i>Wayward Wanderings on the Merchants' Highway</i> artwork by <span class="who">High Priest of Saturn</span></p>
       <p class="small">Archway, princess woodcut and parchment: public-domain images via rawpixel</p>
       <h2>MADE WITH</h2><p>The point-and-click kit from <i>Mysteries of Manor Konsz</i></p>
       <p class="small">three.js · Press Start 2P font by CodeMan38 · Piper · librosa</p>
@@ -469,6 +478,10 @@ function songSeek(t) {
   const b = document.createElement("button"); b.id = "creditsBtn"; b.textContent = "Credits";
   b.onclick = (e) => { e.stopPropagation(); showCredits(); };
   $("playBtn").parentElement.appendChild(b);
+  // Small listen links in the corner of the title screen. Clicks open a new tab and never reach the game.
+  const ls = document.createElement("div"); ls.id = "listen"; ls.innerHTML = "Listen: " + links;
+  ls.addEventListener("click", (e) => e.stopPropagation());
+  $("title").appendChild(ls);
 }
 
 // ---------- debug panel placement ----------
