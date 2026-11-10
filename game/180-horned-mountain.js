@@ -237,7 +237,7 @@ chapterRoom("hornedMountain", {
     put(L, new THREE.ConeGeometry(r, h, 6).translate(0, h / 2, 0), mat({ color: 0x4a4656, fog: 0.6 }), x, 0, z));
   // Rings of mist round the crag, as in the painting. The hole in the middle keeps the climbing line clear.
   const mistM = mat({ map: mistTex, color: 0xd8d4dc, em: 0.55, alpha: 0.5, side: THREE.DoubleSide, fog: 0.5 });
-  const mists = [3.3, 7.9, 12.1].map((y, i) => {
+  const mists = [0.6, 7.9, 12.1].map((y, i) => {
     const g = new THREE.RingGeometry(3.7 + i * 0.2, 13, 24, 1); g.rotateX(-Math.PI / 2);
     return put(L, g, mistM, 0, y, faceZ(y));
   });
@@ -280,8 +280,9 @@ chapterRoom("hornedMountain", {
       [[-0.12, 0.3], [0.1, 0.36], [0.02, 0.22], [0.16, 0.18]].forEach(([x, y]) => put(L, boxG(0.06, 0.06, 0.06), mat({ color: 0xf0c020, em: 0.6 }), x, y, 0.16, 0, null, g.userData.bush));
       grit(g);
       const crack = new THREE.Group(); g.add(crack); g.userData.crack = crack;
-      put(L, boxG(0.12, 0.6, 0.04), crackM, 0, -0.2, 0.06, 0, null, crack);
-      put(L, boxG(0.32, 0.08, 0.1), stone(0x9a9aa4), 0, -0.24, 0.12, 0, null, crack);
+      put(L, boxG(0.34, 0.9, 0.03), stone(0xc8bea8, 0.25), 0, -0.2, 0.05, 0, null, crack);   // pale broken rim, so the dark slot stands out
+      put(L, boxG(0.2, 0.8, 0.05), mat({ color: 0x07070c }), 0, -0.2, 0.08, 0, null, crack);
+      put(L, boxG(0.42, 0.09, 0.12), stone(0xb0a890, 0.2), 0, -0.2, 0.13, 0, null, crack);
       lichen(crack, 0.0);
     } else if (h.look === "juniper") {
       [[-0.14, 0.1], [0.12, 0.14], [0, 0.28]].forEach(([x, y]) => put(L, new THREE.DodecahedronGeometry(0.18, 0), mat({ color: 0x2a4a30 }), x, y, 0.1, 0, null, g));
@@ -301,7 +302,8 @@ chapterRoom("hornedMountain", {
     const g = group(L, mid, l.v, faceZ(l.v), 0, {
       name: l.name, get stand() { return [P.pos.x, P.pos.y]; }, run: () => tryLedge(id),
     });
-    put(L, boxG(w, 0.22, 0.6), midRock, 0, -0.22, 0.2, 0, null, g);
+    put(L, boxG(w, 0.34, 0.6), stone(0x8e8a9c), 0, -0.2, 0.2, 0, null, g);   // a lighter slab than the face, so it stands out
+    put(L, boxG(w - 0.2, 0.05, 0.7), stone(0xb4aec0, 0.2), 0, -0.09, 0.22, 0, null, g);   // a pale lit lip, so the ledge reads as somewhere to stand
     put(L, boxG(w - 0.3, 0.06, 0.08), mat({ color: 0x2a2a32 }), 0, -0.3, 0.5, 0, null, g);
   });
   // The gully to the summit: a dark cleft with chockstones jammed in it.
@@ -503,13 +505,14 @@ chapterRoom("hornedMountain", {
     }
     if (h.kind === "gorse" && !f.gorsePulled) {
       f.gorsePulled = true; save();
+      crumble(holdGroups.e.position);   // a puff of grit where the gorse was
       carry(holdGroups.e.userData.bush);
       f.climbFalls = (f.climbFalls || 0) + 1; save();
       say([["", "The dwarf grabs the gorse. It pops out of the rock like a cork from a bottle."],
         ["", "He windmills, hugging a prickly bush, and slides back down to the crack below."],
         ["Dwarf", "Ow. Ow. No roots at all. It was just sitting in the grit."],
         () => drop(), ...take("gorse"),
-        ["", "Where the gorse was, there's a deep, clean crack in the rock."],
+        ["", "Where the gorse was, there's a deep, clean crack in the rock. Above it, a broad ledge juts out."],
         ["Dwarf", "Now that's a handhold."]]);
       return glide([[from.u, from.v, 0.9]]);
     }
@@ -683,9 +686,11 @@ chapterRoom("hornedMountain", {
   const stageOfV = (v) => v < 4.6 ? 0 : v < 9.4 ? 1 : v < 13.6 ? 2 : 3;
   const look = new THREE.Vector3(0, 2.2, 0);
   let ease = 0.06, lastP = null;
+  L.cams.length = 0;   // drop chapterRoom's fixed camera, or it is the one that gets used and the follow camera never runs
   cam(L, [0, 4, 8.6], [0, 2.2, -1], 50, null, 90, (c, p) => {
     const v = vOf(p.y), st = stageOfV(v);
-    const want = FRAME_V[st] * 0.75 + (v + 0.7) * 0.25;
+    // The first pitch tracks him closer, so the crack and the broad ledge above him stay in frame.
+    const want = st === 0 ? 2.3 + v * 0.55 : FRAME_V[st] * 0.75 + (v + 0.7) * 0.25;
     look.y += (want - look.y) * ease;
     look.x += (p.x * 0.35 - look.x) * 0.05;
     if (Math.abs(want - look.y) < 0.3) ease = 0.06;
@@ -699,7 +704,7 @@ chapterRoom("hornedMountain", {
     if (f.dbg_climbStorm) { delete f.dbg_climbStorm; L.seek = 128; }
     // Arrived (or jumped) somewhere new: on the first visit, start the camera up at the Eye and pan down.
     if (!lastP || lastP.distanceTo(p) > 1.2) {
-      if (!moving) { look.y = (!f.climb1 && onGround() && !f.seen_hmPan) ? 16 : FRAME_V[st] * 0.75 + (v + 0.7) * 0.25; ease = look.y === 16 ? 0.012 : 0.06; }
+      if (!moving) { look.y = (!f.climb1 && onGround() && !f.seen_hmPan) ? 16 : st === 0 ? 2.3 + v * 0.55 : FRAME_V[st] * 0.75 + (v + 0.7) * 0.25; ease = look.y === 16 ? 0.012 : 0.06; }
       if (look.y === 16) { f.seen_hmPan = true; save(); }
       renderExits();
     }
