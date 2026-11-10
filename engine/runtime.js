@@ -272,7 +272,7 @@ function keyWalk() {
 }
 
 // ---------- per-frame ----------
-const camRight = new THREE.Vector3();
+const camRight = new THREE.Vector3(), camFwd = new THREE.Vector3();
 function stepChar(c, dt, t) {
   if (c.follow) {   // set c.follow = another character to make c tag along behind them
     const d = c.follow.pos.clone().sub(c.pos);
@@ -290,6 +290,14 @@ function stepChar(c, dt, t) {
       camRight.setFromMatrixColumn(curCam.matrixWorld, 0);
       const sx = d.x * camRight.x + d.y * camRight.z;
       if (Math.abs(sx) > 0.2) c.face = sx > 0 ? 1 : -1;
+      if (c.angles) {   // 8 directions on screen: away (back), toward (front), sides, and the diagonals between
+        curCam.getWorldDirection(camFwd); camFwd.y = 0; camFwd.normalize();
+        const fz = d.x * camFwd.x + d.y * camFwd.z, ax = Math.abs(sx), az = Math.abs(fz), T22 = 0.414;
+        const v = az < T22 * ax ? "_side" : ax < T22 * az ? (fz > 0 ? "_back" : "") : (fz > 0 ? "_qback" : "_q");
+        if (v !== c.view && (!v || SPR[c.key + v])) {
+          c.view = v; c.body.material.uniforms.map.value = (SPR[c.key + v] || SPR[c.key]).tex;
+        }
+      }
     }
   }
   const moving = !!c.target;
@@ -426,7 +434,7 @@ async function start() {
   $("newBtn").onclick = (e) => { e.stopPropagation(); beginGame(true); };
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
-  if (SHOT) window.__game = { S, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking,
+  if (SHOT) window.__game = { S, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR,
     setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
   requestAnimationFrame(frame);
 }
