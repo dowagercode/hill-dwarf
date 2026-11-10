@@ -10,7 +10,7 @@ if not os.path.exists(B):  # no Brave on this computer: use Chrome
 PORT = int(os.environ.get("CDP_PORT", "9333"))  # set CDP_PORT when two sessions run tests at once
 url, prefix, steps = sys.argv[1], sys.argv[2], sys.argv[3:]
 prof = tempfile.mkdtemp(prefix="cdp-prof-")  # a fresh browser profile per run, so parallel sessions don't lock each other out
-proc = subprocess.Popen([B, "--headless=new", "--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required",
+proc = subprocess.Popen([B, "--headless=new", "--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--mute-audio",
                          f"--remote-debugging-port={PORT}", f"--user-data-dir={prof}", "--window-size=900,800", "about:blank"],
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:

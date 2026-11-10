@@ -134,7 +134,7 @@ Rises (swells): 0:03
 
 Biggest hits: 0:01, 0:02, 0:03, 0:04, 0:05, 0:06, 0:07, 0:08, 0:10, 0:11, 0:12, 0:13…
 
-## 9. Will the Trollocs Attack in the Rain?
+## 9. Will the Orcs Attack in the Rain?
 
 3:44 long, about 123 bpm.
 

@@ -1,6 +1,6 @@
 // 110-belltower.js: Chapter X, Balefire from the Belltower.
 // Balefire in its old meaning: a great signal fire. The belltower holds the castle's warning beacon,
-// and the dwarf lights it so the villages see the trollocs coming.
+// and the dwarf lights it so the villages see the orcs coming.
 
 chapterRoom("belltower", {
   ch: 10, name: "The Belltower", w: 7, d: 6, h: 3.6,
@@ -25,7 +25,7 @@ chapterRoom("belltower", {
       : [["", "The dwarf strikes flint over the pitch. It catches with a roar, and the balefire goes up, huge and orange, roaring through the slats."],
         () => { f.beaconLit = true; save(); },
         ["", "Far off across the dark, first one, then another, then a third: answering fires on the hills."],
-        ["Dwarf", "There. Now everyone knows. Including the trollocs."]],
+        ["Dwarf", "There. Now everyone knows. Including the orcs."]],
     stand: [1.2, -0.6],
   });
   put(L, new THREE.CylinderGeometry(0.45, 0.3, 0.7, 7), mat({ color: 0x2a2a2a }), 0, 0.35, 0, 0, null, fireBox);
