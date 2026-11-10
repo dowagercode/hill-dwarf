@@ -143,6 +143,11 @@
   #boxMore { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 4); font: inherit; font-size: calc(var(--u) * 6); color: #a02818; background: #e8d4a0;
     border: calc(var(--u) * 1) solid #b8902c; padding: calc(var(--u) * 2) calc(var(--u) * 4); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   #boxMore[hidden] { display: none; }
+  #actBtn { position: absolute; left: 50%; bottom: calc(var(--u) * 5); transform: translateX(-50%); z-index: 3; max-width: 90%; font: inherit; font-size: calc(var(--u) * 6); color: #2a1808; background: #e8d4a0;
+    border: var(--p) solid var(--k0); padding: calc(var(--u) * 3) calc(var(--u) * 6); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: inset var(--p) var(--p) 0 var(--parch-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--parch-lo); }
+  #actBtn[hidden] { display: none; }
+  #actBtn:hover, #actBtn:focus-visible { background: #dcc48c; color: #a02818; outline: none; }
   #boxMore i { font-style: normal; display: inline-block; animation: blink .8s steps(2) infinite; }
   #boxMore:hover, #boxMore:focus-visible { background: #dcc48c; color: #2a1808; border-color: #a02818; outline: none; box-shadow: 0 0 0 calc(var(--u) * 1) #a02818; }
   #boxMore:active { transform: translateY(1px); }
@@ -358,6 +363,7 @@
     <canvas id="c" width="320" height="240"></canvas>
     <div id="hover"></div>
     <div id="tags"></div>
+    <button id="actBtn" type="button" hidden></button>
     <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><button id="boxMore" type="button" aria-label="Next (Space)"><span>Next</span> <i>▼</i></button></div>
     <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
     <div id="fade"></div>
@@ -420,7 +426,7 @@
   </div>
   <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
 </div>
-<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
+<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them, or walk up to one and press Space (or Enter, or e). To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
 
 <script type="module">
 // engine.js: the 3D engine. Renderer, the PS1 look (shader + dither), drawing helpers, geometry,
@@ -60728,6 +60734,47 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => heldKeys.delete(e.key.toLowerCase()));
 window.addEventListener("blur", () => heldKeys.clear());
+// Action key: Space, Enter or e uses the nearest thing the dwarf is standing by (a door wins a near tie), like a click.
+// A small button near the bottom of the view says what it would do; clicking it does the same (for touch).
+const ACT_RADIUS = 1.0;
+const actBtn = $("actBtn");
+function actReady() {
+  if (!canKeyWalk() || window.viewMap && window.viewMap.isOpen || !$("card").hidden || !L.player.root.visible) return false;
+  if (typeof introPending !== "undefined" && introPending) return false;
+  if (typeof L.noMap === "function" ? L.noMap() : L.noMap) return false;
+  return true;
+}
+function actTarget() {
+  if (!actReady() || L.player.target || heldKeys.size) return null;
+  const p = L.player.pos; let best = null, bs = Infinity;
+  L.hots.forEach((o) => {
+    const h = o.userData.hot;
+    if (!h || !o.visible || (h.show && !h.show())) return;
+    let x, z;
+    if (h.stand) { x = h.stand[0]; z = h.stand[1]; } else { const w = o.getWorldPosition(new THREE.Vector3()); x = w.x; z = w.z; }
+    const d = Math.hypot(x - p.x, z - p.y);
+    if (d > ACT_RADIUS) return;
+    const sc = d - (isExit(h) ? 0.3 : 0);
+    if (sc < bs) { bs = sc; best = o; }
+  });
+  return best;
+}
+function doAction() { const o = actTarget(); if (o) { $("hover").textContent = ""; useHot(o); } return !!o; }
+let actShown = "";
+function updateActBtn() {
+  const o = actTarget();
+  const txt = o ? "Space: " + (S.sel ? `Use ${ITEMS[S.sel][1]} on ${o.userData.hot.name}` : o.userData.hot.name) : "";
+  if (txt === actShown) return;
+  actShown = txt; actBtn.hidden = !txt; actBtn.textContent = txt;
+}
+actBtn.addEventListener("click", (e) => { e.stopPropagation(); doAction(); });
+window.addEventListener("keydown", (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target) || talking()) return;
+  if (e.key !== " " && e.key !== "Enter" && e.key.toLowerCase() !== "e") return;
+  if (e.target && e.target.tagName === "BUTTON" && e.key !== "e") return;   // let a focused button take Space/Enter itself
+  if (!$("title").hidden || !L || !L.player) return;
+  if (doAction()) e.preventDefault();
+});
 const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();
 function keyWalk() {
   let dx = 0, dy = 0;
@@ -60966,7 +61013,7 @@ function frame(now) {
   L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
   L.chars.forEach((c) => { if (c.show) c.root.visible = !!c.show(); stepChar(c, dt, t); });
   updateSparkles(dt);
-  placeTags();
+  placeTags(); updateActBtn();
   if (ps1) {
     renderer.setRenderTarget(rt); renderer.render(L.scene, curCam);
     renderer.setRenderTarget(null); renderer.render(post, postCam);

@@ -144,6 +144,11 @@
   #boxMore { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 4); font: inherit; font-size: calc(var(--u) * 6); color: #a02818; background: #e8d4a0;
     border: calc(var(--u) * 1) solid #b8902c; padding: calc(var(--u) * 2) calc(var(--u) * 4); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   #boxMore[hidden] { display: none; }
+  #actBtn { position: absolute; left: 50%; bottom: calc(var(--u) * 5); transform: translateX(-50%); z-index: 3; max-width: 90%; font: inherit; font-size: calc(var(--u) * 6); color: #2a1808; background: #e8d4a0;
+    border: var(--p) solid var(--k0); padding: calc(var(--u) * 3) calc(var(--u) * 6); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: inset var(--p) var(--p) 0 var(--parch-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--parch-lo); }
+  #actBtn[hidden] { display: none; }
+  #actBtn:hover, #actBtn:focus-visible { background: #dcc48c; color: #a02818; outline: none; }
   #boxMore i { font-style: normal; display: inline-block; animation: blink .8s steps(2) infinite; }
   #boxMore:hover, #boxMore:focus-visible { background: #dcc48c; color: #2a1808; border-color: #a02818; outline: none; box-shadow: 0 0 0 calc(var(--u) * 1) #a02818; }
   #boxMore:active { transform: translateY(1px); }
@@ -359,6 +364,7 @@
     <canvas id="c" width="320" height="240"></canvas>
     <div id="hover"></div>
     <div id="tags"></div>
+    <button id="actBtn" type="button" hidden></button>
     <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><button id="boxMore" type="button" aria-label="Next (Space)"><span>Next</span> <i>▼</i></button></div>
     <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
     <div id="fade"></div>
@@ -421,7 +427,7 @@
   </div>
   <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
 </div>
-<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
+<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them, or walk up to one and press Space (or Enter, or e). To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
 
 <script type="module">
 // __GAME_CODE__ (build.py fills this in from engine/ and game/)

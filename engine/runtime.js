@@ -280,6 +280,47 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => heldKeys.delete(e.key.toLowerCase()));
 window.addEventListener("blur", () => heldKeys.clear());
+// Action key: Space, Enter or e uses the nearest thing the dwarf is standing by (a door wins a near tie), like a click.
+// A small button near the bottom of the view says what it would do; clicking it does the same (for touch).
+const ACT_RADIUS = 1.0;
+const actBtn = $("actBtn");
+function actReady() {
+  if (!canKeyWalk() || window.viewMap && window.viewMap.isOpen || !$("card").hidden || !L.player.root.visible) return false;
+  if (typeof introPending !== "undefined" && introPending) return false;
+  if (typeof L.noMap === "function" ? L.noMap() : L.noMap) return false;
+  return true;
+}
+function actTarget() {
+  if (!actReady() || L.player.target || heldKeys.size) return null;
+  const p = L.player.pos; let best = null, bs = Infinity;
+  L.hots.forEach((o) => {
+    const h = o.userData.hot;
+    if (!h || !o.visible || (h.show && !h.show())) return;
+    let x, z;
+    if (h.stand) { x = h.stand[0]; z = h.stand[1]; } else { const w = o.getWorldPosition(new THREE.Vector3()); x = w.x; z = w.z; }
+    const d = Math.hypot(x - p.x, z - p.y);
+    if (d > ACT_RADIUS) return;
+    const sc = d - (isExit(h) ? 0.3 : 0);
+    if (sc < bs) { bs = sc; best = o; }
+  });
+  return best;
+}
+function doAction() { const o = actTarget(); if (o) { $("hover").textContent = ""; useHot(o); } return !!o; }
+let actShown = "";
+function updateActBtn() {
+  const o = actTarget();
+  const txt = o ? "Space: " + (S.sel ? `Use ${ITEMS[S.sel][1]} on ${o.userData.hot.name}` : o.userData.hot.name) : "";
+  if (txt === actShown) return;
+  actShown = txt; actBtn.hidden = !txt; actBtn.textContent = txt;
+}
+actBtn.addEventListener("click", (e) => { e.stopPropagation(); doAction(); });
+window.addEventListener("keydown", (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target) || talking()) return;
+  if (e.key !== " " && e.key !== "Enter" && e.key.toLowerCase() !== "e") return;
+  if (e.target && e.target.tagName === "BUTTON" && e.key !== "e") return;   // let a focused button take Space/Enter itself
+  if (!$("title").hidden || !L || !L.player) return;
+  if (doAction()) e.preventDefault();
+});
 const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();
 function keyWalk() {
   let dx = 0, dy = 0;
@@ -518,7 +559,7 @@ function frame(now) {
   L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
   L.chars.forEach((c) => { if (c.show) c.root.visible = !!c.show(); stepChar(c, dt, t); });
   updateSparkles(dt);
-  placeTags();
+  placeTags(); updateActBtn();
   if (ps1) {
     renderer.setRenderTarget(rt); renderer.render(L.scene, curCam);
     renderer.setRenderTarget(null); renderer.render(post, postCam);
