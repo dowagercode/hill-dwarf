@@ -1,7 +1,9 @@
 // Plays Chapter I start to finish and returns the goal line after every step.
 // Run: python3 build.py && python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/run "$(cat tests/play.js)"
 (async () => { try {
-  const M = window.__game, w = (ms) => new Promise((r) => setTimeout(r, ms)), log = [];
+  const w = (ms) => new Promise((r) => setTimeout(r, ms)), log = [];
+  for (let i = 0; i < 300 && !(window.__game && window.__game.L && !window.__game.busy); i++) await w(100);   // wait for the first room (a busy computer loads slowly)
+  const M = window.__game;
   M.setVoices(false);
   M.S.items.length = 0; for (const k in M.S.flags) delete M.S.flags[k];   // start from a fresh save
   const drain = async (pick) => {
