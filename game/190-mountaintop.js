@@ -315,7 +315,7 @@ sceneGoal("mountaintop", () => {
     : !f.knightFree ? "Wake Sir Wendeline from Orrin's spell with a memory."
     : "Stop Orrin before he tears the light out of the mountain!";
 });
-checkpoint("Ch XVIII: Orrin shows himself", "mountaintop", { bloomOpen: 1, revealed: 1 });
-checkpoint("Ch XVIII: beam turned back", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1 });
-checkpoint("Ch XVIII: Wendeline freed", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1 });
-checkpoint("Ch XVIII: Orrin defeated", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1, orrinAsleep: 1, orrinGone: 1 });
+checkpoint("Ch XVIII: Orrin shows himself", "mountaintop", { bloomOpen: 1, revealed: 1 }, ["mallet", "husk"]);
+checkpoint("Ch XVIII: beam turned back", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1 }, ["mallet", "husk"]);
+checkpoint("Ch XVIII: Wendeline freed", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1 }, ["mallet", "husk"]);
+checkpoint("Ch XVIII: Orrin defeated", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1, orrinAsleep: 1, orrinGone: 1 }, ["mallet", "husk"]);

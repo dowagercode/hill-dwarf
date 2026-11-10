@@ -7,11 +7,14 @@
 //   2. A soldier lies stuck on its back in the ditch. The dwarf can't turn it alone; ask Wendeline.
 //      Turned over, it climbs out of its old shell, knocks twice on its chest (tok, tok), and the
 //      column halts and opens a gap for it. That's the password.
-//   3. Take the empty shell and wear it (use it on the road). Walking in without knocking: "Click?"
+//   3. Take the empty shell and wear it (use it on the dwarf himself). Holding it out to a soldier
+//      only puzzles it, and it shoves him back. Walking in without knocking: "Click?"
 //      Knocking with knuckles: too soft. Knocking with the tuning mallet: the column halts and parts,
 //      and the company walks across.
-// Coming back: night, the road empty and churned with claw marks. The old shell lies on the far
-// verge; knock on it and the army answers from far off.
+//   4. On the far side, click the dwarf to take the shell off. It goes back in the drawer: he'll
+//      need it again later. Leaving with it on takes it off too.
+// Coming back: night, the road empty and churned with claw marks. Knock the old shell with the
+// mallet and the army answers from far off.
 
 Object.assign(ITEMS, {
   husk: ["🪲", "Empty beetle shell"],
@@ -129,12 +132,13 @@ chapterRoom("beetleRoad", {
     [["", "Its claw clicks on every step. Click. Click. Click. The whole column clicks together."]],
     [["Dwarf", "Where are they all going? And who sent for them?"]],
   ];
-  const roadUse = () => ({ husk: wearHusk, mallet: knock });
+  const roadUse = () => ({ husk: offerHusk, mallet: knock });
+  const VERGE = [ROAD_L - 0.55, CROSS_Z];
   const army = [];
   for (let r = 0; r < RANKS; r++) for (let j = 0; j < 2; j++) {
     const c = addChar(L, "beetle", ROAD_X, -20, 1.45, {
       name: "Beetle-shelled soldier", show: () => !back(),
-      get stand() { return [L.player.pos.x, L.player.pos.y]; },
+      get stand() { return S.sel === "husk" ? VERGE : [L.player.pos.x, L.player.pos.y]; },
       say: () => MARCH_LOOK[(f.beetleLooks = ((f.beetleLooks || 0) + 1)) % MARCH_LOOK.length],
       get use() { return roadUse(); },
     }, "Beetle");
@@ -157,15 +161,17 @@ chapterRoom("beetleRoad", {
 
   // ---- the soldier stuck on its back in the ditch ----
   const STUCK = [-0.9, -1.5];
+  // Its click area hides with it, or it would sit on top of the empty shell and hide that.
+  const stuckShown = () => !f.beetleRighted && !back();
   const stuck = addChar(L, "beetleBackA", ...STUCK, 0.85, {
-    name: "Soldier on its back", stand: [STUCK[0] + 0.7, STUCK[1] + 0.6],
+    name: "Soldier on its back", stand: [STUCK[0] + 0.7, STUCK[1] + 0.6], show: stuckShown,
     say: () => f.triedFlip ? [["Beetle", "Click... click..."], ["Dwarf", "Hold on. I'll fetch help."]]
       : [["", "One soldier has fallen out of the column into the ditch. It lies on its back, legs waving, and it can't turn over."],
         ["Beetle", "Click. Click. Click."],
         ["", "The dwarf puts his shoulder to it and pushes. It's like pushing a cart full of stones."],
         ["Dwarf", "I can't shift it alone."], flag("triedFlip")],
   }, "Beetle");
-  stuck.show = () => !f.beetleRighted && !back();
+  stuck.show = stuckShown;
   // After it's turned over: the pale soldier, and the empty shell it climbed out of.
   const pale = addChar(L, "beetlePale", ...STUCK, 1.45, null, "Beetle");
   let paleState = "hidden";   // hidden | out | joined
@@ -176,22 +182,20 @@ chapterRoom("beetleRoad", {
     say: () => [["", "The soldier's old shell, split down the back. Hollow, and big enough to climb into."], ["Dwarf", "It smells like a cellar."], ...take("husk")],
   });
   dome(husk, 0.8);
-  // The one he leaves on the far verge.
-  const left = group(L, ROAD_R + 0.7, 0, -1.4, -0.5, {
-    name: "The old shell", stand: [ROAD_R + 0.9, -0.7],
-    show: () => !!f.beetlesPassed,
-    say: () => !back() ? [["Dwarf", "Best leave it there. And not knock."]]
-      : [["", "The old shell lies on the verge where the dwarf left it, wet with dew."],
-        { choices: [
-          ["Knock twice", () => !has("mallet") ? [["Dwarf", "Knuckles won't carry far enough."]]
-            : [["", "TOK. TOK. The sound rolls away up the empty road."],
-              ["", "For a long moment, nothing. Then, far off in the fog, a hundred claws knock back."],
-              ["Beetle", "Tok. Tok."],
-              ["Sir Wendeline", "...Please don't do that again."], flag("knockedBack")]],
-          ["Leave it be", () => [["Dwarf", "Rest easy, shell."]]],
-        ] }],
+  // Coming back: the empty road, and a knock on the old shell from the drawer.
+  put(L, boxG(ROAD_R - ROAD_L, 0.06, 10), mat({ color: 0x000000, alpha: 0.001 }), ROAD_X, 0.01, 0, 0, {
+    name: "The empty road", stand: VERGE,
+    show: back,
+    say: () => [["", "The road is empty. The claw marks run on up into the fog."],
+      { choices: [
+        ["Knock twice on the old shell", () => !has("mallet") || !has("husk") ? [["Dwarf", "Knuckles won't carry far enough."]]
+          : [["", "The dwarf sets the old shell on the road and raps it with the mallet. TOK. TOK."],
+            ["", "For a long moment, nothing. Then, far off in the fog, a hundred claws knock back."],
+            ["Beetle", "Tok. Tok."],
+            ["Sir Wendeline", "...Please don't do that again."], flag("knockedBack")]],
+        ["Leave it be", () => [["Dwarf", "Best not."]]],
+      ] }],
   });
-  dome(left, 0.8);
 
   // ---- the company ----
   const HOME = { w: [-4.4, -0.9], o: [-3.8, 0.3] }, FAR = { w: [3.9, -0.9], o: [4.6, 0.3] };
@@ -262,7 +266,20 @@ chapterRoom("beetleRoad", {
       ["Orrin", "Did you hear that? Two knocks. Like a password."]];
   }
 
+  // Holding the shell out to a soldier: it doesn't know what to make of it, and shoves him back.
+  function offerHusk() {
+    return [["", "The dwarf holds the empty shell up to the nearest soldier."],
+      ["Beetle", "Click? Click?"],
+      () => {
+        L.player.speed = 5; L.player.hopT = 0.3;
+        L.player.target = V2(L.player.pos.x - 1.4, L.player.pos.y + 0.2);
+        L.player.onArrive = () => { L.player.speed = 2.4; };
+      },
+      ["", "It looks at the shell, then at the dwarf, and shoves him back into the grass."]];
+  }
+
   function wearHusk() {
+    if (f.beetlesPassed) return [["Dwarf", "No need for that now."]];
     return [["", "The dwarf climbs into the empty shell and pulls it down over his head."],
       () => { remove("husk"); f.huskOn = true; save(); },
       ["Dwarf", "It smells of cellar. And wet leaves. And beetle."],
@@ -290,21 +307,41 @@ chapterRoom("beetleRoad", {
       ["", "The three of them cross between rows of black shells. Not one soldier turns its head."],
       ["", "On the far verge the dwarf knocks twice more. The column closes up and marches on."],
       () => {
-        halt = parting = crossing = false; f.huskOn = false; f.beetlesPassed = true; save();
+        halt = parting = crossing = false; f.beetlesPassed = true; save();
         toFar(); L.player.pos.set(ROAD_R + 0.9, CROSS_Z + 0.2); stop(); renderExits();
       },
-      ["", "The dwarf wriggles out of the shell and leaves it on the verge."],
       ["Sir Wendeline", "I held my breath the whole way across."],
       ["Orrin", "They're marching on the castle. The same castle we're going to. I don't like that at all."]];
   }
 
-  // The shell the dwarf wears. The player is made after this runs, so it's put on him in update.
+  // Taking the shell off, once across. It goes back in the drawer for later.
+  function takeOff() {
+    return [["", "The dwarf wriggles out of the shell and tucks it under his arm."],
+      () => { f.huskOn = false; add("husk"); },
+      ["Dwarf", "I'll keep it. You never know."]];
+  }
+
+  // The shell the dwarf wears, and a click area on the dwarf himself (the engine never lets you click
+  // the player), there only when it's of use: holding the shell, knocking on it, or taking it off.
+  // The player is made after this runs, so both are put on him in update.
   let worn = null;
+  const selfHot = {
+    name: "The dwarf",
+    show: () => !back() && (S.sel === "husk" || (S.sel === "mallet" && f.huskOn && !f.beetlesPassed) || (!S.sel && f.huskOn && f.beetlesPassed)),
+    get stand() { return S.sel === "mallet" ? VERGE : [L.player.pos.x, L.player.pos.y]; },
+    say: takeOff,
+    use: { husk: wearHusk, mallet: knock },
+  };
 
   L.update = (t, dt) => {
     const p = L.player.pos;
-    if (!worn && L.player.root) { worn = group(L, 0, 0.18, 0.12); L.player.root.add(worn); dome(worn, 2.3); }
+    if (!worn && L.player.root) {
+      worn = group(L, 0, 0.18, 0.12); L.player.root.add(worn); dome(worn, 2.3);
+      put(L, boxG(0.7, 1.3, 0.5), mat({ color: 0x000000, alpha: 0.001 }), 0, 0.65, 0, 0, selfHot, L.player.root);
+    }
     if (worn) worn.visible = !!f.huskOn;
+    // Saves from before the shell was kept: it was left on the verge. Give it back.
+    if (f.beetlesPassed && f.got_husk && !f.huskOn && !has("husk")) add("husk");
     tracks.forEach((m) => (m.visible = back()));
     if (back()) { paleState = "hidden"; return; }
 
@@ -363,5 +400,16 @@ solvedRoom("beetleRoad", () => S.flags.beetlesPassed,
 checkpoint("Ch VII: at the road, with the mallet", "beetleRoad", {}, ["mallet"]);
 checkpoint("Ch VII: the soldier turned over", "beetleRoad", { triedRoad: 1, triedFlip: 1, beetleRighted: 1, saw_knock: 1 }, ["mallet"]);
 checkpoint("Ch VII: wearing the shell", "beetleRoad", { triedRoad: 1, triedFlip: 1, beetleRighted: 1, saw_knock: 1, got_husk: 1, huskOn: 1 }, ["mallet"]);
-checkpoint("Ch VII: across the road", "beetleRoad", { triedRoad: 1, beetleRighted: 1, saw_knock: 1, got_husk: 1, beetlesPassed: 1 }, ["mallet"]);
-checkpoint("Ch VII: back on the empty road", "beetleRoad", { beetleRighted: 1, saw_knock: 1, got_husk: 1, beetlesPassed: 1, back_beetleRoad: 1 }, ["mallet"]);
+checkpoint("Ch VII: across the road", "beetleRoad", { triedRoad: 1, beetleRighted: 1, saw_knock: 1, got_husk: 1, huskOn: 1, beetlesPassed: 1 }, ["mallet"]);
+checkpoint("Ch VII: shell off", "beetleRoad", { huskOn: 0 }, ["mallet", "husk"]);
+checkpoint("Ch VII: back on the empty road", "beetleRoad", { beetleRighted: 1, saw_knock: 1, got_husk: 1, beetlesPassed: 1, back_beetleRoad: 1 }, ["mallet", "husk"]);
+
+// Leaving with the shell still on takes it off, so it's in the drawer for the chapters after.
+{
+  const plainGoLevel = goLevel;
+  goLevel = function (id, from) {
+    const f = S.flags;
+    if (L && L.id === "beetleRoad" && id !== "beetleRoad" && f.huskOn && f.beetlesPassed) { f.huskOn = false; add("husk"); }
+    return plainGoLevel(id, from);
+  };
+}

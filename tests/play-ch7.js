@@ -21,6 +21,8 @@
   const until = async (cond, ms) => { for (let t = 0; t < ms; t += 100) { if (cond()) return true; await w(100); } return cond(); };
   const shown = (h) => !h.show || h.show();
   const hot = (name) => M.L.hots.find((o) => o.userData.hot.name === name && shown(o.userData.hot))?.userData.hot;
+  // The click area on the dwarf only shows while it's of use (holding the shell, say), so find it directly.
+  const dwarf = () => M.L.hots.find((o) => o.userData.hot.name === "The dwarf").userData.hot;
   const check = (ok, what) => { log.push((ok ? "  ok   " : "  FAIL ") + what); if (!ok) fails++; return ok; };
   const note = (s) => log.push(s + " | " + M.goal() + " | items: " + M.S.items.join(","));
   const use = async (name, item, pick) => {
@@ -57,7 +59,12 @@
   // Knock without the shell: no good.
   await use("The old road", "mallet");
   check(!F.beetlesPassed && M.L.player.pos.x < 0.85, "knocking without the shell doesn't work");
-  await use("The old road", "husk"); check(!!F.huskOn && !M.S.items.includes("husk"), "wearing the shell");
+  await use("The old road", "husk");
+  check(!F.huskOn && M.S.items.includes("husk"), "holding the shell out to the soldiers: they shove him back");
+  await use("Beetle-shelled soldier", "husk");
+  check(!F.huskOn && M.S.items.includes("husk"), "...same with a soldier");
+  M.say(dwarf().use.husk()); await settle();
+  check(!!F.huskOn && !M.S.items.includes("husk"), "the shell used on the dwarf: wearing it");
   await use("The old road"); check(!!F.triedKnuckles, "knuckles are too soft");
   note("in the shell");
 
@@ -66,14 +73,18 @@
   check(!!F.beetlesPassed, "the mallet knock halts the column and the company crosses");
   check(M.L.player.pos.x > 2.75, "the dwarf is on the far side");
   check(!!hot("Path to the castle")?.go, "the castle path is open");
+  check(!!F.huskOn, "still in the shell on the far side");
   note("across");
+  M.act(dwarf()); await settle();
+  check(!F.huskOn && M.S.items.includes("husk"), "clicking the dwarf takes the shell off, into the drawer");
 
   // Back to the turnip field and return: the road is empty.
   M.goLevel("turnipField", "beetleRoad"); await until(() => M.L.id === "turnipField" && !M.busy, 8000); await w(400); await settle();
   check(!!F.back_beetleRoad, "leaving marks the road as solved");
   M.goLevel("beetleRoad", "turnipField"); await until(() => M.L.id === "beetleRoad" && !M.busy, 8000); await w(400); await settle();
   check(!hot("Beetle-shelled soldier"), "on the way back, the army has gone");
-  await use("The old shell", null, "Knock twice"); check(!!F.knockedBack, "the bonus: knocking on the old shell gets an answer");
+  await use("The empty road", null, "Knock twice"); check(!!F.knockedBack, "the bonus: knocking on the old shell gets an answer");
+  check(M.S.items.includes("husk"), "the shell is still in the drawer");
   note("back");
 
   log.push(fails ? `RESULT: FAIL (${fails})` : "RESULT: PASS");
