@@ -53690,6 +53690,8 @@ function addChar(L, key, x, z, h = 1.3, hot, speaker) {
   sh.position.y = 0.025; root.add(sh);
   if (hot) { body.userData.hot = hot; L.hots.push(body); }
   const c = { key, speaker, root, body, h, pos: new THREE.Vector2(x, z), target: null, face: 1, walkT: 0, speed: 2.4, phase: rnd() * 6 };
+  // Angles: if SPR has key + "_side" / "_back" / "_q" (three-quarter front) / "_qback", walking picks among them.
+  if (["_side", "_back", "_q", "_qback"].some((k) => SPR[key + k])) { c.angles = true; c.view = ""; }
   L.chars.push(c);
   return c;
 }
@@ -54031,6 +54033,7 @@ async function loadArt() {
     "...kkk..kkk.w.",
   ], { h: "#3e3028", d: "#241a14", r: "#b03a22", s: "#e0b090", k: "#1a1410", n: "#c89070",
        o: "#d8742a", O: "#b85a20", t: "#56603e", v: "#7a5232", b: "#2a1c12", l: "#8a7a62", w: "#6a4a2a" });
+  dwarfAngles();   // side, back and three-quarter views (game/012-dwarf-angles.js)
   TEX.arch = await drawingTex(IMAGES.arch, 200);
   TEX.woodcut = await drawingTex(IMAGES["princess-woodcut"], 240);
 
@@ -54110,6 +54113,86 @@ async function loadArt() {
     "...ccc..ccc...",
     "...kk....kk...",
   ], { h: "#7a7a6a", s: "#d8a888", k: "#2a2018", b: "#9a9a8a", a: "#4d6a32", c: "#4a3a2a" });
+}
+
+// The dwarf's other angles (same 14x15 size and palette as SPR.dwarf, the front view in 010-settings.js).
+// Engine: a character whose sprite has SPR[key + "_side" | "_back" | "_q" | "_qback"] shows the one that
+// matches the way it walks. All are drawn facing screen-right; the engine mirrors them for left.
+function dwarfAngles() {
+  const pal = { h: "#3e3028", d: "#241a14", r: "#b03a22", s: "#e0b090", k: "#1a1410", n: "#c89070",
+    o: "#d8742a", O: "#b85a20", t: "#56603e", v: "#7a5232", b: "#2a1c12", l: "#8a7a62", w: "#6a4a2a" };
+  // Side: hood behind, face and beard pushed forward (right), staff held in front.
+  pixelSprite("dwarf_side", [
+    "....hhhhh...w.",
+    "...hhhhhhh..w.",
+    "..hhhhhhhhh.w.",
+    "..hhhhdrsss.w.",
+    "..hhhhdsskn.w.",
+    "..hhhhdsssn.w.",
+    "..hhhhdooooow.",
+    "..hhhtoOoOoow.",
+    "..hhhtooottsw.",
+    "..hhhtbOObbow.",
+    "..hhhttootthw.",
+    "..hhhhllllhhw.",
+    "..hhhhll.lhhw.",
+    "...h.kkk.kkhw.",
+    "....kkk..kkkw.",
+  ], pal);
+  // Back: hood and long cloak, staff now on the other side of him, a hint of beard at each side, no face.
+  pixelSprite("dwarf_back", [
+    ".w...hhhh.....",
+    ".w..hhhhhh....",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhh...",
+    ".w.ohhrrhho...",
+    ".w.hohddhoh...",
+    ".whhhhhddhhhh.",
+    ".whhhhvddvhhh.",
+    ".whhhhhddhhhh.",
+    ".whhlllllllhh.",
+    ".whhhllllllhhh",
+    ".w.hhkk..kkh..",
+    ".w..kkk..kkk..",
+  ], pal);
+  // Three-quarter front (to the right): face turned, beard swung forward.
+  pixelSprite("dwarf_q", [
+    "....hhhh....w.",
+    "...hhhhhh...w.",
+    "..hhhhhhhh..w.",
+    "..hhhdrsss..w.",
+    "..hhhdsksk..w.",
+    "..hhhdssnn..w.",
+    "..hhhdooooo.w.",
+    ".hhhtoOoOooow.",
+    ".hhhtoooootsw.",
+    ".hhhtbOObbhhw.",
+    ".hhhttootthhw.",
+    ".hhhllllllhhw.",
+    "hhhhll..llhhw.",
+    ".h.hkk..kkh.w.",
+    "...kkk..kkk.w.",
+  ], pal);
+  // Three-quarter back: mostly hood, a sliver of cheek and beard on the front side.
+  pixelSprite("dwarf_qback", [
+    ".w...hhhh.....",
+    ".w..hhhhhh....",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhs...",
+    ".w.hhhhhhdsn..",
+    ".w.hhhhhdhhs..",
+    ".w.hhhhhdhoo..",
+    ".w.hhhhhdhooo.",
+    ".whhhhhhdhhoh.",
+    ".whhhhhhdhhhh.",
+    ".whhhhhhdhhhh.",
+    ".whhlllllllhh.",
+    ".whhhllllllhhh",
+    ".w.hhkk..kkh..",
+    ".w..kkk..kkk..",
+  ], pal);
 }
 
 // 15-chapters.js: one chapter per song. Entering a room from a new chapter shows that
@@ -60313,7 +60396,7 @@ function keyWalk() {
 }
 
 // ---------- per-frame ----------
-const camRight = new THREE.Vector3();
+const camRight = new THREE.Vector3(), camFwd = new THREE.Vector3();
 function stepChar(c, dt, t) {
   if (c.follow) {   // set c.follow = another character to make c tag along behind them
     const d = c.follow.pos.clone().sub(c.pos);
@@ -60331,6 +60414,14 @@ function stepChar(c, dt, t) {
       camRight.setFromMatrixColumn(curCam.matrixWorld, 0);
       const sx = d.x * camRight.x + d.y * camRight.z;
       if (Math.abs(sx) > 0.2) c.face = sx > 0 ? 1 : -1;
+      if (c.angles) {   // 8 directions on screen: away (back), toward (front), sides, and the diagonals between
+        curCam.getWorldDirection(camFwd); camFwd.y = 0; camFwd.normalize();
+        const fz = d.x * camFwd.x + d.y * camFwd.z, ax = Math.abs(sx), az = Math.abs(fz), T22 = 0.414;
+        const v = az < T22 * ax ? "_side" : ax < T22 * az ? (fz > 0 ? "_back" : "") : (fz > 0 ? "_qback" : "_q");
+        if (v !== c.view && (!v || SPR[c.key + v])) {
+          c.view = v; c.body.material.uniforms.map.value = (SPR[c.key + v] || SPR[c.key]).tex;
+        }
+      }
     }
   }
   const moving = !!c.target;
@@ -60467,7 +60558,7 @@ async function start() {
   $("newBtn").onclick = (e) => { e.stopPropagation(); beginGame(true); };
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
-  if (SHOT) window.__game = { S, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking,
+  if (SHOT) window.__game = { S, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR,
     setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
   requestAnimationFrame(frame);
 }
