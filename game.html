@@ -140,7 +140,12 @@
   #box::before { left: calc(var(--u) * 3); } #box::after { right: calc(var(--u) * 3); }
   #boxName { color: #a02818; margin-bottom: calc(var(--u) * 3); }
   #boxName:empty { display: none; }
-  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); color: #a02818; animation: blink .8s steps(2) infinite; }
+  #boxMore { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 4); font: inherit; font-size: calc(var(--u) * 6); color: #a02818; background: #e8d4a0;
+    border: calc(var(--u) * 1) solid #b8902c; padding: calc(var(--u) * 2) calc(var(--u) * 4); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #boxMore[hidden] { display: none; }
+  #boxMore i { font-style: normal; display: inline-block; animation: blink .8s steps(2) infinite; }
+  #boxMore:hover, #boxMore:focus-visible { background: #dcc48c; color: #2a1808; border-color: #a02818; outline: none; box-shadow: 0 0 0 calc(var(--u) * 1) #a02818; }
+  #boxMore:active { transform: translateY(1px); }
   @keyframes blink { 50% { opacity: 0; } }
   #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
   #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
@@ -148,8 +153,9 @@
   .note { max-width: 760px; margin: 18px auto 0; color: var(--muted); font-size: 8px; line-height: 2; text-align: center; }
   .choice { display: block; width: 100%; background: none; border: 0; box-shadow: none; color: #2a1808; text-shadow: none; font-size: calc(var(--u) * 7.5);
     line-height: 1.5; padding: calc(var(--u) * 2) calc(var(--u) * 2); margin: 0 calc(var(--u) * -2); cursor: pointer; text-align: left; }
-  .choice:hover, .choice:focus-visible { color: #a02818; background: #dcc48c; box-shadow: none; outline: none; }
-  .choice:hover::before, .choice:focus-visible::before { content: "▶ "; }
+  .choice::before { content: "▸ "; }
+  .choice:hover, .choice.sel, .choice:focus-visible { color: #a02818; background: #dcc48c; box-shadow: none; outline: none; }
+  .choice:hover::before, .choice.sel::before, .choice:focus-visible::before { content: "▶ "; }
   /* A picture shown full-window (the intro close-up), cropped to fill the frame, with its caption on a plaque. */
   #peek { position: absolute; inset: 0; background: #000; cursor: pointer; }
   #peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: #000; }
@@ -352,7 +358,7 @@
     <canvas id="c" width="320" height="240"></canvas>
     <div id="hover"></div>
     <div id="tags"></div>
-    <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><div id="boxMore">▼</div></div>
+    <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><button id="boxMore" type="button" aria-label="Next (Space)"><span>Next</span> <i>▼</i></button></div>
     <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
     <div id="fade"></div>
     <div id="title"><div id="coverWrap"><img src="" id="coverImg" alt=""><img id="coverAlt" alt=""></div><div id="coverText" class="px"></div>
@@ -414,7 +420,7 @@
   </div>
   <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
 </div>
-<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
+<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
 
 <script type="module">
 // engine.js: the 3D engine. Renderer, the PS1 look (shader + dither), drawing helpers, geometry,
@@ -53629,7 +53635,7 @@ function wavyString(x, y0, y1, z, wig = 0.12) {
 
 // ---------- levels ----------
 function newLevel(id, name) {
-  return { id, name, scene: new THREE.Scene(), hots: [], chars: [], allChars: [], cams: [], walk: [-3, 3, -1, 2], start: [0, 1], entries: {},
+  return { id, name, scene: new THREE.Scene(), hots: [], solids: [], chars: [], allChars: [], cams: [], walk: [-3, 3, -1, 2], start: [0, 1], entries: {},
     light: { amb: 0x707080, dir: [0.3, -1, -0.5], dirCol: 0x606060, pts: [] }, fog: [0x000000, 12, 30], bg: 0x000000 };
 }
 function put(L, geo, m, x = 0, y = 0, z = 0, ry = 0, hot, parent) {
@@ -53690,9 +53696,21 @@ function addChar(L, key, x, z, h = 1.3, hot, speaker) {
   sh.position.y = 0.025; root.add(sh);
   if (hot) { body.userData.hot = hot; L.hots.push(body); }
   const c = { key, speaker, root, body, h, pos: new THREE.Vector2(x, z), target: null, face: 1, walkT: 0, speed: 2.4, phase: rnd() * 6 };
+  // Angles: if SPR has key + "_side" / "_back" / "_q" (three-quarter front) / "_qback", walking picks among them.
+  if (["_side", "_back", "_q", "_qback"].some((k) => SPR[key + k])) { c.angles = true; c.view = ""; }
   L.chars.push(c);
   return c;
 }
+
+// ---------- solid floor areas ----------
+// Characters walk around these. All in floor x,z. `show` (optional) switches one off while it returns false.
+//   solid(L, x, z, w, d)       a box centred on x,z, w wide (x) and d deep (z)
+//   solidCircle(L, x, z, r)    a round footprint (barrel, pillar, round table)
+//   solidOf(L, object, pad)    the footprint of a group or mesh (its bounding box on the floor), measured the first time someone walks
+//   a hot object with `solid: true` does the same for itself (and goes away when its `show` is false)
+function solid(L, x, z, w, d, show) { L.solids.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, show }); }
+function solidCircle(L, x, z, r, show) { L.solids.push({ cx: x, cz: z, r, show }); }
+function solidOf(L, obj, pad = 0, show) { L.solids.push({ obj, pad, show }); }
 
 const LV = {};
 
@@ -54033,6 +54051,7 @@ async function loadArt() {
     "...kkk..kkk.w.",
   ], { h: "#3e3028", d: "#241a14", r: "#b03a22", s: "#e0b090", k: "#1a1410", n: "#c89070",
        o: "#d8742a", O: "#b85a20", t: "#56603e", v: "#7a5232", b: "#2a1c12", l: "#8a7a62", w: "#6a4a2a" });
+  dwarfAngles();   // side, back and three-quarter views (game/012-dwarf-angles.js)
   TEX.arch = await drawingTex(IMAGES.arch, 200);
   TEX.woodcut = await drawingTex(IMAGES["princess-woodcut"], 240);
 
@@ -54112,6 +54131,86 @@ async function loadArt() {
     "...ccc..ccc...",
     "...kk....kk...",
   ], { h: "#7a7a6a", s: "#d8a888", k: "#2a2018", b: "#9a9a8a", a: "#4d6a32", c: "#4a3a2a" });
+}
+
+// The dwarf's other angles (same 14x15 size and palette as SPR.dwarf, the front view in 010-settings.js).
+// Engine: a character whose sprite has SPR[key + "_side" | "_back" | "_q" | "_qback"] shows the one that
+// matches the way it walks. All are drawn facing screen-right; the engine mirrors them for left.
+function dwarfAngles() {
+  const pal = { h: "#3e3028", d: "#241a14", r: "#b03a22", s: "#e0b090", k: "#1a1410", n: "#c89070",
+    o: "#d8742a", O: "#b85a20", t: "#56603e", v: "#7a5232", b: "#2a1c12", l: "#8a7a62", w: "#6a4a2a" };
+  // Side: hood behind, face and beard pushed forward (right), staff held in front.
+  pixelSprite("dwarf_side", [
+    "....hhhhh...w.",
+    "...hhhhhhh..w.",
+    "..hhhhhhhhh.w.",
+    "..hhhhdrsss.w.",
+    "..hhhhdsskn.w.",
+    "..hhhhdsssn.w.",
+    "..hhhhdooooow.",
+    "..hhhtoOoOoow.",
+    "..hhhtooottsw.",
+    "..hhhtbOObbow.",
+    "..hhhttootthw.",
+    "..hhhhllllhhw.",
+    "..hhhhll.lhhw.",
+    "...h.kkk.kkhw.",
+    "....kkk..kkkw.",
+  ], pal);
+  // Back: hood and long cloak, staff now on the other side of him, a hint of beard at each side, no face.
+  pixelSprite("dwarf_back", [
+    ".w...hhhh.....",
+    ".w..hhhhhh....",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhh...",
+    ".w.ohhrrhho...",
+    ".w.hohddhoh...",
+    ".whhhhhddhhhh.",
+    ".whhhhvddvhhh.",
+    ".whhhhhddhhhh.",
+    ".whhlllllllhh.",
+    ".whhhllllllhhh",
+    ".w.hhkk..kkh..",
+    ".w..kkk..kkk..",
+  ], pal);
+  // Three-quarter front (to the right): face turned, beard swung forward.
+  pixelSprite("dwarf_q", [
+    "....hhhh....w.",
+    "...hhhhhh...w.",
+    "..hhhhhhhh..w.",
+    "..hhhdrsss..w.",
+    "..hhhdsksk..w.",
+    "..hhhdssnn..w.",
+    "..hhhdooooo.w.",
+    ".hhhtoOoOooow.",
+    ".hhhtoooootsw.",
+    ".hhhtbOObbhhw.",
+    ".hhhttootthhw.",
+    ".hhhllllllhhw.",
+    "hhhhll..llhhw.",
+    ".h.hkk..kkh.w.",
+    "...kkk..kkk.w.",
+  ], pal);
+  // Three-quarter back: mostly hood, a sliver of cheek and beard on the front side.
+  pixelSprite("dwarf_qback", [
+    ".w...hhhh.....",
+    ".w..hhhhhh....",
+    ".w.hhhhhhhh...",
+    ".w.hhhhhhhs...",
+    ".w.hhhhhhdsn..",
+    ".w.hhhhhdhhs..",
+    ".w.hhhhhdhoo..",
+    ".w.hhhhhdhooo.",
+    ".whhhhhhdhhoh.",
+    ".whhhhhhdhhhh.",
+    ".whhhhhhdhhhh.",
+    ".whhlllllllhh.",
+    ".whhhllllllhhh",
+    ".w.hhkk..kkh..",
+    ".w..kkk..kkk..",
+  ], pal);
 }
 
 // 15-chapters.js: one chapter per song. Entering a room from a new chapter shows that
@@ -54896,6 +54995,7 @@ function menhir(L, x, z, h, o = {}) {
   const g = group(L, x, 0, z, o.ry || 0, o.hot);
   const stone = put(L, rockG(w, h, d, seed, o.taper ?? 0.6, o.bend ?? 0), mat({ map: rockTex(), color: o.color ?? 0xffffff, fog: o.fog, rep: [2, Math.max(1, h / 0.9)] }), 0, -(o.sink || 0), 0, 0, null, g);
   stone.rotation.z = o.lean || 0;
+  solidCircle(L, x, z, Math.max(w, d) * 0.45, () => g.visible);   // gone while the stone is hidden
   // Packing stones and moss around the foot.
   const moss = mat({ color: 0x4f7a34 }), small = mat({ map: rockTex(), color: 0xe0ddd0 });
   for (let i = 0; i < 5; i++) {
@@ -54911,6 +55011,7 @@ function fallenStone(L, x, z, len, o = {}) {
   const g = group(L, x, 0, z, o.ry || 0, o.hot);
   const stone = put(L, rockG(w, len, d, stoneRnd() * 100, 0.6), mat({ map: rockTex(), color: o.color ?? 0xffffff, rep: [2, 2] }), -len / 2, w * 0.2, 0, 0, null, g);
   stone.rotation.z = -Math.PI / 2 + 0.04;
+  solidOf(L, g);
   return { g, stone };
 }
 // A cairn: a little tower of piled stones. Returns { g, top } where top is an extra pebble, hidden at first.
@@ -54921,6 +55022,7 @@ function cairn(L, x, z, s = 1, hot) {
     put(L, rockG(w * s, h * s, w * s * 0.8, i * 7.3 + x, 0.75), m, (stoneRnd() - 0.5) * 0.04 * s, y, 0, stoneRnd() * 3, null, g);
     y += h * s * 0.92;
   });
+  solidCircle(L, x, z, 0.28 * s, () => g.visible);
   const top = put(L, rockG(0.1 * s, 0.07 * s, 0.08 * s, 3.3, 0.7), mat({ map: rockTex(), color: 0xf4efe0 }), 0, y, 0, 0, null, g);
   top.visible = false;
   return { g, top };
@@ -54932,6 +55034,7 @@ function dolmen(L, x, z, s = 1, ry = 0) {
   [-0.55, 0.55].forEach((px, i) => put(L, rockG(0.4 * s, 1.1 * s, 0.35 * s, 20 + i, 0.8), m, px * s, 0, 0, 0, null, g));
   const cap = put(L, rockG(0.9 * s, 1.7 * s, 0.6 * s, 25, 0.75), m, -0.85 * s, 1.42 * s, 0, 0, null, g);
   cap.rotation.z = -Math.PI / 2 + 0.06;
+  solidOf(L, g);
   return g;
 }
 
@@ -55137,6 +55240,12 @@ LV.tavern = () => {
     stand: [4.2, 1.4],
   });
 
+  // Solid furniture: the dwarf walks around it. (The benches are left walk-through: that's where everyone sits.)
+  solid(L, -1.6, -RD / 2 + 0.4, 2.7, 0.85);   // hearth
+  solid(L, 3.2, -2.2, 2.6, 0.7);              // bar
+  solid(L, -2.6, 0.6, 2.8, 0.9);              // heroes' table
+  solidCircle(L, 1.4, 1.6, 0.55);             // far table
+
   L.walk = [-3.8, 4.3, -1.6, 2.6];
   L.start = [-2.2, 2.0];
   L.entries = { glassHall: [3.6, 1.4] };
@@ -55316,6 +55425,7 @@ chapterRoom("glassHall", {
       stand: [c.x * 0.92, c.z + 0.9],
     });
     put(L, colG(0.32, 4.6), m, 0, 0, 0, 0, null, g);
+    solidCircle(L, c.x, c.z, 0.32);
     const rm = mat({ map: runeTex(k), color: 0x9adfff, em: 0.6 });
     put(L, planeG(0.34, 0.34), rm, 0, 1.0, 0.33, 0, null, g);
     runeCols[k] = { m, rm, lit: 0, flash: 0 };
@@ -55418,6 +55528,7 @@ chapterRoom("glassHall", {
     stand: [3.8, 2.8],
   });
   put(L, colG(0.26, 2.2), glass, 0, 0, 0, 0, null, cracked);
+  solidCircle(L, 4.6, 2.6, 0.26);
   put(L, boxG(0.04, 1.6, 0.04), mat({ color: 0xffffff, em: 1 }), 0.1, 0.3, 0.24, 0, null, cracked);
   const mote = put(L, new THREE.SphereGeometry(0.09, 6, 5), mat({ color: 0xfff0b0, em: 1 }), 0, 1.1, 0, 0, null, cracked);
   function chipLight() {
@@ -55439,6 +55550,7 @@ chapterRoom("glassHall", {
   });
   const stone = mat({ map: T.stone, color: 0x8a8a90 });
   [[0, 0, 0.6], [0.1, 0.3, 0.45], [-0.05, 0.55, 0.32], [0.05, 0.75, 0.2]].forEach(([x, y, s]) => put(L, boxG(s, 0.3, s * 0.9), stone, x, y, 0, y * 2, null, cairn));
+  solidCircle(L, 1.9, 2.7, 0.35);
 
   // ---- the arch, sealed with a pane of glass ----
   const arch = group(L, 0, 0, -3.3, 0, {
@@ -55463,7 +55575,7 @@ chapterRoom("glassHall", {
     },
     stand: [0, -2.2],
   });
-  [-1.0, 1.0].forEach((x) => put(L, boxG(0.5, 2.8, 0.5), stone, x, 0, 0, 0, null, arch));
+  [-1.0, 1.0].forEach((x) => { put(L, boxG(0.5, 2.8, 0.5), stone, x, 0, 0, 0, null, arch); solid(L, x, -3.3, 0.5, 0.5); });
   put(L, boxG(2.6, 0.5, 0.6), stone, 0, 2.8, 0, 0, null, arch);
   const paneM = mat({ color: 0x9adfff, alpha: 0.55, em: 0.7 });
   const pane = put(L, planeG(1.5, 2.8), paneM, 0, 0, 0, 0, null, arch);
@@ -55906,6 +56018,7 @@ chapterRoom("iceCave", {
     stand: [0.2, -1.2],
   }, "Ice elf");
   elf.face = -1;
+  solidCircle(L, 0.6, -1.9, 0.3);   // the elf stays put
   const wallElves = [-3.4, -1.6, 1.6].map((x) => { const m = put(L, planeG(0.7, 1.1), mat({ map: SPR.iceElf.tex, color: 0x90c0e0, em: 0.4, alpha: 0.35 }), x, 0.6, -3.42); return m; });
 
   // ---- the light: a slit high in the left wall, packed with snow ----
@@ -55937,6 +56050,7 @@ chapterRoom("iceCave", {
     });
     put(L, boxG(0.3, 0.2, 0.3), mat({ map: T.ice, color: 0x8ab0c8 }), 0, 0, 0, 0, null, g);
     const pane = put(L, boxG(1.0, 1.3, 0.06), glassM, 0, 0.2, 0, 0, null, g);
+    solidCircle(L, x, z, 0.35);
     return { g, pane };
   });
   function turnMirror(i) {
@@ -56242,6 +56356,7 @@ chapterRoom("hutWood", {
   // Glass jars on the windowsill.
   [[-1.0, 0x8aff6a], [-0.75, 0xff6aa0], [-0.5, 0x6aa0ff]].forEach(([x, c]) => put(L, boxG(0.1, 0.16, 0.1), mat({ color: c, em: 0.7 }), x, 1.1, 1.05, 0, null, hut));
 
+  solid(L, HX, HZ, 2.8 * HS, 2.0 * HS);   // the hut
   const doorAt = [HX + 0.45 * HS, HZ + 1.05 * HS], stand = [HX + 0.45 * HS, -1.5];
   const doorBox = () => new THREE.Mesh(boxG(0.8 * HS, 1.4 * HS, 0.1).translate(0, 0.3 * HS, 0), mat({ alpha: 0 }));
   group(L, doorAt[0], 0, doorAt[1], 0, {
@@ -56265,6 +56380,7 @@ chapterRoom("hutWood", {
     stand: [-0.6, -1.0],
   });
   put(L, boxG(0.08, 1.0, 0.08), mat({ map: T.wood }), 0, 0, 0, 0, null, sign);
+  solidCircle(L, -0.6, -1.9, 0.12);
   put(L, planeG(0.9, 0.42), mat({ map: label(["THISTLEBONE", "POTIONS"], 64, 30, "#d8c8a0", "#2a1e14", "#4a3a2a") }), 0, 0.85, 0.05, 0, null, sign);
 
   // His turnip patch, by the hut. The turnips have... toes. A hint of what's coming.
@@ -56280,6 +56396,7 @@ chapterRoom("hutWood", {
   });
   const soil = mat({ color: 0x3a2a1e }), purple = mat({ color: 0xa04a8a, em: 0.2 }), leaf = mat({ color: 0x4a8a2a }), toe = mat({ color: 0xd8c8b0 });
   put(L, boxG(1.8, 0.12, 0.9), soil, 0, 0, 0, 0, null, patch);
+  solid(L, -2.6, -1.6, 1.8, 0.9);
   const toes = [];
   [[-0.6, -0.2], [0, 0.15], [0.6, -0.15], [-0.3, 0.3], [0.35, -0.35]].forEach(([x, z]) => {
     put(L, new THREE.SphereGeometry(0.13, 6, 4), purple, x, 0.17, z, 0, null, patch);
@@ -56481,6 +56598,7 @@ chapterRoom("potionShop", {
     stand: [-2.4, -1.4],
   });
   put(L, boxG(3.0, 0.1, 0.1), mat({ color: 0x3a2a1a }), 0, 0.4, 0, 0, null, shelf);
+  solid(L, -2.4, -2.9, 3.0, 0.7);
   scatter(L, 9, [-4, 4, -2.8, 0.5], (x, z) => put(L, boxG(0.08, 0.35 + rnd() * 0.25, 0.08), mat({ color: [0x4a6a2a, 0x6a5a2a, 0x7a3a3a][(rnd() * 3) | 0] }), x, 2.5, z));
 
   // ---- the cauldron, bubbling green ----
@@ -56496,6 +56614,7 @@ chapterRoom("potionShop", {
   put(L, new THREE.CylinderGeometry(0.55, 0.42, 0.6, 9), mat({ color: 0x1c1c1c }), 0, 0.5, 0, 0, null, cauldron);
   put(L, new THREE.TorusGeometry(0.55, 0.05, 4, 9).rotateX(Math.PI / 2), mat({ color: 0x2a2a2a }), 0, 0.8, 0, 0, null, cauldron);
   [0, 2.1, 4.2].forEach((a) => put(L, boxG(0.06, 0.25, 0.06), mat({ color: 0x1a1a1a }), Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35, 0, null, cauldron));
+  solidCircle(L, CX, CZ, 0.55);
   const brewM = mat({ color: 0x80ff60, em: 1 });
   const brew = put(L, new THREE.CircleGeometry(0.5, 9).rotateX(-Math.PI / 2), brewM, 0, 0.76, 0, 0, null, cauldron);
   put(L, new THREE.ConeGeometry(0.3, 0.25, 6).translate(0, 0.12, 0), mat({ color: 0xff7a2a, em: 1 }), 0, 0, 0, 0, null, cauldron);   // the fire under it
@@ -56508,6 +56627,7 @@ chapterRoom("potionShop", {
     stand: [2.6, 1.4],
   });
   put(L, boxG(1.6, 0.8, 0.7), mat({ map: T.wood }), 0, 0, 0, 0, null, bench);
+  solid(L, 2.6, 0.5, 1.6, 0.7);
   const glass = mat({ color: 0xd0f0ff, em: 0.4, alpha: 0.5 });
   [[-0.5, 0xff6aa0], [-0.15, 0x6aa0ff], [0.2, 0xffd23f]].forEach(([x, c]) => {
     put(L, new THREE.SphereGeometry(0.13, 7, 5), glass, x, 0.93, 0.05, 0, null, bench);
@@ -56540,6 +56660,7 @@ chapterRoom("potionShop", {
   });
   const cabM = mat({ color: 0x1a1410 }), drawerM = mat({ color: 0x3a2a1e }), knob = mat({ color: 0xc8a040, em: 0.3 });
   put(L, boxG(1.4, 2.3, 0.5), cabM, 0, 0, 0, 0, null, cab);
+  solid(L, KX, KZ, 1.4, 0.5);
   // The drawers inside, seen when the doors open.
   for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) {
     put(L, boxG(0.36, 0.3, 0.02), drawerM, -0.4 + c * 0.4, 0.35 + r * 0.38, 0.26, 0, null, cab);
@@ -56714,6 +56835,7 @@ chapterRoom("turnipField", {
   // The fence by the hut, with a gap to step through.
   const wood = mat({ map: T.wood, color: 0x8a7a68 });
   for (let z = -2.6; z <= 3.5; z += 0.7) put(L, boxG(0.1, 0.7, 0.1), wood, FENCE - 0.1, 0, z);
+  [[-2.6, 0.6], [2.0, 3.5]].forEach(([a, b]) => solid(L, FENCE - 0.1, (a + b) / 2, 0.1, b - a));   // solid, except the gap
   [[-2.6, 0.6], [2.0, 3.5]].forEach(([a, b]) => [0.25, 0.55].forEach((y) => put(L, boxG(0.05, 0.07, b - a), wood, FENCE - 0.1, y, (a + b) / 2)));
 
   // ---- cover ----
@@ -56726,6 +56848,7 @@ chapterRoom("turnipField", {
     say: seen("scarecrow", [["", "A scarecrow in a patched coat, its sack face stitched into a frown."], ["Dwarf", "Wide enough to hide behind. Just about."]]),
   });
   put(L, boxG(0.08, 1.6, 0.08), wood, 0, 0, 0, 0, null, crow);
+  solidCircle(L, -1.4, 0.9, 0.15);
   put(L, boxG(1.1, 0.07, 0.07), wood, 0, 1.15, 0, 0, null, crow);
   put(L, boxG(0.5, 0.55, 0.18), mat({ color: 0x5a4a30 }), 0, 0.65, 0, 0, null, crow);
   put(L, boxG(0.3, 0.3, 0.25), mat({ color: 0xb8a070 }), 0, 1.3, 0, 0, null, crow);
@@ -56735,10 +56858,11 @@ chapterRoom("turnipField", {
     say: seen("barrow", [["", "A wheelbarrow, heaped with turnip tops. Nothing in it is moving. Yet."], ["Dwarf", "Good cover. Smells of soup."]]),
   });
   put(L, boxG(0.95, 0.4, 0.6), wood, 0, 0.18, 0, 0, null, barrow);
+  solid(L, 1.6, 0.85, 0.9, 0.5);
   put(L, boxG(0.8, 0.18, 0.45), mat({ color: 0x4a8a2a }), 0, 0.55, 0, 0, null, barrow);
   put(L, new THREE.CylinderGeometry(0.17, 0.17, 0.08, 8).rotateX(Math.PI / 2), mat({ color: 0x3a2a1a }), 0.55, 0.17, 0, 0, null, barrow);
   // The garden gate, by the way out.
-  [0.4, 2.0].forEach((z) => put(L, boxG(0.12, 0.9, 0.12), wood, 4.6, 0, z));
+  [0.4, 2.0].forEach((z) => { put(L, boxG(0.12, 0.9, 0.12), wood, 4.6, 0, z); solidCircle(L, 4.6, z, 0.08); });
   const hinge = group(L, 4.6, 0, 0.4);
   [0.25, 0.65].forEach((y) => put(L, boxG(0.05, 0.08, 1.55), wood, 0, y, 0.8, 0, null, hinge));
   [0.3, 0.8, 1.3].forEach((z) => put(L, boxG(0.05, 0.75, 0.08), wood, 0, 0.05, z, 0, null, hinge));
@@ -56812,6 +56936,7 @@ chapterRoom("turnipField", {
       : [["Sir Wendeline", "Look at its little arms! Can we keep one?"]],
     oSay: turnipHint,
   });
+  knight.body.userData.hot.stand = [-4.3, -0.8];   // the fence is solid: stand on this side of it
   const atGate = () => {
     knight.pos.set(4.8, -1.2); wizard.pos.set(4.6, 0.0);
     knight.body.userData.hot.stand = [4.6, -0.5]; wizard.body.userData.hot.stand = [4.4, 0.7];
@@ -57087,7 +57212,7 @@ chapterRoom("beetleRoad", {
     put(L, boxG(0.16, 0.22, 0.04), mat({ color: 0x5a6a3a }), x, 0.1, z, rnd() * 3);
   });
   [[-4.6, -2.6], [4.8, -2.4], [-2.8, 3.3], [3.9, 3.2]].forEach(([x, z]) =>
-    put(L, new THREE.DodecahedronGeometry(0.28, 0), mat({ map: T.stone, color: 0x8a8070 }), x, 0.15, z));
+    { put(L, new THREE.DodecahedronGeometry(0.28, 0), mat({ map: T.stone, color: 0x8a8070 }), x, 0.15, z); solidCircle(L, x, z, 0.26); });
   // Older than the road: standing stones and a dolmen on the hillside west of it.
   menhir(L, -3.6, -4.4, 1.9, { lean: -0.1 });
   dolmen(L, -5.6, -8, 1.5, 0.5);
@@ -57185,6 +57310,7 @@ chapterRoom("beetleRoad", {
         ["Dwarf", "I can't shift it alone."], flag("triedFlip")],
   }, "Beetle");
   stuck.show = stuckShown;
+  solidCircle(L, STUCK[0], STUCK[1], 0.4, () => stuckShown() || (!!f.beetleRighted && !f.got_husk));   // the soldier, then its empty shell
   // After it's turned over: the pale soldier, and the empty shell it climbed out of.
   const pale = addChar(L, "beetlePale", ...STUCK, 1.45, null, "Beetle");
   let paleState = "hidden";   // hidden | out | joined
@@ -58518,6 +58644,7 @@ chapterRoom("keep", {
     stand: [0, -1.2],
   });
   put(L, new THREE.ConeGeometry(0.8, 0.6, 7).translate(0, 0.3, 0), mat({ color: 0xc8a840, em: 0.3 }), 0, 0, 0, 0, null, loot);
+  solidCircle(L, 0, -2.2, 0.6);
   [[-0.3, 0.45, 0.2, 0xe8e8f0], [0.25, 0.4, -0.1, 0xd0b050], [0.05, 0.6, 0.05, 0xf0d070]].forEach(([x, y, z, c]) =>
     put(L, boxG(0.12, 0.04, 0.08), mat({ color: c, em: 0.5 }), x, y, z, x * 4, null, loot));
 
@@ -58529,6 +58656,7 @@ chapterRoom("keep", {
       : f.raccoonsGone ? restScene()
       : [["Raccoon bandit", "Our fire! Ours! Warm your own hands."]],
   });
+  solidCircle(L, 1.4, -1.6, 0.5);   // the fire
   const ring = mat({ map: T.stone, color: 0x8a8278 });
   for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; put(L, boxG(0.2, 0.14, 0.16), ring, Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42, -a, null, camp); }
   const logs = [0.4, -0.5, 1.6].map((a) => put(L, new THREE.CylinderGeometry(0.05, 0.05, 0.7, 5).rotateZ(Math.PI / 2), mat({ color: 0x3a2414 }), 0, 0.06, 0, a, null, camp));
@@ -58590,6 +58718,7 @@ chapterRoom("keep", {
   });
 
   // ---- the rain barrel, with grit at the bottom ----
+  solidCircle(L, 4.3, -2.6, 0.4);   // the rain barrel
   const barrel = group(L, 4.3, 0, -2.6, 0, {
     name: "Rain barrel", stand: [3.8, -1.6],
     say: [["", "A barrel under a crack in the wall, full of rainwater. There's a layer of wet grit at the bottom."]],
@@ -58878,6 +59007,7 @@ chapterRoom("akalea", {
     },
   });
   put(L, new THREE.CircleGeometry(1.2, 14).rotateX(-Math.PI / 2), water, 0, 0.03, 0, 0, null, spring);
+  solidCircle(L, SPRING[0], SPRING[1], 1.0);   // the pool
   for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; put(L, boxG(0.32, 0.22, 0.26), mat({ map: T.stone, color: 0xb8b8a8 }), Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3, -a, null, spring); }
   // Ripples, once she sings.
   const ripples = [0, 1, 2].map(() => put(L, new THREE.RingGeometry(0.9, 1, 16).rotateX(-Math.PI / 2), mat({ color: 0xd8f8ff, em: 1, alpha: 0.5 }), SPRING[0], 0.05, SPRING[1]));
@@ -58897,6 +59027,7 @@ chapterRoom("akalea", {
       : [["", "A worn statue of a woman pouring water from a jar. The jar is dry. Her face has been rubbed smooth by a thousand hopeful hands."]],
   });
   put(L, boxG(0.8, 0.45, 0.8), stone, 0, 0, 0, 0, null, statue);
+  solid(L, 0, -3.1, 0.8, 0.8);
   put(L, new THREE.CylinderGeometry(0.2, 0.36, 1.4, 6).translate(0, 0.7, 0), stone, 0, 0.45, 0, 0, null, statue);
   put(L, new THREE.SphereGeometry(0.17, 6, 5), stone, 0, 2.05, 0, 0, null, statue);
   put(L, new THREE.SphereGeometry(0.2, 6, 5).scale(1, 1.2, 1), stone, 0.32, 1.55, 0.2, 0, null, statue);   // the jar
@@ -59419,6 +59550,7 @@ chapterRoom("weddingWood", {
       : [["", "A great hollow stump, split by lightning long ago."], ["Dwarf", "Hard to forget a stump like that. Good. Something to steer by."]],
     stand: [-0.7, -0.5],
   });
+  solidCircle(L, -1.3, -1.2, 0.6, () => st() === 0 || st() === 3);
   put(L, new THREE.CylinderGeometry(0.55, 0.7, 0.7, 8, 1, true), mat({ color: 0x4a3e2e, side: THREE.DoubleSide }), 0, 0.35, 0, 0, null, stump);
   put(L, new THREE.CircleGeometry(0.52, 8).rotateX(-Math.PI / 2), mat({ color: 0x14100c }), 0, 0.62, 0, 0, null, stump);
   [0, 2.1, 4.2].forEach((a) => put(L, boxG(0.5, 0.12, 0.14), mat({ color: 0x3a3022 }), Math.cos(a) * 0.65, 0, Math.sin(a) * 0.65, -a, null, stump));
@@ -59429,6 +59561,7 @@ chapterRoom("weddingWood", {
     stand: [1.6, -0.9],
   });
   put(L, boxG(0.09, 1.6, 0.09), mat({ map: T.wood }), 0, 0, 0, 0, null, post);
+  solidCircle(L, 1.6, -1.7, 0.1, () => st() === 0);
   [0.6, 2.4, 4.0].forEach((a, i) => { const arm = put(L, planeG(0.55, 0.14), mat({ map: signTex("FEAST"), side: THREE.DoubleSide }), 0, 1.15 + i * 0.17, 0, a, null, post); arm.rotation.z = (i - 1) * 0.15; });
   // The ribbon: tied on a branch over the right-hand path.
   const ribbon = group(L, MAZE_X.right + 0.9, 0, -3.3, 0, {
@@ -59690,6 +59823,7 @@ chapterRoom("greenHall", {
   // The feast table.
   const table = group(L, 0, 0, 0.2, 0, { name: "Wedding feast", say: [["Dwarf", "Roast boar, honey cakes, and a cheese the size of a cartwheel. I could weep."]], stand: [0, 1.3] });
   put(L, boxG(3.6, 0.08, 0.9), mat({ map: T.wood }), 0, 0.72, 0, 0, null, table);
+  solid(L, 0, 0.2, 3.6, 0.9);
   put(L, boxG(3.6, 0.01, 0.9), mat({ color: 0x4a7a32 }), 0, 0.8, 0, 0, null, table);
   [[-1.5, -0.35], [1.5, -0.35], [-1.5, 0.35], [1.5, 0.35]].forEach(([x, z]) => put(L, boxG(0.1, 0.72, 0.1), mat({ color: 0x3a2a1a }), x, 0, z, 0, null, table));
   put(L, new THREE.CylinderGeometry(0.35, 0.35, 0.2, 9), mat({ color: 0xe8c860 }), 0.6, 0.8, 0, 0, null, table);
@@ -60164,6 +60298,7 @@ function getLevel(id) {
   if (!built[id]) {
     const lv = LV[id]();
     if (!lv.player) lv.player = addChar(lv, PLAYER, ...lv.start, 1.3);
+    lv.hots.forEach((o) => { if (o.userData.hot.solid) solidOf(lv, o); });   // hot: { solid: true } = its footprint is solid
     addRoomSparkles(lv);
     built[id] = lv;
   }
@@ -60271,14 +60406,18 @@ function next() {
     clearInterval(typing); typing = null; choosing = true;
     box.hidden = false; boxName.textContent = ""; boxMore.hidden = true; boxText.textContent = "";
     choices.forEach(([labelText, fn]) => {
-      const b = document.createElement("button"); b.className = "choice px"; b.textContent = "▸ " + labelText;
+      const b = document.createElement("button"); b.className = "choice px"; b.textContent = labelText;
+      b.setAttribute("role", "option");
       b.onclick = (e) => { e.stopPropagation(); choosing = false; say(fn() || []); };
+      b.onmouseenter = () => { const j = choiceBtns().indexOf(b); if (j >= 0) hiChoice(j, false); };
       boxText.appendChild(b);
     });
+    boxText.setAttribute("role", "listbox");
+    hiChoice(0, false);
     return;
   }
   const [n, t] = dq.shift();
-  box.hidden = false; boxName.textContent = n; fullText = t; boxText.textContent = ""; boxMore.hidden = true;
+  box.hidden = false; boxName.textContent = n; fullText = t; boxText.textContent = ""; boxMore.hidden = true; boxText.removeAttribute("role");
   if (L && n) { const who = n.toLowerCase(); L.chars.forEach((c) => { if (who === "everyone" || speakerOf(c) === who) c.hopT = 0.26; }); }
   speak(n, t);
   let i = 0; clearInterval(typing);
@@ -60288,6 +60427,16 @@ function finishType() { clearInterval(typing); typing = null; boxText.textConten
 // Clicking while someone is still talking cuts their voice off and moves straight on.
 function advance() { if (choosing) return; if (typing) finishType(); else { stopSpeaking(); next(); } }
 const talking = () => !box.hidden;
+// Choice highlight: one choice is selected (aria-selected + the .sel class); keys and the mouse move it.
+const choiceBtns = () => [...boxText.querySelectorAll(".choice")];
+function hiChoice(i, focus = true) {
+  const bs = choiceBtns(); if (!bs.length) return;
+  i = (i + bs.length) % bs.length;
+  bs.forEach((b, j) => { b.classList.toggle("sel", j === i); b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+  if (focus) bs[i].focus({ preventScroll: true });
+}
+const hiIndex = () => Math.max(0, choiceBtns().findIndex((b) => b.classList.contains("sel")));
+boxMore.onclick = (e) => { e.stopPropagation(); advance(); };
 let peekOpen = false;
 // Show a picture full-size over the game (for example, a note or a map). Click to close.
 function showPeek(src, cap) { $("peekImg").src = src; $("peekCap").textContent = cap; $("peek").hidden = false; peekOpen = true; }
@@ -60363,7 +60512,18 @@ function renderExits() {
     row.appendChild(b);
   });
 }
-window.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && talking()) { e.preventDefault(); advance(); } });
+// While talking: Space/Enter advance (or pick the highlighted choice); arrows and h/j/k/l move the choice highlight.
+const CHOICE_STEP = { arrowdown: 1, j: 1, arrowright: 1, l: 1, arrowup: -1, k: -1, arrowleft: -1, h: -1 };
+window.addEventListener("keydown", (e) => {
+  if (!talking() || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target) || !$("title").hidden) return;
+  if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    if (choosing) { const b = choiceBtns()[hiIndex()]; if (b) b.click(); } else advance();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (CHOICE_STEP[k] && !e.shiftKey) { e.preventDefault(); if (choosing) hiChoice(hiIndex() + CHOICE_STEP[k]); }
+});
 
 // Arrow keys or h/j/k/l (vi keys) walk the dwarf. Hold to keep walking; two at once walks diagonally.
 // Up is away from the camera. Keys only steer the same walk target a click sets, so the walkable area,
@@ -60375,7 +60535,7 @@ const typingIn = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT
 const canKeyWalk = () => L && L.player && curCam && !busy && !talking() && !peekOpen && $("title").hidden && (!$("gate") || $("gate").hidden);
 window.addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase();
-  if (!KEY_DIRS[k] || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target)) return;
+  if (!KEY_DIRS[k] || talking() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target)) return;
   if (!$("title").hidden || ($("gate") && !$("gate").hidden)) return;   // title screen: leave the keys to the page
   e.preventDefault();   // no page scrolling while playing
   heldKeys.add(k);
@@ -60396,11 +60556,123 @@ function keyWalk() {
   const r = new THREE.Vector2(kRight.x, kRight.z).normalize(), f = new THREE.Vector2(kFwd.x, kFwd.z).normalize();
   const v = r.multiplyScalar(dx).add(f.multiplyScalar(dy)).normalize().multiplyScalar(0.35);   // a short step ahead
   keyTarget = clampWalk(p.pos.x + v.x, p.pos.y + v.y);
+  const act = L.solids && L.solids.length ? activeSolids(L) : null;
+  if (act && act.length && !hitsSolid(act, p.pos.x, p.pos.y) && hitsSolid(act, keyTarget.x, keyTarget.y)) {
+    // walking into something: slide along it, or stop
+    const kx = clampWalk(p.pos.x + v.x, p.pos.y), kz = clampWalk(p.pos.x, p.pos.y + v.y);
+    const okx = !hitsSolid(act, kx.x, kx.y), okz = !hitsSolid(act, kz.x, kz.y);
+    keyTarget = okx && (!okz || Math.abs(v.x) >= Math.abs(v.y)) ? kx : okz ? kz : p.pos.clone();
+  }
   walkTo(keyTarget);
 }
 
+
+// ---------- solid objects: keep characters out of L.solids ----------
+// Click-walking and followers plan a route (small grid A*, then pulled straight); keys slide along edges.
+// A target inside a solid becomes the nearest free point. A character that starts inside one just walks out.
+// Rooms with no solids skip all of this.
+const NAV_PAD = 0.16, NAV_CELL = 0.1;
+const _bb = new THREE.Box3();
+function activeSolids(lv) {
+  const out = [];
+  (lv.solids || []).forEach((s) => {
+    if (s.show && !s.show()) return;
+    if (s.obj) {
+      if (!s.rc) {   // measure once, after the room is built
+        s.obj.updateMatrixWorld(true); _bb.setFromObject(s.obj);
+        if (_bb.isEmpty()) return;
+        s.rc = { x0: _bb.min.x - s.pad, x1: _bb.max.x + s.pad, z0: _bb.min.z - s.pad, z1: _bb.max.z + s.pad };
+      }
+      if (!s.obj.visible) return;   // hidden things (a room stage, a hot's show) aren't solid
+      const h = s.obj.userData && s.obj.userData.hot;
+      if (h && h.show && !h.show()) return;
+      out.push(s.rc);
+    } else out.push(s);
+  });
+  return out;
+}
+function hitsSolid(act, x, z) {
+  for (let i = 0; i < act.length; i++) {
+    const s = act[i];
+    if (s.r !== undefined) { const dx = x - s.cx, dz = z - s.cz, r = s.r + NAV_PAD; if (dx * dx + dz * dz < r * r) return true; }
+    else if (x > s.x0 - NAV_PAD && x < s.x1 + NAV_PAD && z > s.z0 - NAV_PAD && z < s.z1 + NAV_PAD) return true;
+  }
+  return false;
+}
+function segHits(act, ax, az, bx, bz) {
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.05);
+  for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (hitsSolid(act, ax + (bx - ax) * t, az + (bz - az) * t)) return true; }
+  return false;
+}
+// Route from (sx,sz) to (gx,gz): { goal: [x,z], route: [[x,z],...] }.
+function planRoute(act, sx, sz, gx, gz) {
+  const W = L.walk, nx = Math.round((W[1] - W[0]) / NAV_CELL) + 1, nz = Math.round((W[3] - W[2]) / NAV_CELL) + 1;
+  const cx = (i) => W[0] + i * NAV_CELL, cz = (j) => W[2] + j * NAV_CELL;
+  const blocked = new Uint8Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (hitsSolid(act, cx(i), cz(j))) blocked[j * nx + i] = 1;
+  const nearest = (x, z) => {   // nearest free cell to a point
+    let best = -1, bd = 1e9;
+    for (let k = 0; k < blocked.length; k++) if (!blocked[k]) { const d = (cx(k % nx) - x) ** 2 + (cz((k / nx) | 0) - z) ** 2; if (d < bd) { bd = d; best = k; } }
+    return best;
+  };
+  let goal = [gx, gz];
+  if (hitsSolid(act, gx, gz)) { const k = nearest(gx, gz); if (k < 0) return { goal: [sx, sz], route: [] }; goal = [cx(k % nx), cz((k / nx) | 0)]; }
+  if (!segHits(act, sx, sz, goal[0], goal[1])) return { goal, route: [] };
+  const cell = (x, z) => Math.min(nz - 1, Math.max(0, Math.round((z - W[2]) / NAV_CELL))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - W[0]) / NAV_CELL)));
+  let s0 = cell(sx, sz); const startFree = !blocked[s0] ? s0 : nearest(sx, sz), g0 = cell(goal[0], goal[1]);
+  if (startFree < 0) return { goal, route: [] };
+  s0 = startFree;
+  const g = new Float32Array(nx * nz).fill(1e9), from = new Int32Array(nx * nz).fill(-1), done = new Uint8Array(nx * nz);
+  const gxi = g0 % nx, gzi = (g0 / nx) | 0, h = (k) => Math.hypot((k % nx) - gxi, ((k / nx) | 0) - gzi);
+  const heap = [[h(s0), s0]]; g[s0] = 0;
+  const push = (it) => { heap.push(it); let i = heap.length - 1; while (i > 0) { const q = (i - 1) >> 1; if (heap[q][0] <= heap[i][0]) break; [heap[q], heap[i]] = [heap[i], heap[q]]; i = q; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  while (heap.length) {
+    const k = pop()[1]; if (done[k]) continue; done[k] = 1;
+    if (k === g0) break;
+    const ki = k % nx, kj = (k / nx) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const i = ki + di, j = kj + dj; if (i < 0 || j < 0 || i >= nx || j >= nz) continue;
+      const m = j * nx + i; if (blocked[m] || done[m]) continue;
+      if (di && dj && (blocked[kj * nx + i] || blocked[j * nx + ki])) continue;   // no squeezing past a corner
+      const ng = g[k] + (di && dj ? 1.414 : 1);
+      if (ng < g[m]) { g[m] = ng; from[m] = k; push([ng + h(m), m]); }
+    }
+  }
+  if (!done[g0]) return { goal: [sx, sz], route: [] };   // walled off: stay put
+  const pts = [goal];
+  for (let k = g0; k !== -1; k = from[k]) pts.push([cx(k % nx), cz((k / nx) | 0)]);
+  pts.reverse();   // start cell ... goal
+  pts.unshift([sx, sz]);
+  // pull the path straight: from each point, jump to the farthest one it can see
+  const route = []; let a = 0;
+  while (a < pts.length - 1) {
+    let b = pts.length - 1;
+    while (b > a + 1 && segHits(act, pts[a][0], pts[a][1], pts[b][0], pts[b][1])) b--;
+    route.push(pts[b]); a = b;
+  }
+  return { goal, route };
+}
+// For tests: can the player (from where it stands) reach (x,z)? Not inside a solid, and a route exists.
+function navCheck(x, z) {
+  const act = activeSolids(L), p = L.player.pos, c = clampWalk(x, z);
+  const inside = hitsSolid(act, c.x, c.y), r = planRoute(act, p.x, p.y, c.x, c.y);
+  return { inside, goal: r.goal, ok: !inside && Math.hypot(r.goal[0] - c.x, r.goal[1] - c.y) < 0.02 };
+}
+// Called each frame for a walking character: keeps c.goal (where it really ends up) and c.route (corners to pass) current.
+function navUpdate(c) {
+  if (!L.solids || !L.solids.length) { c.goal = c.target; c.route = null; return; }
+  const tol = c.follow ? 0.3 : 0.001, jumped = c.navP && Math.hypot(c.pos.x - c.navP.x, c.pos.y - c.navP.y) > 0.6;
+  if (!c.route || !c.navT || jumped || Math.hypot(c.target.x - c.navT.x, c.target.y - c.navT.y) > tol) {
+    const r = planRoute(activeSolids(L), c.pos.x, c.pos.y, c.target.x, c.target.y);
+    c.goal = new THREE.Vector2(...r.goal); c.route = r.route.map((q) => new THREE.Vector2(...q)); c.navT = c.target.clone();
+  }
+  if (c.navP) c.navP.copy(c.pos); else c.navP = c.pos.clone();
+}
+
 // ---------- per-frame ----------
-const camRight = new THREE.Vector3();
+const camRight = new THREE.Vector3(), camFwd = new THREE.Vector3();
 function stepChar(c, dt, t) {
   if (c.follow) {   // set c.follow = another character to make c tag along behind them
     const d = c.follow.pos.clone().sub(c.pos);
@@ -60408,18 +60680,31 @@ function stepChar(c, dt, t) {
     c.speed = 2.6;
   }
   if (c.target) {
-    const d = c.target.clone().sub(c.pos), dist = d.length();
-    if (dist < 0.04) {
-      c.pos.copy(c.target); c.target = null;
+    navUpdate(c);
+    const aim = c.route && c.route.length ? c.route[0] : c.goal;
+    const d = aim.clone().sub(c.pos), dist = d.length();
+    if (dist < 0.04 && aim !== c.goal) c.route.shift();
+    else if (dist < 0.04) {
+      c.pos.copy(c.goal); c.target = null; c.route = null; c.navT = null;
       if (c.onArrive) { const f = c.onArrive; c.onArrive = null; f(); }
     } else {
       c.pos.addScaledVector(d.normalize(), Math.min(dist, c.speed * dt));
+      if (c.navP) c.navP.copy(c.pos);
       c.walkT += dt;
       camRight.setFromMatrixColumn(curCam.matrixWorld, 0);
       const sx = d.x * camRight.x + d.y * camRight.z;
       if (Math.abs(sx) > 0.2) c.face = sx > 0 ? 1 : -1;
+      if (c.angles) {   // 8 directions on screen: away (back), toward (front), sides, and the diagonals between
+        curCam.getWorldDirection(camFwd); camFwd.y = 0; camFwd.normalize();
+        const fz = d.x * camFwd.x + d.y * camFwd.z, ax = Math.abs(sx), az = Math.abs(fz), T22 = 0.414;
+        const v = az < T22 * ax ? "_side" : ax < T22 * az ? (fz > 0 ? "_back" : "") : (fz > 0 ? "_qback" : "_q");
+        if (v !== c.view && (!v || SPR[c.key + v])) {
+          c.view = v; c.body.material.uniforms.map.value = (SPR[c.key + v] || SPR[c.key]).tex;
+        }
+      }
     }
   }
+  else c.route = null;
   const moving = !!c.target;
   const y = L.groundY ? L.groundY(c.pos.x, c.pos.y) : 0;
   c.root.position.set(c.pos.x, y, c.pos.y);
@@ -60554,7 +60839,7 @@ async function start() {
   $("newBtn").onclick = (e) => { e.stopPropagation(); beginGame(true); };
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
-  if (SHOT) window.__game = { S, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking,
+  if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR,
     setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
   requestAnimationFrame(frame);
 }

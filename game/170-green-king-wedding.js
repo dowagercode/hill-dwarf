@@ -161,6 +161,7 @@ chapterRoom("weddingWood", {
       : [["", "A great hollow stump, split by lightning long ago."], ["Dwarf", "Hard to forget a stump like that. Good. Something to steer by."]],
     stand: [-0.7, -0.5],
   });
+  solidCircle(L, -1.3, -1.2, 0.6, () => st() === 0 || st() === 3);
   put(L, new THREE.CylinderGeometry(0.55, 0.7, 0.7, 8, 1, true), mat({ color: 0x4a3e2e, side: THREE.DoubleSide }), 0, 0.35, 0, 0, null, stump);
   put(L, new THREE.CircleGeometry(0.52, 8).rotateX(-Math.PI / 2), mat({ color: 0x14100c }), 0, 0.62, 0, 0, null, stump);
   [0, 2.1, 4.2].forEach((a) => put(L, boxG(0.5, 0.12, 0.14), mat({ color: 0x3a3022 }), Math.cos(a) * 0.65, 0, Math.sin(a) * 0.65, -a, null, stump));
@@ -171,6 +172,7 @@ chapterRoom("weddingWood", {
     stand: [1.6, -0.9],
   });
   put(L, boxG(0.09, 1.6, 0.09), mat({ map: T.wood }), 0, 0, 0, 0, null, post);
+  solidCircle(L, 1.6, -1.7, 0.1, () => st() === 0);
   [0.6, 2.4, 4.0].forEach((a, i) => { const arm = put(L, planeG(0.55, 0.14), mat({ map: signTex("FEAST"), side: THREE.DoubleSide }), 0, 1.15 + i * 0.17, 0, a, null, post); arm.rotation.z = (i - 1) * 0.15; });
   // The ribbon: tied on a branch over the right-hand path.
   const ribbon = group(L, MAZE_X.right + 0.9, 0, -3.3, 0, {
@@ -432,6 +434,7 @@ chapterRoom("greenHall", {
   // The feast table.
   const table = group(L, 0, 0, 0.2, 0, { name: "Wedding feast", say: [["Dwarf", "Roast boar, honey cakes, and a cheese the size of a cartwheel. I could weep."]], stand: [0, 1.3] });
   put(L, boxG(3.6, 0.08, 0.9), mat({ map: T.wood }), 0, 0.72, 0, 0, null, table);
+  solid(L, 0, 0.2, 3.6, 0.9);
   put(L, boxG(3.6, 0.01, 0.9), mat({ color: 0x4a7a32 }), 0, 0.8, 0, 0, null, table);
   [[-1.5, -0.35], [1.5, -0.35], [-1.5, 0.35], [1.5, 0.35]].forEach(([x, z]) => put(L, boxG(0.1, 0.72, 0.1), mat({ color: 0x3a2a1a }), x, 0, z, 0, null, table));
   put(L, new THREE.CylinderGeometry(0.35, 0.35, 0.2, 9), mat({ color: 0xe8c860 }), 0.6, 0.8, 0, 0, null, table);

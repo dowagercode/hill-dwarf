@@ -200,6 +200,12 @@ LV.tavern = () => {
     stand: [4.2, 1.4],
   });
 
+  // Solid furniture: the dwarf walks around it. (The benches are left walk-through: that's where everyone sits.)
+  solid(L, -1.6, -RD / 2 + 0.4, 2.7, 0.85);   // hearth
+  solid(L, 3.2, -2.2, 2.6, 0.7);              // bar
+  solid(L, -2.6, 0.6, 2.8, 0.9);              // heroes' table
+  solidCircle(L, 1.4, 1.6, 0.55);             // far table
+
   L.walk = [-3.8, 4.3, -1.6, 2.6];
   L.start = [-2.2, 2.0];
   L.entries = { glassHall: [3.6, 1.4] };

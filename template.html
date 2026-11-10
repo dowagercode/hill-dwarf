@@ -141,7 +141,12 @@
   #box::before { left: calc(var(--u) * 3); } #box::after { right: calc(var(--u) * 3); }
   #boxName { color: #a02818; margin-bottom: calc(var(--u) * 3); }
   #boxName:empty { display: none; }
-  #boxMore { position: absolute; right: calc(var(--u) * 7); bottom: calc(var(--u) * 5); color: #a02818; animation: blink .8s steps(2) infinite; }
+  #boxMore { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 4); font: inherit; font-size: calc(var(--u) * 6); color: #a02818; background: #e8d4a0;
+    border: calc(var(--u) * 1) solid #b8902c; padding: calc(var(--u) * 2) calc(var(--u) * 4); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #boxMore[hidden] { display: none; }
+  #boxMore i { font-style: normal; display: inline-block; animation: blink .8s steps(2) infinite; }
+  #boxMore:hover, #boxMore:focus-visible { background: #dcc48c; color: #2a1808; border-color: #a02818; outline: none; box-shadow: 0 0 0 calc(var(--u) * 1) #a02818; }
+  #boxMore:active { transform: translateY(1px); }
   @keyframes blink { 50% { opacity: 0; } }
   #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
   #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
@@ -149,8 +154,9 @@
   .note { max-width: 760px; margin: 18px auto 0; color: var(--muted); font-size: 8px; line-height: 2; text-align: center; }
   .choice { display: block; width: 100%; background: none; border: 0; box-shadow: none; color: #2a1808; text-shadow: none; font-size: calc(var(--u) * 7.5);
     line-height: 1.5; padding: calc(var(--u) * 2) calc(var(--u) * 2); margin: 0 calc(var(--u) * -2); cursor: pointer; text-align: left; }
-  .choice:hover, .choice:focus-visible { color: #a02818; background: #dcc48c; box-shadow: none; outline: none; }
-  .choice:hover::before, .choice:focus-visible::before { content: "▶ "; }
+  .choice::before { content: "▸ "; }
+  .choice:hover, .choice.sel, .choice:focus-visible { color: #a02818; background: #dcc48c; box-shadow: none; outline: none; }
+  .choice:hover::before, .choice.sel::before, .choice:focus-visible::before { content: "▶ "; }
   /* A picture shown full-window (the intro close-up), cropped to fill the frame, with its caption on a plaque. */
   #peek { position: absolute; inset: 0; background: #000; cursor: pointer; }
   #peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: #000; }
@@ -353,7 +359,7 @@
     <canvas id="c" width="320" height="240"></canvas>
     <div id="hover"></div>
     <div id="tags"></div>
-    <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><div id="boxMore">▼</div></div>
+    <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><button id="boxMore" type="button" aria-label="Next (Space)"><span>Next</span> <i>▼</i></button></div>
     <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
     <div id="fade"></div>
     <div id="title"><div id="coverWrap"><img src="" id="coverImg" alt=""><img id="coverAlt" alt=""></div><div id="coverText" class="px"></div>
@@ -415,7 +421,7 @@
   </div>
   <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
 </div>
-<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
+<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
 
 <script type="module">
 // __GAME_CODE__ (build.py fills this in from engine/ and game/)

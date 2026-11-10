@@ -108,6 +108,7 @@ function menhir(L, x, z, h, o = {}) {
   const g = group(L, x, 0, z, o.ry || 0, o.hot);
   const stone = put(L, rockG(w, h, d, seed, o.taper ?? 0.6, o.bend ?? 0), mat({ map: rockTex(), color: o.color ?? 0xffffff, fog: o.fog, rep: [2, Math.max(1, h / 0.9)] }), 0, -(o.sink || 0), 0, 0, null, g);
   stone.rotation.z = o.lean || 0;
+  solidCircle(L, x, z, Math.max(w, d) * 0.45, () => g.visible);   // gone while the stone is hidden
   // Packing stones and moss around the foot.
   const moss = mat({ color: 0x4f7a34 }), small = mat({ map: rockTex(), color: 0xe0ddd0 });
   for (let i = 0; i < 5; i++) {
@@ -123,6 +124,7 @@ function fallenStone(L, x, z, len, o = {}) {
   const g = group(L, x, 0, z, o.ry || 0, o.hot);
   const stone = put(L, rockG(w, len, d, stoneRnd() * 100, 0.6), mat({ map: rockTex(), color: o.color ?? 0xffffff, rep: [2, 2] }), -len / 2, w * 0.2, 0, 0, null, g);
   stone.rotation.z = -Math.PI / 2 + 0.04;
+  solidOf(L, g);
   return { g, stone };
 }
 // A cairn: a little tower of piled stones. Returns { g, top } where top is an extra pebble, hidden at first.
@@ -133,6 +135,7 @@ function cairn(L, x, z, s = 1, hot) {
     put(L, rockG(w * s, h * s, w * s * 0.8, i * 7.3 + x, 0.75), m, (stoneRnd() - 0.5) * 0.04 * s, y, 0, stoneRnd() * 3, null, g);
     y += h * s * 0.92;
   });
+  solidCircle(L, x, z, 0.28 * s, () => g.visible);
   const top = put(L, rockG(0.1 * s, 0.07 * s, 0.08 * s, 3.3, 0.7), mat({ map: rockTex(), color: 0xf4efe0 }), 0, y, 0, 0, null, g);
   top.visible = false;
   return { g, top };
@@ -144,5 +147,6 @@ function dolmen(L, x, z, s = 1, ry = 0) {
   [-0.55, 0.55].forEach((px, i) => put(L, rockG(0.4 * s, 1.1 * s, 0.35 * s, 20 + i, 0.8), m, px * s, 0, 0, 0, null, g));
   const cap = put(L, rockG(0.9 * s, 1.7 * s, 0.6 * s, 25, 0.75), m, -0.85 * s, 1.42 * s, 0, 0, null, g);
   cap.rotation.z = -Math.PI / 2 + 0.06;
+  solidOf(L, g);
   return g;
 }

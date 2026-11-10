@@ -141,6 +141,7 @@ chapterRoom("glassHall", {
       stand: [c.x * 0.92, c.z + 0.9],
     });
     put(L, colG(0.32, 4.6), m, 0, 0, 0, 0, null, g);
+    solidCircle(L, c.x, c.z, 0.32);
     const rm = mat({ map: runeTex(k), color: 0x9adfff, em: 0.6 });
     put(L, planeG(0.34, 0.34), rm, 0, 1.0, 0.33, 0, null, g);
     runeCols[k] = { m, rm, lit: 0, flash: 0 };
@@ -243,6 +244,7 @@ chapterRoom("glassHall", {
     stand: [3.8, 2.8],
   });
   put(L, colG(0.26, 2.2), glass, 0, 0, 0, 0, null, cracked);
+  solidCircle(L, 4.6, 2.6, 0.26);
   put(L, boxG(0.04, 1.6, 0.04), mat({ color: 0xffffff, em: 1 }), 0.1, 0.3, 0.24, 0, null, cracked);
   const mote = put(L, new THREE.SphereGeometry(0.09, 6, 5), mat({ color: 0xfff0b0, em: 1 }), 0, 1.1, 0, 0, null, cracked);
   function chipLight() {
@@ -264,6 +266,7 @@ chapterRoom("glassHall", {
   });
   const stone = mat({ map: T.stone, color: 0x8a8a90 });
   [[0, 0, 0.6], [0.1, 0.3, 0.45], [-0.05, 0.55, 0.32], [0.05, 0.75, 0.2]].forEach(([x, y, s]) => put(L, boxG(s, 0.3, s * 0.9), stone, x, y, 0, y * 2, null, cairn));
+  solidCircle(L, 1.9, 2.7, 0.35);
 
   // ---- the arch, sealed with a pane of glass ----
   const arch = group(L, 0, 0, -3.3, 0, {
@@ -288,7 +291,7 @@ chapterRoom("glassHall", {
     },
     stand: [0, -2.2],
   });
-  [-1.0, 1.0].forEach((x) => put(L, boxG(0.5, 2.8, 0.5), stone, x, 0, 0, 0, null, arch));
+  [-1.0, 1.0].forEach((x) => { put(L, boxG(0.5, 2.8, 0.5), stone, x, 0, 0, 0, null, arch); solid(L, x, -3.3, 0.5, 0.5); });
   put(L, boxG(2.6, 0.5, 0.6), stone, 0, 2.8, 0, 0, null, arch);
   const paneM = mat({ color: 0x9adfff, alpha: 0.55, em: 0.7 });
   const pane = put(L, planeG(1.5, 2.8), paneM, 0, 0, 0, 0, null, arch);
