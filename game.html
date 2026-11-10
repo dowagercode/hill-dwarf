@@ -53869,7 +53869,7 @@ function combine(a, b) {
 
 // 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,
 // and the voice credits (each voice with the characters that speak with it).
-const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "00b188ac", "011633e3", "011d1220", "0148f120", "015efd30", "017f2627", "01843a70", "01c82780", "01f65498", "021a06a9", "022ad34f", "024fc05c", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "032a8575", "032bda85", "034479da", "035b6c30", "03907454", "03a00a47", "0449b1bd", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "06af810e", "07532723", "076f3acf", "07fc7bc8", "081cd601", "08bcb621", "08dcfcd8", "0941f71c", "09de8e6d", "0a2ea654", "0a63d0b7", "0a63d782", "0a78803a", "0a856385", "0b02c2e3", "0b1652d1", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0bb95bbe", "0c0458ef", "0c0f17e4", "0c4a3684", "0c57c735", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0eb66705", "0ec16f0f", "0ecd8d38", "0edef364", "0f11aba8", "0f227247", "0f268863", "0f5b2625", "0f632f4c", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "10793f10", "107f7bb8", "10bb6699", "10cbe438", "10cccee0", "110772b7", "112a45a3", "1178cec0", "1231e63e", "125aae82", "126a1c5c", "1287eb16", "128867d5", "12ebc513", "13169559", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "145d6308", "14db5c29", "15052ba2", "151c35d1", "16236894", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "16db8b42", "17154eb1", "17678f0b", "176acc9a", "18156341", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1906453a", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1ba1d22c", "1c08b8ab", "1c266cbc", "1c5eccfa", "1c747cf0", "1c920a4a", "1d2dbd78", "1d9f61e6", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1ed740ac", "1eeb68e8", "1efbf2f4", "1f70b8a3", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "207a97b3", "20a77326", "20aa9cad", "20b93962", "215f6539", "216d4714", "21cdb846", "21df884a", "221b35ba", "236b0e62", "23cc310f", "23e8f5a6", "24484afb", "24e23a5a", "24f1dd8b", "2507fec4", "2562a0f1", "2568cafe", "25bf7ce4", "260e2e4c", "26409b14", "26490601", "26564541", "26c0379f", "26db81e5", "270ff783", "273b199a", "274b310e", "2775231b", "27c5ab32", "28897b89", "28a167e4", "28a49908", "28b7da2a", "29553f03", "298b89b6", "2a5c4939", "2a8a6e08", "2a934c8f", "2a9413be", "2a9c7dd8", "2ac31f4b", "2b602618", "2b7415c6", "2b7d2ecb", "2bb751c0", "2bf37faf", "2c2067d0", "2c2cc83a", "2c68bed8", "2cafabf1", "2cdb1695", "2d52fe68", "2d847e00", "2dfd2525", "2e4b2856", "2e4ff37d", "2e898b6a", "2e8f7083", "2e9f2ce6", "2eb55653", "2f162788", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068d7cd", "308e9ccb", "3095e56e", "30c42470", "3132081d", "317f44e6", "318232ee", "31fa3983", "3209c204", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "3369942c", "33d770e6", "3414108e", "34b2c251", "34f53a54", "355ffb40", "35d0eb31", "35ed00ec", "3600f9f9", "360a2c4e", "361f3471", "36203ab3", "3625d27d", "369e719b", "37d7dbb3", "37f6001e", "381fd6d4", "389954b1", "38c95133", "393e8839", "395a2c0f", "3a0381d4", "3a0f4e99", "3a10e468", "3a56cd84", "3ac4bde9", "3acc4d14", "3ae2a876", "3b05a6d3", "3b0a02eb", "3b671742", "3bc4d48e", "3bcb4c96", "3bd219ff", "3bec0776", "3c08d2b1", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3cad37da", "3cc0be8c", "3cc17356", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d90eb1c", "3dccf7d6", "3de19136", "3e4a48bb", "3e81d586", "3f69eb2e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3fa517be", "3fb14abf", "3fb27b2f", "3fd089f3", "3ffed7bc", "401dfbb2", "403868cf", "40456f95", "40609f07", "4096fb62", "4112d9e8", "412adcc5", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41f22db9", "421d4e85", "421ddb61", "42662fea", "429670c8", "42ff9be4", "4396b56b", "44a08b23", "44cc8d14", "4576c9cd", "458e31a1", "459d59e2", "45bcbbfc", "45d9bc08", "45f1ebee", "4607fb1c", "46a17241", "46b86ad9", "46c0778b", "473a5dcc", "4797021d", "47983ac0", "47a098f9", "48628d8a", "48dc3c7c", "4948bbde", "494daa65", "4a057b7e", "4a05be70", "4a067934", "4a092654", "4a5f2aff", "4a67ceb6", "4a8fbacf", "4ad092b9", "4aeff18b", "4afe7c6c", "4b396335", "4bc3fbc5", "4bfdbc5d", "4c730a68", "4c870a8d", "4c96ec07", "4cfb65d4", "4d1cb3b7", "4d6c4772", "4d85602e", "4df3e76f", "4e5ad33d", "4e78dd6c", "4eb0fbf8", "4f690007", "4fad0eaf", "4fbd5771", "50426ee8", "507fe0b3", "514ad5f4", "51909761", "51a4753d", "51c8b5c5", "5224f150", "52b130c2", "533eade8", "53c4a467", "53c5deff", "5405e663", "546bc1fe", "5497112e", "54a91f25", "54d400b9", "54f2371c", "5575d017", "55908508", "559a543e", "55d824a5", "55e889bb", "55fe92f1", "5618a46e", "561b71bf", "565ef9ae", "56766710", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "58c8bede", "58cbaed6", "58df449c", "58e49b30", "59241a05", "59a6f518", "5a491176", "5a941f5e", "5b1b3337", "5b495f89", "5b5d4380", "5bab526d", "5c069317", "5cd8669c", "5ce1a8dc", "5d005fab", "5e211d13", "5e403006", "5e5548f6", "5e7fd1aa", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "5ff33aaf", "600814bc", "6046e3d5", "60b102c1", "61166f97", "6116d04c", "615e5690", "619f3ef5", "62925960", "62bbde75", "6306c34e", "637b674c", "63db8668", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65065c6b", "65379e92", "653c0006", "653cb4c5", "65640ee2", "65981094", "66022b8f", "66165f78", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "6676e6f3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "68aa9728", "690ec7a4", "69ab3bb4", "6a11182b", "6a6e82bb", "6abe7987", "6b355f37", "6b93ed17", "6ba8ee4f", "6bb32d6c", "6bbc62bc", "6c2da49d", "6c67dd09", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d5b5521", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f12419f", "6f3add3f", "6f3bde80", "6fc491df", "6fc90bbe", "702fe728", "70b4bfe9", "70cae3ae", "70da50d7", "712a7f34", "71306473", "7152c52c", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "72ac56a9", "7344e905", "7353c537", "7388eeae", "73ce84e4", "73de219d", "73e2427b", "73ea24b2", "73fe761d", "7403ccbc", "7408b3e3", "743831eb", "744fba9b", "748e9a10", "74bb220b", "75165c59", "75358211", "75463882", "755292d3", "75c42e3d", "75f4bbdb", "769c1307", "76dd8118", "7702a8f2", "77111d16", "77399094", "777f0e9e", "779713cb", "788d6067", "78ce3f6e", "78dcaa39", "78e67e13", "78fb22f7", "79121f42", "791c33aa", "7a35f6a7", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7aa86d29", "7ade9ab2", "7af9bc33", "7b81e7c2", "7b85a935", "7b86bf85", "7baffd6b", "7bf64c2d", "7c046da7", "7c5477a8", "7c6bd1eb", "7c764c0d", "7cf96b72", "7d216e9f", "7d43c13a", "7de6b733", "7e758aee", "7eb640da", "7eb7b4e6", "7efe9cdd", "7efebec5", "7f129136", "7f687466", "7f6bf480", "7f79c01d", "7f9922ac", "7fc35974", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "808ae52f", "8098cef9", "81083ab1", "815ed64c", "81a020b7", "81ae0f4d", "833a8707", "83636518", "8375637d", "8396746b", "83adb175", "83b1a6dc", "83fecab3", "8420ec7b", "84224d16", "85400909", "8548cc49", "855b61df", "857a09df", "857c1880", "857f1a9d", "85b1f1f2", "85d7f8ca", "863c8cd3", "869d7ebb", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "876dea26", "87759afe", "878b1966", "87af27ac", "87ca56f5", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "894e6354", "89859696", "89989877", "8a3e3c12", "8b0a78fd", "8b3bb574", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8c8b1974", "8cc54467", "8cee10d9", "8cfe6aa5", "8d1e4811", "8d42be7a", "8d59816f", "8d615237", "8dd071ab", "8ebec814", "8ef33f93", "90524bcb", "9083c999", "90982978", "90cc0e2a", "91361b52", "913bdbfe", "9146f0ec", "915b075a", "91d57992", "92880153", "929c336a", "93021141", "9304c69a", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94996afe", "949c77d2", "94d184ed", "94d81a02", "9528195c", "95760d2c", "9580f2c7", "95859320", "958fd7f8", "95bf8a81", "95c4752e", "96b6f0ea", "96bb612c", "96ca08bd", "96d9a296", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "97f6e15e", "9812601a", "9872a0bc", "98f4a966", "993ccfb3", "9985fd5e", "99df0d57", "9a13bbb9", "9a35d8f3", "9a4af505", "9a58985f", "9a65a6b4", "9a73e15b", "9ab054f3", "9ad513b1", "9af50805", "9b01a407", "9b165243", "9b2e3ec8", "9c30b08d", "9c6000d2", "9c80dc58", "9c95bae4", "9cbd93df", "9cd811d0", "9d761cc4", "9d8cc107", "9d98749c", "9da1f6cb", "9da7a85e", "9da8999f", "9e05d621", "9e18f7c0", "9e68cb18", "9ed84e24", "9f05325f", "9f1ab9d9", "9f451756", "9f59c39f", "9f764e5b", "9f9844fd", "9fffba25", "a03f089f", "a03f9758", "a0a49b5e", "a0a952bf", "a0ec6b44", "a0fcbdec", "a10b7e8d", "a112c3ea", "a1290bf6", "a134bb45", "a135b664", "a1374797", "a161d022", "a1c68054", "a2134f8f", "a242805d", "a2aeb330", "a34760d6", "a362804c", "a3746c58", "a3c19ee4", "a3ef2dad", "a436d1bf", "a47910e5", "a4796096", "a4ac4acc", "a53c7601", "a5431740", "a5b8f0b5", "a601b85c", "a606c7a7", "a60da9c2", "a67509cb", "a675f1ac", "a68ff2bb", "a6925ef1", "a6b9f7e0", "a6ff8797", "a726b9f7", "a7403163", "a755f732", "a853e039", "a8aff00a", "a8e2b5ff", "a904143c", "a96863e0", "a96ed4ea", "a96f2dfc", "a9ec2e69", "aa57d3e4", "aa7edc4f", "aaa599e4", "ab7ee676", "ac018874", "ac468390", "ac99f69a", "aca3a507", "acf2833c", "ad51a7a9", "ad746f02", "adb0e172", "adcb5f99", "add4663d", "adfca1cd", "adfd03d2", "ae197eb1", "aef5bf9e", "afa109dd", "afc6448a", "afd1be5d", "afd68907", "afe1003d", "afec09d6", "afff8ff5", "b024d44c", "b031dd45", "b0480c83", "b04a07c6", "b0e38737", "b16bf44d", "b16dc531", "b1f6812a", "b2066374", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b2dcdb54", "b3adf586", "b3bcdd73", "b3dc0e37", "b3f78dce", "b46600f3", "b480f169", "b4abca19", "b4b21752", "b54fc0dd", "b56b945a", "b64b867b", "b6689ee4", "b68e3870", "b6c817c4", "b6d46bba", "b760a5f8", "b7fb9961", "b82ff5e0", "b8396176", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b918d1ab", "b9481f59", "b957b4fb", "b990d02c", "b9c28bc9", "ba104783", "ba112368", "ba639e00", "baab4b4f", "bab07fbe", "bacb1af0", "baf5f038", "bba18315", "bbbd4e5f", "bbd60059", "bc477d95", "bc785284", "bcd67186", "bcfe97dc", "bd735040", "bd8a5889", "bdb6351e", "be00f178", "be8719be", "bea83332", "bedb7f7d", "bedda518", "beed3256", "bf023d74", "bf1f0b67", "bf2f5be2", "bf82dee6", "bf9570e0", "bf95c692", "bfe8635f", "bff0ccb4", "c0610844", "c0719d1a", "c07963ec", "c09e1519", "c1424419", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c270f30d", "c2810edf", "c290ec48", "c2dbac8e", "c2ef2235", "c319c080", "c3439574", "c3534b1a", "c354d661", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5136cf5", "c5187d34", "c5377518", "c53cc901", "c53d09a5", "c555b638", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c644d400", "c6f5d19f", "c6fcbfd6", "c7119ae4", "c7374623", "c7769037", "c7f2f55e", "c7fd990e", "c81a9211", "c8284997", "c8293951", "c8a51892", "c8da8417", "c8e1d187", "c93d9e0b", "c9491e86", "c9a1611e", "c9b09187", "ca093f23", "ca4df1f1", "ca572cba", "ca6104d2", "caa0283c", "caaf6447", "cb695d99", "ccb59c48", "ccd8d6bc", "cd23847d", "cd39ff50", "cd51161b", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "ce364b70", "cec7eeba", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d03d5726", "d0d42681", "d0e07bdb", "d10f59b0", "d11da6b2", "d11e5eb7", "d15aa5a1", "d1768c62", "d18b77fc", "d1c4d158", "d27704c8", "d27c5ef4", "d27f9069", "d2b2dc18", "d2f9567d", "d3864108", "d431855f", "d443dd38", "d4f24d8e", "d5047661", "d5242728", "d5275b72", "d5bfb21f", "d60008ea", "d6420543", "d730f771", "d7621f7d", "d7a3d08e", "d811a26c", "d870f094", "d8d99ce6", "d91910c1", "d9600288", "d970977f", "d9e87681", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "da8100c1", "daa3bf7b", "db33a0aa", "db4b6de0", "dbc52a0b", "dbc620be", "dc63ffb0", "dc72da1d", "dc8c2b29", "dd0edc5a", "dd48770c", "dd87da59", "dd919b6e", "dd9be4ed", "ddf7e424", "de1945a5", "de6bed7e", "de6d7e1b", "ded8cbac", "dee56118", "df08d0cf", "df4985b0", "dfba7907", "dfd291bb", "e0bc3754", "e0ee41bd", "e0fe8188", "e11d013b", "e1463403", "e1a20c59", "e1d25a89", "e1ecc0b4", "e213329b", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4947ed9", "e4aec7bc", "e5712008", "e582df54", "e5b2d3fd", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e6de0ddc", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e8a464e8", "e8ae16d8", "e8b51bc8", "e9336ba2", "e9475946", "e9525026", "e9cce7ca", "e9d4cb3c", "e9d62978", "ea73c690", "eabab5b3", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "ebdc910c", "ebf7871d", "ec2208f3", "ec2c9ac9", "ec2f739d", "ec35d9c7", "ec7db3ac", "eca17efa", "ed1cc593", "ed4650b4", "ed7be411", "ed84e7f8", "edd50b7f", "ee3d0e89", "ee495e30", "ee99095d", "ef39c28a", "ef3a21c7", "ef3fdf2c", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f292a73f", "f295c5c9", "f2abc022", "f2b4b877", "f2cb3943", "f2fb1160", "f3482ca7", "f351a60e", "f3b017cd", "f3ddd2c1", "f40976e9", "f40fae8f", "f4686b03", "f4a5a431", "f4b48c4b", "f4b6f186", "f51aa1b6", "f5996f1f", "f60c1496", "f60ec7a4", "f68ff34a", "f79c53e8", "f7bbcce3", "f7ebe28e", "f7f6663e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f8ccf588", "f8eee36c", "f9020b96", "f90ef5bc", "f9526f41", "f986ee36", "f9a8801f", "f9da2612", "fa28d10c", "fa3ac170", "fa59db91", "faecc7ab", "fb3d52ca", "fbcbc411", "fc84eccc", "fc93f0a9", "fcab6e95", "fcbdb932", "fcf3fb91", "fcf442c0", "fcf60beb", "fd749dda", "fd81a839", "fda3682a", "fdcf261f", "fdf949b0", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff4d2a21", "ff86608a", "ff8d9a0f", "ffd224b9", "ffe6eb5a"]);
+const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "00b188ac", "011633e3", "011d1220", "0148f120", "015efd30", "017f2627", "01843a70", "01c82780", "01f65498", "021a06a9", "022ad34f", "0241541b", "024fc05c", "02a9ea73", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "0310ed4d", "032a8575", "032bda85", "034479da", "035b6c30", "03907454", "03a00a47", "03bcdabd", "0449b1bd", "048970b3", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "06af810e", "07532723", "076f3acf", "07fc7bc8", "081cd601", "08bcb621", "08dcfcd8", "0941f71c", "09b40eab", "09de8e6d", "0a2ea654", "0a63d0b7", "0a63d782", "0a78803a", "0a856385", "0b02c2e3", "0b1652d1", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0b9278f4", "0bb95bbe", "0bbcc0d1", "0c0458ef", "0c0f17e4", "0c4a3684", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d217f5d", "0d61ecf3", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0eb66705", "0ec16f0f", "0ecd8d38", "0edef364", "0f11aba8", "0f227247", "0f268863", "0f5b2625", "0f632f4c", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "1039633a", "10793f10", "107f7bb8", "10bb6699", "10cbe438", "10cccee0", "110772b7", "112a45a3", "1178cec0", "11f4f290", "1231e63e", "125aae82", "126a1c5c", "1287eb16", "128867d5", "12ebc513", "13169559", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "1440fd9d", "145d6308", "14db5c29", "15052ba2", "151c35d1", "15310de0", "15a4f229", "16236894", "1623d40a", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "16db8b42", "17154eb1", "17678f0b", "176acc9a", "18156341", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1906453a", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1ad0ac75", "1b1c40e6", "1ba1d22c", "1c08b8ab", "1c266cbc", "1c5eccfa", "1c747cf0", "1c920a4a", "1d2dbd78", "1d9f61e6", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1ed740ac", "1eeb68e8", "1efbf2f4", "1f70b8a3", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "1fe976db", "2006e56e", "207a97b3", "20a77326", "20aa9cad", "20b93962", "20f38b1c", "215f6539", "216d4714", "21cdb846", "21df884a", "2216b557", "221b35ba", "236b0e62", "23cc310f", "23e8f5a6", "24484afb", "24e23a5a", "24f1dd8b", "2507fec4", "25463b26", "2562a0f1", "2568cafe", "25bf7ce4", "260e2e4c", "26409b14", "2642ffc5", "26490601", "26564541", "26c0379f", "26db81e5", "270ff783", "273b199a", "274b310e", "2775231b", "278d2987", "27c5ab32", "287381fa", "28897b89", "28a167e4", "28a49908", "28ad2860", "28b7da2a", "28c25433", "29553f03", "298b89b6", "298c877f", "2a5c4939", "2a8a6e08", "2a934c8f", "2a9413be", "2a9c7dd8", "2ac31f4b", "2b584487", "2b602618", "2b7415c6", "2b7d2ecb", "2bb751c0", "2bcb5437", "2bf37faf", "2c2067d0", "2c2cc83a", "2c68bed8", "2ca27108", "2cafabf1", "2cdb1695", "2ce53a17", "2d52fe68", "2d5dac55", "2d847e00", "2dfd2525", "2e312980", "2e3ba130", "2e4b2856", "2e4ff37d", "2e898b6a", "2e8f7083", "2e9f2ce6", "2eb55653", "2f162788", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068077c", "3068d7cd", "308e9ccb", "3095e56e", "30c42470", "3132081d", "317f44e6", "318232ee", "31fa3983", "3209c204", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "337e39e5", "33d770e6", "3414108e", "349b01ba", "34b2c251", "34f53a54", "355ffb40", "35d0eb31", "35ed00ec", "3600f9f9", "360a2c4e", "361f3471", "36203ab3", "3625d27d", "3676d53c", "369e719b", "37d7dbb3", "37f6001e", "381fd6d4", "3847e906", "389954b1", "38c95133", "393e8839", "395a2c0f", "3a0381d4", "3a0f4e99", "3a10e468", "3a56cd84", "3ac4bde9", "3acc4d14", "3ae2a876", "3b05a6d3", "3b0a02eb", "3b671742", "3bc4d48e", "3bcb4c96", "3bd15e3e", "3bd219ff", "3bec0776", "3c08d2b1", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3cad37da", "3cc0be8c", "3cc17356", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d90eb1c", "3dccf7d6", "3de19136", "3e4a48bb", "3e81d586", "3f6092f3", "3f69eb2e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3fa517be", "3fb14abf", "3fb27b2f", "3fd089f3", "3ffed7bc", "401dfbb2", "403868cf", "40456f95", "40609f07", "4096fb62", "4112d9e8", "412adcc5", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41efd99d", "41f22db9", "421d4e85", "421ddb61", "42662fea", "429670c8", "42ff9be4", "4396b56b", "43ed82c9", "44a08b23", "44cc8d14", "4576c9cd", "458e31a1", "459d59e2", "45bcbbfc", "45d9bc08", "45f1ebee", "4607fb1c", "467ffa69", "46a17241", "46b86ad9", "46c0778b", "473a5dcc", "473d436e", "4797021d", "47983ac0", "47a098f9", "47ed16d1", "48586236", "48628d8a", "48dc3c7c", "4948bbde", "494daa65", "4a057b7e", "4a05be70", "4a067934", "4a092654", "4a5f2aff", "4a67ceb6", "4a7cb004", "4a8fbacf", "4ab6399e", "4ad092b9", "4aeff18b", "4afe7c6c", "4b396335", "4bc3fbc5", "4bfdbc5d", "4c5b4b2f", "4c730a68", "4c870a8d", "4c96ec07", "4cfb65d4", "4d1cb3b7", "4d6c4772", "4d85602e", "4df3e76f", "4e5ad33d", "4e78dd6c", "4eb0fbf8", "4f690007", "4fad0eaf", "4fbd5771", "50426ee8", "507fe0b3", "50aa54ce", "513e7076", "514ad5f4", "514b6c7f", "51909761", "51a4753d", "51c8b5c5", "51ccac9a", "5224f150", "529b7f49", "52b130c2", "533eade8", "53c4a467", "53c5deff", "5405e663", "546bc1fe", "5497112e", "54a91f25", "54d400b9", "54df48f0", "54f2371c", "5575d017", "55908508", "559a543e", "55d824a5", "55e889bb", "55fe92f1", "5618a46e", "561b71bf", "565ef9ae", "56733ef5", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "5894fd15", "58b099ff", "58c8bede", "58cbaed6", "58df449c", "58e49b30", "59241a05", "59a6f518", "5a491176", "5a941f5e", "5b1b3337", "5b495f89", "5b5d4380", "5bab526d", "5bb539d6", "5c069317", "5c495ef1", "5c63c48c", "5cd8669c", "5ce1a8dc", "5d005fab", "5d392a64", "5e211d13", "5e403006", "5e5548f6", "5e7fd1aa", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "5ff33aaf", "600814bc", "6046e3d5", "60b102c1", "61166f97", "6116d04c", "615e5690", "619f3ef5", "623e4cd6", "62925960", "62bbde75", "62d1d3a5", "6306c34e", "637b674c", "63a765c2", "63db8668", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65065c6b", "65379e92", "653c0006", "653cb4c5", "65640ee2", "65981094", "66022b8f", "66165f78", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "6676e6f3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "68aa9728", "6900addc", "690ec7a4", "69ab3bb4", "6a11182b", "6a6e82bb", "6abe7987", "6b355f37", "6b93ed17", "6ba8ee4f", "6bb32d6c", "6bbc62bc", "6c2da49d", "6c67dd09", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d5b5521", "6d740326", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f114c96", "6f12419f", "6f3add3f", "6f3bde80", "6f4f1c6b", "6f853663", "6fc491df", "6fc90bbe", "702fe728", "70b4bfe9", "70bd1d21", "70cae3ae", "70da50d7", "712a7f34", "71306473", "7152c52c", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "72ac56a9", "7344e905", "7353c537", "73ce84e4", "73de219d", "73e2427b", "73ea24b2", "73f048dd", "73fe761d", "7403ccbc", "7408b3e3", "743831eb", "744fba9b", "748e9a10", "74bb220b", "75165c59", "75358211", "75463882", "755292d3", "75c42e3d", "75f4bbdb", "764da7f2", "769c1307", "76dd8118", "7702a8f2", "77111d16", "772aaab9", "77399094", "776e9375", "777f0e9e", "779713cb", "7875a2bb", "788d6067", "78b4574d", "78ce3f6e", "78dcaa39", "78e67e13", "78fb22f7", "79121f42", "791c33aa", "7a35f6a7", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7aa86d29", "7ade9ab2", "7af9bc33", "7b81e7c2", "7b85a935", "7b86bf85", "7baffd6b", "7bf64c2d", "7bf6d038", "7c046da7", "7c5477a8", "7c6bd1eb", "7c764c0d", "7cf859a5", "7cf96b72", "7d216e9f", "7d43c13a", "7d486285", "7de6b733", "7e758aee", "7eb640da", "7eb7b4e6", "7efe9cdd", "7efebec5", "7f129136", "7f264dd1", "7f620931", "7f687466", "7f6bf480", "7f79c01d", "7f9922ac", "7fc35974", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "808ae52f", "8098cef9", "81083ab1", "815ed64c", "81a020b7", "81ae0f4d", "823c9343", "833a8707", "83636518", "8375637d", "8396746b", "839e3c03", "83adb175", "83b1a6dc", "83fecab3", "8414dfdd", "8420ec7b", "84224d16", "85400909", "8548cc49", "855b61df", "857a09df", "857c1880", "857f1a9d", "85b1f1f2", "85d7f8ca", "863c8cd3", "869d7ebb", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "876dea26", "87759afe", "878b1966", "87af27ac", "87ca56f5", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "894e6354", "89859696", "89989877", "899b6693", "8a3e3c12", "8b0a78fd", "8b3bb574", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8c8b1974", "8cc54467", "8cee10d9", "8cfe6aa5", "8d1e4811", "8d42be7a", "8d59816f", "8d615237", "8dd071ab", "8ebec814", "8ef33f93", "8f3bdef8", "90524bcb", "9083c999", "90982978", "90c1dbbe", "90cc0e2a", "91361b52", "913bdbfe", "9146f0ec", "915b075a", "9179c271", "91d57992", "92880153", "929c336a", "93021141", "9304c69a", "932d1480", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94996afe", "949c77d2", "94d184ed", "94d81a02", "9528195c", "95760d2c", "9580f2c7", "95859320", "958fd7f8", "95bf8a81", "95c4752e", "96b6f0ea", "96bb612c", "96ca08bd", "96d9a296", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "97f6e15e", "9812601a", "9872a0bc", "98f4a966", "993ccfb3", "9985fd5e", "99df0d57", "9a13bbb9", "9a35d8f3", "9a4af505", "9a58985f", "9a65a6b4", "9a73e15b", "9ab054f3", "9ad513b1", "9af50805", "9b01a407", "9b165243", "9b2e3ec8", "9c16fa37", "9c30b08d", "9c6000d2", "9c80dc58", "9c95bae4", "9cbd93df", "9cd811d0", "9d0ae5bf", "9d761cc4", "9d8cc107", "9d98749c", "9da1f6cb", "9da7a85e", "9da8999f", "9e05d621", "9e18f7c0", "9e4d4e68", "9e68cb18", "9ec7d21a", "9ed84e24", "9f05325f", "9f1ab9d9", "9f451756", "9f59c39f", "9f764e5b", "9f9844fd", "9fffba25", "a0368f12", "a03f089f", "a03f9758", "a0a49b5e", "a0a952bf", "a0ae26a7", "a0ec6b44", "a0fcbdec", "a10b7e8d", "a112c3ea", "a1290bf6", "a134bb45", "a135b664", "a1374797", "a161d022", "a1b21099", "a1c68054", "a2134f8f", "a242805d", "a27e3d47", "a2aeb330", "a2fc1380", "a34760d6", "a362804c", "a3746c58", "a3c19ee4", "a3ef2dad", "a436d1bf", "a47910e5", "a4796096", "a4ac4acc", "a53c7601", "a5431740", "a5b8f0b5", "a601b85c", "a606c7a7", "a60da9c2", "a61a070f", "a67509cb", "a675f1ac", "a68ff2bb", "a6925ef1", "a6b9f7e0", "a6ff8797", "a726b9f7", "a7403163", "a755f732", "a7a184aa", "a853e039", "a8aff00a", "a8e2b5ff", "a904143c", "a96863e0", "a96ed4ea", "a96f2dfc", "a9cdd952", "a9ec2e69", "aa57d3e4", "aa7edc4f", "aaa599e4", "aaf13d2f", "ab22089d", "ab7ee676", "ac018874", "ac468390", "ac99f69a", "aca3a507", "acf2833c", "ad1e5882", "ad51a7a9", "ad746f02", "adb0e172", "adcb5f99", "add4663d", "adfca1cd", "adfd03d2", "ae197eb1", "ae56a0e9", "aeb1da0a", "aef5bf9e", "af1907aa", "af51941b", "afa109dd", "afc6448a", "afd1be5d", "afd68907", "afe1003d", "afec09d6", "afff8ff5", "b024d44c", "b031dd45", "b0480c83", "b04a07c6", "b0cf625f", "b0e38737", "b16bf44d", "b16dc531", "b1f6812a", "b2066374", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b2dcdb54", "b2ff1bab", "b361c449", "b3adf586", "b3bcdd73", "b3dc0e37", "b3f3b279", "b3f78dce", "b46600f3", "b46f8109", "b480f169", "b4abca19", "b4b21752", "b54fc0dd", "b56b945a", "b64b867b", "b6689ee4", "b68e3870", "b6c817c4", "b6d46bba", "b760a5f8", "b7fb9961", "b82ff5e0", "b8396176", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b918d1ab", "b9481f59", "b957b4fb", "b9599e51", "b990d02c", "b9c28bc9", "ba104783", "ba112368", "ba49ab38", "ba639e00", "baab4b4f", "bab07fbe", "bacb1af0", "baf5f038", "bba18315", "bbb2342b", "bbbd4e5f", "bbd60059", "bc477d95", "bc785284", "bc8185ea", "bcd67186", "bcfe97dc", "bd735040", "bd8a5889", "bdb6351e", "be00f178", "be8719be", "bea83332", "bedb7f7d", "bedda518", "beed3256", "bf023d74", "bf1f0b67", "bf2f5be2", "bf4fae1d", "bf82dee6", "bf9570e0", "bf95c692", "bfe8635f", "bff0ccb4", "c0610844", "c0719d1a", "c07963ec", "c09e1519", "c1424419", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c270f30d", "c2810edf", "c290ec48", "c2dbac8e", "c2ef2235", "c319c080", "c3439574", "c3534b1a", "c354d661", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5136cf5", "c5187d34", "c5377518", "c53cc901", "c53d09a5", "c555b638", "c56bb4c1", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c644d400", "c68eeb9e", "c6f5d19f", "c6fcbfd6", "c7119ae4", "c72712d4", "c7374623", "c7769037", "c7f2f55e", "c7fd990e", "c81a9211", "c8284997", "c8293951", "c8719773", "c8a51892", "c8da8417", "c8e1d187", "c93d9e0b", "c9491e86", "c9a1611e", "c9b09187", "ca4df1f1", "ca572cba", "ca6104d2", "caa0283c", "caaf6447", "cb695d99", "ccb59c48", "ccd8d6bc", "cd23847d", "cd39ff50", "cd51161b", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "ce364b70", "cea42c28", "cec7eeba", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d03d5726", "d06c6f16", "d0d42681", "d0e07bdb", "d10f59b0", "d11da6b2", "d11e5eb7", "d15aa5a1", "d1768c62", "d18b77fc", "d1c4d158", "d1f47aa0", "d27704c8", "d27c5ef4", "d27f9069", "d2b2dc18", "d2f9567d", "d3864108", "d431855f", "d4352c57", "d443dd38", "d4f24d8e", "d5047661", "d5242728", "d5275b72", "d58bff0c", "d5bfb21f", "d60008ea", "d6420543", "d64306d9", "d730f771", "d7621f7d", "d7a3d08e", "d811a26c", "d870f094", "d8d99ce6", "d90a7ad8", "d91910c1", "d9600288", "d970977f", "d9e87681", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "da8100c1", "daa3bf7b", "daabad9d", "dab928ca", "dae43220", "db33a0aa", "db4b6de0", "dbc52a0b", "dbc620be", "dbe4a228", "dc63ffb0", "dc72da1d", "dc8c2b29", "dd0edc5a", "dd48770c", "dd7affe2", "dd87da59", "dd919b6e", "dd9be4ed", "ddf7e424", "de1945a5", "de6bed7e", "de6d7e1b", "de88f121", "ded8cbac", "dee56118", "df08d0cf", "df4985b0", "dfba7907", "dfc1e5e9", "dfd291bb", "e0946dbf", "e0ac81d8", "e0bc3754", "e0ee41bd", "e0fe8188", "e108bab7", "e11d013b", "e1463403", "e1622ec5", "e19e2596", "e1a20c59", "e1d25a89", "e1ecc0b4", "e213329b", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4947ed9", "e4aec7bc", "e509c2c6", "e5712008", "e582df54", "e5b2d3fd", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e67b040a", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e6de0ddc", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e85494f0", "e8a464e8", "e8ae16d8", "e8b51bc8", "e9336ba2", "e9475946", "e9525026", "e9cce7ca", "e9d4cb3c", "e9d62978", "ea73c690", "ea9334bf", "eabab5b3", "eabeb6a1", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "eb71def0", "ebdc910c", "ebf7871d", "ec2208f3", "ec2c9ac9", "ec2f739d", "ec35d9c7", "ec7db3ac", "eca17efa", "ed1cc593", "ed4650b4", "ed7be411", "ed84e7f8", "edd50b7f", "ee3d0e89", "ee495e30", "ee99095d", "eeb484a3", "ef39c28a", "ef3a21c7", "ef3fdf2c", "ef8c09e9", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f28a7953", "f2915bba", "f292a73f", "f295c5c9", "f2abc022", "f2b4b877", "f2cb3943", "f2fb1160", "f3482ca7", "f351a60e", "f3b017cd", "f3ddd2c1", "f40976e9", "f40fae8f", "f4138d5f", "f4686b03", "f4a5a431", "f4b48c4b", "f4b6f186", "f4d22907", "f51aa1b6", "f525f566", "f5996f1f", "f60c1496", "f60ec7a4", "f68ff34a", "f6b26847", "f79c53e8", "f7bbcce3", "f7ebe28e", "f7f6663e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f8ccf588", "f8eee36c", "f9020b96", "f90ef5bc", "f9526f41", "f986ee36", "f9a8801f", "f9da2612", "fa28d10c", "fa3ac170", "fa59db91", "fab3d95a", "faecc7ab", "fb3d52ca", "fb6be37e", "fbb817b4", "fbcbc411", "fc84eccc", "fc93f0a9", "fcab6e95", "fcbdb932", "fcf3fb91", "fcf442c0", "fcf60beb", "fd749dda", "fd81a839", "fda3682a", "fdcf261f", "fdf949b0", "fe1d94da", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff4d2a21", "ff86608a", "ff8d9a0f", "ffd224b9", "ffe6eb5a"]);
 const VOICE_CREDITS = [
  {
   "voice": "Norman",
@@ -53955,7 +53955,7 @@ const SONG_MAPS = {"1":{"dur":232.0,"bpm":117.5,"beats":[0.07,0.56,1.0,1.44,1.93
 
 const TITLE = "Hill Dwarf";
 const SAVE_KEY = "hill-dwarf-save-v1";
-const START_ROOM = "tavern";
+const START_ROOM = "stormWood";   // the prologue (019-stormy-wood.js), then the tavern
 const PLAYER = "dwarf";
 
 // Voices. NARRATOR reads lines with no name ("").
@@ -53991,6 +53991,7 @@ const ITEMS = {
   map: ["🗺️", "The old map"],
   mallet: ["🔨", "Tuning mallet"],
   glassLight: ["✨", "Light in glass"],
+  gorse: ["🌿", "Uprooted gorse"],
 };
 
 // Two items clicked together: "a+b" (either order).
@@ -54002,12 +54003,9 @@ const COMBOS = {
   },
 };
 
-// Plays once, before the first room's own story.
-const INTRO = [
-  ["", "Far beneath the hills, the dwarves keep their halls of stone."],
-  () => showPeek(IMAGES["dwarf-closeup"], "The Hill Dwarf"),
-  ["", "But one of them has come up into the rain, following a letter sealed with green wax."],
-];
+// Plays once, before the first room's own story. Empty: the opening narration and the dwarf's
+// close-up now play during the prologue scene, at their own moments (019-stormy-wood.js).
+const INTRO = [];
 
 // The goal line. Check the story from the end backwards.
 function goal() {
@@ -54030,6 +54028,8 @@ const RETURNS = {
 
 // The debug menu (Shift+D): [button name, room, flags to add, items].
 const CHECKPOINTS = [
+  ["Prologue: the stormy wood", "stormWood", {}, []],
+  ["Prologue: at the tavern door", "stormWood", { woodDone: 1 }, []],
   ["Ch 1: start", "tavern", {}, []],
   ["Ch 1: met the heroes", "tavern", { metHeroes: 1, triedMap: 1 }, []],
   ["Ch 1: have sharp knife", "tavern", { got_whetstone: 1, got_oldKnife: 1 }, ["sharpKnife"]],
@@ -55225,6 +55225,677 @@ const MAP_POS = {
   }, true);
 }
 
+// 019-stormy-wood.js: the prologue, before Chapter I.
+// A stormy night in the wood. Rain, lightning, a waxing moon behind racing clouds. The trees part on
+// the Mossy Tavern, dug into its hill, and the Hill Dwarf comes in out of the rain. Clicking the
+// tavern door takes him inside.
+// It has no chapter (no song): only the storm, made with Web Audio. The Chapter I card and song start
+// at the tavern door. The game's opening narration (once INTRO in 010-settings.js) plays here.
+// Click while nothing is being said to hurry the scene along.
+
+sceneGoal("stormWood", () => "Get out of the rain.");
+
+{
+  const N1 = ["", "Far beneath the hills, the dwarves keep their halls of stone."];
+  const N2 = ["", "But one of them has come up into the rain, following a letter sealed with green wax."];
+
+  // Its own random numbers, so building this scene doesn't shift the shared rnd() other rooms use.
+  const mkRand = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const lerp = (a, b, s) => a + (b - a) * s;
+  const smooth = (s) => { s = Math.min(1, Math.max(0, s)); return s * s * (3 - 2 * s); };
+  // Sharp-edged blobs: canvas circles anti-alias, so snap every pixel to fully on or off.
+  const hardEdges = (x, w, h) => {
+    const d = x.getImageData(0, 0, w, h);
+    for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0;
+    x.putImageData(d, 0, 0);
+  };
+
+  // ---------- the storm's sound: rain, and thunder after the flashes ----------
+  // Follows the music switch and volume slider. Stops by itself once the dwarf has left the wood.
+  const SFX = { ac: null, out: null, brown: null, white: null, watch: 0 };
+  const sfxLevel = () => (MUSIC.on ? Math.min(1.6, musicLevel()) * 0.7 : 0);
+  function noiseBuf(ac, secs, brown) {
+    const n = ac.sampleRate * secs, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+    }
+    return b;
+  }
+  function sfxStart() {
+    if (SFX.ac) { SFX.ac.resume?.(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    let ac; try { ac = new AC(); } catch { return; }
+    SFX.ac = ac; SFX.lvl = -1;
+    const out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); SFX.out = out;
+    SFX.white = noiseBuf(ac, 2, false); SFX.brown = noiseBuf(ac, 5, true);
+    // Rain: hiss on the leaves, and a softer patter underneath.
+    const layer = (buf, type, f, q, gain) => {
+      const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
+      const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+      const g = ac.createGain(); g.gain.value = gain;
+      s.connect(fl).connect(g).connect(out); s.start();
+    };
+    layer(SFX.white, "bandpass", 2400, 0.4, 0.16);
+    layer(SFX.white, "highpass", 6000, 0.7, 0.05);
+    layer(SFX.brown, "lowpass", 500, 0.7, 0.35);
+    SFX.watch = setInterval(() => { if (!L || L.id !== "stormWood") sfxStop(); }, 400);
+  }
+  function sfxStop() {
+    const ac = SFX.ac; if (!ac) return;
+    clearInterval(SFX.watch); SFX.ac = null;
+    SFX.out.gain.setTargetAtTime(0, ac.currentTime, 0.35);
+    setTimeout(() => ac.close().catch(() => {}), 2000);
+  }
+  function thunder(delay, big) {
+    const ac = SFX.ac; if (!ac) return;
+    const t0 = ac.currentTime + delay, dur = big ? 5 : 4;
+    const s = ac.createBufferSource(); s.buffer = SFX.brown;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = big ? 420 : 260;
+    const g = ac.createGain(), v = big ? 1.4 : 0.8;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + 0.06);
+    g.gain.exponentialRampToValueAtTime(v * 0.35, t0 + 0.7);
+    g.gain.linearRampToValueAtTime(v * 0.55, t0 + 1.3);   // the roll
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(lp).connect(g).connect(SFX.out); s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.1);
+    if (big) {   // the crack, close by
+      const c = ac.createBufferSource(); c.buffer = SFX.white;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = 0.6;
+      const cg = ac.createGain();
+      cg.gain.setValueAtTime(0.0001, t0 - 0.05); cg.gain.exponentialRampToValueAtTime(0.5, t0); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      c.connect(bp).connect(cg).connect(SFX.out); c.start(t0 - 0.05); c.stop(t0 + 0.6);
+    }
+  }
+  // Browsers may hold sound back until a click; any click in the wood wakes it.
+  window.addEventListener("pointerdown", () => { if (SFX.ac && SFX.ac.state === "suspended") SFX.ac.resume().catch(() => {}); }, true);
+
+  // Click while nobody is talking: hurry the scene on to its next line.
+  window.addEventListener("click", (e) => {
+    const cine = L && L.id === "stormWood" && L.cine;
+    if (!cine || cine.done() || busy || talking() || peekOpen || !$("title").hidden || !stage.contains(e.target)) return;
+    e.stopPropagation(); cine.hurry();
+  }, true);
+
+  // While the scene plays it walks the dwarf itself: walking keys must not fight it.
+  window.addEventListener("keydown", (e) => {
+    const cine = L && L.id === "stormWood" && L.cine;
+    if (cine && !cine.done() && !e.ctrlKey && !e.metaKey && !e.altKey && ["arrowup", "arrowdown", "arrowleft", "arrowright", "h", "j", "k", "l"].includes(e.key.toLowerCase())
+      && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) && !talking()) e.stopImmediatePropagation();
+  }, true);
+
+  LV.stormWood = () => {
+    const L = newLevel("stormWood", "The Stormy Wood");
+    const rn = mkRand(1913);
+    const speck = (x, w, h, cols, n) => { for (let i = 0; i < n; i++) { x.fillStyle = cols[i % cols.length]; x.fillRect(rn() * w | 0, rn() * h | 0, 1, 1); } };
+    const f = S.flags;
+
+    // ---------- textures ----------
+    const tx = {
+      sky: C(4, 64, (x) => {
+        // Banded, like a PS1 sky: storm-blue at the horizon (the bottom), near black overhead.
+        const bands = ["#06080e", "#070a11", "#090c14", "#0b0f18", "#0e131d", "#111723", "#151c2a", "#1a2232", "#1f283a", "#232e42"];
+        bands.forEach((c, i) => { x.fillStyle = c; x.fillRect(0, Math.round(i * 64 / bands.length), 4, 7); });
+      }, false),
+      ground: C(32, 32, (x) => { x.fillStyle = "#192015"; x.fillRect(0, 0, 32, 32); speck(x, 32, 32, ["#212a1b", "#12180e", "#28321f", "#1d1a13", "#2f3b25"], 340); }),
+      mud: C(16, 16, (x) => { x.fillStyle = "#2a241b"; x.fillRect(0, 0, 16, 16); speck(x, 16, 16, ["#221c15", "#342c21", "#1b1711", "#44464c"], 90); }),
+      moon: C(32, 32, (x) => {
+        // Waxing gibbous: the right side lit and a little more, the terminator bulging into the dark left.
+        const r = 13, e = 0.56;
+        for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) {
+          const dx = (i + 0.5 - 16) / r, dy = (j + 0.5 - 16) / r, d2 = dx * dx + dy * dy;
+          if (d2 > 1) continue;
+          const edge = e * Math.sqrt(1 - dy * dy), lit = dx >= -edge;
+          let c = lit ? "#f2eedc" : "#1c2232";
+          if (lit && dx < -edge + 0.12) c = "#b8b4a2";                  // soft terminator
+          else if (lit && d2 > 0.86) c = "#dcd8c4";                     // limb
+          x.fillStyle = c; x.fillRect(i, j, 1, 1);
+        }
+        // Seas.
+        x.fillStyle = "#c4c0ae"; [[18, 10, 3, 2], [21, 14, 4, 3], [17, 17, 3, 3], [22, 20, 2, 2], [12, 13, 2, 2]].forEach((a) => x.fillRect(...a));
+        x.fillStyle = "#d4d0be"; [[24, 11, 1, 1], [19, 22, 2, 1], [14, 19, 1, 1]].forEach((a) => x.fillRect(...a));
+      }, false),
+      bough: C(96, 40, (x) => {
+        // A fir bough: a drooping twig with side shoots, every one bristling with needles.
+        const shoot = (x0, y0, ang, len, n) => {
+          for (let i = 0; i < len; i++) {
+            const px = x0 + Math.cos(ang) * i, py = y0 + Math.sin(ang) * i, nl = Math.max(1, n * (1 - i / (len + 4)));
+            for (let k = 1; k <= nl; k++) {
+              x.fillStyle = ["#0a110c", "#101b13", "#17251a"][(i + k) % 3];
+              x.fillRect(px + Math.cos(ang + 0.9) * k | 0, py + Math.sin(ang + 0.9) * k | 0, 1, 1);
+              x.fillRect(px + Math.cos(ang - 0.9) * k | 0, py + Math.sin(ang - 0.9) * k | 0, 1, 1);
+            }
+            x.fillStyle = "#1a1410"; x.fillRect(px | 0, py | 0, 1, 1);
+          }
+        };
+        shoot(1, 14, 0.12, 92, 6);
+        for (let i = 10; i < 80; i += 11) { shoot(1 + i, 14 + i * 0.12, 0.7 + rn() * 0.3, 22 - i / 6, 4); shoot(1 + i, 14 + i * 0.12, -0.5 - rn() * 0.3, 16 - i / 8, 4); }
+      }, false),
+      fern: C(16, 16, (x) => {
+        for (let s = -1; s <= 1; s += 2) for (let k = 0; k < 7; k++) {
+          x.fillStyle = k % 2 ? "#1e3020" : "#16241a";
+          const y = 15 - k * 2; x.fillRect(8, y, 1, 2);
+          for (let q = 1; q < 7 - k; q++) x.fillRect(8 + s * q, y - (q >> 1), 1, 1);
+        }
+      }, false),
+      mossBlob: C(16, 12, (x) => {
+        for (let i = 0; i < 9; i++) { x.fillStyle = "#3f5a2c"; x.beginPath(); x.arc(3 + rn() * 10, 3 + rn() * 6, 1.5 + rn() * 2.5, 0, Math.PI * 2); x.fill(); }
+        hardEdges(x, 16, 12);
+        x.globalCompositeOperation = "source-atop"; speck(x, 16, 12, ["#2f4a22", "#5a7a38", "#4d6a32", "#6a8a40"], 90);
+      }, false),
+      strands: C(16, 16, (x) => {
+        for (let i = 0; i < 16; i++) {
+          const len = 3 + (rn() * 13 | 0);
+          for (let k = 0; k < len; k++) { x.fillStyle = ["#3f5a2c", "#2f4a22", "#4d6a32"][(i + k) % 3]; x.fillRect(i, k, 1, 1); }
+        }
+      }, false),
+      window: C(12, 14, (x) => {
+        x.fillStyle = "#1a120c"; x.fillRect(0, 0, 12, 14);
+        x.fillStyle = "#ffb04a"; x.fillRect(1, 1, 10, 12);
+        x.fillStyle = "#ffd88a"; x.fillRect(3, 4, 6, 6);
+        x.fillStyle = "#ffeec0"; x.fillRect(4, 6, 3, 2);
+        x.fillStyle = "#c0601e"; x.fillRect(1, 11, 10, 2); x.fillRect(8, 8, 2, 3);   // a jug on the sill
+        x.fillStyle = "#1a120c"; x.fillRect(5, 1, 2, 12); x.fillRect(1, 6, 10, 1);
+      }, false),
+      oculus: C(12, 12, (x) => {
+        x.fillStyle = "#1a120c"; x.beginPath(); x.arc(6, 6, 6, 0, Math.PI * 2); x.fill();
+        x.fillStyle = "#ffc060"; x.beginPath(); x.arc(6, 6, 4.5, 0, Math.PI * 2); x.fill();
+        hardEdges(x, 12, 12);
+        x.fillStyle = "#1a120c"; x.fillRect(5, 1, 2, 10); x.fillRect(1, 5, 10, 2);
+      }, false),
+      door: C(24, 40, (x, w, h) => {
+        arch(x, w, h, "#4a3220", "#4a3220");
+        x.globalCompositeOperation = "source-atop";
+        for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? "#3e2a1a" : "#4e3624"; x.fillRect(i * 6, 0, 6, h); x.fillStyle = "#24170e"; x.fillRect(i * 6, 0, 1, h); }
+        speck(x, w, h, ["#5a4230", "#36241a"], 60);
+        x.fillStyle = "#1e1c1c"; [12, 30].forEach((y) => { x.fillRect(0, y, w, 2); for (let k = 2; k < w; k += 5) { x.fillStyle = "#56524e"; x.fillRect(k, y, 1, 1); x.fillStyle = "#1e1c1c"; } });
+        x.fillStyle = "#6a625a"; x.fillRect(17, 21, 3, 3); x.fillStyle = "#1e1c1c"; x.fillRect(18, 22, 1, 1);   // ring pull
+      }, false),
+      surround: C(32, 48, (x, w, h) => {
+        arch(x, w, h, "#6a6460", "#6a6460");
+        x.globalCompositeOperation = "source-atop";
+        x.fillStyle = "#3a3632"; for (let y = 0; y < h; y += 6) { x.fillRect(0, y, w, 1); x.fillRect((y * 7) % w, y, 1, 6); }
+        speck(x, w, h, ["#7a746e", "#56504c", "#4d6a32"], 120);
+      }, false),
+      glow: C(24, 40, (x, w, h) => { arch(x, w, h, "#ffc070", "#ff9a40"); }, false),
+      sign: label(["THE MOSSY", "TAVERN"], 84, 30, "#3a2818", "#e8d49a", "#1e140c", (x) => {
+        x.fillStyle = "#4d6a32"; x.fillRect(2, 2, 7, 3); x.fillRect(66, 24, 14, 3); x.fillRect(2, 22, 4, 5);   // moss on the board
+      }),
+    };
+    // Cloud shapes: lumpy tops lit by the moon, dark flat-ish bellies.
+    const cloudTex = (seed) => {
+      const cr = mkRand(seed);
+      return C(64, 32, (x) => {
+        // Big rounded heads in the middle, smaller ones toward the ends.
+        const blobs = Array.from({ length: 11 }, (_, i) => {
+          const u = i / 10, bulk = Math.sin(u * Math.PI);
+          return [6 + u * 52 + (cr() - 0.5) * 4, 24 - bulk * 8 - cr() * 3, 3 + bulk * 7 + cr() * 2.5];
+        });
+        x.fillStyle = "#56607a"; blobs.forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, Math.PI * 2); x.fill(); });
+        x.fillStyle = "#383f52"; blobs.forEach(([a, b, r]) => { x.beginPath(); x.arc(a + 0.5, b + 1.5, r - 0.6, 0, Math.PI * 2); x.fill(); });
+        x.fillStyle = "#262b38"; blobs.forEach(([a, b, r]) => { x.beginPath(); x.arc(a + 1, b + 3.5, r - 1, 0, Math.PI * 2); x.fill(); });
+        x.clearRect(0, 28, 64, 4);
+        hardEdges(x, 64, 32);
+        x.globalCompositeOperation = "source-atop"; x.fillStyle = "#1c202b"; x.fillRect(0, 26, 64, 2);
+      }, false);
+    };
+
+    // ---------- materials ----------
+    const stoneM = (w, h) => mat({ map: T.cellarStone, color: 0x9a9aa4, rep: [w / 1.3, h / 1.3] });
+    const turfM = mat({ map: T.mossyMap, color: 0x9ab08a, rep: [4, 3] });
+    const firM = mat({ map: T.leaves, color: 0x6a8a78, rep: [2, 1] }), firM2 = mat({ map: T.leaves, color: 0x587866, rep: [2, 1] });
+    const barkM = mat({ color: 0x2a2018 });
+    const rockM = mat({ map: T.stone, color: 0x6a6c74 });
+
+    // ---------- sky, moon, clouds ----------
+    const skyM = put(L, planeG(150, 80), mat({ map: tx.sky, em: 1, fog: 0 }), 0, -12, -34).material;
+    const MOON = new THREE.Vector3(7.5, 11.0, -28);
+    const moon = put(L, new THREE.PlaneGeometry(3.4, 3.4), mat({ map: tx.moon, em: 1, fog: 0 }), MOON.x, MOON.y, MOON.z);
+    const halos = [[2.6, 0.2], [3.7, 0.11], [5.2, 0.06]].map(([r, a], i) =>
+      ({ m: put(L, new THREE.CircleGeometry(r, 16), mat({ color: 0x8a9ac0, em: 1, alpha: a, fog: 0 }), MOON.x, MOON.y, MOON.z - 0.3 - i * 0.1), a }));
+    const cloudTexs = [11, 23, 37, 41].map(cloudTex);
+    // [x, y, width, speed, layer z]
+    // Timed so the moon is clear at the start, hidden while the narrator speaks, and out again as the
+    // trees part (the first ~30 seconds); after that clouds cross it every so often.
+    const clouds = [
+      [-0.9, 11.2, 8, 1.4, -25], [-30, 10.6, 10, 1.15, -25], [-58, 11.6, 9, 1.3, -25],
+      [-14, 16.8, 13, 1.0, -25], [10, 18.5, 14, 0.9, -25], [30, 16.0, 12, 1.05, -25], [-34, 19.5, 15, 0.85, -25],
+      [-4, 21.5, 16, 0.8, -25], [22, 22.5, 16, 0.8, -25],
+      [16, 7.4, 9, 1.2, -25], [-12, 7.0, 10, 1.1, -25], [-30, 8.0, 9, 1.25, -25],
+      [-6, 9.0, 6, 2.0, -21], [14, 8.2, 5, 2.2, -21], [-22, 8.6, 7, 1.9, -21],
+    ].map(([x, y, w, v, z], i) => {
+      const h = w * 0.5;
+      const m = put(L, new THREE.PlaneGeometry(w, h), mat({ map: cloudTexs[i % 4], em: 1, fog: 0, color: 0x9098a8 }), x, y, z);
+      return { m, w, h, v, x0: x };
+    });
+    // Lightning bolts: a jagged ribbon, rebuilt for each strike.
+    const boltM = mat({ color: 0xeef4ff, em: 1, fog: 0, side: THREE.DoubleSide });
+    const bolt = put(L, new THREE.BufferGeometry(), boltM, 0, 0, -26);
+    bolt.visible = false;
+    function makeBolt() {
+      const pos = [], seg = (ax, ay, bx, by, w) => {
+        const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy), nx = -dy / l * w, ny = dx / l * w;
+        pos.push(ax - nx, ay - ny, 0, bx - nx, by - ny, 0, bx + nx, by + ny, 0, ax - nx, ay - ny, 0, bx + nx, by + ny, 0, ax + nx, ay + ny, 0);
+      };
+      let x = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 16), y = 21;
+      if (Math.abs(x - MOON.x) < 6) x = -x;
+      const fork = 3 + (Math.random() * 4 | 0);
+      for (let i = 0; y > 4; i++) {
+        const nx = x + (Math.random() - 0.5) * 2.6, ny = y - 0.9 - Math.random() * 1.6;
+        seg(x, y, nx, ny, 0.14);
+        if (i === fork) { let fx = nx, fy = ny; for (let k = 0; k < 4; k++) { const gx = fx + 0.6 + Math.random() * 1.4, gy = fy - 0.7 - Math.random(); seg(fx, fy, gx, gy, 0.08); fx = gx; fy = gy; } }
+        x = nx; y = ny;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("normal", new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0.5), 2));
+      bolt.geometry.dispose(); bolt.geometry = g;
+    }
+
+    // ---------- ground ----------
+    put(L, floorG(80, 80), mat({ map: tx.ground, rep: [40, 40] }));
+    const mudM = mat({ map: tx.mud, rep: [2, 2] });
+    // A muddy path from the trees to the door, then flat stones at the step.
+    [[-4.6, 0.6, 1.3], [-3.6, 0.1, 1.2], [-2.6, -0.5, 1.25], [-1.6, -1.2, 1.2], [-0.6, -1.9, 1.2], [0.3, -2.6, 1.25], [1.0, -3.3, 1.3], [-1.0, 1.4, 1.0], [0.4, 2.4, 0.9]]
+      .forEach(([x, z, r]) => put(L, new THREE.CircleGeometry(r, 7).rotateX(-Math.PI / 2).scale(1, 1, 0.6), mudM, x, 0.012, z, rn() * 3));
+    const puddleM = mat({ color: 0x23324a, em: 0.15 });
+    [[-2.2, -0.6, 0.55], [0.0, -2.2, 0.4], [-3.4, 0.4, 0.35], [1.6, -1.6, 0.3]].forEach(([x, z, r]) =>
+      put(L, new THREE.CircleGeometry(r, 9).rotateX(-Math.PI / 2).scale(1.4, 1, 0.7), puddleM, x, 0.02, z));
+    [[0.6, -3.75], [1.4, -3.9], [1.0, -3.2]].forEach(([x, z]) => put(L, boxG(0.6, 0.06, 0.42), rockM, x, 0, z, rn() * 0.6));
+    // Rocks and grass tufts.
+    const rockG = new THREE.DodecahedronGeometry(0.4, 0);
+    [[-3.4, -3.0, 1.2], [4.2, -2.8, 1.5], [-1.8, 1.8, 0.6], [3.0, 1.2, 0.8], [-5.6, -2.0, 1.4], [5.6, 0.8, 1.0], [2.6, -3.4, 0.7]]
+      .forEach(([x, z, s]) => { const m = put(L, rockG, rockM, x, 0.12 * s, z, rn() * 3); m.scale.set(s, s * 0.7, s); m.rotation.x = rn(); });
+    const tuftM = mat({ color: 0x2a3a22 }), tuftG = new THREE.ConeGeometry(0.06, 0.35, 3).translate(0, 0.17, 0);
+    for (let i = 0; i < 90; i++) {
+      const x = -7 + rn() * 14, z = -4 + rn() * 7;
+      if (Math.abs(x - (-1.6 - z * 0.75)) < 0.9) continue;   // keep the path clear
+      put(L, tuftG, tuftM, x, 0, z, rn() * 3).scale.set(1, 0.6 + rn(), 1);
+    }
+
+    // ---------- trees ----------
+    const trees = [];
+    const coneGs = [[1.45, 2.1, 0.7], [1.15, 1.9, 1.8], [0.85, 1.7, 2.8], [0.5, 1.4, 3.75]].map(([r, h, y]) => new THREE.ConeGeometry(r, h, 7).translate(0, h / 2 + y, 0));
+    const trunkG = boxG(0.24, 1.0, 0.24);
+    const nearM = mat({ map: T.leaves, color: 0x40584a, rep: [2, 1] }), nearM2 = mat({ map: T.leaves, color: 0x34493c, rep: [2, 1] });
+    function fir(x, z, s, parent, near) {
+      const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); (parent || L.scene).add(g);
+      put(L, trunkG, barkM, 0, 0, 0, 0, null, g);
+      coneGs.forEach((cg, i) => { const m = put(L, cg, near ? (i % 2 ? nearM : nearM2) : (i % 2 ? firM : firM2), 0, 0, 0, rn() * 2, null, g); m.scale.set(0.85 + rn() * 0.3, 1, 0.85 + rn() * 0.3); });
+      g.userData.ph = rn() * 6; trees.push(g);
+      return g;
+    }
+    function deadTree(x, z, s, turn) {
+      const g = group(L, x, 0, z, turn); g.scale.setScalar(s);
+      const b = put(L, boxG(0.3, 3.4, 0.3), barkM, 0, 0, 0, 0, null, g); b.rotation.z = 0.06;
+      [[0.5, 2.4, 1.6, 0.7], [-0.4, 2.0, 1.3, -0.8], [0.3, 3.0, 1.1, 0.5], [-0.2, 3.2, 0.9, -0.4], [0.9, 2.9, 0.7, 1.2]].forEach(([bx, by, len, rz]) => {
+        const m = put(L, boxG(0.1, len, 0.1), barkM, bx * 0.5, by, 0, 0, null, g); m.rotation.z = -rz;
+      });
+      g.userData.ph = rn() * 6; trees.push(g);
+      return g;
+    }
+    // The forest on the hill behind, a dark saw-edge against the sky.
+    for (let i = 0; i < 34; i++) { const x = -22 + i * 1.35 + rn() * 0.8, z = -14 - rn() * 8; fir(x, z, 1.0 + rn() * 0.7); }
+    for (let i = 0; i < 12; i++) { const x = -7 + i * 1.3 + rn(); fir(x, -10.5 - rn() * 2, 0.7 + rn() * 0.4); }
+    // Either side of the clearing.
+    [[-6.2, -1.8, 1.25], [-7.4, 0.5, 1.4], [-5.8, -5.5, 1.1], [-8.4, -3.6, 1.3], [-9.6, 2.4, 1.5], [-6.6, 3.6, 1.2],
+     [6.8, -4.6, 1.3], [7.8, -1.2, 1.4], [8.2, 2.6, 1.5], [9.8, -3.0, 1.2], [6.6, 4.4, 1.1], [-11, -1, 1.5], [11.4, 0.6, 1.4]]
+      .forEach(([x, z, s]) => fir(x, z, s));
+    deadTree(5.1, -0.6, 1.05, 0.4);
+    deadTree(-10, 6.5, 1.2, 1.2);
+    // The trees the dwarf comes out from behind.
+    fir(-3.9, -1.1, 0.85); fir(-4.9, 0.4, 1.0); fir(-4.6, 2.0, 1.1);
+    // Solid: the clearing's trunks, the dead tree and the big rocks (the dwarf walks round them).
+    [[-3.9, -1.1, 0.25], [-4.9, 0.4, 0.3], [-4.6, 2.0, 0.3], [5.1, -0.6, 0.25], [-3.4, -3.0, 0.5], [4.2, -2.8, 0.6], [3.0, 1.2, 0.35], [2.6, -3.4, 0.3]]
+      .forEach(([x, z, r]) => solidCircle(L, x, z, r));
+    // Trees around where the camera starts, framing the sky.
+    [[-3.8, 9.8, 1.2], [-2.8, 11.6, 1.3], [4.4, 10.2, 1.2], [5.2, 8.0, 1.3], [-5.4, 8.0, 1.25], [6.8, 12.2, 1.2]].forEach(([x, z, s]) => fir(x, z, s, null, true));
+
+    // The curtain: two stands of fir right in front of the camera, which lean aside and let it through.
+    const curtain = [-1, 1].map((side) => {
+      const g = group(L, 0, 0, 0);
+      g.userData.side = side;
+      // The right-hand stand is low where the moon shows over it at the start.
+      if (side < 0) { fir(-1.05, 6.7, 1.15, g, true); fir(-2.5, 7.3, 1.25, g, true); fir(-0.2, 7.9, 0.55, g, true); fir(0.25, 5.0, 0.5, g, true); }
+      else { fir(1.0, 6.5, 0.62, g, true); fir(3.4, 7.2, 1.25, g, true); fir(0.95, 4.6, 0.46, g, true); fir(2.2, 5.6, 0.5, g, true); }
+      // ferns at their feet
+      for (let k = 0; k < 6; k++) {
+        const fx = side * (0.3 + rn() * 2.4), fz = 6.0 + rn() * 1.6, s = 0.5 + rn() * 0.4;
+        [0, Math.PI / 2].forEach((a) => put(L, planeG(s * 1.2, s), mat({ map: tx.fern, side: THREE.DoubleSide }), fx, 0, fz, a + rn(), null, g));
+      }
+      return g;
+    });
+    // Boughs hanging across the very front of the view.
+    const boughs = [[-2.2, 3.4, 9.0, -0.25, 3.0], [-1.0, 4.2, 9.4, 0.1, 2.6], [2.4, 3.6, 9.2, 0.35, 2.8]].map(([x, y, z, rz, w]) => {
+      const pivot = group(L, x - Math.sign(x) * w * 0.4, y + 0.3, z);
+      const m = put(L, new THREE.PlaneGeometry(w, w * 0.42), mat({ map: tx.bough, side: THREE.DoubleSide }), Math.sign(x) * w * 0.4, -0.3, 0, 0, null, pivot);
+      m.scale.x = Math.sign(x) || 1;
+      pivot.rotation.z = rz; pivot.userData = { rz, side: Math.sign(x) || 1, y: y + 0.3 };
+      return pivot;
+    });
+
+    // ---------- the hill and the Mossy Tavern ----------
+    const CX = 0.6, FZ = -4.4, WH = 2.3, R = 3.3, LEN = 3.6;   // facade centre, front face, wall height, vault radius
+    const hillM = mat({ map: tx.ground, color: 0xc0d0b0, rep: [10, 6] });
+    const mound = (x, y, z, r, sx, sy, sz, m = hillM) => { const me = put(L, new THREE.SphereGeometry(r, 12, 7), m, x, y, z); me.scale.set(sx, sy, sz); return me; };
+    mound(CX, -1.4, -12.5, 9, 1.45, 0.62, 0.8);
+    mound(CX - 4.6, -0.5, -5.9, 2.7, 1.0, 0.95, 1.1);
+    mound(CX + 4.8, -0.5, -6.0, 2.8, 1.0, 0.9, 1.1);
+    mound(-9, -1, -9, 4, 1.2, 0.6, 1);
+    mound(10, -1, -9.5, 4.5, 1.1, 0.55, 1);
+    // Turf over the vault, like the cellar's barrel vault inside, with moss spilling over its edge.
+    put(L, boxG(2 * R, WH, 1.4), stoneM(2 * R, WH), CX, 0, FZ - 0.7);
+    const vault = new THREE.CylinderGeometry(R + 0.12, R + 0.12, LEN, 14, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).scale(1, 0.4, 1);
+    put(L, vault, turfM, CX, WH, FZ - LEN / 2 + 0.1);
+    put(L, new THREE.CircleGeometry(R, 14, 0, Math.PI).scale(1, 0.4, 1), stoneM(2 * R, R * 0.4), CX, WH, FZ + 0.01);
+    put(L, new THREE.TorusGeometry(R + 0.04, 0.2, 4, 14, Math.PI).scale(1, 0.4, 1), mat({ map: T.mossyMap, color: 0x88a078 }), CX, WH, FZ + 0.12);
+    // Corner stones, a little proud of the wall.
+    [-1, 1].forEach((s) => { for (let y = 0; y < WH; y += 0.42) put(L, boxG(0.5, 0.36, 0.12), mat({ map: T.stone, color: 0x8a8a92 }), CX + s * (R - 0.25), y + 0.02, FZ + 0.06); });
+    // Moss: blobs on the stones, and long strands hanging from the eave.
+    const blobM = mat({ map: tx.mossBlob, color: 0xa0b890 });
+    [[-2.3, 0.3, 0.9], [-1.9, 1.9, 0.7], [-0.4, 2.0, 0.6], [2.3, 0.2, 0.8], [3.4, 1.7, 0.9], [3.0, 2.0, 0.5], [-2.6, 1.2, 0.5], [1.9, 2.4, 0.7], [-0.9, 2.9, 0.8], [3.0, 2.8, 0.6], [0.2, 0.15, 0.5]]
+      .forEach(([x, y, s]) => put(L, planeG(s, s * 0.75), blobM, x, y, FZ + 0.03));
+    const strandM = mat({ map: tx.strands, color: 0xa8c098, side: THREE.DoubleSide });
+    const strands = [];
+    for (let i = 0; i < 18; i++) {
+      const a = 0.12 + (i / 17) * (Math.PI - 0.24), len = 0.3 + rn() * 0.55;
+      const x = CX + Math.cos(a) * (R + 0.05), y = WH + Math.sin(a) * R * 0.4;
+      const g = group(L, x, y, FZ + 0.2);
+      put(L, planeG(0.32 + rn() * 0.2, len), strandM, 0, -len, 0, 0, null, g);
+      g.userData.ph = rn() * 6; strands.push(g);
+    }
+    // Chimney, with smoke torn sideways by the wind.
+    put(L, boxG(0.7, 1.7, 0.7), stoneM(0.7, 1.7), CX - 1.6, 2.9, FZ - 2.4);
+    put(L, boxG(0.85, 0.15, 0.85), mat({ map: T.stone, color: 0x7a7a82 }), CX - 1.6, 4.6, FZ - 2.4);
+    const smoke = Array.from({ length: 7 }, (_, i) => ({ m: put(L, boxG(0.5, 0.5, 0.5), mat({ color: 0x5a5e66, alpha: 0.4 }), 0, 0, 0), ph: i / 7 }));
+    // Windows, and the round window in the gable.
+    const winM = mat({ map: tx.window, em: 1 }), ocuM = mat({ map: tx.oculus, em: 1 });
+    [[CX - 1.7, 0.8, 0.62, 0.72], [CX + 2.2, 0.85, 0.52, 0.62]].forEach(([x, y, w, h]) => {
+      put(L, planeG(w, h), winM, x, y, FZ + 0.02);
+      put(L, boxG(w + 0.24, 0.12, 0.2), mat({ map: T.stone, color: 0x8a8a92 }), x, y + h, FZ + 0.05);
+      put(L, boxG(w + 0.16, 0.08, 0.24), mat({ map: T.stone, color: 0x7a7a82 }), x, y - 0.08, FZ + 0.05);
+    });
+    put(L, new THREE.PlaneGeometry(0.62, 0.62), ocuM, CX, WH + 0.62, FZ + 0.03);
+    // Warm light spilling onto the wet ground.
+    const spillM = mat({ color: 0xff9a40, em: 1, alpha: 0.13 });
+    [[CX - 1.7, 1.1], [CX + 2.2, 0.9]].forEach(([x, w]) => put(L, floorG(w, 1.4), spillM, x, 0.03, FZ + 0.8));
+    // The heavy door, in a stone arch. It swings in when the dwarf pushes it.
+    const DX = CX + 0.35, DW = 1.0, DH = 1.75;
+    put(L, planeG(DW + 0.45, DH + 0.42), mat({ map: tx.surround }), DX, 0, FZ + 0.02);
+    const glowM = mat({ map: tx.glow, em: 1 });
+    put(L, planeG(DW, DH), glowM, DX, 0, FZ + 0.035);
+    const hinge = group(L, DX - DW / 2, 0, FZ + 0.05);
+    put(L, planeG(DW, DH), mat({ map: tx.door }), DW / 2, 0, 0, 0, null, hinge);
+    const doorSpillM = mat({ color: 0xffa850, em: 1, alpha: 0.01 });
+    put(L, floorG(DW * 1.3, 2.2), doorSpillM, DX, 0.035, FZ + 1.1);
+    put(L, boxG(DW + 0.6, 0.12, 0.5), mat({ map: T.stone, color: 0x7a7a82 }), DX, 0, FZ + 0.25);
+    // A lantern on an iron arm beside the door.
+    put(L, boxG(0.05, 0.05, 0.45), mat({ color: 0x1e1c1c }), DX - DW / 2 - 0.35, 1.95, FZ + 0.22);
+    put(L, boxG(0.02, 0.18, 0.02), mat({ color: 0x1e1c1c }), DX - DW / 2 - 0.35, 1.78, FZ + 0.42);
+    const lamp = put(L, boxG(0.2, 0.26, 0.2), mat({ color: 0xffc060, em: 1 }), DX - DW / 2 - 0.35, 1.52, FZ + 0.42);
+    put(L, new THREE.ConeGeometry(0.17, 0.14, 4).translate(0, 0.07, 0), mat({ color: 0x1e1c1c }), DX - DW / 2 - 0.35, 1.78, FZ + 0.42, Math.PI / 4);
+    // The sign, swinging from a bracket under the eave.
+    put(L, boxG(1.7, 0.06, 0.06), mat({ color: 0x1e1c1c }), DX, 2.72, FZ + 0.32);
+    [-0.85, 0.85].forEach((x) => put(L, boxG(0.06, 0.06, 0.34), mat({ color: 0x1e1c1c }), DX + x, 2.72, FZ + 0.15));
+    const signG = group(L, DX, 2.72, FZ + 0.32);
+    [-0.5, 0.5].forEach((x) => put(L, boxG(0.02, 0.2, 0.02), mat({ color: 0x1e1c1c }), x, -0.2, 0, 0, null, signG));
+    put(L, boxG(1.5, 0.54, 0.05), mat({ map: tx.sign }), 0, -0.74, 0, 0, null, signG);
+    // A barrel catching the rain, and a stack of peat.
+    put(L, new THREE.CylinderGeometry(0.34, 0.3, 0.8, 8).translate(0, 0.4, 0), mat({ map: T.wood, color: 0x6a4a30, rep: [2, 1] }), CX + 3.0, 0, FZ + 0.5);
+    put(L, new THREE.CircleGeometry(0.3, 8).rotateX(-Math.PI / 2), mat({ color: 0x2a3a52, em: 0.2 }), CX + 3.0, 0.78, FZ + 0.5);
+    [[0, 0], [0.32, 0], [0.16, 0.2], [0.64, 0], [0.48, 0.2]].forEach(([x, y]) => put(L, boxG(0.3, 0.2, 0.5), mat({ color: 0x3a2a1c }), CX - 2.7 + x, y, FZ + 0.4));
+    // Grass on the roof.
+    for (let i = 0; i < 26; i++) {
+      const a = 0.25 + rn() * (Math.PI - 0.5), z = FZ - 0.2 - rn() * (LEN - 0.4);
+      put(L, tuftG, mat({ color: 0x4a6a36 }), CX + Math.cos(a) * (R + 0.1), WH + Math.sin(a) * (R + 0.1) * 0.4 - 0.05, z, rn() * 3).scale.set(1.4, 1 + rn(), 1.4);
+    }
+
+    // ---------- rain and splashes ----------
+    const RN = 620, rpos = new Float32Array(RN * 6), RX = [-11, 11], RY = 10, RZ = [-6, 13];
+    for (let i = 0; i < RN; i++) {
+      const x = lerp(...RX, Math.random()), y = Math.random() * RY, z = lerp(...RZ, Math.random());
+      rpos.set([x, y, z, x + 0.07, y + 0.42, z], i * 6);
+    }
+    const rgeo = new THREE.BufferGeometry(); rgeo.setAttribute("position", new THREE.BufferAttribute(rpos, 3));
+    const rainM = new THREE.LineBasicMaterial({ color: 0x7a8aa4, transparent: true, opacity: 0.5 });
+    const rain = new THREE.LineSegments(rgeo, rainM); rain.frustumCulled = false; L.scene.add(rain);
+    const splashM = mat({ color: 0x6a7a96, em: 1 }), splashG = boxG(0.05, 0.02, 0.05);
+    const splashes = Array.from({ length: 28 }, () => ({ m: put(L, splashG, splashM, 0, 0, 0), t: Math.random() }));
+
+    // ---------- the dwarf ----------
+    const P = L.player = addChar(L, PLAYER, -4.6, -2.0, 1.3);
+    let dwarfIn = false;
+    P.show = () => dwarfIn;
+    const walk = (x, z) => { P.target = new THREE.Vector2(x, z); P.onArrive = null; };
+
+    // ---------- clickable things (once the scene has played) ----------
+    let done = !!f.woodDone, entering = false;
+    const ready = () => done && !entering;
+    const doorHot = group(L, DX, 0, FZ + 0.1, 0, {
+      name: "Tavern door", exit: true, show: ready, stand: [DX, FZ + 0.85],
+      run: () => enterTavern(),
+    });
+    put(L, boxG(DW, DH, 0.1), mat({ color: 0x000000, alpha: 0.0 }), 0, 0, 0, 0, null, doorHot);
+    const hotBox = (name, x, y, z, w, h, say, stand) => {
+      const g = group(L, x, y, z, 0, { name, show: ready, say, stand });
+      put(L, boxG(w, h, 0.2), mat({ color: 0x000000, alpha: 0.0 }), 0, 0, 0, 0, null, g);
+      return g;
+    };
+    hotBox("Sign", DX, 1.8, FZ + 0.4, 1.4, 0.7, [["", "THE MOSSY TAVERN, says the sign. It creaks in the wind like an old door."]], [DX - 0.2, FZ + 1.2]);
+    hotBox("Window", CX - 1.7, 0.7, FZ + 0.1, 0.8, 0.9, [["Dwarf", "Firelight, and peat smoke. And somebody singing, badly."]], [CX - 1.7, FZ + 1.0]);
+    const moonHot = hotBox("Moon", MOON.x, MOON.y - 1.7, MOON.z + 0.5, 3.4, 3.4, [["Dwarf", "The moon's more than half full, and growing. Like my thirst."]]);
+    Object.defineProperty(moonHot.userData.hot, "stand", { get: () => [P.pos.x, P.pos.y] });   // look up from where he stands
+    hotBox("Trees", -3.9, 0, -1.1, 1.6, 4, [["Dwarf", "They let me through. Polite, for trees."]], [-2.8, -0.7]);
+
+    let doorOpen = 0;
+    function enterTavern() {
+      if (entering) return;
+      entering = true; renderExits();
+      sfxStop();
+      const t0 = performance.now();
+      const tick = () => {
+        doorOpen = Math.min(1, (performance.now() - t0) / 900);
+        if (doorOpen < 1) requestAnimationFrame(tick);
+      };
+      tick();
+      setTimeout(() => walk(DX, FZ + 0.25), 450);
+      setTimeout(() => goLevel("tavern", "stormWood"), 1250);
+    }
+
+    // ---------- light ----------
+    const LANT = [DX - DW / 2 - 0.35, 1.55, FZ + 0.7];
+    L.light = { amb: 0x1e2536, dir: [-0.35, -1, -0.4], dirCol: 0x5a6a94,
+      pts: [[LANT, 0xffa050, 4.2], [[CX - 1.7, 0.9, FZ + 0.8], 0xff9040, 3.2], [[CX + 2.2, 0.9, FZ + 0.8], 0xff9040, 2.8]] };
+    L.fog = [0x0c1119, 9, 34]; L.bg = 0x0c1119;
+    const baseAmb = new THREE.Color(L.light.amb), baseDir = new THREE.Color(L.light.dirCol), baseFog = new THREE.Color(L.fog[0]);
+    const flashCol = new THREE.Color(0x9aaad0), tmp = new THREE.Color();
+    L.walk = [-4.4, 4.4, FZ + 0.75, 2.4];
+    const END = [DX - 1.0, FZ + 1.5];
+    L.start = done ? END : [-4.6, -2.0];
+    L.entries = {};
+
+    // ---------- the camera: one shot that moves through the scene ----------
+    // [scene time, position, look-at, zoom]
+    const SHOTS = [
+      [0, [0.7, 1.2, 12.6], [6.0, 7.2, -28], 50],
+      [4.8, [0.4, 1.3, 12.1], [5.0, 6.0, -28], 50],
+      [7.6, [0, 1.6, 11.6], [0.1, 1.8, 0], 50],
+      [11.6, [0, 2.6, 5.4], [0.5, 1.6, -3.6], 50],
+    ];
+    const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+    let k = done ? 99 : 0, tau = 0, sway = 0;
+    function camAt(kk, t) {
+      let i = 0; while (i < SHOTS.length - 2 && kk > SHOTS[i + 1][0]) i++;
+      const a = SHOTS[i], b = SHOTS[i + 1], s = smooth((kk - a[0]) / (b[0] - a[0]));
+      camPos.set(...a[1].map((v, j) => lerp(v, b[1][j], s)));
+      camLook.set(...a[2].map((v, j) => lerp(v, b[2][j], s)));
+      // a slow, hand-held drift
+      camPos.x += Math.sin(t * 0.6) * 0.04; camPos.y += Math.sin(t * 0.83) * 0.03;
+      return lerp(a[3], b[3], s);
+    }
+    cam(L, SHOTS[0][1], SHOTS[0][2], 50, null, 70, (c) => {
+      const fov = camAt(k, tau);
+      c.position.copy(camPos); c.lookAt(camLook);
+      if (c.fov !== fov) { c.fov = fov; c.updateProjectionMatrix(); }
+    });
+
+    // ---------- lightning ----------
+    let strikeT = -1, strikeBig = false, nextStrike = 9 + Math.random() * 5;
+    function strike(big) {
+      strikeT = 0; strikeBig = big; makeBolt();
+      thunder(big ? 0.25 : 0.9 + Math.random() * 1.2, big);
+      nextStrike = tau + 8 + Math.random() * 7;
+    }
+    const flashAt = (s) => s < 0 ? 0 : s < 0.07 ? 1 : s < 0.13 ? 0.2 : s < 0.24 ? 0.9 : 0.9 * Math.exp(-(s - 0.24) * 6);
+    const darkAt = (s) => s < 0.45 || s > 2.4 ? 1 : 1 - 0.5 * Math.sin(Math.PI * (s - 0.45) / 1.95);   // the beat of dark after
+
+    // ---------- the scene's script ----------
+    // [scene time, what happens]. Gates hold the scene until nobody is talking and the close-up is shut.
+    const parting = () => smooth((k - 8.0) / 3.2);
+    const EVENTS = [
+      [0.9, () => strike(false)],
+      [1.7, () => say([N1])],
+      [8.4, () => strike(true)],
+      [11.0, () => { dwarfIn = true; P.pos.set(-4.6, -2.0); walk(-2.5, -0.9); }],
+      [12.6, () => say([() => showPeek(IMAGES["dwarf-closeup"], "The Hill Dwarf"), N2])],
+      [12.9, () => walk(...END)],
+      [15.0, () => say([["Dwarf", "Candlelight, and a roof of good thick moss. That'll do."],
+        () => { done = true; f.woodDone = true; save(); }])],
+    ].map(([t, fn]) => ({ t, fn, fired: done }));
+    const GATES = [5.0, 12.7, 15.1];
+    let hold = false, hurry = 0;
+    const nextGate = () => GATES.find((g) => g > k + 1e-6) ?? Infinity;
+    L.noMap = () => !done;   // no map button or action key while the scene plays
+    L.cine = {
+      done: () => done,
+      hurry: () => { hurry = 1; },   // fast-forward to the next gate
+    };
+    if (done) { dwarfIn = true; }
+
+    // For tests: L.dbg.seek(k) shows any moment of the scene; freeze stops it there.
+    let frozen = false, flashHold = false;
+    L.dbg = {
+      seek(v, dwarf) {
+        k = v; tau = Math.min(v, 60); EVENTS.forEach((e) => (e.fired = e.t <= v));
+        if (dwarf) { dwarfIn = true; P.pos.set(...dwarf); P.target = null; }
+      },
+      freeze(b = true) { frozen = b; },
+      strike(at) { strike(true); if (at != null) { strikeT = at; flashHold = true; } },   // at: hold the flash at that moment
+      door(v) { doorOpen = v; },
+      get k() { return k; },
+      get audio() { return SFX.ac ? SFX.ac.state + " gain " + SFX.out.gain.value.toFixed(2) : "none"; },
+      get coverage() { return cover; },
+    };
+
+    // ---------- every frame ----------
+    let started = false, cover = 0;
+    L.update = (t, dt) => {
+      if (!started) { if (busy) return; started = true; sfxStart(); }
+      tau += dt;
+      // The storm's sound follows the music switch and slider.
+      const lvl = sfxLevel();
+      if (SFX.ac && !entering && lvl !== SFX.lvl) { SFX.lvl = lvl; SFX.out.gain.setTargetAtTime(lvl, SFX.ac.currentTime, 0.6); }
+      // Move the script along.
+      if (!done && !frozen) {
+        if (hold && !talking() && !peekOpen) hold = false;
+        if (!hold) {
+          const g = nextGate();
+          let nk = k + dt * (hurry ? 6 : 1);
+          if (nk >= g) { nk = g; hold = true; hurry = 0; }
+          k = nk;
+          EVENTS.forEach((e) => { if (!e.fired && e.t <= k) { e.fired = true; e.fn(); } });
+        }
+        P.speed = (DBG.fastWalk ? 9.6 : 2.0) * (hurry ? 3 : 1);
+      }
+
+      // Clouds race across; the moon comes and goes behind them.
+      cover = 0;
+      clouds.forEach((c) => {
+        let x = c.x0 + c.v * tau; x = ((x + 40) % 80 + 80) % 80 - 40;
+        c.m.position.x = x;
+        const dx = (MOON.x - x) / (c.w * 0.45), dy = (MOON.y - c.m.position.y) / (c.h * 0.42);
+        const d = Math.hypot(dx, dy);
+        if (c.m.position.z < -22) cover = Math.max(cover, smooth((1.05 - d) / 0.4));
+        // Edges nearest the moon catch its light.
+        const near = Math.max(0, 1 - Math.hypot(MOON.x - x, MOON.y - c.m.position.y) / (c.w * 0.9));
+        c.m.material.uniforms.uColor.value.setRGB(0.42 + near * 0.55, 0.45 + near * 0.55, 0.52 + near * 0.55);
+      });
+      const ml = 1 - cover * 0.8;
+
+      // Lightning, now and then.
+      if (tau > nextStrike && strikeT < 0) strike(Math.random() < 0.3);
+      let fl = 0, dk = 1;
+      if (strikeT >= 0) {
+        if (!flashHold) strikeT += dt;
+        fl = flashAt(strikeT) * (strikeBig ? 1 : 0.6); dk = darkAt(strikeT);
+        bolt.visible = strikeT < 0.3 && fl > 0.3;
+        if (strikeT > 2.5) strikeT = -1;
+      }
+      // Light follows the moon and the flashes.
+      G.uAmb.value.copy(baseAmb).multiplyScalar((0.75 + 0.25 * ml) * dk).add(tmp.copy(flashCol).multiplyScalar(fl * 0.8));
+      G.uDirCol.value.copy(baseDir).multiplyScalar(ml * dk).add(tmp.copy(flashCol).multiplyScalar(fl * 0.6));
+      G.uFogCol.value.copy(baseFog).multiplyScalar(dk).add(tmp.copy(flashCol).multiplyScalar(fl * 0.25));
+      skyM.uniforms.uColor.value.setScalar((0.8 + 0.2 * ml) * dk + fl * 1.3);
+      halos.forEach((h) => (h.m.material.uniforms.uAlpha.value = h.a * (0.15 + 0.85 * ml) + fl * 0.05));
+      moon.material.uniforms.uColor.value.setScalar(0.75 + 0.25 * ml);
+      puddleM.uniforms.uEm.value = 0.08 + 0.18 * ml + fl * 0.5;
+      rainM.color.setRGB(0.42 + fl * 0.5, 0.48 + fl * 0.5, 0.58 + fl * 0.4);
+      rainM.opacity = 0.45 + fl * 0.4;
+
+      // Rain.
+      for (let i = 0; i < RN; i++) {
+        const o = i * 6; let y = rpos[o + 1] - dt * 12, x = rpos[o] - dt * 2;
+        if (y < 0) { y += RY; x = lerp(...RX, Math.random()); }
+        rpos[o] = x; rpos[o + 1] = y; rpos[o + 3] = x + 0.07; rpos[o + 4] = y + 0.42;
+      }
+      rgeo.attributes.position.needsUpdate = true;
+      splashes.forEach((s) => {
+        s.t += dt * 6;
+        if (s.t > 1) { s.t = 0; s.m.position.set(-5 + Math.random() * 10, 0.01, -4 + Math.random() * 7); }
+        s.m.visible = s.t < 0.25; s.m.scale.set(1 + s.t * 4, 1, 1 + s.t * 4);
+      });
+
+      // Wind: gusts sway the trees, the moss and the sign.
+      const gust = 0.6 + 0.4 * Math.sin(tau * 0.37) * Math.sin(tau * 0.91 + 1);
+      trees.forEach((g) => { g.rotation.z = Math.sin(tau * 1.3 + g.userData.ph) * 0.018 * gust; g.rotation.x = Math.sin(tau * 1.1 + g.userData.ph * 2) * 0.01 * gust; });
+      strands.forEach((g) => (g.rotation.x = Math.sin(tau * 2.1 + g.userData.ph) * 0.18 * gust));
+      signG.rotation.x = Math.sin(tau * 1.7) * 0.16 * gust + 0.05;
+      smoke.forEach((s) => {
+        const q = (tau * 0.22 + s.ph) % 1;
+        s.m.position.set(CX - 1.6 + q * 2.2 * gust + 0.1, 4.75 + q * 1.6, FZ - 2.4 + q * 0.3);
+        s.m.scale.setScalar(0.5 + q * 1.4);
+        s.m.material.uniforms.uAlpha.value = 0.35 * (1 - q) * (0.6 + 0.4 * ml);
+      });
+
+      // The trees part: each stand leans aside and steps out of the way, the boughs lift.
+      const p = parting();
+      curtain.forEach((g) => {
+        const sd = g.userData.side;
+        g.position.x = sd * 3.4 * p;
+        g.rotation.z = -sd * (0.32 * Math.sin(p * Math.PI) + 0.1 * p) + Math.sin(tau * 1.2 + sd) * 0.015 * gust;
+      });
+      boughs.forEach((b) => {
+        const { rz, side } = b.userData;
+        b.rotation.z = rz + side * 1.3 * p + Math.sin(tau * 1.6 + rz * 9) * 0.05 * gust;
+        b.position.y = b.userData.y + p * 1.5;
+      });
+
+      // Firelight flickers; the door opens on a warm room.
+      const flick = 0.9 + 0.06 * Math.sin(t * 9.1) + 0.04 * Math.sin(t * 23.7);
+      winM.uniforms.uColor.value.setRGB(flick, flick * 0.95, flick * 0.9);
+      ocuM.uniforms.uColor.value.setRGB(flick, flick * 0.95, flick * 0.9);
+      lamp.material.uniforms.uColor.value.setRGB(flick, flick * 0.9, flick * 0.7);
+      G.uPtR.value[0] = (4.2 + doorOpen * 2.5) * flick;
+      G.uPtR.value[1] = 3.2 * flick; G.uPtR.value[2] = 2.8 * flick;
+      hinge.rotation.y = smooth(doorOpen) * 1.35;
+      doorSpillM.uniforms.uAlpha.value = 0.01 + smooth(doorOpen) * 0.3;    };
+    return L;
+  };
+}
+
 // 20-tavern.js: Chapter I, A Meeting of Heroes at Mossy Tavern.
 // The dwarf meets the company. Their map to the Eye is grown over with moss: sharpen a knife, scrape it clean, hand it over.
 
@@ -55435,7 +56106,7 @@ LV.tavern = () => {
 
   L.walk = [-3.8, 4.3, -1.6, 2.6];
   L.start = [-2.2, 2.0];
-  L.entries = { glassHall: [3.6, 1.4] };
+  L.entries = { glassHall: [3.6, 1.4], stormWood: [-3.6, -1.2] };   // stormWood: in at the tavern door
   L.light = { amb: 0x4a4038, dir: [0.3, -1, -0.4], dirCol: 0x403020,
     pts: [[[-1.6, 0.9, -2.5], 0xff8a3a, 7.5], [[-2.6, 1.6, 0.6], 0xffc070, 4.5], [[3.0, 2.4, -1.8], 0xffb060, 5]] };
   L.fog = [0x100c08, 9, 20]; L.bg = 0x100c08;
@@ -60060,38 +60731,850 @@ chapterRoom("greenHall", {
 });
 
 // 180-horned-mountain.js: Chapter XVII, The Arduous Climb of Horned Mountain.
-// The mountain from the EP painting: two horns of rock, and the red eye at the top.
+// The mountain from the EP painting: a sheer grey crag ringed with mist, two horns of rock at the
+// top, and the red Eye burning between them. The room is one tall cliff face. The camera follows
+// the dwarf up it, one pitch at a time, looking down past his boots at the clouds.
+//
+// Climbing: click a hold to reach for it (only holds within an arm's reach work). Bad holds drop
+// the dwarf back down a bit; nobody gets hurt. The hover name is how you read the rock.
+//   Pitch 1, the lower face (ground to the broad ledge): read the rock.
+//     Lichen grows slowly, so lichen-crusted rock hasn't moved in a century: solid.
+//     Pale, fresh-broken rock has just come away: it crumbles.
+//     The gorse tuft sits on loose grit with no roots: it rips out (a near-fall, and you keep the
+//     gorse), and behind it is a deep crack, the only way up to the ledge.
+//     Route: lichen knob, lichen crack, gorse (rips out), crack behind the gorse, broad ledge.
+//   Pitch 2, the goat ledges (broad ledge to the narrow shelf): the rain has washed the colour out,
+//     so every hold looks the same wet black. A mountain goat hops up and down the safe holds on
+//     the beat of the song, and leaves pale hoof-scuffs where she lands. The juniper is rooted.
+//     Route: scuffed hold, rooted juniper, scuffed hold, narrow shelf.
+//   Pitch 3, the ram's shelf: a ram blocks the only gully to the summit and butts the dwarf back
+//     along the shelf. Either throw it the gorse (it shoulders past to eat it), or go while the
+//     song's gusts are blowing: the ram shuts its eyes and braces against each one. Then up the gully.
+//
+// The weather follows the song, and it's always worse higher up:
+//   0:00  still, dusk.   0:19  the wind gets up.   1:23 (the swell)  rain.
+//   2:04  a lull.        2:14  sleet, gusts on the big hits, lightning, the light failing.
+//   3:06  it eases off, and then the song loops.
+// From the broad ledge up it never drops below rain. The dwarf climbs slower as the storm builds
+// and the more he's fallen.
+// Coming back down from the mountaintop: morning, the storm gone, Wendeline's rope all the way down,
+// goats grazing, and the ram on the summit, ready to butt heads.
+
+const CLIMB = { storm: 0 };   // the storm level now, 0-3 (read by the goal line)
+
+function climbHint() {
+  const f = S.flags;
+  if (f.back_hornedMountain) return [["Orrin", "A fine view. I've seen it before, of course."]];
+  if (f.climbDone) return [["Orrin", "The top. Go on, dwarf. It's waiting for you."]];
+  if (f.climb2) {
+    if (f.ramLured || f.ramPassed) return [["Orrin", "The gully's clear. Up you go."]];
+    return [["Orrin", "Rams will eat anything. Prickly things most of all."],
+      f.saw_gust ? ["Orrin", "Or go when the wind does. It shuts its eyes when a gust hits."] : ["Orrin", "And watch it when the wind blows."]];
+  }
+  if (f.climb1) return f.scuff_w1 || f.scuff_w3
+    ? [["Orrin", "See the pale scuffs? She's marked the way for you. Hoof to hoof."], ["Orrin", "And the juniper has roots. Roots you can trust."]]
+    : [["Orrin", "The rain has washed the colour out of everything. You can't read the rock now."], ["Orrin", "But the goat can. Watch where she puts her feet."]];
+  if (f.gorsePulled) return [["Orrin", "And there's your crack. The mountain hides its best holds behind its plants."]];
+  if (f.saw_crumble || f.climbFalls) return [["Orrin", "Pale rock broke off lately. It will break again."],
+    ["Orrin", "Lichen grows slowly. Where it grows, nothing has moved for a hundred years."], ["Orrin", "And bushes? Look for roots. No roots, no hold."]];
+  return [["Orrin", "Read the rock before you trust it, dwarf. Colour. Cracks. Lichen. Moss."],
+    ["Orrin", "Mountains are honest, if you know how to listen. Unlike people."]];
+}
 
 chapterRoom("hornedMountain", {
   ch: 17, name: "Horned Mountain", outdoor: true, w: 12, d: 8,
-  floor: "stone", floorColor: 0x8a8478,
-  back: ["greenHall", "green king's hall"], next: ["mountaintop", "mountaintop"],
-  light: { amb: 0x686470, dir: [0.5, -0.8, -0.4], dirCol: 0x806a5a, pts: [] },
-  fog: [0x3a3440, 9, 40],
-  goal: "Climb Horned Mountain.",
-  onEnter: [["", "The merchants' highway ends at the foot of Horned Mountain. From here it's a goat track, and then not even that."],
-    ["", "At the top, between the two horns of rock, a red eye. Open. Watching."],
-    ["Dwarf", "Every step of this whole long road, and there it is. Right. Up we go."]],
+  floor: "stone", floorColor: 0x7a7468,
+  light: { amb: 0x8a7a80, dir: [0.5, -0.8, -0.4], dirCol: 0xb08060, pts: [] },
+  fog: [0x6a5a6a, 12, 46],
+  onEnter: [["", "The merchants' highway ends at the foot of Horned Mountain. There is no path. Only the cliff."],
+    ["", "It goes up and up, grey and sheer, into the clouds. Above them, between two horns of rock, a red Eye burns."],
+    ["Dwarf", "Every step of this whole long road, and there it is. Right. Up we go."],
+    ["Sir Wendeline", "Up... that?"],
+    ["Orrin", "Pick your holds with care, dwarf. Not all rock is good rock."]],
 }, (L) => {
-  // The two horns, far off, with the red eye between them.
-  const rock = mat({ color: 0x4a4450, fog: 0.5 });
-  put(L, new THREE.ConeGeometry(7, 5, 6).translate(0, 2.5, 0), rock, 0, -0.5, -16);
-  [-1, 1].forEach((s) => put(L, new THREE.ConeGeometry(0.9, 4.2, 5).translate(0, 2.1, 0).rotateZ(-s * 0.4), rock, s * 1.5, 3.8, -16));
-  const eye = group(L, 0, 5.6, -15.6, 0, { name: "The red eye", say: [["", "A great red eye in a crown of flame, burning at the peak. The dwarf feels it look down, and then look away, as if not yet interested."]] });
-  put(L, new THREE.CircleGeometry(1.0, 10), mat({ color: 0xff7a20, em: 1, fog: 0.1 }), 0, 0, -0.02, 0, null, eye);
-  put(L, new THREE.CircleGeometry(0.8, 10), mat({ color: 0xc82020, em: 1, fog: 0.1 }), 0, 0, 0, 0, null, eye);
-  put(L, new THREE.CircleGeometry(0.32, 8), mat({ color: 0xf0e8d0, em: 1, fog: 0.1 }), 0, 0, 0.02, 0, null, eye);
-  put(L, new THREE.CircleGeometry(0.15, 6), mat({ color: 0x100808, em: 1, fog: 0.1 }), 0, 0, 0.04, 0, null, eye);
-  // Boulders along the track.
-  scatter(L, 12, [-7, 7, -5, -2.4], (x, z) => put(L, new THREE.DodecahedronGeometry(0.3 + rnd() * 0.6, 0).translate(0, 0.3, 0), mat({ map: T.stone, color: 0x8a8478 }), x, 0, z));
-  // Cairns marking the goat track, each one smaller, up toward the horns.
-  cairn(L, -2.8, -2.8, 1.0);
-  cairn(L, -3.8, -4.4, 0.9);
-  cairn(L, -4.4, -6.2, 0.8);
-  const track = group(L, -1.4, 0, -1.8, 0, { name: "Goat track", say: [["Dwarf", "Steep, loose, and narrow. Dwarves were made for this. Short legs, low centre of gravity."]], stand: [-1.4, -1.0] });
-  put(L, new THREE.DodecahedronGeometry(0.5, 0).translate(0, 0.4, 0), mat({ map: T.stone, color: 0x9a9488 }), 0, 0, 0, 0, null, track);
-  L.update = (t) => eye.scale.setScalar(1 + Math.sin(t * 2) * 0.04);
+  const f = S.flags;
+  const back = () => !!f.back_hornedMountain;
+  const MAP = SONG_MAPS[17], DUR = MAP.dur;
+
+  // ---- the shape of the cliff ----
+  // The face leans back a little (1 in K). A climber at height v stands at z = zOf(v), and
+  // L.groundY turns that z back into a height, so the engine's walking does the climbing.
+  const Z0 = -0.6, K = 7, FWD = 0.16, REACH = 1.65, TILT = -Math.atan(1 / K);
+  const faceZ = (v) => Z0 - v / K;
+  const zOf = (v) => Z0 + FWD - v / K;
+  const vOf = (z) => Math.max(0, (Z0 + FWD - z) * K);
+  L.groundY = (x, z) => vOf(z);
+  const clamp = (a, [lo, hi]) => Math.min(hi, Math.max(lo, a));
+  const BASE_WALK = [-4.6, 4.6, Z0 + FWD, 2.4];
+  L.walk = BASE_WALK.slice();
+
+  // Ledges: places to stand, with a span along the face. Holds: one spot each.
+  const LEDGES = {
+    ground: { v: 0, span: [-4.6, 4.6] },
+    L1: { v: 4.7, span: [-2.7, 2.7], name: "Broad ledge" },
+    L2: { v: 9.5, span: [-2.3, 3.0], name: "Narrow shelf" },
+    top: { v: 13.7, span: [-2.4, 3.0] },
+  };
+  const HOLDS = {
+    a: { u: -1.0, v: 1.4, kind: "solid", look: "lichen", name: "Lichen-crusted knob" },
+    b: { u: 0.9, v: 1.5, kind: "crumble", look: "pale", name: "Pale, fresh-broken knob" },
+    c: { u: -1.7, v: 2.85, kind: "solid", look: "lichen", name: "Lichen-crusted crack" },
+    d: { u: -0.2, v: 2.8, kind: "crumble", look: "pale", name: "Pale flake of rock" },
+    e: { u: -0.9, v: 3.95, kind: "gorse", look: "gorse" },
+    w1: { u: 0.5, v: 6.0, kind: "solid", look: "wet" },
+    m1: { u: -1.1, v: 6.05, kind: "slick", look: "wet" },
+    jn: { u: -0.4, v: 7.3, kind: "solid", look: "juniper", name: "Juniper, roots deep in a crack" },
+    ht: { u: 1.4, v: 7.25, kind: "loose", look: "heather", name: "Heather on loose grit" },
+    w3: { u: 0.6, v: 8.45, kind: "solid", look: "wet" },
+    m3: { u: -1.6, v: 8.35, kind: "slick", look: "wet" },
+    ice: { u: -0.5, v: 10.9, kind: "slick", look: "ice", name: "Glazed slab" },
+  };
+  const holdName = (id) => {
+    const h = HOLDS[id];
+    if (id === "e") return f.gorsePulled ? "Crack behind the gorse" : "Gorse tuft on loose grit";
+    if (h.look === "wet") return f["scuff_" + id] ? "Hoof-scuffed hold" : "Wet hold";
+    return h.name;
+  };
+  const ROPE_U = -2.65, GULLY_U = 2.7, RAM_U = 1.9, LURE_U = -0.7;
+  const topLedge = () => f.climbDone ? "top" : f.climb2 ? "L2" : f.climb1 ? "L1" : "ground";
+
+  // Debug checkpoints start the dwarf on the highest ledge he's reached.
+  Object.defineProperty(L, "start", { configurable: true,
+    get: () => { const id = topLedge(); return id === "ground" ? [-2.4, 1.4] : [id === "top" ? 0.6 : 0.2, zOf(LEDGES[id].v)]; } });
+  L.entries.greenHall = [-3.0, 1.4];
+  L.entries.mountaintop = [0.6, zOf(LEDGES.top.v)];
+  L.player = addChar(L, PLAYER, ...L.start, 1.3);
+  const P = L.player;
+
+  // ---- pictures ----
+  if (!SPR.goat) pixelSprite("goat", [
+    "..........k.k...",
+    "..........kkk...",
+    ".........wwwww..",
+    ".........wwwew..",
+    "..ww.....wwwwwn.",
+    ".wwwwwwwwwwwww..",
+    ".wwwwwwwwwwwbb..",
+    ".wwwwwwwwwwwb...",
+    "..wwwwwwwwww....",
+    "..w.w....w.w....",
+    "..w.w....w.w....",
+    "..k.k....k.k....",
+  ], { w: "#d8d0c0", k: "#4a4038", e: "#1a1410", n: "#a07a6a", b: "#b0a898" });
+  const ramRows = (eye) => [
+    ".........hhhh.....",
+    "........hh..hh....",
+    "........h..h.hwww.",
+    "........h.hh.hw" + eye + "wn",
+    "..t.....hh..hhwww.",
+    ".twwwwwwwhhhhwww..",
+    ".wwwwwwwwwwwwwww..",
+    ".wwwwwwwwwwwwwww..",
+    ".wwwwwwwwwwwwww...",
+    "..wwwwwwwwwwwww...",
+    "..ll.ll.....ll.ll.",
+    "..ll.ll.....ll.ll.",
+    "..kk.kk.....kk.kk.",
+  ];
+  const ramPal = { w: "#9a8a74", t: "#9a8a74", h: "#d8c090", e: "#1a1410", n: "#4a3a2e", l: "#5a4a3a", k: "#2a2018", s: "#6a5a48" };
+  if (!SPR.ram) pixelSprite("ram", ramRows("e"), ramPal);
+  if (!SPR.ramShut) pixelSprite("ramShut", ramRows("s"), ramPal);
+  // A ring of wavy flame spikes around the Eye, like the painted sun on the EP cover.
+  const flameTex = (seed, spikes, fill, edge) => C(64, 64, (x) => {
+    let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    x.beginPath();
+    for (let i = 0; i <= spikes * 2; i++) {
+      const a = (i / (spikes * 2)) * Math.PI * 2, rad = i % 2 === 0 ? 26 + r() * 5 : 16 + r() * 2;
+      const px = 32 + Math.cos(a) * rad, py = 32 + Math.sin(a) * rad;
+      if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+    }
+    x.closePath(); x.fillStyle = fill; x.fill(); x.lineWidth = 2; x.strokeStyle = edge; x.stroke();
+  }, false);
+  const eyeTex = C(32, 20, (x) => {
+    x.fillStyle = "#3a0e08"; x.beginPath(); x.ellipse(16, 10, 15, 9, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#f0dca0"; x.beginPath(); x.ellipse(16, 10, 13, 7, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#c88a28"; x.beginPath(); x.arc(16, 10, 6, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#3a4a5a"; x.fillRect(15, 6, 2, 8);
+  }, false);
+  // Patchy cloud: white blobs on nothing, so the see-through gaps are hard-edged like the rest.
+  const mistTex = C(64, 64, (x) => {
+    x.fillStyle = "#fff";
+    for (let i = 0; i < 46; i++) { x.beginPath(); x.arc(rnd() * 64, rnd() * 64, 3 + rnd() * 7, 0, Math.PI * 2); x.fill(); }
+  }, false);
+
+  // ---- the cliff face ----
+  const rockM = mat({ map: T.stone, color: 0x8a8a96, rep: [13, 8] });
+  const faceG = planeG(26, 15.6 * Math.hypot(1, 1 / K)); faceG.rotateX(TILT);
+  put(L, faceG, rockM, 0, 0, Z0);
+  const stone = (c, em) => mat({ map: T.stone, color: c, em: em || 0 });
+  const darkRock = stone(0x5a5a68), midRock = stone(0x7a7a88);
+  // Strata: thin dark seams across the face.
+  [1.0, 2.2, 3.5, 5.3, 6.6, 8.0, 10.2, 11.5, 12.8].forEach((v, i) => {
+    const seam = put(L, boxG(26, 0.06, 0.05), mat({ color: 0x3a3a46 }), 0, v, faceZ(v) + 0.02);
+    seam.rotation.z = (i % 3 - 1) * 0.03;
+  });
+  // Buttresses either side of the climbing line, so it reads as a gully up a great crag.
+  for (let v = 0; v < 14; v += 1.1) [-1, 1].forEach((s) => {
+    const r = 0.9 + rnd() * 0.9, u = s * (4.4 + rnd() * 2.4);
+    put(L, new THREE.DodecahedronGeometry(r, 0), rnd() < 0.5 ? darkRock : midRock, u, v + rnd() * 0.6, faceZ(v) + r * 0.45, rnd() * 3);
+  });
+  // The summit: a plateau with a crown of jagged rock, and the two horns.
+  const TOPV = LEDGES.top.v, topZ = faceZ(TOPV);
+  put(L, boxG(26, 0.6, 7), midRock, 0, TOPV - 0.6, topZ - 3.5);
+  [[-2.4, 1.4], [-1.5, 2.0], [-0.4, 1.2], [0.8, 1.8], [1.7, 1.1], [3.4, 1.6], [-3.6, 1.3]].forEach(([x, h], i) =>
+    put(L, new THREE.ConeGeometry(0.45, h, 4).translate(0, h / 2, 0), i % 2 ? darkRock : midRock, x, TOPV, topZ - 1.6 - (i % 3) * 0.4, i));
+  [-1, 1].forEach((s) => {
+    const horn = group(L, s * 3.6, TOPV, topZ - 2.6);
+    put(L, new THREE.ConeGeometry(1.2, 3.4, 6).translate(0, 1.7, 0).rotateZ(-s * 0.18), darkRock, 0, 0, 0, 0, null, horn);
+    put(L, new THREE.ConeGeometry(0.65, 2.8, 6).translate(0, 1.4, 0).rotateZ(-s * 0.55), darkRock, s * 0.55, 3.0, 0, 0, null, horn);
+  });
+  // The Eye, between the horns.
+  const eye = group(L, 0.2, TOPV + 3.6, topZ - 3.0, 0, {
+    name: "The red Eye",
+    get stand() { return [P.pos.x, P.pos.y]; },
+    say: () => f.orrinGone ? [["", "The Eye has opened into a great golden flower. It doesn't watch any more. It just shines."]]
+      : back() ? [["", "Up close, from the summit, the Eye looks almost like a flower bud wrapped in flame."]]
+      : [["", "A great red Eye in a crown of flame, burning between the horns of the mountain."], ["", "The dwarf feels it look down at him. Then it looks away, as if not yet interested."]],
+  });
+  const flameM = mat({ map: flameTex(7, 13, "#b8281a", "#f08a2a"), em: 1, fog: 0.25, side: THREE.DoubleSide });
+  const flame = put(L, planeG(3.0, 3.0).translate(0, -1.5, 0), flameM, 0, 0, -0.04, 0, null, eye);
+  const flame2 = put(L, planeG(2.1, 2.1).translate(0, -1.05, 0), mat({ map: flameTex(31, 11, "#e0501e", "#ffc048"), em: 1, fog: 0.25, side: THREE.DoubleSide }), 0, 0, -0.02, 0, null, eye);
+  put(L, planeG(1.2, 0.75).translate(0, -0.375, 0), mat({ map: eyeTex, em: 1, fog: 0.25, side: THREE.DoubleSide }), 0, 0, 0, 0, null, eye);
+  if (f.orrinGone) { flameM.uniforms.uColor.value.set(0xffd860); }
+  L.light.pts = [[[0.2, TOPV + 2.2, topZ - 1.5], 0xff5a20, 7]];
+
+  // ---- far below, and far away ----
+  // Forest and the merchants' highway winding off across the plain.
+  scatter(L, 110, [-22, 22, 2.6, 18], (x, z) => {
+    if (Math.abs(x) < 5.5 && z < 5) return;
+    const h = 0.9 + rnd() * 1.4;
+    put(L, new THREE.ConeGeometry(0.35 + rnd() * 0.25, h, 5).translate(0, h / 2, 0), mat({ color: rnd() < 0.5 ? 0x2a3a26 : 0x34462c }), x, 0, z);
+  });
+  const roadM = mat({ color: 0xb8a882 });
+  [[-2.6, 2.4, 1.6, 0.3], [-3.6, 4.4, 3.0, -0.5], [-1.4, 6.8, 3.6, 0.6], [1.8, 9.2, 3.8, -0.4], [0.4, 12.6, 4.4, 0.5], [-2.8, 15.6, 4.0, -0.3]].forEach(([x, z, l, r]) =>
+    put(L, floorG(0.5, l), roadM, x, 0.02, z, r));
+  scatter(L, 14, [-5, 5, 0.6, 2.6], (x, z) => {
+    if (Math.abs(x + 2.4) > 0.9) {
+      const r = 0.2 + rnd() * 0.35;
+      put(L, new THREE.DodecahedronGeometry(r, 0).translate(0, 0.2, 0), midRock, x, 0, z);
+      if (r > 0.38 && x > -1.4) solidCircle(L, x, z, r * 0.85);   // the bigger boulders at the foot: walk round them (not by the company and the way back, whose spots must stay clear)
+    }
+  });
+  // Cairns marking the goat track at the foot of the face, each one smaller, up toward the horns.
+  cairn(L, 1.9, 0.15, 1.0);
+  cairn(L, 3.0, -0.05, 0.9);
+  cairn(L, 4.0, 0.0, 0.8);
+  // The rest of the range, grey through the haze.
+  [[-24, -30, 9, 13], [-12, -36, 8, 16], [12, -34, 9, 15], [26, -28, 8, 12], [-30, -12, 7, 9], [30, -14, 7, 10]].forEach(([x, z, r, h]) =>
+    put(L, new THREE.ConeGeometry(r, h, 6).translate(0, h / 2, 0), mat({ color: 0x4a4656, fog: 0.6 }), x, 0, z));
+  // Rings of mist round the crag, as in the painting. The hole in the middle keeps the climbing line clear.
+  const mistM = mat({ map: mistTex, color: 0xd8d4dc, em: 0.55, alpha: 0.5, side: THREE.DoubleSide, fog: 0.5 });
+  const mists = [3.3, 7.9, 12.1].map((y, i) => {
+    const g = new THREE.RingGeometry(3.7 + i * 0.2, 13, 24, 1); g.rotateX(-Math.PI / 2);
+    return put(L, g, mistM, 0, y, faceZ(y));
+  });
+
+  // ---- the holds ----
+  const holdGroups = {};
+  const crackM = mat({ color: 0x1a1a22 });
+  function knob(g, color, em, r = 0.26) { return put(L, new THREE.DodecahedronGeometry(r, 0), stone(color, em), 0, 0.05, 0, 0, null, g); }
+  function bush(g, cols, n, spread) {
+    const b = new THREE.Group(); g.add(b);
+    for (let i = 0; i < n; i++) put(L, new THREE.ConeGeometry(0.1, 0.42, 4).translate(0, 0.21, 0).rotateZ((i / (n - 1) - 0.5) * spread), mat({ color: cols[i % cols.length] }), 0, 0, 0.08, 0, null, b);
+    return b;
+  }
+  function grit(g) { for (let i = 0; i < 6; i++) put(L, boxG(0.07, 0.06, 0.07), stone(0x9a8e7a), (i - 2.5) * 0.08, -0.06, 0.12 + (i % 2) * 0.04, i, null, g); }
+  function lichen(g, y = 0.05) {
+    [[-0.09, 0.12, 0xd8a030], [0.08, 0.02, 0xc8c040], [-0.02, -0.08, 0xe0b848], [0.11, 0.14, 0xd89030]].forEach(([x, yy, c]) =>
+      put(L, boxG(0.08, 0.08, 0.03), mat({ color: c, em: 0.35 }), x, y + yy, 0.24, 0, null, g));
+  }
+  Object.entries(HOLDS).forEach(([id, h]) => {
+    const g = group(L, h.u, h.v, faceZ(h.v) + 0.14, 0, {
+      holdId: id,
+      get name() { return holdName(id); },
+      get stand() { return [P.pos.x, P.pos.y]; },
+      show: id === "ht" ? () => !f.heatherPulled : undefined,
+      run: () => tryHold(id),
+    });
+    holdGroups[id] = g;
+    if (h.look === "lichen") { knob(g, 0x9a9aa4); lichen(g); }
+    else if (h.look === "pale") {
+      knob(g, 0xe8d4b4, 0.15);
+      const c1 = put(L, boxG(0.03, 0.34, 0.03), crackM, 0.02, -0.12, 0.25, 0, null, g); c1.rotation.z = 0.5;
+      const c2 = put(L, boxG(0.03, 0.22, 0.03), crackM, -0.06, -0.04, 0.25, 0, null, g); c2.rotation.z = -0.7;
+      put(L, boxG(0.06, 0.05, 0.06), stone(0xe8d4b4), 0.12, -0.24, 0.2, 0, null, g);
+    } else if (h.look === "wet") {
+      knob(g, 0x3a3e4c, 0.12);
+      put(L, boxG(0.03, 0.18, 0.03), mat({ color: 0x8aa0c0, em: 0.5 }), 0.06, -0.3, 0.2, 0, null, g);   // a drip
+      g.userData.scuff = put(L, boxG(0.22, 0.05, 0.04), mat({ color: 0xe8e0d0, em: 0.5 }), 0, 0.27, 0.12, 0, null, g);
+    } else if (h.look === "gorse") {
+      g.userData.bush = bush(g, [0x6a7a2a, 0x5a6a22, 0x7a8a30], 7, 2.2);
+      [[-0.12, 0.3], [0.1, 0.36], [0.02, 0.22], [0.16, 0.18]].forEach(([x, y]) => put(L, boxG(0.06, 0.06, 0.06), mat({ color: 0xf0c020, em: 0.6 }), x, y, 0.16, 0, null, g.userData.bush));
+      grit(g);
+      const crack = new THREE.Group(); g.add(crack); g.userData.crack = crack;
+      put(L, boxG(0.12, 0.6, 0.04), crackM, 0, -0.2, 0.06, 0, null, crack);
+      put(L, boxG(0.32, 0.08, 0.1), stone(0x9a9aa4), 0, -0.24, 0.12, 0, null, crack);
+      lichen(crack, 0.0);
+    } else if (h.look === "juniper") {
+      [[-0.14, 0.1], [0.12, 0.14], [0, 0.28]].forEach(([x, y]) => put(L, new THREE.DodecahedronGeometry(0.18, 0), mat({ color: 0x2a4a30 }), x, y, 0.1, 0, null, g));
+      const root = put(L, boxG(0.07, 0.4, 0.06), mat({ color: 0x6a4a2a }), 0.02, -0.34, 0.08, 0, null, g); root.rotation.z = 0.3;
+      put(L, boxG(0.1, 0.5, 0.04), crackM, 0.06, -0.4, 0.02, 0, null, g);
+    } else if (h.look === "heather") {
+      g.userData.bush = bush(g, [0x9a4a8a, 0x7a3a6a, 0xb05aa0], 6, 2.0);
+      grit(g);
+    } else if (h.look === "ice") {
+      put(L, boxG(1.4, 1.0, 0.06), mat({ color: 0xb8e0f4, em: 0.45, alpha: 0.75 }), 0, -0.3, 0.02, 0, null, g);
+      knob(g, 0x6a8aa0, 0.3, 0.2);
+    }
+  });
+  // The ledges.
+  ["L1", "L2"].forEach((id) => {
+    const l = LEDGES[id], w = l.span[1] - l.span[0] + 0.8, mid = (l.span[0] + l.span[1]) / 2;
+    const g = group(L, mid, l.v, faceZ(l.v), 0, {
+      name: l.name, get stand() { return [P.pos.x, P.pos.y]; }, run: () => tryLedge(id),
+    });
+    put(L, boxG(w, 0.22, 0.6), midRock, 0, -0.22, 0.2, 0, null, g);
+    put(L, boxG(w - 0.3, 0.06, 0.08), mat({ color: 0x2a2a32 }), 0, -0.3, 0.5, 0, null, g);
+  });
+  // The gully to the summit: a dark cleft with chockstones jammed in it.
+  const gully = group(L, GULLY_U, LEDGES.L2.v, faceZ(LEDGES.L2.v) + 0.05, 0, {
+    name: "Gully to the summit", get stand() { return [P.pos.x, P.pos.y]; }, run: () => tryGully(),
+  });
+  {
+    const gv = TOPV - LEDGES.L2.v, gg = boxG(0.7, gv * Math.hypot(1, 1 / K), 0.04); gg.rotateX(TILT);
+    put(L, gg, mat({ color: 0x16161e }), 0, 0, 0, 0, null, gully);
+    [0.9, 1.9, 2.9, 3.7].forEach((y, i) => put(L, new THREE.DodecahedronGeometry(0.2, 0), midRock, (i % 2 - 0.5) * 0.2, y, -y / K + 0.12, i, null, gully));
+  }
+
+  // Sir Wendeline's rope, fixed at the highest ledge reached.
+  const rope = group(L, ROPE_U, 0, faceZ(0) + 0.22, 0, {
+    name: "Sir Wendeline's rope", show: () => !!f.climb1 || back(),
+    get stand() { return [P.pos.x, P.pos.y]; }, run: () => ropeAct(),
+  });
+  rope.rotation.x = TILT;
+  const ropeLine = put(L, boxG(0.05, 1, 0.05), mat({ color: 0xc8a868 }), 0, 0, 0, 0, null, rope);
+  const ropeHit = put(L, boxG(0.5, 1, 0.1), mat({ alpha: 0 }), 0, 0, 0, 0, null, rope);
+
+  // ---- the ways out ----
+  exitPost(L, -3.8, 1.0, { name: "Path to the green king's hall", go: "greenHall", show: () => onGround(), stand: [-3.4, 1.2] }, "GREEN KING'S HALL");
+  const upPost = exitPost(L, 2.4, zOf(TOPV) - 0.3, {
+    name: "Path to the mountaintop", go: "mountaintop", show: () => !!f.climbDone,
+    get stand() { return [P.pos.x, P.pos.y]; },
+    run: () => here().id === "top" ? goLevel("mountaintop", L.id)
+      : glide([...ropeSteps("top")], () => goLevel("mountaintop", L.id)),
+  }, "MOUNTAINTOP");
+  upPost.position.y = TOPV;
+  // A look over the edge from the top (a small bonus, any time you're up there).
+  group(L, -1.2, TOPV, zOf(TOPV) + 0.25, 0, {
+    name: "Edge of the summit", show: () => !!f.climbDone, get stand() { return [P.pos.x, P.pos.y]; },
+    say: () => here().id !== "top" ? [["Dwarf", "I'll look over the edge when I'm on top of it."]]
+      : [["", "The dwarf drops a pebble over the edge and listens."], ["", "..."], ["", "......"], ["Dwarf", "I'm going to stop listening now."]],
+  });
+
+  // ---- the company ----
+  const { knight, wizard } = company(L, {
+    w: [-2.8, 1.1], o: [-2.0, 1.7],
+    wSay: () => back() ? [["Sir Wendeline", "It's beautiful up here in the sun. I didn't look, on the way up. I couldn't."]]
+      : f.climbDone ? [["Sir Wendeline", "I'm not looking down. I'm not looking down."]]
+      : f.climb2 ? [["Sir Wendeline", "Shall I challenge it? I will. Say the word."], ["Dwarf", "It'll butt you off the mountain."], ["Sir Wendeline", "...Then don't say the word."]]
+      : f.climb1 ? [["Sir Wendeline", "I'll mind the rope. Go on, friend. Mind your beard."]]
+      : [["Sir Wendeline", "I'm right behind you, friend. Well. Below you."]],
+    oSay: climbHint,
+  });
+  [knight, wizard].forEach((c) => Object.defineProperty(c.body.userData.hot, "stand", { configurable: true, get: () => [P.pos.x, P.pos.y] }));
+  wizard.show = () => !(back() && f.revealed);
+  wizard.body.userData.hot.show = wizard.show;
+  const SPOTS = { ground: [[-2.8, 1.1], [-2.0, 1.7]], L1: [[-2.3, 4.7], [-1.8, 4.7]], L2: [[-2.0, 9.5], [-1.5, 9.5]], top: [[-0.4, TOPV], [0.1, TOPV]] };
+  function placeCompany() {
+    const s = SPOTS[topLedge()], id = topLedge();
+    [knight, wizard].forEach((c, i) => { c.target = null; c.pos.set(s[i][0], id === "ground" ? s[i][1] : zOf(s[i][1])); });
+  }
+  placeCompany();
+
+  // ---- the goats and the ram ----
+  // The goat's way up pitch 2, hold to hold: the broad ledge, w1, the juniper, w3, the shelf.
+  const GOAT_PATH = [[2.3, 4.7], [0.5, 6.0], [-0.4, 7.3], [0.6, 8.45], [1.6, 9.5]];
+  const goatSeq = (k) => { k %= 28; return k < 8 ? 0 : k < 16 ? Math.min(4, 1 + ((k - 8) >> 1)) : k < 22 ? 4 : 4 - (1 + ((k - 22) >> 1)); };
+  const goat = addChar(L, "goat", 2.3, zOf(4.7), 0.7, {
+    name: "Mountain goat", get stand() { return [P.pos.x, P.pos.y]; },
+    say: () => back() ? [["", "The goat is grazing on the ledge, in the sun. She doesn't look up."]]
+      : [["", "The goat chews, and watches the dwarf with her strange sideways eyes."], ["", "Baa."]],
+  }, "Goat");
+  goat.show = () => back() || (!!f.climb1 && !f.climb2);
+  goat.body.userData.hot.show = goat.show;
+  const kid = addChar(L, "goat", 2.0, zOf(4.7), 0.45, {
+    name: "Goat kid", show: () => back(), get stand() { return [P.pos.x, P.pos.y]; },
+    say: [["", "A goat kid, all legs. It bounces straight up in the air, for no reason at all."], () => (kid.hopT = 0.3)],
+  }, "Goat");
+  kid.show = back;
+  let goatIdx = 0;
+  if (back()) { goat.pos.set(1.6, zOf(4.7)); kid.pos.set(2.3, zOf(4.7)); kid.face = -1; }
+
+  const ram = addChar(L, "ram", back() ? 1.9 : f.ramLured ? LURE_U : RAM_U, zOf(back() ? TOPV : LEDGES.L2.v), 1.0, {
+    name: "Ram", get stand() { return [P.pos.x, P.pos.y]; },
+    say: () => back() ? ramBonus()
+      : f.ramLured ? [["", "The ram is busy with the gorse. Very busy."]]
+      : f.ramPassed ? [["", "The ram still hasn't noticed that the dwarf got past."]]
+      : bracing() ? [["", "The ram has its eyes screwed shut against the wind."]]
+      : [["", "A great shaggy ram, with horns curled like cartwheels. It is standing exactly where the dwarf needs to go."], ["", "It chews, and stares, and doesn't blink."]],
+    use: { gorse: () => lure() },
+  }, "Ram");
+  ram.face = -1;
+  const ramBlocking = () => !back() && !f.ramLured && !f.ramPassed;
+
+  // ---- where the dwarf is ----
+  function here() {
+    const p = P.pos, v = vOf(p.y);
+    for (const [id, h] of Object.entries(HOLDS)) if (Math.abs(h.v - v) < 0.15 && Math.abs(h.u - p.x) < 0.15) return { id, hold: true, u: h.u, v: h.v };
+    let best = "ground", bd = 1e9;
+    for (const [id, l] of Object.entries(LEDGES)) { const d = Math.abs(l.v - v); if (d < bd) { bd = d; best = id; } }
+    return { id: best, ledge: true, u: p.x, v: LEDGES[best].v, span: LEDGES[best].span };
+  }
+  function onGround() { return vOf(P.pos.y) < 0.05; }
+
+  // ---- moving: a list of [u, v, seconds] steps, with input held while he moves ----
+  let moving = false;
+  function glide(steps, done) {
+    moving = true; busy = true;
+    const step = () => {
+      if (!steps.length) { moving = false; busy = false; P.speed = DBG.fastWalk ? 9.6 : 2.4; renderExits(); if (done) done(); return; }
+      const [u, v, secs] = steps.shift(), t = new THREE.Vector2(u, zOf(v));
+      P.speed = Math.max(0.02, t.distanceTo(P.pos) / Math.max(0.05, DBG.fastWalk ? secs / 4 : secs));
+      P.target = t; P.onArrive = step;
+    };
+    step();
+  }
+  // Slower as the storm builds, and the more he's fallen.
+  const climbSecs = () => 0.6 * (1 + 0.2 * CLIMB.storm) * (1 + 0.07 * Math.min(f.climbFalls || 0, 5));
+  const shuffle = (cur, u) => Math.abs(u - P.pos.x) > 0.05 ? [[u, cur.v, Math.abs(u - P.pos.x) / (cur.v ? 1.4 : 2.4)]] : [];
+
+  function tooFar(id) {
+    const h = HOLDS[id], look = h.look === "wet" && f["scuff_" + id] ? "scuff" : id === "e" && f.gorsePulled ? "lichen" : h.look;
+    const lines = {
+      lichen: "Lichen on it. Good old rock. But I can't reach it from here.",
+      pale: "Pale rock, fresh broken. I wouldn't trust it. Can't reach it anyway.",
+      wet: "Wet and black. Could be good rock, could be moss. Too far, anyway.",
+      scuff: "Hoof-scuffed. The goat trusted it. Too far from here, though.",
+      juniper: "A juniper, roots right down in the rock. Too far to reach.",
+      gorse: "A bush, sitting on loose grit. Too far to reach.",
+      heather: "Heather, sitting on loose grit. Too far to reach.",
+      ice: "Ice. All glazed over. Too far, anyway.",
+    };
+    return [["Dwarf", lines[look]], ["Dwarf", "Dwarf arms."]];
+  }
+
+  function tryHold(id) {
+    if (moving) return;
+    if (back()) return say([["Dwarf", "I've climbed it once. Once is plenty. I'll take the rope."]]);
+    const h = HOLDS[id], cur = here();
+    if (cur.id === id) return say([["Dwarf", "I'm on it."]]);
+    if (cur.id === "top") return say([["Dwarf", "Down there? I'll take the rope, thanks."]]);
+    const cu = cur.ledge ? clamp(h.u, cur.span) : cur.u;
+    if (Math.hypot(h.u - cu, h.v - cur.v) > REACH) return say(tooFar(id));
+    glide([...shuffle(cur, cu), [h.u, h.v, climbSecs()]], () => arriveAt(id, cur));
+  }
+  function tryLedge(id) {
+    if (moving) return;
+    const l = LEDGES[id], cur = here();
+    if (cur.id === id) return say([["Dwarf", "I'm on it. It's the nicest thing on this mountain."]]);
+    if (cur.v > l.v) return say([["Dwarf", "Down? I'm going up. If I want down, there's the rope."]]);
+    const u = clamp(cur.u, l.span);
+    if (l.v - cur.v > REACH) return say([["Dwarf", "Too far. Dwarf arms."]]);
+    glide([[u, l.v, climbSecs()]], () => reachLedge(id));
+  }
+
+  // ---- falling, and the funny bits ----
+  const debris = [];
+  function crumble(at) {
+    for (let i = 0; i < 6; i++) {
+      const m = put(L, boxG(0.08, 0.07, 0.08), stone(0xe8d4b4), at.x + (rnd() - 0.5) * 0.3, at.y, at.z + 0.2, rnd() * 3);
+      debris.push({ m, vx: (rnd() - 0.5) * 1.2, vy: 0.5 + rnd(), t: 0 });
+    }
+  }
+  const REACT = [
+    [["Sir Wendeline", "Friend! Are you hurt?"], ["Dwarf", "Only my pride. And my knees."]],
+    [["Orrin", "Look before you grab, dwarf. The rock always tells you."]],
+    [["Sir Wendeline", "I'd have caught you! I was nearly ready."]],
+    [],
+  ];
+  const once = (k, a, b) => { if (f["saw_" + k]) return b; f["saw_" + k] = true; return a; };
+  function fall(toU, toV, lines) {
+    f.climbFalls = (f.climbFalls || 0) + 1; save();
+    const react = REACT[(f.climbFalls - 1) % REACT.length];
+    P.hopT = 0.3;
+    say([...lines, ...react]);
+    glide([[toU, toV, 0.9]]);
+  }
+  function ledgeBelow(v) { return v > LEDGES.L2.v ? "L2" : v > LEDGES.L1.v ? "L1" : "ground"; }
+  function arriveAt(id, from) {
+    const h = HOLDS[id], below = LEDGES[ledgeBelow(h.v)], bu = clamp(h.u, below.span);
+    const pick = (list) => list[(f.climbFalls || 0) % list.length];
+    if (h.kind === "crumble") {
+      crumble(holdGroups[id].position);
+      return fall(bu, below.v, once("crumble",
+        [["", "The knob comes away in the dwarf's hand with a dry crack."], ["", "He slithers back down the rock on his belly, beard first."], ["Dwarf", "Pale rock. Freshly broken. Of course it broke again."]],
+        pick([[["", "Crack. Down he goes again, in a little shower of pale grit."]],
+          [["", "The rock crumbles like old cheese. The dwarf slides back down."], ["Dwarf", "Pale means fresh-broken. I know. I know."]]])));
+    }
+    if (h.kind === "slick" && id === "ice") {
+      return fall(bu, below.v, once("ice",
+        [["", "The dwarf slaps a hand onto the slab. It's glazed with ice, smooth as glass."], ["", "He slides back down onto the shelf with a squeak."], ["Dwarf", "No. Nobody's climbing that."]],
+        [["", "Squeak. Back onto the shelf."]]));
+    }
+    if (h.kind === "slick") {
+      return fall(bu, below.v, once("slick",
+        [["", "His boot finds the hold. The hold is moss, under rainwater."], ["", "His feet shoot out, and he skids all the way back down to the ledge."], ["Dwarf", "Moss. Under all that wet, it was moss."]],
+        pick([[["", "Moss again. Whoosh. Back to the ledge."]], [["", "The dwarf slides down the wet rock like an otter, but much less happy."]]])));
+    }
+    if (h.kind === "loose") {   // the heather
+      f.heatherPulled = true; save();
+      carry(holdGroups.ht.userData.bush);
+      return fall(bu, below.v, [["", "The dwarf grabs the heather. It comes out of the grit with no roots at all."],
+        ["", "He slides all the way back to the ledge, clutching a bunch of heather like a bridegroom."],
+        () => drop(), ["Dwarf", "No roots. I knew that. My hand didn't."]]);
+    }
+    if (h.kind === "gorse" && !f.gorsePulled) {
+      f.gorsePulled = true; save();
+      carry(holdGroups.e.userData.bush);
+      f.climbFalls = (f.climbFalls || 0) + 1; save();
+      say([["", "The dwarf grabs the gorse. It pops out of the rock like a cork from a bottle."],
+        ["", "He windmills, hugging a prickly bush, and slides back down to the crack below."],
+        ["Dwarf", "Ow. Ow. No roots at all. It was just sitting in the grit."],
+        () => drop(), ...take("gorse"),
+        ["", "Where the gorse was, there's a deep, clean crack in the rock."],
+        ["Dwarf", "Now that's a handhold."]]);
+      return glide([[from.u, from.v, 0.9]]);
+    }
+    // A good hold.
+    if (id === "a") say(once("solid", [["", "Rough and dry, crusted with orange lichen. It doesn't budge."], ["Dwarf", "Lichen grows slow. Where it grows, nothing's moved in a hundred years."]], []));
+    else if (id === "e") say(once("crackHold", [["Dwarf", "Deep and clean. Lovely."]], []));
+    else if (id === "jn") say(once("juniper", [["", "The juniper's roots go deep into a crack. It takes his whole weight without a creak."]], []));
+    else if (f["scuff_" + id]) say(once("scuffHold", [["Dwarf", "Where a goat goes, a dwarf can follow. Slowly."]], []));
+  }
+  // The bush comes with him, down the face, then he lets go of it.
+  let carried = null;
+  function carry(b) { carried = b; P.root.attach(b); b.position.set(0.25, 0.75, 0.1); }
+  function drop() { if (carried) carried.visible = false; carried = null; }
+
+  // ---- the ledges ----
+  function reachLedge(id) {
+    if (id === "L1" && !f.climb1) {
+      f.climb1 = true; f.stormSaid = Math.max(f.stormSaid || 0, 2); save();
+      return say([["", "The dwarf rolls onto a broad ledge and lies there a moment. The ground is a long way down already."],
+        ["", "Orrin is sitting at the end of the ledge, dusting off his robe. Nobody saw him climb."],
+        () => { [knight, wizard].forEach((c) => (c.hopT = 0.3)); placeCompany(); },
+        ["Dwarf", "How did you get up here?"],
+        ["Orrin", "Practice."],
+        ["", "Sir Wendeline scrambles up after them and ties a rope round a spike of rock."],
+        ["Sir Wendeline", "There. A way down if we need it. And a way up, for whoever falls."],
+        ["", "Then the rain comes. Cold, hard rain, straight off the peak. Every hold above them turns the same wet black."],
+        ["Dwarf", "Lovely. Now I can't read any of it."],
+        ["", "A mountain goat steps out at the far end of the ledge, chewing. She looks at the dwarf as if he were very stupid."]]);
+    }
+    if (id === "L2" && !f.climb2) {
+      f.climb2 = true; save();
+      return say([["", "The dwarf drags himself onto a narrow shelf, high on the face. The clouds are below him now."],
+        ["", "The goat has gone on ahead. Something else is waiting here."],
+        ["", "A ram. A huge one, with horns curled like cartwheels. It stands between the dwarf and the only gully to the top."],
+        ["Dwarf", "Excuse me."],
+        ["", "The ram lowers its head. It does not excuse him."],
+        () => { placeCompany(); renderExits(); },
+        ["", "Sir Wendeline comes up the rope. Orrin is just behind her, not even out of breath."],
+        ["Sir Wendeline", "Leave this to me. I'll challenge it!"],
+        ["Orrin", "It's a sheep, Wendeline."]]);
+    }
+  }
+
+  // ---- the rope: up to the highest ledge reached, or back down to the foot ----
+  function ropeSteps(to) {
+    const cur = here(), l = LEDGES[to], u = ROPE_U + 0.35;
+    return [...(cur.ledge ? shuffle(cur, u) : [[u, cur.v, 0.5]]), [u, l.v, 0.4 + Math.abs(l.v - cur.v) * 0.18]];
+  }
+  function ropeAct() {
+    if (moving) return;
+    const top = topLedge(), cur = here();
+    if (cur.id === top || (cur.ledge && cur.v >= LEDGES[top].v)) {
+      return say([["", "Sir Wendeline's rope runs all the way down to the foot of the cliff."],
+        { choices: [
+          ["Climb down to the foot", () => { glide([...ropeSteps("ground"), [-2.0, 0, 0.5]]); return []; }],
+          ["Stay up here", () => [["Dwarf", "I didn't climb all this way to climb all the way down."]]],
+        ] }]);
+    }
+    glide(ropeSteps(top), () => say(once("rope", [["", "Hand over hand, up Sir Wendeline's rope."], ["Dwarf", "Much better. Why didn't we do this the whole way?"], ["Sir Wendeline", "Someone has to go first, friend."]], [])));
+  }
+
+  // ---- the ram ----
+  let gustUntil = -1;
+  const bracing = () => ramBlocking() && gustUntil > 0;
+  function lure() {
+    if (!has("gorse")) return [];
+    if (here().id !== "L2") return [["Dwarf", "I'll need to be on its shelf to throw it anything."]];
+    if (!ramBlocking()) return [["Dwarf", "It's out of the way already. I'll keep my gorse."]];
+    return [["Dwarf", "Here, ram. Look. Lovely gorse."],
+      ["", "The dwarf tosses the gorse back along the shelf, behind him."],
+      () => { remove("gorse"); f.ramLured = true; save(); ram.speed = 1.6; ram.target = new THREE.Vector2(LURE_U, zOf(LEDGES.L2.v)); },
+      ["", "The ram's ears go up. It shoulders past the dwarf, nearly flattening him against the rock, and starts to munch."],
+      ["Dwarf", "Enjoy it. You earned it. I didn't."],
+      ["Orrin", "Clever dwarf. Very clever. I'm glad you're on our side."]];
+  }
+  function tryGully() {
+    if (moving) return;
+    const cur = here();
+    if (cur.id === "top") return say([["Dwarf", "Down the gully? The rope's easier."]]);
+    if (cur.id !== "L2") return say([["Dwarf", "The gully starts from the narrow shelf. I'm not there yet."]]);
+    if (!ramBlocking()) return glide([...shuffle(cur, GULLY_U), ...gullySteps()], summit);
+    // Up to the ram, then see what it's doing when he gets there.
+    glide([...shuffle(cur, RAM_U - 0.55)], () => {
+      if (bracing()) {
+        f.ramPassed = true; save();
+        say([["", "The gust howls across the face. The ram has its eyes screwed shut, braced against it."],
+          ["", "The dwarf squeezes along the rock behind it, belly in, beard in, and reaches the gully."],
+          ["Dwarf", "Didn't even notice. Good ram."]]);
+        return glide([[GULLY_U, LEDGES.L2.v, 0.6], ...gullySteps()], summit);
+      }
+      ram.hopT = 0.3; P.hopT = 0.3;
+      f.ramButts = (f.ramButts || 0) + 1; save();
+      say(f.ramButts === 1
+        ? [["", "The dwarf edges along the shelf toward the gully. The ram watches him come."],
+          ["", "Then it lowers its head, trots forward quite politely, and butts him in the belly."],
+          ["", "The dwarf sails back along the shelf and ends up dangling off the edge by his fingers."],
+          ["", "Sir Wendeline hauls him back up by the hood."],
+          ["Dwarf", "...It's very strong."]]
+        : [[["", "Bonk. Back along the shelf he goes."]],
+          [["", "The ram butts him again. It seems to be enjoying this."]],
+          [["", "Bonk. The ram doesn't even look sorry."], ["Sir Wendeline", "Feed it something, friend! Or wait till it isn't looking!"]]][f.ramButts % 3]);
+      glide([[-1.0, LEDGES.L2.v, 0.5]]);
+    });
+  }
+  const gullySteps = () => [[GULLY_U, 11.6, climbSecs() * 1.6], [GULLY_U - 0.2, TOPV, climbSecs() * 1.6], [1.2, TOPV, 0.6]];
+  function summit() {
+    f.climbDone = true; save(); renderExits();
+    say([["", "The dwarf squirms up the gully, chockstone by chockstone, and hauls himself over the lip."],
+      ["", "He lies on his back, breathing hard. Below him the clouds have closed over the whole road. Every mile of it."],
+      ["Dwarf", "...Up. I'm up."],
+      () => placeCompany(),
+      ["", "Sir Wendeline comes up the rope, hand over hand. Orrin is already there, somehow, gazing at the Eye."],
+      ["Sir Wendeline", "You did it! Well. We did it. Mostly you."],
+      ["Orrin", "Horned Mountain. And the Eye, so close now."],
+      ["Orrin", "After you, dwarf. You've earned it. It's you it wants to see."]]);
+  }
+  // Coming back: the ram sunning himself on the summit, up for a game.
+  function ramBonus() {
+    if (here().id !== "top") return [["", "The ram is up on the summit, sunning himself."]];
+    if (f.ramButted) return [["", "The ram gives the dwarf a long, smug look."]];
+    return [["", "The ram looks the dwarf up and down. Then it lowers its horns, just a little. An invitation."],
+      { choices: [
+        ["Butt heads with it", () => [["", "The dwarf pulls down his hood, takes a run at it, and..."],
+          () => { P.hopT = 0.3; ram.hopT = 0.3; },
+          ["", "CLONK."],
+          ["", "The dwarf sits down very suddenly. The ram hasn't moved."],
+          ["Dwarf", "Dwarves have hard heads. Rams have harder ones."],
+          ["Sir Wendeline", "Best of three?"], flag("ramButted")]],
+        ["Leave it be", () => [["Dwarf", "Another time, ram."]]],
+      ] }];
+  }
+
+  // ---- the weather ----
+  // Song level: 0 still, 1 wind, 2 rain, 3 sleet.
+  const songLevel = (t) => t < 19 ? 0 : t < 82.8 ? 1 : t < 124 ? 2 : t < 134 ? 1 : t < 186 ? 3 : 1;
+  const FLOOR = [0, 2, 2, 2];   // it's always raining above the broad ledge
+  const GUSTS = [], FLASHES = [];
+  { let lg = -99, lf = -99;
+    MAP.hits.forEach((t) => {
+      const lv = songLevel(t);
+      if (lv >= 2 && t - lg >= (lv >= 3 ? 3.5 : 5.5)) { GUSTS.push(t); lg = t; }
+      if (lv >= 3 && t - lf >= 2.5) { FLASHES.push(t); lf = t; }
+    }); }
+  const drops = [];
+  const dropM = mat({ color: 0xb0c0d8, em: 0.7, alpha: 0.6 }), dropG = boxG(0.025, 1, 0.025);
+  for (let i = 0; i < 170; i++) { const m = put(L, dropG, dropM, 0, -50, 0); m.visible = false; drops.push({ m, x: rnd(), y: rnd(), z: rnd(), s: 0.7 + rnd() * 0.6 }); }
+  const DUSK = { amb: new THREE.Color(0x9a8a90), dir: new THREE.Color(0xc09070), fog: new THREE.Color(0x7a6a7c) };
+  const DARK = { amb: new THREE.Color(0x2e2e40), dir: new THREE.Color(0x1a1a2a), fog: new THREE.Color(0x15141e) };
+  const MORNING = { amb: new THREE.Color(0xb0b0bc), dir: new THREE.Color(0xf0d8a0), fog: new THREE.Color(0xa8bcd0) };
+  const WHITE = new THREE.Color(0xd8e0ff), cAmb = new THREE.Color(), cFog = new THREE.Color();
+  let stormVis = 0, flash = 0, wind = 0;
+
+  // ---- the song clock: the music's own time when it's playing, otherwise a stand-in clock ----
+  L.songT = 0; L.seek = null;
+  let seekWait = 0, prevT = 0;
+  const clock = (dt) => {
+    const a = MUSIC.el, playing = MUSIC.ch === 17 && !MUSIC.next && !a.paused && a.currentTime > 0;
+    if (L.seek != null) {
+      L.songT = L.seek;
+      if (playing) { songSeek(L.seek); L.seek = null; seekWait = 0; }
+      else if ((seekWait += dt) > 3) { L.seek = null; seekWait = 0; }
+      return L.songT;
+    }
+    L.songT = playing ? a.currentTime : (L.songT + dt) % DUR;
+    return L.songT;
+  };
+  const beatAt = (t) => { let lo = 0, hi = MAP.beats.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (MAP.beats[m] <= t) lo = m; else hi = m - 1; } return lo; };
+
+  // ---- the camera: frames one pitch at a time, a little above the dwarf, looking down past his boots ----
+  const FRAME_V = [2.5, 7.2, 11.6, 14.6];
+  const stageOfV = (v) => v < 4.6 ? 0 : v < 9.4 ? 1 : v < 13.6 ? 2 : 3;
+  const look = new THREE.Vector3(0, 2.2, 0);
+  let ease = 0.06, lastP = null;
+  cam(L, [0, 4, 8.6], [0, 2.2, -1], 50, null, 90, (c, p) => {
+    const v = vOf(p.y), st = stageOfV(v);
+    const want = FRAME_V[st] * 0.75 + (v + 0.7) * 0.25;
+    look.y += (want - look.y) * ease;
+    look.x += (p.x * 0.35 - look.x) * 0.05;
+    if (Math.abs(want - look.y) < 0.3) ease = 0.06;
+    const lift = look.y > 13.4 ? 0.4 : 1.8;
+    c.position.set(look.x * 0.5, look.y + lift, faceZ(look.y) + 9.5);
+    c.lookAt(look.x, look.y, faceZ(look.y));
+  });
+
+  L.update = (t, dt) => {
+    const p = P.pos, v = vOf(p.y), st = stageOfV(v);
+    if (f.dbg_climbStorm) { delete f.dbg_climbStorm; L.seek = 128; }
+    // Arrived (or jumped) somewhere new: on the first visit, start the camera up at the Eye and pan down.
+    if (!lastP || lastP.distanceTo(p) > 1.2) {
+      if (!moving) { look.y = (!f.climb1 && onGround() && !f.seen_hmPan) ? 16 : FRAME_V[st] * 0.75 + (v + 0.7) * 0.25; ease = look.y === 16 ? 0.012 : 0.06; }
+      if (look.y === 16) { f.seen_hmPan = true; save(); }
+      renderExits();
+    }
+    const wasGround = lastP ? vOf(lastP.y) < 0.05 : true;
+    lastP = p.clone();
+    if (wasGround !== onGround()) renderExits();
+    // Clicking the ground does nothing while he's on the face.
+    L.walk = onGround() ? BASE_WALK : [p.x, p.x, p.y, p.y];
+    if (!moving) P.speed = DBG.fastWalk ? 9.6 : 2.4;
+    // Shadows only on flat ground.
+    L.chars.forEach((c) => { c.root.children[1].visible = vOf(c.pos.y) < 0.05; });
+
+    // The song, and the storm.
+    const songT = clock(dt);
+    const jumped = Math.abs(songT - prevT) > 1;
+    const crossed = (list) => !jumped && list.some((g) => prevT < g && g <= songT);
+    const lvl = back() ? 0 : Math.max(songLevel(songT), FLOOR[st]);
+    CLIMB.storm = lvl;
+    const quiet = talking() || busy || moving;
+    if (!back() && crossed(GUSTS)) {
+      gustUntil = 2.4; wind = 7;
+      [P, knight, wizard].forEach((c) => (c.hopT = 0.25));
+      if (ramBlocking() && f.climb2 && here().id === "L2" && !f.saw_gust && !quiet) {
+        f.saw_gust = true; save();
+        say([["", "A gust slams across the face. The ram screws its eyes shut and braces its head into the wind."],
+          ["Sir Wendeline", "Look! It can't see a thing while the wind blows!"]]);
+      }
+    }
+    if (!back() && crossed(FLASHES)) flash = 1;
+    prevT = songT;
+    if (gustUntil > 0) gustUntil -= dt;
+    wind += ([0.4, 2.5, 3.5, 6][lvl] - wind) * Math.min(1, dt * 1.5);
+    stormVis += (lvl - stormVis) * Math.min(1, dt * 0.6);
+    flash = Math.max(0, flash - dt * 4);
+    // The first time the song makes the weather worse, say so.
+    if (!back() && !quiet && songLevel(songT) > (f.stormSaid || 0)) {
+      const n = f.stormSaid = songLevel(songT); save();
+      say(n === 1 ? [["", "The wind gets up. It tugs at the dwarf's hood and moans in the cracks of the rock."]]
+        : n === 2 ? [["", "Rain. Cold rain, straight off the peak. The rock goes dark and shiny."], ["Sir Wendeline", "Hold on, friend!"]]
+        : [["", "The rain turns to sleet. The light is going, and the wind comes in gusts."],
+          ["Dwarf", "My arms are like lead. Keep going. Keep going."],
+          ["", "High above, the red Eye burns brighter, as if the storm were feeding it."]]);
+    }
+
+    // Light: dusk going to dark as the storm builds; lightning on the big hits; morning when he comes back.
+    const k = Math.min(1, stormVis / 3);
+    const A = back() ? MORNING : null;
+    cAmb.copy(A ? A.amb : DUSK.amb); if (!A) cAmb.lerp(DARK.amb, k);
+    cFog.copy(A ? A.fog : DUSK.fog); if (!A) cFog.lerp(DARK.fog, k);
+    if (flash > 0) { cAmb.lerp(WHITE, flash * 0.7); cFog.lerp(WHITE, flash * 0.5); }
+    G.uAmb.value.copy(cAmb); G.uFogCol.value.copy(cFog);
+    G.uDirCol.value.copy(A ? A.dir : DUSK.dir); if (!A) G.uDirCol.value.lerp(DARK.dir, k);
+    G.uFog.value.set(back() ? 14 : 12 - k * 3, back() ? 60 : 46 - k * 20);
+    G.uPtCol.value[0].set(0xff5a20).multiplyScalar(1 + k);
+    renderer.setClearColor(cFog);
+
+    // Rain, sleet, or blown grit, in a box in front of the camera.
+    const n = back() ? 0 : [0, 40, 130, 170][lvl];
+    const sleet = lvl >= 3, gust = gustUntil > 0 ? 6 : 0;
+    dropM.uniforms.uColor.value.set(lvl <= 1 ? 0x8a7a6a : sleet ? 0xf0f4ff : 0xa0b4d0);
+    const vy = lvl <= 1 ? -1.2 : sleet ? -7 : -10, vx = wind + gust;
+    drops.forEach((d, i) => {
+      d.m.visible = i < n;
+      if (i >= n) return;
+      d.y = (d.y + (vy * d.s * dt) / 9 + 1) % 1; d.x = (d.x + (vx * d.s * dt) / 12 + 1) % 1;
+      const y = look.y - 4.5 + d.y * 9, x = look.x - 6 + d.x * 12;
+      d.m.position.set(x, y, faceZ(y) + 0.4 + d.z * 4);
+      d.m.rotation.z = Math.atan2(vx, -vy);
+      d.m.scale.y = lvl <= 1 ? 0.08 : sleet ? 0.18 : 0.4;
+    });
+    // The mist drifts round the crag, faster in the wind.
+    mists.forEach((m, i) => (m.rotation.y += dt * (0.01 + wind * 0.006) * (i % 2 ? -1 : 1)));
+    // The Eye: slow breathing, and pulsing on the beat when the storm's at its worst.
+    const pulse = sleet && SONG.ch === 17 ? (1 - SONG.beat) * 0.08 : 0;
+    eye.scale.setScalar(1 + Math.sin(t * 1.5) * 0.04 + pulse + k * 0.1);
+    flame.rotation.z = t * 0.1; flame2.rotation.z = -t * 0.16;
+    // Debris from crumbling holds.
+    debris.forEach((d) => { if (d.t > 2) return; d.t += dt; d.vy -= 9 * dt; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += dt * 0.6; d.m.rotation.x += dt * 6; if (d.t > 2) d.m.visible = false; });
+
+    // The holds: the gorse (or the crack behind it), the goat's scuffs.
+    holdGroups.e.userData.bush.visible = !f.gorsePulled || carried === holdGroups.e.userData.bush;
+    holdGroups.e.userData.crack.visible = !!f.gorsePulled;
+    ["w1", "m1", "w3", "m3"].forEach((id) => (holdGroups[id].userData.scuff.visible = !!f["scuff_" + id]));
+    if (holdGroups.ht.userData.bush !== carried) holdGroups.ht.userData.bush.visible = !f.heatherPulled;
+
+    // The rope: from the foot to the highest ledge reached (all the way, coming back).
+    const rv = back() ? TOPV : LEDGES[topLedge()].v, rl = rv * Math.hypot(1, 1 / K);
+    ropeLine.scale.y = ropeHit.scale.y = Math.max(0.01, rl);
+    ropeLine.visible = !!f.climb1 || back();
+
+    // The goat hops up and down pitch 2 on the beat, scuffing the holds she lands on.
+    if (!back() && f.climb1 && !f.climb2) {
+      const idx = goatSeq(beatAt(songT));
+      if (idx !== goatIdx) {
+        goatIdx = idx;
+        const [gu, gv] = GOAT_PATH[idx], tgt = new THREE.Vector2(gu, zOf(gv));
+        goat.speed = Math.max(0.5, tgt.distanceTo(goat.pos) / 0.3); goat.target = tgt; goat.hopT = 0.3;
+        const id = idx === 1 ? "w1" : idx === 3 ? "w3" : null;
+        if (id && !f["scuff_" + id]) {
+          f["scuff_" + id] = true; save();
+          if (!f.saw_goatHop && !quiet && st === 1) {
+            f.saw_goatHop = true; save();
+            say([["", "The goat skips up the wet rock as if it were a staircase. Where her hooves land, they leave pale scuffs."],
+              ["Dwarf", "Show-off."]]);
+          }
+        }
+      }
+    } else if (back()) {
+      goat.target = null;
+      if (rnd() < 0.004) kid.hopT = 0.3;
+    }
+    // The ram: braced against the gusts, or eating the gorse.
+    if (!back()) {
+      const shut = bracing();
+      ram.body.material.uniforms.map.value = SPR[shut ? "ramShut" : "ram"].tex;
+      ram.yOff = shut ? -0.06 : 0;
+      ram.face = f.ramLured && !ram.target ? 1 : -1;
+    }
+  };
 });
+
+sceneGoal("hornedMountain", () => {
+  const f = S.flags;
+  if (f.back_hornedMountain) return "Take Sir Wendeline's rope down, or the path to the mountaintop.";
+  if (f.climbDone) return "Take the path to the mountaintop.";
+  if (f.climb2) return f.ramLured || f.ramPassed ? "Climb the gully to the summit."
+    : f.saw_gust ? "Get past the ram to the gully. Feed it, or go while the wind blinds it."
+    : "Get past the ram to the gully at the end of the shelf.";
+  if (f.climb1) return f.scuff_w1 || f.scuff_w3 ? "Climb to the narrow shelf. Follow the goat's hoof-scuffs." : "Climb the wet rock to the narrow shelf. Watch the goat.";
+  if (f.gorsePulled) return "Climb up through the crack behind the gorse to the broad ledge.";
+  if (f.climbFalls) return "Climb to the broad ledge. Read the rock before you trust a hold.";
+  return "Climb Horned Mountain. Click a hold to reach for it.";
+});
+solvedRoom("hornedMountain", () => S.flags.climbDone,
+  [["", "The storm has blown itself out. Morning sun lies gold on Horned Mountain, and the clouds below are white and soft."],
+    ["", "The goats are out on the ledges, grazing. The ram is sunning himself on the summit."],
+    ["Dwarf", "Looks almost friendly, in the sun. Almost."]],
+  [["Dwarf", "Still a long way down."]]);
+checkpoint("Ch XVII: on the broad ledge", "hornedMountain", { climb1: 1, gorsePulled: 1, got_gorse: 1, stormSaid: 2, seen_hmPan: 1 }, ["gorse"]);
+checkpoint("Ch XVII: at the ram's shelf", "hornedMountain", { climb2: 1, scuff_w1: 1, scuff_w3: 1 }, ["gorse"]);
+checkpoint("Ch XVII: ram, just before the sleet", "hornedMountain", { dbg_climbStorm: 1 }, ["gorse"]);
+checkpoint("Ch XVII: at the summit", "hornedMountain", { climbDone: 1, ramLured: 1 }, []);
+checkpoint("Ch XVII: back, storm cleared", "hornedMountain", { back_hornedMountain: 1 }, []);
 
 // 190-mountaintop.js: Chapter XVIII, Bloominglightmatter Phenomenon at Mountaintop.
 // The end of the road. The Eye looks like it does on the EP cover: a jagged red sunburst of flame

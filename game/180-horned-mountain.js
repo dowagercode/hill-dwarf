@@ -221,7 +221,17 @@ chapterRoom("hornedMountain", {
   const roadM = mat({ color: 0xb8a882 });
   [[-2.6, 2.4, 1.6, 0.3], [-3.6, 4.4, 3.0, -0.5], [-1.4, 6.8, 3.6, 0.6], [1.8, 9.2, 3.8, -0.4], [0.4, 12.6, 4.4, 0.5], [-2.8, 15.6, 4.0, -0.3]].forEach(([x, z, l, r]) =>
     put(L, floorG(0.5, l), roadM, x, 0.02, z, r));
-  scatter(L, 14, [-5, 5, 0.6, 2.6], (x, z) => { if (Math.abs(x + 2.4) > 0.9) put(L, new THREE.DodecahedronGeometry(0.2 + rnd() * 0.35, 0).translate(0, 0.2, 0), midRock, x, 0, z); });
+  scatter(L, 14, [-5, 5, 0.6, 2.6], (x, z) => {
+    if (Math.abs(x + 2.4) > 0.9) {
+      const r = 0.2 + rnd() * 0.35;
+      put(L, new THREE.DodecahedronGeometry(r, 0).translate(0, 0.2, 0), midRock, x, 0, z);
+      if (r > 0.38 && x > -1.4) solidCircle(L, x, z, r * 0.85);   // the bigger boulders at the foot: walk round them (not by the company and the way back, whose spots must stay clear)
+    }
+  });
+  // Cairns marking the goat track at the foot of the face, each one smaller, up toward the horns.
+  cairn(L, 1.9, 0.15, 1.0);
+  cairn(L, 3.0, -0.05, 0.9);
+  cairn(L, 4.0, 0.0, 0.8);
   // The rest of the range, grey through the haze.
   [[-24, -30, 9, 13], [-12, -36, 8, 16], [12, -34, 9, 15], [26, -28, 8, 12], [-30, -12, 7, 9], [30, -14, 7, 10]].forEach(([x, z, r, h]) =>
     put(L, new THREE.ConeGeometry(r, h, 6).translate(0, h / 2, 0), mat({ color: 0x4a4656, fog: 0.6 }), x, 0, z));
