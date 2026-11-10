@@ -3,7 +3,7 @@
 chapterRoom("village", {
   ch: 15, name: "The Village", outdoor: true, w: 12, d: 8,
   floor: "dirt",
-  back: ["grotto", "grotto"], next: ["greenHall", "green king's hall"],
+  back: ["grotto", "grotto"], next: ["weddingWood", "tangled wood"],
   light: { amb: 0x707060, dir: [0.4, -1, -0.3], dirCol: 0x707050, pts: [] },
   fog: [0x8a9070, 8, 24],
   goal: "Find out what has turned the villagers against each other.",
