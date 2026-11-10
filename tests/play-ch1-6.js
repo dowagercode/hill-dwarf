@@ -5,7 +5,8 @@
 // Run (always on a random port, other sessions may be testing):
 //   python3 build.py && CDP_PORT=$((9400 + RANDOM % 500)) python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/ch1-6-$RANDOM "$(cat tests/play-ch1-6.js)"
 (async () => { const log = []; try {
-  for (let i = 0; i < 100 && !window.__game; i++) await new Promise((r) => setTimeout(r, 100));   // wait for the game to load
+  // Wait for the game to load, and for its first room to be built.
+  for (let i = 0; i < 300 && !(window.__game && window.__game.L && !window.__game.busy); i++) await new Promise((r) => setTimeout(r, 100));
   const M = window.__game, MUSIC = window.__song && window.__song.MUSIC;
   const w = (ms) => new Promise((r) => setTimeout(r, ms));
   let fails = 0;

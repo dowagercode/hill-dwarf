@@ -2,6 +2,7 @@
 // hot object's stand point must be reachable from the room's start.
 // Run: python3 build.py && CDP_PORT=$((9400 + RANDOM % 500)) python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/solid "$(cat tests/solid.js)"
 (async () => { try {
+  for (let i = 0; i < 300 && !(window.__game && window.__game.L && !window.__game.busy); i++) await new Promise((r) => setTimeout(r, 100));   // wait for the first room
   const M = window.__game, w = (ms) => new Promise((r) => setTimeout(r, ms)), log = [];
   M.setVoices(false);
   for (let i = 0; i < 60 && (M.busy || M.talking()); i++) { if (M.talking()) M.advance(); await w(100); }
