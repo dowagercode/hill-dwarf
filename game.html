@@ -57497,6 +57497,45 @@ function castleBeetleSprite() {
   ], { a: "#101418", b: "#1a1e26", h: "#c84a2a", l: "#0a0a0a", s: "#6a6a62" });
 }
 
+// ---------- Princess Nevira, shared with the chapters after this one ----------
+// neviraSprites(): makes SPR.princess (black and white, as the castle is) and SPR.princessBright
+// (with the mirror's colours on her dress, after she's freed).
+function neviraSprites() {
+  if (SPR.princess) return;
+  const rows = [
+    "....y.y.y.....",
+    "....yyyyy.....",
+    "...hhhhhhh....",
+    "..hhsssssh....",
+    "..hhskssks....",
+    "..hhssssss....",
+    "..hh.sss......",
+    "..hwwwwwww....",
+    "..wwwwwwwww...",
+    ".s.wwwwwww.s..",
+    "...wpwpwpw....",
+    "..wwwwwwwww...",
+    ".wpwwpwwpwww..",
+    ".wwwwwwwwwww..",
+  ];
+  pixelSprite("princess", rows.map((r) => r.replace(/p/g, "w")), { y: "#d8d8c8", h: "#2a2a2a", s: "#f0e8e0", k: "#101010", w: "#e8e8e8" });
+  pixelSprite("princessBright", rows, { y: "#ffd040", h: "#c83a1a", s: "#f8d0b0", k: "#101010", w: "#40a0ff", p: "#ff50c0" });
+}
+// neviraFollows(L, x, z, say, use): Nevira as a companion in a later room, tagging along behind the
+// dwarf. say: her lines (or a function). Returns the character.
+function neviraFollows(L, x, z, say, use) {
+  neviraSprites();
+  const c = addChar(L, "princessBright", x, z, 1.15, {
+    name: "Princess Nevira", say: say || [["Nevira", "Stay close. I know the way."]], use: use || {}, stand: [x + 0.7, z + 0.4],
+  }, "Nevira");
+  c.speed = 2.6;
+  // The dwarf is added after the room is built, so follow him by looking him up each time.
+  // Setting c.follow (e.g. to null, to stop her) replaces this.
+  let own;
+  Object.defineProperty(c, "follow", { configurable: true, get: () => own !== undefined ? own : L.player || null, set: (v) => { own = v; } });
+  return c;
+}
+
 // ---------- 1. Under the castle walls ----------
 
 function wallsHint() {
@@ -57870,7 +57909,7 @@ solvedRoom("castleStair", () => S.flags.princessDoor,
 
 function storeHint() {
   const f = S.flags;
-  if (f.rescued) return [["Orrin", "Up the tower, then. Follow the princess. Mind the sixth step."]];
+  if (f.rescued) return [["Orrin", "Out onto the walls, then. Follow the princess. And keep your voice down."]];
   if (f.lookedIn) return [["Orrin", "Don't look at it, dwarf! Shut your eyes, and go by the hum. It hums in time with the music."]];
   if (has("dustSheet")) return [["Orrin", "Cover it up! Throw that sheet back over the glass!"]];
   if (f.sheetBlown) return [["Orrin", "It was quiet under its sheet. Cover it again, and quickly."],
@@ -57881,7 +57920,7 @@ function storeHint() {
 chapterRoom("princessRoom", {
   ch: 8, name: "The Storeroom", w: 8, d: 6, h: 3.0,
   wall: "darkWall", floor: "wood", ceil: 0x0a0a0a,
-  back: ["castleStair", "back stair"], next: ["rainCamp", "tower stair"],
+  back: ["castleStair", "back stair"], next: ["rainCamp", "castle walls"],
   nextOpen: () => !!S.flags.rescued,
   nextLocked: [["Dwarf", "Locked. And not without the princess."]],
   light: { amb: 0x707070, dir: [0.3, -1, -0.4], dirCol: 0x505050, pts: [[[1.6, 1.8, -1.8], 0xd8e0ff, 4]] },
@@ -57990,28 +58029,11 @@ chapterRoom("princessRoom", {
   let shot = "store";   // "hall" (the corridor), "store" (close on the mirror), or the normal room view
 
   // ---- Princess Nevira ----
-  const princessRows = [
-    "....y.y.y.....",
-    "....yyyyy.....",
-    "...hhhhhhh....",
-    "..hhsssssh....",
-    "..hhskssks....",
-    "..hhssssss....",
-    "..hh.sss......",
-    "..hwwwwwww....",
-    "..wwwwwwwww...",
-    ".s.wwwwwww.s..",
-    "...wpwpwpw....",
-    "..wwwwwwwww...",
-    ".wpwwpwwpwww..",
-    ".wwwwwwwwwww..",
-  ];
-  if (!SPR.princess) pixelSprite("princess", princessRows.map((r) => r.replace(/p/g, "w")), { y: "#d8d8c8", h: "#2a2a2a", s: "#f0e8e0", k: "#101010", w: "#e8e8e8" });
-  if (!SPR.princessBright) pixelSprite("princessBright", princessRows, { y: "#ffd040", h: "#c83a1a", s: "#f8d0b0", k: "#101010", w: "#40a0ff", p: "#ff50c0" });
+  neviraSprites();
   const DOOR = [-w / 2 + 0.7, 1.2], SPOT = [0.55, -1.55], GLASS = [MX - 0.1, MZ + 0.45];
   const princess = addChar(L, "princess", ...(f.rescued ? [-1.4, 0.4] : SPOT), 1.15, {
     name: "Princess Nevira", stand: [-0.2, -0.8],
-    say: () => f.rescued ? [["Nevira", "The tower stair is through that door. I have the key. Stay close, and mind the sixth step."]]
+    say: () => f.rescued ? [["Nevira", "The tower's at the far end of the walls. Stay low, stay close. I have the key to its stair."]]
       : [["Dwarf", "Your Highness! Look at me! Not at the glass!"], ["", "She doesn't turn. She's smiling at something only she can see."]],
     use: { dustSheet: () => [["Dwarf", "Covering her won't help. It's the mirror that wants covering."]] },
   }, "Nevira");
@@ -58035,6 +58057,7 @@ chapterRoom("princessRoom", {
   let hidden = phase !== "play";
   [knight, wizard].forEach((c) => { c.show = () => !hidden; c.body.userData.hot.show = () => !hidden; });
   princess.show = () => phase !== "cut" || shot === "store" || shot === "hall";
+  L.portalPhase = () => phase;
 
   // Two cutscene shots: the corridor, and close on the mirror.
   cam(L, [-1.6, 1.6, 1.7], [MX - 0.5, MY - 0.45, MZ], 50, () => phase === "cut" && shot === "store");
@@ -58077,8 +58100,42 @@ chapterRoom("princessRoom", {
     phase = "wait"; waitT = 0; busy = true;
     const t = songT();
     waitFor = t < 0 ? 2.5 : t < SHIFT ? SHIFT - t + 2.5 : 5;
+    if (t >= 0 && t < SHIFT - 8) watchEarly();
   }
-  L.onSection = (i, s) => { if (phase === "wait" && Math.abs(s.t - SHIFT) < 2) burstIn("section"); };
+  // Early: the party comes in while the mirror is still only humming, and watches it draw her in,
+  // flabbergasted, until the music turns and the mirror wakes properly.
+  let wakeWaiting = false;
+  function watchEarly() {
+    L.burstBy = "early";
+    phase = "watch"; hidden = false; shot = "room"; busy = false;
+    crew().forEach((c, i) => { c.pos.set(DOOR[0], DOOR[1] + i * 0.25); c.target = null; });
+    L.player.target = V2(-0.3, -0.4); knight.target = V2(-1.9, 0.5); wizard.target = V2(-1.0, 1.6);
+    target = 0.35;
+    say([["", "BANG. The door flies open, and in tumble the dwarf, Sir Wendeline and Orrin."],
+      ["Dwarf", "Your Highness? We heard..."],
+      ["", "The princess doesn't turn. She's gazing into the mirror, and the mirror is gazing back."],
+      ["Sir Wendeline", "Is she... floating? Her feet aren't touching the floor!"],
+      ["Dwarf", "Great granite grandmothers. Look at the glass. It's breathing."],
+      ["Orrin", "Fascinating. Absolutely fascinating. Nobody touch anything."],
+      ["Sir Wendeline", "Fascinating? It's eating the princess, Orrin!"],
+      ["Orrin", "Slowly. It's eating her slowly. That's the fascinating part."],
+      ["Dwarf", "Do something!"],
+      ["Orrin", "I am doing something. I'm watching."]]);
+  }
+  function wake() {
+    wakeWaiting = false; phase = "play"; busy = false;
+    say([["", "Then the music turns, and the mirror flares."],
+      () => { target = 1; f.sheetBlown = true; save(); startPull(); },
+      ["", "Colours pour out of the glass, and a wind with them. It whips the dust sheet up onto the old wardrobe."],
+      ["", "The princess drifts toward the glass, faster now."],
+      ["Sir Wendeline", "It's pulling her in!"],
+      ["Orrin", "Don't look into it! Whatever you do, don't look into the glass!"]]);
+  }
+  L.onSection = (i, s) => {
+    if (Math.abs(s.t - SHIFT) >= 2) return;
+    if (phase === "wait") burstIn("section");
+    else if (phase === "watch") wakeWaiting = true;
+  };
   L.onHit = (i) => { if (phase === "wait" && songT() > SHIFT && waitT > 1.5 && i % 4 === 0) burstIn("hit"); };
   function burstIn(by) {
     if (phase !== "wait") return;
@@ -58097,7 +58154,7 @@ chapterRoom("princessRoom", {
   }
   function startPull() {
     const t = songT();
-    pullDur = t > 0 && t < LATE - 30 ? LATE - t : 60;   // reach the glass as the song winds down
+    pullDur = (t > 0 && t < LATE - 30 ? LATE - t : 60) / (1 - pull);   // reach the glass as the song winds down
   }
 
   // ---- the puzzle: get the sheet back over the glass, without looking ----
@@ -58132,10 +58189,11 @@ chapterRoom("princessRoom", {
       ["Nevira", "I couldn't look away. It was showing me... me. But not me."],
       ["Nevira", "Who are you?"],
       ["Dwarf", "A hill dwarf, Your Highness. We came to warn the castle, and to light the balefire."],
-      ["Nevira", "The balefire? Then you need the tower. The stair's right through that door."],
-      ["Nevira", "It's always locked. But I have the key. Come on, I'll take you up."],
+      ["Nevira", "The balefire? Then you need the tower, at the far end of the walls."],
+      ["Nevira", "The walls are crawling with orcs tonight. But I know every shadow up there."],
+      ["Nevira", "And the tower stair is always locked. But I have the key. Come on, I'll take you."],
       ["Sir Wendeline", "Lead the way, Your Highness."],
-      ["Nevira", "Nevira. Just Nevira. And mind the sixth step. It squeaks."],
+      ["Nevira", "Nevira. Just Nevira. Now stay low, and keep up."],
       ["Orrin", "...A pity to cover it up. Such lovely colours."],
       ["Sir Wendeline", "Orrin!"], ["Orrin", "For her, I mean. For her."],
       () => { f.rescued = true; save(); renderExits(); princess.target = V2(w / 2 - 1.2, 1.2); }];
@@ -58175,6 +58233,16 @@ chapterRoom("princessRoom", {
     sheetUp.visible = !!f.sheetBlown && !f.got_dustSheet;
     flap.rotation.x = Math.sin(t * 7) * 0.4 * open;
     if (phase === "wait") { waitT += dt; if (waitT > waitFor) burstIn("fallback"); }
+    if (phase === "watch") {
+      waitT += dt;
+      if (waitT > waitFor) wakeWaiting = true;
+      if (wakeWaiting && !talking()) wake();
+      // Drawn in, ever so slowly, while they watch.
+      pull = Math.min(0.2, pull + dt / 150);
+      princess.target = null;
+      princess.pos.set(SPOT[0] + (GLASS[0] - SPOT[0]) * pull, SPOT[1] + (GLASS[1] - SPOT[1]) * pull);
+      princess.yOff = pull * 0.6 + Math.sin(t * 2) * 0.03;
+    }
 
     // The pull: she drifts toward the glass, rising and shrinking a little, until the sheet goes on.
     const pulling = phase === "play" && !!f.sheetBlown && !f.rescued && !f.mirrorCovered;
@@ -58240,7 +58308,7 @@ chapterRoom("princessRoom", {
 });
 sceneGoal("princessRoom", () => {
   const f = S.flags;
-  if (f.rescued) return "Follow Princess Nevira up the tower stair, to the balefire.";
+  if (f.rescued) return "Follow Princess Nevira out onto the walls, toward the tower.";
   if (f.lookedIn && has("dustSheet")) return "Cover the mirror without looking at it.";
   if (has("dustSheet")) return "Throw the sheet back over the mirror.";
   if (f.sheetBlown) return "Cover the mirror again before it takes her. The sheet blew onto the wardrobe.";
