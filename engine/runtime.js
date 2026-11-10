@@ -590,7 +590,7 @@ $("fullBtn").onclick = () => {
 let restartArmed = false;
 $("restartBtn").onclick = (e) => {
   if (!restartArmed) { restartArmed = true; e.currentTarget.textContent = "Really start over?"; setTimeout(() => { restartArmed = false; $("restartBtn").textContent = "Start over"; }, 3000); return; }
-  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  try { localStorage.removeItem(playerKey()); } catch {}   // only this player's game
   location.reload();
 };
 ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => setTimeout(resize, 50)));
@@ -603,10 +603,48 @@ function beginGame(fresh) {
   goLevel(S.room && LV[S.room] ? S.room : START_ROOM);
 }
 
+// ---------- title screen: who is playing ----------
+// The Play button says Continue when the current player has a game going.
+function refreshTitle() {
+  const saved = !!S.flags.started;
+  $("playBtn").textContent = saved ? "Continue" : "Play";
+  $("newBtn").hidden = !saved;
+  $("whoBtn").textContent = "Player: " + curPlayer().name;
+}
+// The player list: pick who is playing, add someone, or take someone off (two clicks, since it wipes their game).
+function initPlayers() {
+  const box = $("players"), list = $("playerList"), name = $("playerName");
+  let armed = null;   // the player whose Remove button has been clicked once
+  const close = () => { box.hidden = true; armed = null; refreshTitle(); $("whoBtn").focus({ preventScroll: true }); };
+  const render = () => {
+    list.textContent = "";
+    PLAYERS.list.forEach((p) => {
+      const row = document.createElement("div"); row.className = "who";
+      const pick = document.createElement("button");
+      pick.textContent = p.name + (playerStarted(p.id) ? "" : " (new)"); pick.setAttribute("aria-pressed", p.id === PLAYERS.cur);
+      pick.onclick = () => { pickPlayer(p.id); close(); };
+      const del = document.createElement("button");
+      del.textContent = armed === p.id ? "Really?" : "Remove"; del.setAttribute("aria-label", "Remove " + p.name + " and their saved game");
+      del.onclick = () => { if (armed !== p.id) { armed = p.id; render(); return; } armed = null; removePlayer(p.id); render(); refreshTitle(); };
+      row.append(pick, del); list.appendChild(row);
+    });
+  };
+  const addNew = () => { addPlayer(name.value); name.value = ""; close(); };
+  $("whoBtn").onclick = (e) => { e.stopPropagation(); armed = null; render(); box.hidden = false; };
+  $("playerAdd").onclick = addNew;
+  $("playersClose").onclick = close;
+  box.addEventListener("click", (e) => e.stopPropagation());
+  box.addEventListener("keydown", (e) => {
+    e.stopPropagation();   // typing a name is not playing
+    if (e.key === "Escape") close();
+    else if (e.key === "Enter" && e.target === name) { e.preventDefault(); addNew(); }
+  });
+}
+
 // ---------- start ----------
 async function start() {
   document.title = TITLE; $("gameTitle").textContent = TITLE;
-  loadSave();
+  loadPlayers(); loadSave();
   try { await Promise.race([document.fonts.load(FONT), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   makeBaseTextures();
   await loadArt();
@@ -615,14 +653,13 @@ async function start() {
   renderHud();
   if (IMAGES.cover) { $("coverImg").src = IMAGES.cover; $("coverImg").alt = TITLE + " cover"; $("coverText").hidden = true; }
   else { $("coverImg").hidden = true; $("coverText").textContent = TITLE; }
-  const saved = !!S.flags.started;
-  $("playBtn").textContent = saved ? "Continue" : "Play";
-  $("newBtn").hidden = !saved;
-  $("playBtn").onclick = (e) => { e.stopPropagation(); beginGame(!saved); };
+  refreshTitle();
+  $("playBtn").onclick = (e) => { e.stopPropagation(); beginGame(!S.flags.started); };
   $("newBtn").onclick = (e) => { e.stopPropagation(); beginGame(true); };
+  initPlayers();
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
-  if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR,
+  if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR, PLAYERS, playerKey, pickPlayer, addPlayer, removePlayer, playerStarted, save,
     setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
   requestAnimationFrame(frame);
 }

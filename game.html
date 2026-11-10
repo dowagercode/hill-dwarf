@@ -193,6 +193,20 @@
   #title #playBtn { font-size: max(13px, calc(var(--u) * 8)); color: #4a2c10; text-shadow: none; background: #d8a838;
     box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #fce890, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #9a6a1c; }
   #title #playBtn:hover { background: #fce890; }
+  /* Who is playing: a list of players over the title screen. Each has their own saved game. */
+  #players { position: absolute; inset: 0; z-index: 2; background: #110b1a; overflow: auto; padding: calc(var(--u) * 6);
+    display: grid; align-content: center; justify-content: center; gap: calc(var(--u) * 3); }
+  #players[hidden] { display: none; }
+  #players h2 { margin: 0 0 calc(var(--u) * 2); font: max(11px, calc(var(--u) * 7)) var(--pxf); color: #fce890; text-align: center;
+    text-shadow: calc(var(--u)) calc(var(--u)) 0 #0c0812; }
+  #playerList { display: grid; gap: calc(var(--u) * 2); }
+  #players .who { display: flex; gap: calc(var(--u) * 2); }
+  #players .who > :first-child { flex: 1; min-width: 0; text-align: left; }
+  #players button[aria-pressed="true"] { color: #4a2c10; text-shadow: none; background: #d8a838;
+    box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #fce890, inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #9a6a1c; }
+  #players input { font: max(10px, calc(var(--u) * 6)) var(--pxf); width: 16ch; padding: calc(var(--u) * 4); color: #fce890; background: #0c0812;
+    border: calc(var(--u) * .75) solid #665a7a; border-radius: 0; }
+  #players input::placeholder { color: #665a7a; }
 
   /* ---------- the HUD: quest scroll, doorways, satchel ---------- */
   #hud { grid-area: hud; width: var(--sw); margin: 18px 0 14px; display: grid; gap: 10px; align-content: start; }
@@ -369,7 +383,13 @@
     <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
     <div id="fade"></div>
     <div id="title"><div id="coverWrap"><img src="" id="coverImg" alt=""><img id="coverAlt" alt=""></div><div id="coverText" class="px"></div>
-      <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button></div></div>
+      <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button><button id="whoBtn">Player: Player 1</button></div>
+      <div id="players" hidden role="dialog" aria-label="Who is playing?">
+        <h2>Who is playing?</h2>
+        <div id="playerList"></div>
+        <div class="who"><input id="playerName" maxlength="14" placeholder="New name" aria-label="New player's name" autocomplete="off"><button id="playerAdd">Add</button></div>
+        <button id="playersClose">Close</button>
+      </div></div>
     <div id="msg">Loading…</div>
   </div>
 
@@ -53821,12 +53841,50 @@ async function imageSprite(name, src, pw = 40, outline = "#2a1f3d") {
 
 // S.items: what's in the drawer. S.flags: everything that has happened. S.room: where you are.
 const S = { items: [], flags: {}, room: null, sel: null };
+// Players: several people can share one device, each with their own save. The list is kept under
+// SAVE_KEY + "-players". Player 1 keeps the plain SAVE_KEY, so a save from before there were players is theirs.
+// (Sound levels and the other switches are for the device, not the player.)
+const PLAYERS = { list: [{ id: 1, name: "Player 1" }], cur: 1, next: 2 };
+const playerKey = (id = PLAYERS.cur) => (id === 1 ? SAVE_KEY : SAVE_KEY + "-p" + id);
+const curPlayer = () => PLAYERS.list.find((p) => p.id === PLAYERS.cur) || PLAYERS.list[0];
+function loadPlayers() {
+  try {
+    const p = JSON.parse(localStorage.getItem(SAVE_KEY + "-players") || "null");
+    if (p && Array.isArray(p.list) && p.list.length) Object.assign(PLAYERS, p);
+  } catch {}
+  PLAYERS.cur = curPlayer().id;
+}
+function savePlayers() { try { localStorage.setItem(SAVE_KEY + "-players", JSON.stringify(PLAYERS)); } catch {} }
+// Has this player started a game? (Read straight from their save, without loading it.)
+function playerStarted(id) {
+  try { return !!(JSON.parse(localStorage.getItem(playerKey(id)) || "null") || {}).flags?.started; } catch { return false; }
+}
+function pickPlayer(id) {
+  if (!PLAYERS.list.some((p) => p.id === id)) return;
+  PLAYERS.cur = id; savePlayers(); loadSave(); renderHud();
+}
+function addPlayer(name) {
+  const id = PLAYERS.next++;
+  PLAYERS.list.push({ id, name: (name || "").trim().slice(0, 14) || "Player " + (PLAYERS.list.length + 1) });
+  pickPlayer(id);
+  return id;
+}
+// Takes a player off the list and wipes their save. There is always at least one player.
+function removePlayer(id) {
+  if (!PLAYERS.list.some((p) => p.id === id)) return;
+  try { localStorage.removeItem(playerKey(id)); } catch {}
+  PLAYERS.list = PLAYERS.list.filter((p) => p.id !== id);
+  if (!PLAYERS.list.length) PLAYERS.list.push({ id: PLAYERS.next++, name: "Player 1" });
+  pickPlayer(curPlayer().id);
+}
+
 function loadSave() {
-  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (d) Object.assign(S, d, { sel: null }); } catch {}
+  S.items = []; S.flags = {}; S.room = null; S.sel = null;
+  try { const d = JSON.parse(localStorage.getItem(playerKey()) || "null"); if (d) Object.assign(S, d, { sel: null }); } catch {}
 }
 const has = (id) => S.items.includes(id);
 function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ items: S.items, flags: S.flags, room: S.room })); } catch {}
+  try { localStorage.setItem(playerKey(), JSON.stringify({ items: S.items, flags: S.flags, room: S.room })); } catch {}
   renderHud();
 }
 // Put an item in the drawer (and set a flag, so it stays taken).
@@ -65014,7 +65072,7 @@ $("fullBtn").onclick = () => {
 let restartArmed = false;
 $("restartBtn").onclick = (e) => {
   if (!restartArmed) { restartArmed = true; e.currentTarget.textContent = "Really start over?"; setTimeout(() => { restartArmed = false; $("restartBtn").textContent = "Start over"; }, 3000); return; }
-  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  try { localStorage.removeItem(playerKey()); } catch {}   // only this player's game
   location.reload();
 };
 ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => setTimeout(resize, 50)));
@@ -65027,10 +65085,48 @@ function beginGame(fresh) {
   goLevel(S.room && LV[S.room] ? S.room : START_ROOM);
 }
 
+// ---------- title screen: who is playing ----------
+// The Play button says Continue when the current player has a game going.
+function refreshTitle() {
+  const saved = !!S.flags.started;
+  $("playBtn").textContent = saved ? "Continue" : "Play";
+  $("newBtn").hidden = !saved;
+  $("whoBtn").textContent = "Player: " + curPlayer().name;
+}
+// The player list: pick who is playing, add someone, or take someone off (two clicks, since it wipes their game).
+function initPlayers() {
+  const box = $("players"), list = $("playerList"), name = $("playerName");
+  let armed = null;   // the player whose Remove button has been clicked once
+  const close = () => { box.hidden = true; armed = null; refreshTitle(); $("whoBtn").focus({ preventScroll: true }); };
+  const render = () => {
+    list.textContent = "";
+    PLAYERS.list.forEach((p) => {
+      const row = document.createElement("div"); row.className = "who";
+      const pick = document.createElement("button");
+      pick.textContent = p.name + (playerStarted(p.id) ? "" : " (new)"); pick.setAttribute("aria-pressed", p.id === PLAYERS.cur);
+      pick.onclick = () => { pickPlayer(p.id); close(); };
+      const del = document.createElement("button");
+      del.textContent = armed === p.id ? "Really?" : "Remove"; del.setAttribute("aria-label", "Remove " + p.name + " and their saved game");
+      del.onclick = () => { if (armed !== p.id) { armed = p.id; render(); return; } armed = null; removePlayer(p.id); render(); refreshTitle(); };
+      row.append(pick, del); list.appendChild(row);
+    });
+  };
+  const addNew = () => { addPlayer(name.value); name.value = ""; close(); };
+  $("whoBtn").onclick = (e) => { e.stopPropagation(); armed = null; render(); box.hidden = false; };
+  $("playerAdd").onclick = addNew;
+  $("playersClose").onclick = close;
+  box.addEventListener("click", (e) => e.stopPropagation());
+  box.addEventListener("keydown", (e) => {
+    e.stopPropagation();   // typing a name is not playing
+    if (e.key === "Escape") close();
+    else if (e.key === "Enter" && e.target === name) { e.preventDefault(); addNew(); }
+  });
+}
+
 // ---------- start ----------
 async function start() {
   document.title = TITLE; $("gameTitle").textContent = TITLE;
-  loadSave();
+  loadPlayers(); loadSave();
   try { await Promise.race([document.fonts.load(FONT), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   makeBaseTextures();
   await loadArt();
@@ -65039,14 +65135,13 @@ async function start() {
   renderHud();
   if (IMAGES.cover) { $("coverImg").src = IMAGES.cover; $("coverImg").alt = TITLE + " cover"; $("coverText").hidden = true; }
   else { $("coverImg").hidden = true; $("coverText").textContent = TITLE; }
-  const saved = !!S.flags.started;
-  $("playBtn").textContent = saved ? "Continue" : "Play";
-  $("newBtn").hidden = !saved;
-  $("playBtn").onclick = (e) => { e.stopPropagation(); beginGame(!saved); };
+  refreshTitle();
+  $("playBtn").onclick = (e) => { e.stopPropagation(); beginGame(!S.flags.started); };
   $("newBtn").onclick = (e) => { e.stopPropagation(); beginGame(true); };
+  initPlayers();
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
-  if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR,
+  if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR, PLAYERS, playerKey, pickPlayer, addPlayer, removePlayer, playerStarted, save,
     setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
   requestAnimationFrame(frame);
 }
