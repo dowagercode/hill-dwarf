@@ -172,6 +172,58 @@ chapterRoom("hutWood", {
     [-0.06, 0, 0.06].forEach((dx) => toes.push(put(L, boxG(0.035, 0.03, 0.06), toe, x + dx, 0.06, z + 0.13, 0, null, patch)));
   });
 
+  // ---- the mushroom house: grown overnight where the finished brew splashed out of the window ----
+  // Only there once the dwarf has come back from the lab with the potion done (back_potionShop).
+  const MX = 5.1, MZ = -0.7, MS = 1.4;   // MS: its size
+  const mushHere = () => !!(f.potionDone && f.back_potionShop);
+  const mush = group(L, MX, 0, MZ, 0.1); mush.scale.setScalar(MS);
+  let knocks = 0, dark = 0, out = false;
+  const mushBody = group(L, 0, 0, 0, 0, {
+    name: "Toadstool house",
+    show: mushHere,
+    say: [["Dwarf", "A toadstool as big as me. With a door."],
+      ["Orrin", "That wasn't here before. Thistlebone's tonic splashed out of the window. Be polite to it."]],
+    stand: [MX - 0.8, MZ + 1.9],
+  });
+  mush.add(mushBody);
+  const stalkM = mat({ color: 0xd2c8ac, em: 0.1 }), capM = mat({ color: 0x9a3a34, em: 0.12 }), spotM = mat({ color: 0xd8cfb8, em: 0.15 });
+  put(L, new THREE.CylinderGeometry(0.36, 0.46, 0.85, 8).translate(0, 0.425, 0), stalkM, 0, 0, 0, 0, null, mushBody);
+  put(L, new THREE.SphereGeometry(0.9, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.62, 1), capM, 0, 0.82, 0, 0, null, mushBody);
+  put(L, new THREE.CircleGeometry(0.9, 10).rotateX(Math.PI / 2), mat({ color: 0x6a5a48 }), 0, 0.82, 0, 0, null, mushBody);   // dark gills underneath
+  [[0.1, -0.3, 0.25], [0.45, 0.3, 0.16], [-0.5, 0.25, 0.2], [-0.15, 0.6, 0.13], [0.6, -0.15, 0.12], [-0.45, -0.35, 0.14], [0.2, 0.72, 0.1]].forEach(([x, z, r]) => {
+    const rr = Math.hypot(x, z) / 0.9, y = 0.82 + Math.sqrt(Math.max(0, 1 - rr * rr)) * 0.558;
+    put(L, new THREE.SphereGeometry(r, 6, 4).scale(1, 0.35, 1), spotM, x, y - 0.015, z, 0, null, mushBody);
+  });
+  // A crooked little chimney on the cap.
+  const mchim = subGroup(mush, -0.3, 1.28, -0.2); mchim.rotation.z = -0.25;
+  put(L, boxG(0.14, 0.3, 0.14), mat({ map: T.stone, color: 0x7a7068 }), 0, 0, 0, 0, null, mchim);
+  // The tiny round door, a round window with a warm light, and a doorstep.
+  const mdoor = group(L, 0, 0, 0, 0, {
+    name: "Tiny round door", show: mushHere, stand: [MX - 0.5, MZ + 1.7],
+    say: () => {
+      knocks++;
+      if (knocks === 1) return [["", "The dwarf knocks on the tiny round door. Tock, tock."], () => { out = true; },
+        ["", "The window light goes out. A voice no bigger than a button says: \"Mind the step.\""],
+        ["", "There is no step. The dwarf checks anyway."],
+        () => { out = false; },
+        ["", "The light comes back on. \"We've only just moved in,\" says the voice."]];
+      if (knocks === 2) return [["", "Tock, tock. The window blinks twice."], () => { dark = 1.0; },
+        ["", "\"Still no chair!\" squeaks the voice. \"Come back when there is a chair!\""]];
+      return [["", "The window glows a little warmer. Nobody answers. Someone inside is pretending to be out."]];
+    },
+  });
+  mush.add(mdoor);
+  put(L, new THREE.CircleGeometry(0.2, 12), mat({ color: 0x2e1e12 }), 0, 0.3, 0.435, 0, null, mdoor);
+  put(L, new THREE.CircleGeometry(0.15, 12), mat({ map: doorTex("#2a1e14", "#7a5434") }), 0, 0.3, 0.44, 0, null, mdoor);
+  put(L, boxG(0.34, 0.05, 0.22), mat({ map: T.stone, color: 0x8a8070 }), 0, 0, 0.55, 0, null, mdoor);
+  const mwinM = mat({ color: 0xffd070, em: 1 });
+  const mwin = put(L, new THREE.CircleGeometry(0.09, 8), mwinM, -0.26, 0.6, 0.27, -0.7, null, mushBody);
+  solidCircle(L, MX, MZ, 0.6 * MS, mushHere);
+  const msmoke = riser(L, "smoke", 2.4, 0.09);
+  let msmokeT = 0;
+  const mtop = new THREE.Vector3();
+  mush.visible = false;
+
   // ---- the company ----
   company(L, {
     w: [-2.4, 2.5], o: [3.4, 1.2],
@@ -195,6 +247,12 @@ chapterRoom("hutWood", {
     if (smokeT <= 0) { top.set(0, 1.05, 0); chim.localToWorld(top); smoke.spawn(top.x, top.y, top.z); smokeT = 0.35 - SONG.energy * 0.15; }
     if (bubbleT <= 0) { top.set(-0.75 + (rnd() - 0.5) * 0.3, 1.5, 1.1); hut.localToWorld(top); bubbles.spawn(top.x, top.y, top.z); bubbleT = 0.5 + rnd() * 0.6 - SONG.energy * 0.2; }
     smoke.tick(dt, t); bubbles.tick(dt, t);
+    mush.visible = mushHere();
+    dark = Math.max(0, dark - dt);
+    mwinM.uniforms.uEm.value = out || (dark > 0 && Math.floor(dark * 5) % 2) ? 0.05 : 0.9 + SONG.beat * 0.1;
+    msmokeT -= dt;
+    if (mush.visible && msmokeT <= 0) { mtop.set(0, 0.2, 0); mchim.localToWorld(mtop); msmoke.spawn(mtop.x, mtop.y, mtop.z); msmokeT = 0.8; }
+    msmoke.tick(dt, t);
     flash = Math.max(0, flash - dt);
     winM.uniforms.uEm.value = 0.75 + SONG.beat * 0.15 + flash;
     winM.uniforms.uColor.value.setHex(flash > 0 && Math.floor(flash * 8) % 2 ? 0xffffff : 0x9aff7a);
@@ -202,7 +260,9 @@ chapterRoom("hutWood", {
   };
 });
 sceneGoal("hutWood", () => hutKnocked() ? "Go into the potion master's hut." : "Knock on the potion master's door.");
-RETURNS.hutWood = () => [["", "Green smoke still puffs from the crooked chimney. Somewhere inside, something giggles."]];
+RETURNS.hutWood = () => S.flags.back_potionShop
+  ? [["", "Green smoke still puffs from the crooked chimney. Beside the hut, where the brew splashed, a fat toadstool has sprung up, with a door."]]
+  : [["", "Green smoke still puffs from the crooked chimney. Somewhere inside, something giggles."]];
 
 // ---------- 2. The lab ----------
 // The cabinet's ingredients. The first four, in this order, are the answer.
@@ -535,3 +595,4 @@ checkpoint("Ch V: knocked", "potionShop", { hutKnocked: 1 }, ["mallet"]);
 checkpoint("Ch V: cabinet open", "potionShop", { hutKnocked: 1, cabinetOpen: 1 }, ["mallet"]);
 checkpoint("Ch V: potion brewed", "potionShop", { hutKnocked: 1, cabinetOpen: 1, potionDone: 1 }, ["mallet"]);
 checkpoint("Ch V: back for the tonic", "potionShop", { hutKnocked: 1, cabinetOpen: 1, potionDone: 1, back_potionShop: 1 }, ["mallet"]);
+checkpoint("Ch V: wood, mushroom house", "hutWood", { hutKnocked: 1, cabinetOpen: 1, potionDone: 1, back_potionShop: 1 }, ["mallet"]);
