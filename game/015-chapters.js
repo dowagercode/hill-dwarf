@@ -23,6 +23,7 @@ const CHAPTERS = [
   "Bloominglightmatter Phenomenon at Mountaintop",
 ];
 const ROOM_CHAPTER = {};
+const ROOM_NAMES = {};   // room id -> its name (for the map)
 // Debug settings (see the Skip section of the debug panel, at the bottom of this file).
 const DBG = { skipCards: false, skipTalk: false, fastWalk: false };
 try { Object.assign(DBG, JSON.parse(localStorage.getItem(SAVE_KEY + "-debug") || "{}")); } catch {}
@@ -261,6 +262,7 @@ function exitPost(L, x, z, hot, label) {
 }
 function chapterRoom(id, o, build) {
   ROOM_CHAPTER[id] = o.ch;
+  ROOM_NAMES[id] = o.name;
   if (o.goal) ROOM_GOALS[id] = o.goal;
   // After Chapter VII the dwarf carries the mallet and the beetle shell.
   CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, o.ch > 7 ? ["mallet", "husk"] : []]);
