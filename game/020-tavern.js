@@ -215,7 +215,7 @@ LV.tavern = () => {
   solid(L, -2.6, 0.6, 2.8, 0.9);              // heroes' table
   solidCircle(L, 1.4, 1.6, 0.55);             // far table
 
-  L.walk = [-3.8, 4.3, -1.6, 2.6];
+  L.walk = [-3.8, 4.3, -1.6, 2.9];   // right up to the bottom of the picture
   L.start = [-2.2, 2.0];
   L.entries = { glassHall: [3.6, 1.4], stormWood: [-3.6, -1.2] };   // stormWood: in at the tavern door
   L.light = { amb: 0x4a4038, dir: [0.3, -1, -0.4], dirCol: 0x403020,
