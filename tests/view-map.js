@@ -46,7 +46,31 @@
   const txt = $("mapView").textContent + [...$("mapView").querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" ") + $("mapView").innerHTML.replace(/data:[^"]*/g, "");
   for (const later of ["Ice Elves", "Potion Master", "Turnip", "Beetle", "Mirror", "Orcs", "Belltower", "Moonlit", "Raccoon", "Akalea", "Grotto", "Plague", "Green King", "Horned", "Bloominglightmatter", "Mountaintop", "Ice Cave"])
     ok(!txt.includes(later), "map does not name '" + later + "'");
-  ok(document.querySelectorAll("#mapView .dot").length === 15 && ![...document.querySelectorAll("#mapView .dot")].some((d) => d.tagName === "BUTTON" || d.onclick), "15 faint dots for unvisited chapters, not clickable");
+  ok(document.querySelectorAll("#mapView .dot").length === 0, "no faint dots for unvisited chapters");
+  ok(!$("mapView").querySelector("img") && $("mapView").querySelector("canvas#mapCanvas"), "the map is a drawn canvas, no <img> painting");
+  ok(!/ep-map|data:image/.test($("mapView").innerHTML), "no embedded picture in the map");
+  // unvisited places are not drawn: the state lists only I-III, and the places for IV..XVIII are plain parchment
+  // (the same pixels as when only Chapter I has been visited, because they are far from the inked road)
+  const hash = (n) => { const r = VM.landmarkRect(n), d = VM.canvas().getContext("2d").getImageData(r.x, r.y, r.w, r.h).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) | 0; return h; };
+  const st = VM.painted();
+  ok(st.reached === 3 && st.drawn.join() === "1,2,3", "painted: road to III, landmarks I, II, III only (" + JSON.stringify(st) + ")");
+  const farBefore = [9, 12, 15, 17, 18].map(hash);
+  const nearBefore = [3].map(hash);
+  VM.close(); M.S.flags.seen = { tavern: { k: "", n: 0 } }; VM.open();
+  ok(VM.painted().reached === 1 && VM.painted().drawn.join() === "1", "only Chapter I visited: road reached I, landmark I only " + JSON.stringify(VM.painted()) + " in " + M.L.id);
+  ok([9, 12, 15, 17, 18].map(hash).join() === farBefore.join(), "far unvisited places look the same whether I or I-III are visited (blank parchment)");
+  ok(hash(3) !== nearBefore[0], "Chapter III's landmark is drawn only once it is visited");
+  VM.close(); M.S.flags.seen = { tavern: { k: "", n: 0 }, glassHall: { k: "", n: 0 }, poppyHill: { k: "", n: 0 } }; VM.open();
+  // with every chapter visited: 18 markers, none overlapping, all 18 landmarks drawn
+  VM.close(); const seenBefore = M.S.flags.seen; M.S.flags.seen = {}; VM.rooms().forEach((id) => { M.S.flags.seen[id] = { k: "", n: 0 }; }); VM.open();
+  const all = [...document.querySelectorAll("#mapView .mk")].map((b) => b.getBoundingClientRect());
+  ok(all.length === 18 && VM.painted().drawn.length === 18 && VM.painted().reached === 18, "all visited: 18 markers, 18 landmarks, road to XVIII");
+  ok(all.every((a, i) => all.every((b, j) => i >= j || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)), "all 18 markers: none overlap");
+  VM.close(); M.S.flags.seen = seenBefore; VM.open();
+  // markers never overlap, and the road polyline passes through every place
+  const bx = [...document.querySelectorAll("#mapView .mk")].map((b) => b.getBoundingClientRect());
+  ok(bx.every((a, i) => bx.every((b, j) => i >= j || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)), "markers do not overlap");
+  ok(Object.keys(VM.pos).every((n) => Math.hypot(VM.road[VM.stop[n]][0] - VM.pos[n][0], VM.road[VM.stop[n]][1] - VM.pos[n][1]) < 0.01), "every chapter's place is a point on the road polyline");
   ok(document.querySelector("#mapView .mk.here")?.textContent === "I" && /You are here/.test($("mapCap").textContent), "current place (I) highlighted: You are here");
   key("Escape"); await w(100);
   ok(!VM.isOpen && $("mapView").hidden, "Escape closes the map");
