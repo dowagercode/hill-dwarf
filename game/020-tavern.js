@@ -146,8 +146,17 @@ LV.tavern = () => {
     say: () => [["", "It takes a good tug. The blade comes free, brown with rust."], ...take("oldKnife")],
     stand: [1.4, 2.4],
   });
-  put(L, boxG(0.04, 0.22, 0.02), mat({ color: 0x8a5a3a }), 0, 0, 0, 0, null, knife);
-  put(L, boxG(0.05, 0.12, 0.04), mat({ color: 0x3a2a1a }), 0, 0.22, 0, 0, null, knife);
+  // A rusty dagger stabbed point-down, leaning a little: tapered flat blade, crossguard, wooden grip, pommel.
+  const kt = new THREE.Group(); kt.rotation.set(0.1, -0.5, -0.2); kt.scale.setScalar(1.4); knife.add(kt);
+  const bs = new THREE.Shape(); bs.moveTo(0, -0.03); bs.lineTo(0.05, 0.1); bs.lineTo(0.05, 0.3); bs.lineTo(-0.05, 0.3); bs.lineTo(-0.05, 0.1); bs.closePath();
+  const bg = new THREE.ExtrudeGeometry(bs, { depth: 0.02, bevelEnabled: false }); bg.translate(0, 0, -0.01);
+  put(L, bg, mat({ color: 0xc0a890 }), 0, 0, 0, 0, null, kt);                      // dull metal blade
+  put(L, boxG(0.018, 0.2, 0.024), mat({ color: 0xe8e0d0 }), -0.02, 0.1, 0, 0, null, kt);   // bright edge
+  put(L, boxG(0.03, 0.12, 0.024), mat({ color: 0xa8582a }), 0.02, 0.17, 0, 0, null, kt);   // rust patch
+  put(L, boxG(0.17, 0.04, 0.06), mat({ color: 0x8a7258 }), 0, 0.3, 0, 0, null, kt);        // crossguard
+  put(L, boxG(0.06, 0.16, 0.055), mat({ color: 0x4a2c14 }), 0, 0.34, 0, 0, null, kt);      // grip
+  put(L, boxG(0.07, 0.02, 0.07), mat({ color: 0x6a5a48 }), 0, 0.37, 0, 0, null, kt);       // rivets
+  put(L, boxG(0.085, 0.045, 0.07), mat({ color: 0x6a5a48 }), 0, 0.5, 0, 0, null, kt);      // pommel
 
   // ---- coming back, after the company has set out ----
   // Old Moss has hung a dartboard where the map was, and a sign on the heroes' table.
