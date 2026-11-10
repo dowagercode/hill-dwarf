@@ -39,6 +39,7 @@ const ITEMS = {
   map: ["🗺️", "The old map"],
   mallet: ["🔨", "Tuning mallet"],
   glassLight: ["✨", "Light in glass"],
+  gorse: ["🌿", "Uprooted gorse"],
 };
 
 // Two items clicked together: "a+b" (either order).
