@@ -58073,8 +58073,10 @@ chapterRoom("weddingWood", {
     say([MAZE[s].laugh]);
   };
 
+  let lastS = st();
   L.update = (t, dt) => {
     const s = st();
+    if (s !== lastS) { lastS = s; placeFrog(); }   // e.g. back from the hall: the frog moves to the stump
     only.forEach(([o, states]) => (o.visible = states.includes(s)));
     // Walking up into a path mouth (with the keys, or by clicking the ground there) takes that path.
     const p = L.player.pos;
