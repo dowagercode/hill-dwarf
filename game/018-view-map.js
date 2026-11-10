@@ -24,7 +24,7 @@ const MAP_POS = {
     #mapView .mk.here { background: #b03a20; color: #fff4d8; box-shadow: inset 3px 3px 0 #e8683c, inset -3px -3px 0 #6a1808; animation: mkPulse 1.2s steps(2) infinite; }
     #mapView .mk.here.sel { background: #b03a20; }
     @keyframes mkPulse { 50% { transform: translate(-50%, -50%) scale(1.15); } }
-    #mapView .dot { position: absolute; width: 5px; height: 5px; margin: -2px 0 0 -2px; background: rgba(240, 220, 160, .35); z-index: 1; pointer-events: none; }
+    #mapView .dot { position: absolute; width: 7px; height: 7px; margin: -3px 0 0 -3px; background: rgba(240, 220, 160, .55); box-shadow: 0 0 0 1px rgba(0,0,0,.5); z-index: 1; pointer-events: none; }
     #mapCap { position: absolute; right: 4%; bottom: 3%; max-width: 40%; z-index: 5; padding: 8px 12px; text-align: left;
       background: #2a1808; color: #f0e0b0; border: var(--p, 3px) solid #b88a2c; line-height: 1.6; }
     #mapCap b { color: #ffe878; }
@@ -32,7 +32,7 @@ const MAP_POS = {
     #mapRooms { position: absolute; z-index: 7; display: flex; flex-direction: column; gap: 4px; padding: 8px; min-width: 150px; transform: translate(-50%, 0);
       background: var(--btn-lo); border: var(--p, 3px) solid var(--k0, #000); }
     #mapRooms[hidden] { display: none; }
-    #mapRooms .hd { color: var(--g0); padding: 0 2px 2px; }
+    #mapRooms .hd { color: #f0e0b0; padding: 0 2px 2px; }
     #mapRooms button { text-align: left; }
     #mapRooms button.sel { background: var(--g3); outline: 3px solid #fff8d8; }
     #mapRooms button.here { background: #b03a20; color: #fff4d8; }
@@ -62,8 +62,10 @@ const MAP_POS = {
     }
     return out;
   }
-  const blocked = () => !L || busy || talking() || !$("title").hidden || typeof introPending !== "undefined" && introPending || peekOpen ||
-    !$("card").hidden || (typeof L.noMap === "function" ? L.noMap() : L.noMap);
+  // Why the map can't open right now ("" when it can). Cutscenes can set L.noMap.
+  const why = () => !L ? "no room" : busy ? "busy" : talking() ? "talking" : !$("title").hidden ? "title" : (typeof introPending !== "undefined" && introPending) ? "intro" :
+    peekOpen ? "peek" : !$("card").hidden ? "card" : (typeof L.noMap === "function" ? L.noMap() : L.noMap) ? "cutscene" : "";
+  const blocked = () => !!why();
   const canOpen = () => hasMap() && !blocked();
 
   // ---- the screen ----
@@ -128,7 +130,7 @@ const MAP_POS = {
     open = true; ov.hidden = false; heldKeys.clear(); render(); return true;
   }
   function closeMap() { open = false; ov.hidden = true; listFor = null; }
-  window.viewMap = { rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
+  window.viewMap = { why, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
 
   btn.onclick = (e) => { e.stopPropagation(); open ? closeMap() : openMap(); };
   ov.querySelector("#mapClose").onclick = (e) => { e.stopPropagation(); closeMap(); };
