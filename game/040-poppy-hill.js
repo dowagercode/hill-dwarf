@@ -183,7 +183,7 @@ chapterRoom("poppyHill", {
   });
 
   // The way on, through the deepest poppies.
-  gatedExit(L, R, true, "iceCave", "ice caves", () => f.poppiesDone,
+  gatedExit(L, R, true, "caveMouth", "ice caves", () => f.poppiesDone,
     () => !f.got_wetScarf ? [["Dwarf", "The path runs straight through the thickest poppies. One breath of that and I'd be asleep for a week."]]
       : !f.wendelineAwake ? [["Dwarf", "Not without Wendeline. Knights are heavy, but she's ours."]]
       : [["", "Huh. It should be open."]]);

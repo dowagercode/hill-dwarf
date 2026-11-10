@@ -24,16 +24,84 @@ function keepHint() {
   return [["Orrin", "Raccoons can't resist anything shiny. Look at that pile."], ["Orrin", "Now look up."]];
 }
 
+// ---- outside first: the Keep Gate (same song as the keep, so it runs on inside) ----
+approachScene("keepGate", {
+  ch: 12, name: "The Keep Gate", floor: "grass", floorColor: 0x6a7a9a,
+  back: ["fogMoor", "moors"],
+  inside: ["keep", "Into the keep"], door: [-0.4, -2.9],
+  light: { amb: 0x5a6888, dir: [-0.3, -1, -0.5], dirCol: 0x7a90c0, pts: [[[-0.4, 1.2, -2.4], 0xffa050, 3]] },
+  fog: [0x34425e, 5, 22],
+  goal: ["Go into the keep.", "Go into the keep."],
+  onEnter: [["", "Out of the fog at last: an old keep, half fallen down. Shelter, at least."],
+    ["", "Little eyes glint in the arrow slits. Something giggles, and something else shushes it."],
+    ["Sir Wendeline", "Someone's at home. Several someones. Small ones."]],
+  first: [["", "The dwarf knocks. Silence. Then a lot of whispering. Then the door swings open, and nobody is behind it."],
+    ["Orrin", "That's an invitation, or a trap. With raccoons, it's usually both."]],
+}, (L) => {
+  const f = S.flags;
+  const stone = mat({ map: T.stone, color: 0x70707a, rep: [4, 3] });
+  // The keep: a squat block with one broken tower.
+  put(L, boxG(7, 3.6, 2.2), stone, -0.4, 0, -4.4);
+  put(L, boxG(1.8, 5.2, 1.8), stone, -3.4, 0, -4.3);
+  put(L, boxG(1.8, 1.2, 1.8), stone, 2.6, 3.6, -4.3, 0.3);
+  for (let x = -3.6; x <= 2.8; x += 0.8) put(L, boxG(0.45, 0.45, 2.2), stone, x, 3.6, -4.4);
+  scatter(L, 7, [-6, 6, -3.2, -2.4], (x, z) => { if (Math.abs(x + 0.4) > 1.2) put(L, boxG(0.4 + rnd() * 0.4, 0.25 + rnd() * 0.3, 0.4), stone, x, 0, z, rnd() * 3); });
+  put(L, planeG(1.1, 1.9), mat({ map: doorTex("#1a1612", "#4a3a2a") }), -0.4, 0, -3.28);
+  // Arrow slits, with eyes that blink.
+  const slitM = mat({ color: 0x08080a }), eyeM = mat({ color: 0xfff0a0, em: 1 });
+  const eyes = [];
+  [[-2.6, 2.2], [-1.2, 2.5], [0.6, 2.3], [1.9, 2.6], [-3.4, 3.8]].forEach(([x, y]) => {
+    put(L, planeG(0.16, 0.5), slitM, x, y - 0.25, x < -3 ? -3.38 : -3.28);
+    eyes.push([-0.03, 0.03].map((dx) => put(L, boxG(0.03, 0.03, 0.02), eyeM, x + dx, y + 0.05, -3.24)));
+  });
+  clickSpot(L, -0.4, 2.4, -3.3, 5, 1.0, 0.3, {
+    name: "Arrow slits",
+    say: [["", "Two little eyes blink in a dark slit. Then two more. Then they're gone."], ["Dwarf", "I saw you. I can see you seeing me."]],
+    stand: [-0.4, -1.8],
+  });
+  // A washing line of stolen socks between the tower and a post.
+  const line = group(L, 3.4, 0, -2.7, 0, {
+    name: "Washing line",
+    say: [["", "Socks. Dozens of socks, and not one pair that matches. And a single lace glove."], ["Sir Wendeline", "That's my other sock! I lost it in the tavern!"]],
+    stand: [3.2, -1.8],
+  });
+  put(L, boxG(0.08, 1.6, 0.08), mat({ map: T.wood }), 1.4, 0, 0, 0, null, line);
+  put(L, boxG(2.8, 0.02, 0.02), mat({ color: 0x8a7a6a }), 0, 1.5, 0, 0, null, line);
+  const socks = [-1.2, -0.7, -0.2, 0.3, 0.8].map((x, i) => put(L, boxG(0.12, 0.3, 0.03), mat({ color: [0xc03030, 0x3050c0, 0xe0e0d0, 0x30a050, 0xc0a020][i] }), x, 1.2, 0, 0, null, line));
+  // Little hand-shaped tracks leading to the door.
+  const track = mat({ color: 0x2a2a30 });
+  for (let k = 0; k < 9; k++) put(L, floorG(0.07, 0.07, 1, 1), track, -0.4 + Math.sin(k) * 0.3, 0.012, 2 - k * 0.45);
+  clickSpot(L, -0.4, 0, 0.2, 0.9, 0.2, 3.6, {
+    name: "Little tracks",
+    say: [["", "Tracks in the mud, like tiny hands. Lots of them, going in. None coming out."]],
+    stand: [0.4, 0.4],
+  });
+
+  company(L, {
+    w: [-2.0, 2.5], o: [3.0, 1.0],
+    wSay: () => [["Sir Wendeline", "Bandits, is it? I've dealt with bandits. Never with small furry ones."]],
+    oSay: () => [["Orrin", "Raccoons can't resist anything shiny. Remember that, in there."]],
+  });
+
+  let blink = 0;
+  L.cues = [[59, () => { blink = 1.2; }]];
+  L.update = (t, dt) => {
+    blink = Math.max(0, blink - dt);
+    eyes.forEach((pair, i) => pair.forEach((m) => { m.visible = blink > 0 ? blink % 0.4 < 0.2 : Math.sin(t * 0.7 + i * 2.1) > -0.2; }));
+    socks.forEach((m, i) => { m.rotation.z = Math.sin(t * 1.5 + i) * 0.15; });
+  };
+});
+
 chapterRoom("keep", {
   ch: 12, name: "The Abandoned Keep", w: 11, d: 7, h: 3.6,
   wall: "stone", floor: "stone", ceil: 0x0a0a0c,
-  back: ["fogMoor", "moors"], next: ["akalea", "merchants' highway"],
+  back: ["keepGate", "keep gate"], next: ["akalea", "merchants' highway"],
   nextOpen: () => !!S.flags.rested,
   nextLocked: [["Dwarf", "Out there again? Not tonight. Not before I've sat down."]],
   light: { amb: 0x585460, dir: [0.3, -1, -0.3], dirCol: 0x403c48, pts: [[[1.4, 1.2, -1.6], 0xffa050, 5], [[-1.8, 2.5, -0.4], 0x9ab0e0, 3]] },
   fog: [0x0a0a0c, 8, 20],
   goal: "Drive the raccoon bandits out of the keep.",
-  onEnter: [["", "Out of the fog, an old keep. Shelter at last. But someone has already moved in."],
+  onEnter: [["", "Inside the old keep. Shelter at last. But someone has already moved in."],
     ["Raccoon bandit", "Oi! This is OUR keep. Finders keepers."]],
 }, (L, R) => {
   const f = S.flags;

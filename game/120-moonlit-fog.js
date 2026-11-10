@@ -3,7 +3,7 @@
 chapterRoom("fogMoor", {
   ch: 11, name: "The Moors", outdoor: true, w: 12, d: 8,
   floor: "grass", floorColor: 0x7088b0,
-  back: ["belltower", "belltower"], next: ["keep", "abandoned keep"],
+  back: ["belltower", "belltower"], next: ["keepGate", "abandoned keep"],
   light: { amb: 0x5a6888, dir: [-0.3, -1, -0.5], dirCol: 0x7a90c0, pts: [] },
   fog: [0x34425e, 2.5, 13],
   goal: "Run! Find the keep through the fog.",

@@ -150,3 +150,71 @@ function dolmen(L, x, z, s = 1, ry = 0) {
   solidOf(L, g);
   return g;
 }
+
+// ---- small moving things ----
+// An empty holder inside another one.
+function subGroup(parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; }
+
+// Little rising things: bubbles and smoke puffs. spawn(x, y, z) adds one; tick(dt, t) moves them.
+// "bubble": shiny balls that wobble up and pop. "smoke": puffs that grow and fade.
+// colors: optional list of colours (bubbles default to rainbow-ish, smoke to potion green).
+function riser(L, kind, life, size, colors) {
+  const list = [], parent = new THREE.Group(); L.scene.add(parent);
+  const bub = kind === "bubble", geo = bub ? new THREE.SphereGeometry(1, 6, 4) : new THREE.IcosahedronGeometry(1, 0);
+  const mats = (colors || (bub ? [0xc0ffe0, 0xe0c0ff, 0xc0e0ff, 0xfff0c0] : [0x8ac878, 0x6a9a5a, 0x9ab890]))
+    .map((c) => mat({ color: c, em: bub ? 0.8 : 0.35, alpha: bub ? 0.45 : 0.55 }));
+  return {
+    spawn(x, y, z, big = 1) {
+      const m = new THREE.Mesh(geo, mats[(rnd() * mats.length) | 0]);
+      m.position.set(x, y, z); parent.add(m);
+      list.push({ m, age: 0, life: life * (0.7 + rnd() * 0.6), s: size * big * (0.6 + rnd() * 0.8), ph: rnd() * 6, dx: (rnd() - 0.3) * 0.25 });
+    },
+    tick(dt, t) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        const p = list[i]; p.age += dt;
+        const k = p.age / p.life;
+        if (k >= 1) { parent.remove(p.m); list.splice(i, 1); continue; }
+        if (kind === "bubble") {
+          p.m.position.y += dt * 0.45; p.m.position.x += Math.sin(t * 3 + p.ph) * dt * 0.15;
+          p.m.scale.setScalar(p.s * (k > 0.92 ? 1.4 : 1));   // swells just before it pops
+        } else {
+          p.m.position.y += dt * 0.5; p.m.position.x += p.dx * dt;
+          p.m.scale.setScalar(p.s * (0.5 + k * 1.6) * (k > 0.7 ? (1 - k) / 0.3 : 1));
+          p.m.rotation.y += dt * 0.5;
+        }
+      }
+    },
+  };
+}
+
+// ---- outdoor approaches ----
+// An outdoor scene on the way into an indoor place (a cave, a castle, a hall), on that place's
+// chapter song, so the music runs on from outside to inside. Like the Crooked Wood in Chapter V.
+// o: chapterRoom options, plus
+//   inside: [roomId, "name of the way in"], door: [x, z] where the way in is (usually at the back),
+//   first: lines for the first time the dwarf goes in (optional; then he goes in on his own),
+//   goal: [goal before going in, goal after].
+// The chapter file then sets the inside room's back: [id, "..."], so the way out leads here.
+function approachScene(id, o, build) {
+  const seen = () => !o.first || !!S.flags["in_" + o.inside[0]];
+  chapterRoom(id, { outdoor: true, w: 12, d: 8, ...o, goal: undefined }, (L, R, w, d) => {
+    const f = S.flags, [to, name] = o.inside, [dx, dz] = o.door;
+    const stand = [dx, Math.max(L.walk[2], dz + 0.9)];
+    const hit = () => new THREE.Mesh(boxG(1.4, 2.2, 0.4), mat({ alpha: 0 }));
+    if (o.first) group(L, dx, 0, dz, 0, {
+      name, show: () => !seen(), stand,
+      say: () => [...o.first, () => { f["in_" + to] = true; save(); renderExits(); setTimeout(() => goLevel(to, id), 0); }],
+    }).add(hit());
+    group(L, dx, 0, dz, 0, { name, go: to, show: seen, stand }).add(hit());
+    L.entries[to] = [stand[0], stand[1] + 0.3];
+    if (build) build(L, R, w, d);
+  });
+  sceneGoal(id, () => seen() ? o.goal[1] : o.goal[0]);
+}
+
+// An invisible clickable box, for things that are drawn some other way (or far away).
+function clickSpot(L, x, y, z, w, h, d, hot) {
+  const g = group(L, x, y, z, 0, hot);
+  g.add(new THREE.Mesh(boxG(w, h, d), mat({ alpha: 0 })));
+  return g;
+}

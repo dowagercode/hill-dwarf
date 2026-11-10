@@ -5,10 +5,99 @@
 // Song moments: at 1:26 more elves turn their heads inside the walls; at 2:44, if the beam still
 // isn't on the door, the elf glides over and turns one mirror the right way.
 
+// The ice elf sprite, used inside the cave and in the ice by its mouth.
+function iceElfSprite() {
+  if (!SPR.iceElf) pixelSprite("iceElf", [
+    "....wwwww.....",
+    "...wwwwwww....",
+    ".a.wsssssw.a..",
+    ".aasbsssbsaa..",
+    "...sssssss....",
+    "....sssss.....",
+    "...ccccccc....",
+    "..ccccccccc...",
+    ".s.ccccccc.s..",
+    "...ccccccc....",
+    "...ccc.ccc....",
+    "...cc...cc....",
+    "...kk...kk....",
+  ], { w: "#f0f8ff", s: "#c8e4f4", a: "#c8e4f4", b: "#4ab0ff", c: "#7aaad0", k: "#3a5a7a" });
+}
+
+// ---- outside first: the Cave Mouth (same song as the cave, so it runs on inside) ----
+approachScene("caveMouth", {
+  ch: 4, name: "The Cave Mouth", floor: "grass", floorColor: 0x98a89c,
+  back: ["poppyHill", "poppy hill"],
+  inside: ["iceCave", "Into the cave"], door: [0.6, -3.0],
+  light: { amb: 0x8a96a4, dir: [0.3, -1, -0.4], dirCol: 0x707880, pts: [[[0.6, 1.0, -2.4], 0xa0e0ff, 4]] },
+  fog: [0x9aa4ac, 8, 32],
+  goal: ["Go into the cave.", "Go into the cave of the ice elves."],
+  onEnter: [["", "Past the last of the poppies, the hill climbs to a cliff. In the cliff is a cave mouth, ringed with icicles."],
+    ["", "Cold breath rolls out of it, though the sun is warm. The grass around it is white with frost."],
+    ["Sir Wendeline", "Ice, in summer. That's not natural."],
+    ["Orrin", "Ice elves. Old folk, and quiet. Mind your manners in there."]],
+  first: [["", "The dwarf steps into the cave mouth. The cold bites his nose, and his beard crackles with frost."],
+    ["Dwarf", "Brr. In we go."]],
+}, (L) => {
+  const f = S.flags;
+  iceElfSprite();
+  // The cliff, and the dark mouth in it.
+  const rock = mat({ map: T.stone, color: 0x8a8a90, rep: [6, 2] });
+  put(L, boxG(24, 4.5, 1.5), rock, 0, 0, -4.2);
+  [[-4.5, 1.2], [4.8, 1.5], [-8, 2], [8.5, 1.8]].forEach(([x, s]) => put(L, boxG(2.4 * s, 3.2 * s, 1.6), rock, x, 0, -3.6, rnd()));
+  put(L, new THREE.CircleGeometry(1.5, 10, 0, Math.PI), mat({ color: 0x0a1420 }), 0.6, 0, -3.44);
+  const ice = mat({ color: 0xc8ecff, em: 0.5 });
+  for (let k = 0; k <= 8; k++) {
+    const a = (k / 8) * Math.PI, h = 0.25 + rnd() * 0.35;
+    put(L, new THREE.ConeGeometry(0.06, h, 4).rotateX(Math.PI).translate(0, -h / 2, 0), ice, 0.6 + Math.cos(a) * 1.55, Math.sin(a) * 1.55 + 0.05, -3.4);
+  }
+  // Frost spreading out over the grass from the mouth.
+  const frost = mat({ color: 0xe8f4ff, em: 0.2, alpha: 0.7 });
+  scatter(L, 10, [-1.4, 2.6, -3.2, -1.2], (x, z) => put(L, floorG(0.5 + rnd() * 0.7, 0.4 + rnd() * 0.5, 1, 1), frost, x, 0.01 + rnd() * 0.005, z, rnd() * 3));
+  // A few poppies that followed them up the hill.
+  const red = mat({ color: 0xc81818, em: 0.4 }), stem = mat({ color: 0x3a5a22 });
+  scatter(L, 14, [-6, -2.5, -1, 3], (x, z) => { put(L, boxG(0.02, 0.22, 0.02), stem, x, 0, z); put(L, boxG(0.12, 0.08, 0.12), red, x, 0.22, z); });
+
+  // A slab of clear ice by the mouth, with a face in it.
+  const slab = group(L, -1.3, 0, -3.1, 0.2, {
+    name: "Slab of ice",
+    say: () => f.saw_iceFace ? [["", "The face in the ice is still there, watching. It hasn't blinked once."]]
+      : [() => { f.saw_iceFace = true; save(); }, ["", "A slab of ice as clear as glass. Deep inside it, a pale face."],
+        ["", "The dwarf leans closer. The face's eyes move, very slowly, to look at him."], ["Dwarf", "Hello. Just passing. Lovely ice."]],
+    stand: [-1.0, -2.0],
+  });
+  put(L, boxG(0.8, 1.5, 0.3), mat({ color: 0xb0d8f0, em: 0.4, alpha: 0.7 }), 0, 0, 0, 0, null, slab);
+  const faceM = mat({ map: SPR.iceElf.tex, color: 0x90c0e0, em: 0.5, alpha: 0.3 });
+  const face = put(L, planeG(0.45, 0.7), faceM, 0, 0.5, 0.16, 0, null, slab);
+  const icicles = clickSpot(L, 0.6, 1.3, -3.3, 3.0, 0.6, 0.3, {
+    name: "Icicles",
+    say: [["", "Each icicle has something frozen inside. A beetle. A leaf. A snowflake the size of a coin."]],
+    use: { mallet: () => [["", "Tink. One icicle rings like a little bell. Deep in the cave, something rings back."]] },
+    stand: [0.6, -2.0],
+  });
+
+  company(L, {
+    w: [-2.0, 2.5], o: [3.2, 0.9],
+    wSay: () => [["Sir Wendeline", "My armour's already cold. In there, I'll be a knight-shaped icicle."]],
+    oSay: () => [["Orrin", "Ice elves don't talk much. If one does talk to you, listen."]],
+  });
+
+  const breath = riser(L, "smoke", 2.6, 0.2, [0xe8f4ff, 0xd0e4f0, 0xf4faff]);
+  let breathT = 0;
+  L.cues = [[86, () => { face.userData.turn = 1.5; }]];
+  L.update = (t, dt) => {
+    breathT -= dt;
+    if (breathT <= 0) { breath.spawn(0.6 + (rnd() - 0.5) * 1.2, 0.3 + rnd() * 0.5, -3.1); breathT = 0.25; }
+    breath.tick(dt, t);
+    face.userData.turn = Math.max(0, (face.userData.turn || 0) - dt);
+    faceM.uniforms.uAlpha.value = 0.25 + Math.sin(t * 0.6) * 0.05 + (face.userData.turn ? 0.35 : 0);
+  };
+});
+
 chapterRoom("iceCave", {
   ch: 4, name: "The Cave of the Ice Elves", w: 10, d: 7, h: 3.4,
   wall: "ice", floor: "ice", ceil: 0x8ab0c8,
-  back: ["poppyHill", "poppy hill"],
+  back: ["caveMouth", "cave mouth"],
   doorCols: ["#4a6a80", "#0a1420"],
   light: { amb: 0x6080a0, dir: [0, -1, -0.2], dirCol: 0x406080, pts: [[[0, 2.5, -1], 0xa0e0ff, 7], [[-3, 1, 1], 0x6090c0, 4]] },
   fog: [0x0a1a28, 6, 18],
@@ -26,21 +115,7 @@ chapterRoom("iceCave", {
   scatter(L, 8, [-4.5, 4.5, -3.3, -2.9], (x, z) => { if (Math.abs(x - 3) > 0.9) put(L, new THREE.ConeGeometry(0.3, 0.6 + rnd(), 5).translate(0, 0.5, 0), ice, x, 0, z); });
 
   // ---- the elves: one in the room, more frozen in the walls ----
-  if (!SPR.iceElf) pixelSprite("iceElf", [
-    "....wwwww.....",
-    "...wwwwwww....",
-    ".a.wsssssw.a..",
-    ".aasbsssbsaa..",
-    "...sssssss....",
-    "....sssss.....",
-    "...ccccccc....",
-    "..ccccccccc...",
-    ".s.ccccccc.s..",
-    "...ccccccc....",
-    "...ccc.ccc....",
-    "...cc...cc....",
-    "...kk...kk....",
-  ], { w: "#f0f8ff", s: "#c8e4f4", a: "#c8e4f4", b: "#4ab0ff", c: "#7aaad0", k: "#3a5a7a" });
+  iceElfSprite();
   const elf = addChar(L, "iceElf", 0.6, -1.9, 1.25, {
     name: "Ice elf",
     say: () => f.iceDoorOpen ? [["Ice elf", "The cold keeps us. The light remembers us. Go, small warm one. Go well."],
