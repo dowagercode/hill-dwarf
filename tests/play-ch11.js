@@ -1,7 +1,7 @@
-// Plays Chapter XI (Running Through the Moonlit Fog): the four fog screens. Takes a wrong way on each of
+// Plays Chapter XI (Running Through the Moonlit Fog): the three fog screens. Takes a wrong way on each of
 // the three puzzle screens (each runs him in a circle, back to the dead tree, with a plainer hint each time),
-// then the right way all through to the keep door and into Chapter XII; then back: the fog has lifted,
-// the stone-song bonus with the mallet, and the signpost to the keep.
+// then the right way all through to the Keep Gate (Chapter XII's outdoor room), the knock, and in at the keep door;
+// then back out the way he came: the fog has lifted, the stone-song bonus with the mallet, and the signpost to the gate.
 // Ends with "RESULT: PASS" or "RESULT: FAIL (n)".
 // Run (always on a random port, other sessions may be testing):
 //   python3 build.py && CDP_PORT=$((9400 + RANDOM % 500)) python3 tests/cdp.py "file://$PWD/game.html#shot=fogMoor" tests/out/ch11-$RANDOM "$(cat tests/play-ch11.js)"
@@ -101,25 +101,39 @@
   // ---- the full run: ahead, left, right, and in at the keep door ----
   await take("ahead", "fogMoor2");
   await take("left", "fogMoor3");
-  await take("right", "fogMoor4");
+  await take("right", "keepGate");
   note("keep gate");
-  check(said(/An old keep/), "the keep gate's story played");
-  check(M.goal() === "Get inside the keep.", "goal: " + M.goal());
+  check(said(/Out of the fog at last/), "the keep gate's story played");
+  check(M.goal() === "Go into the keep.", "goal: " + M.goal());
   check(!wayHot("left") && !wayHot("ahead") && !wayHot("right"), "no more ways into the fog here");
-  const door = hot("Door to the abandoned keep");
-  check(!!door && door.go === "keep" && M.navCheck(...door.stand).ok, "the keep door is here and reachable");
-  check(!F().back_fogMoor, "not marked done until he's through the door");
+  check(!F().fogDone && !F().back_fogMoor, "arriving at the gate doesn't finish the chase");
+  check(Math.hypot(P().x - M.L.entries.fogMoor[0], P().y - M.L.entries.fogMoor[1]) < 0.6, "he stands at the gate's entry from the moors (" + P().x.toFixed(2) + ", " + P().y.toFixed(2) + ")");
+  // Not yet in: the way back to the moors is shut.
+  heard.length = 0;
+  M.act(M.L.hots.map((o) => o.userData.hot).find((h) => h.go === "fogMoor" && shown(h)));
+  await w(500); await settle();
+  check(M.L.id === "keepGate" && !M.busy && said(/Back into the fog\? No\. In at the door/) && !F().fogDone, "the path back into the fog is shut until he's been in: " + lines());
+  // Knock; the door opens on its own and he goes in.
+  const door = hot("Into the keep");
+  check(!!door && M.navCheck(...door.stand).ok, "the keep door is here and reachable");
+  heard.length = 0;
   M.act(door);
-  check(await until(() => M.L.id === "keep" && !M.busy, 30000), "through the door: in the keep (Chapter XII)");
+  await drain();   // the knock story; its last line takes him in
+  check(await until(() => M.L.id === "keep" && !M.busy, 30000), "knocked, and through the door: in the keep (Chapter XII)");
   await w(400); await settle();
+  check(said(/invitation, or a trap/), "the knock story played");
   check(!!F().fogDone && !!F().back_fogMoor, "flags fogDone and back_fogMoor are set");
-  check(Math.hypot(P().x - M.L.entries.fogMoor[0], P().y - M.L.entries.fogMoor[1]) < 0.6, "he stands at the keep's entry from the moors (" + P().x.toFixed(2) + ", " + P().y.toFixed(2) + ")");
 
   // ---- back out: morning, the fog lifted ----
   heard.length = 0;
-  const out = M.L.hots.map((o) => o.userData.hot).find((h) => h.go === "fogMoor" && shown(h));
-  check(!!out, "the keep has its way back to the moors");
+  const out = M.L.hots.map((o) => o.userData.hot).find((h) => h.go === "keepGate" && shown(h));
+  check(!!out, "the keep has its way back to the gate");
   M.act(out);
+  check(await until(() => M.L.id === "keepGate" && !M.busy, 30000), "back at the gate"); await settle();
+  heard.length = 0;
+  const gateBack = M.L.hots.map((o) => o.userData.hot).find((h) => h.go === "fogMoor" && shown(h));
+  check(!!gateBack, "the gate has its path back to the moors");
+  M.act(gateBack);
   check(await until(() => M.L.id === "fogMoor" && !M.busy, 30000), "back on the moors");
   await w(400); await settle();
   note("back");
@@ -129,7 +143,7 @@
   check(!hot("Moon"), "no moon by day");
   check(/fog has lifted/.test(M.goal()), "goal: " + M.goal());
   const post = hot("Path to the abandoned keep");
-  check(!!post && post.go === "keep" && M.navCheck(...post.stand).ok, "a signpost straight to the keep, reachable");
+  check(!!post && post.go === "keepGate" && M.navCheck(...post.stand).ok, "a signpost to the Keep Gate, reachable");
   check(!!hot("Path to the belltower"), "and the way back to the belltower");
   // the bonus
   heard.length = 0; M.act(wayHot("ahead")); await w(100); await settle();
@@ -143,7 +157,8 @@
   check(said(/runs down the row again/), "ringing it again gives a short line");
   // and on to the keep by the signpost
   M.act(post);
-  check(await until(() => M.L.id === "keep" && !M.busy, 30000), "the signpost leads to the keep");
+  check(await until(() => M.L.id === "keepGate" && !M.busy, 30000), "the signpost leads to the Keep Gate");
+  check(Math.hypot(P().x - M.L.entries.fogMoor[0], P().y - M.L.entries.fogMoor[1]) < 0.6, "and he arrives at its path from the moors");
   await settle();
 
   clearInterval(listen);

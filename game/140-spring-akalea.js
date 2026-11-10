@@ -33,7 +33,7 @@ function akaleaHint() {
 chapterRoom("akalea", {
   ch: 13, name: "The Spring of Akalea", outdoor: true, w: 12, d: 8,
   floor: "grass", floorColor: 0x98c878,
-  back: ["keep", "keep"], next: ["grotto", "grotto"],
+  back: ["keep", "keep"], next: ["grottoMouth", "grotto"],
   nextOpen: () => !!S.flags.drankAkalea,
   nextLocked: [["Sir Wendeline", "Leave without a drink? After all that road? Not likely."]],
   light: { amb: 0x98a890, dir: [0.4, -1, -0.5], dirCol: 0xc8b880, pts: [[[0, 0.8, -1.5], 0x80a8b0, 3]] },

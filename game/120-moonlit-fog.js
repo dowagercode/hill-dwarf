@@ -1,12 +1,12 @@
 // 120-moonlit-fog.js: Chapter XI, Running Through the Moonlit Fog.
 // A chase, not a puzzle room. The company runs from the burning tower across the moors, through
-// four screens of fog. An old row of standing stones is the only guide:
+// three screens of fog. An old row of standing stones is the only guide:
 //   1. The Moors (fogMoor): the dead tree. The stones march straight ahead.
 //   2. The Deep Moor (fogMoor2): the stones go left. Ahead is a row of dead trees, right a row of boulders.
 //   3. The Drowned Moor (fogMoor3): the fog is too thick to see the stones at all, until the moon breaks
 //      through. It does that on the song's hits (and every few seconds anyway, if the music is off).
 //      A marsh light bobs straight ahead, very easy to follow, and wrong.
-//   4. The Keep Gate (fogMoor4): the stones end at the abandoned keep. In at the door: Chapter XII.
+//   The stones on screen 3 lead out to the Keep Gate (keepGate, in 130-raccoon-keep.js, Chapter XII).
 // Every screen has three ways on (left, ahead, right). A wrong one runs the company round in a circle,
 // back to the dead tree on screen 1. No game over. After two circles Orrin gives a hint, after three
 // a plainer one about the screen that fooled them.
@@ -18,8 +18,12 @@ const FOG_IN = { lost: false };
 {
   const plainGo = goLevel;
   goLevel = function (id, from) {
-    // Through the keep door: the chase is done, and the keep expects him to come from "fogMoor".
-    if (id === "keep" && from === "fogMoor4") { S.flags.fogDone = true; S.flags.back_fogMoor = true; from = "fogMoor"; }
+    // Out of the fog to the gate: keepGate expects arrivals from its back exit, "fogMoor".
+    if (id === "keepGate" && from === "fogMoor3") from = "fogMoor";
+    // Through the keep door: the chase is done (and the moors are a clear morning on the way back).
+    else if (id === "keep" && from === "keepGate" && !S.flags.fogDone) { S.flags.fogDone = true; S.flags.back_fogMoor = true; }
+    // At the gate by night but not yet in: no running back into the fog.
+    else if (id === "fogMoor" && from === "keepGate" && !S.flags.fogDone) { say([["Dwarf", "Back into the fog? No. In at the door."]]); return; }
     return plainGo(id, from);
   };
 }
@@ -30,7 +34,6 @@ function fogHint(n) {
   const f = S.flags;
   if (fogBack()) return f.fogTune ? [["Orrin", "A marsh light. They mean no harm. They simply don't know where anything is."]]
     : [["Orrin", "Old stones hold a note, if you know how to ask. You have a mallet, I believe."]];
-  if (n === 4) return [["Orrin", "A door, dwarf. Use it. I am too old to be chased across a moor."]];
   if (n === 3) return (f.fogLost || 0) >= 1
     ? [["Orrin", "Don't follow a light that moves. Wait for the moon to break through, then look for the stones."]]
     : [["Orrin", "I can't see a thing. Stand still a moment. The moon comes and goes."]];
@@ -48,7 +51,7 @@ const FOG_WAYS = {
 };
 const FOG_NOTES = [146.8, 174.6, 196.0, 220.0, 261.6];
 
-// n: 1-4. o.ways: what stands in the left, ahead and right ways ("stones" is the road).
+// n: 1-3. o.ways: what stands in the left, ahead and right ways ("stones" is the road).
 function fogScreen(n, id, name, o) {
   chapterRoom(id, {
     ch: 11, name, outdoor: true, w: 12, d: 8,
@@ -96,7 +99,7 @@ function fogScreen(n, id, name, o) {
       f.fogLost = (f.fogLost || 0) + 1; f.fogLostAt = n; FOG_IN.lost = true; save();
       goLevel("fogMoor", "lost");
     }
-    const onward = () => goLevel("fogMoor" + (n + 1), id);
+    const onward = () => goLevel(n === 3 ? "keepGate" : "fogMoor" + (n + 1), id);
     const stones = [];   // { stone, base (how fogged it normally is) }
     let ringT = -1, rung = 0;
     const way = (dir, what) => {
@@ -141,7 +144,7 @@ function fogScreen(n, id, name, o) {
       }
       return hot;
     };
-    if (n < 4) ["left", "ahead", "right"].forEach((dir, i) => way(dir, o.ways[i]));
+    ["left", "ahead", "right"].forEach((dir, i) => way(dir, o.ways[i]));
 
     // The marsh light: on screen 3 it bobs in the way ahead. On the way back it comes out for the stones' song.
     let wisp = null;
@@ -160,36 +163,18 @@ function fogScreen(n, id, name, o) {
           : [["", "A dead tree, bent as if it's running too."]],
       });
       tree(4.6, -3.4); tree(-5.6, -4.2, null, 0.8);
-      exitPost(L, 5.4, 1.0, { name: "Path to the abandoned keep", go: "keep", show: fogBack, stand: [5.2, 1.2] }, "ABANDONED KEEP");
-      L.entries.keep = [3.4, 1.4];
+      exitPost(L, 5.4, 1.0, { name: "Path to the abandoned keep", go: "keepGate", show: fogBack, stand: [5.2, 1.2] }, "ABANDONED KEEP");
+      L.entries.keepGate = [3.4, 1.4];
       // The keep, far down the row: lost in the fog by night, plain by day.
       const far = mat({ map: T.stone, color: 0x8a8478 });
       put(L, boxG(3.2, 2.4, 1.2), far, 5.4, 0, -12.5);
       put(L, boxG(1.0, 3.8, 1.0), far, 3.9, 0, -12.6);
     }
 
-    // ---- screen 4: the keep ----
-    if (n === 4) {
-      const wall = mat({ map: T.stone, color: 0x6a7088, fog: 0.45, rep: [3, 2] });
-      const keep = group(L, 0.6, 0, -3.7, 0);
-      put(L, boxG(6.2, 3.4, 1.4), wall, 0, 0, 0, 0, null, keep);
-      put(L, boxG(1.7, 5.0, 1.7), wall, -3.3, 0, -0.1, 0, null, keep);
-      put(L, boxG(1.5, 3.9, 1.5), wall, 3.2, 0, -0.1, 0.2, null, keep);
-      [-2.2, -1.2, 0.9, 1.9].forEach((x) => put(L, boxG(0.5, 0.45, 0.5), wall, x, 3.4, 0.4, 0, null, keep));
-      put(L, planeG(0.4, 0.55), mat({ color: 0xffa050, em: 1, fog: 0.2 }), 1.7, 1.9, 0.71, 0, null, keep);   // firelight in a window
-      solid(L, 0.6, -3.7, 9.0, 1.9);
-      const door = group(L, 0.2, 0, -2.98, 0, { name: "Door to the abandoned keep", go: "keep", stand: [0.2, -2.0] });
-      put(L, planeG(1.2, 2.0), mat({ map: doorTex("#16120e", "#3e3226"), fog: 0.5 }), 0, 0, 0, 0, null, door);
-      // The last two stones of the row, either side of the path.
-      menhir(L, -1.6, -1.2, 1.7, { lean: 0.08, color: pale, fog: 0.4, hot: { name: "Standing stone", stand: [-1.2, -0.4], say: [["", "The last stone of the row. Someone long ago wanted travellers to find this door."]] } });
-      menhir(L, 2.4, -0.2, 1.5, { lean: -0.1, color: pale, fog: 0.4 });
-    }
-
     // ---- the company, running behind ----
     const { knight, wizard } = company(L, {
       w: [-4.4, 2.2], o: [-3.4, 2.9],
       wSay: () => fogBack() ? [["Sir Wendeline", "Look how close it was. I could have thrown my helmet from the tree to the keep."]]
-        : n === 4 ? [["Sir Wendeline", "Walls! And a roof! Most of a roof."]]
         : f.fogLost ? [["Sir Wendeline", "I'd know that tree anywhere now. I don't want to see it again."]]
         : [["Sir Wendeline", "I can't see my own feet, friend. I'm following your hood."]],
       oSay: () => fogHint(n),
@@ -232,7 +217,7 @@ function fogScreen(n, id, name, o) {
     };
   });
   sceneGoal(id, () => fogBack() ? "The fog has lifted. The keep is just along the stones."
-    : n === 4 ? "Get inside the keep." : "Run! Follow the standing stones through the fog.");
+    : "Run! Follow the standing stones through the fog.");
 }
 
 fogScreen(1, "fogMoor", "The Moors", {
@@ -256,13 +241,6 @@ fogScreen(3, "fogMoor3", "The Drowned Moor", {
     ["Sir Wendeline", "A light! Someone's out here."],
     ["Orrin", "Hm. Wait. The moon comes and goes."]],
 });
-fogScreen(4, "fogMoor4", "The Keep Gate", {
-  fog: [3.5, 16],
-  onEnter: [["", "The stones end at a black wall. An old keep, broken at the top, with firelight in one window."],
-    ["Sir Wendeline", "Walls! And a roof! Most of a roof."],
-    ["Orrin", "Someone has a fire lit in there. Mind your manners. Or don't."]],
-});
-
 // Running in a circle: back at the dead tree.
 RETURNS.fogMoor = () => {
   const f = S.flags;
@@ -275,7 +253,7 @@ RETURNS.fogMoor = () => {
     ["Orrin", "The stones, dwarf. Tall ones, standing up. Somebody set them there to mark the road. Go only where they go."]];
   return [["", "The dead tree. Again."], ...(f.fogLostAt === 1 ? [["Orrin", "Past the tree, straight ahead. A pale stone, and more behind it."]] : fogHint(f.fogLostAt))];
 };
-["fogMoor2", "fogMoor3", "fogMoor4"].forEach((id) => { RETURNS[id] = () => []; });
+["fogMoor2", "fogMoor3"].forEach((id) => { RETURNS[id] = () => []; });
 
 solvedRoom("fogMoor", () => !!S.flags.fogDone,
   [["", "Morning on the moors. The fog has gone, and the stones stand in a plain row, from the dead tree to the keep."],

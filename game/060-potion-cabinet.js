@@ -40,41 +40,6 @@ function potionMasterSprite() {
        r: "#4a3a5a", R: "#2e2438", a: "#5a8a3a" });
 }
 
-// An empty holder inside another one.
-function subGroup(parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; }
-
-// Little rising things: bubbles and smoke puffs. spawn(x, y, z) adds one; tick(dt, t) moves them.
-// "bubble": shiny balls that wobble up and pop. "smoke": puffs that grow and fade.
-function riser(L, kind, life, size) {
-  const list = [], parent = new THREE.Group(); L.scene.add(parent);
-  const geo = kind === "bubble" ? new THREE.SphereGeometry(1, 6, 4) : new THREE.IcosahedronGeometry(1, 0);
-  const mats = kind === "bubble"
-    ? [0xc0ffe0, 0xe0c0ff, 0xc0e0ff, 0xfff0c0].map((c) => mat({ color: c, em: 0.8, alpha: 0.45 }))
-    : [0x8ac878, 0x6a9a5a, 0x9ab890].map((c) => mat({ color: c, em: 0.35, alpha: 0.55 }));
-  return {
-    spawn(x, y, z, big = 1) {
-      const m = new THREE.Mesh(geo, mats[(rnd() * mats.length) | 0]);
-      m.position.set(x, y, z); parent.add(m);
-      list.push({ m, age: 0, life: life * (0.7 + rnd() * 0.6), s: size * big * (0.6 + rnd() * 0.8), ph: rnd() * 6, dx: (rnd() - 0.3) * 0.25 });
-    },
-    tick(dt, t) {
-      for (let i = list.length - 1; i >= 0; i--) {
-        const p = list[i]; p.age += dt;
-        const k = p.age / p.life;
-        if (k >= 1) { parent.remove(p.m); list.splice(i, 1); continue; }
-        if (kind === "bubble") {
-          p.m.position.y += dt * 0.45; p.m.position.x += Math.sin(t * 3 + p.ph) * dt * 0.15;
-          p.m.scale.setScalar(p.s * (k > 0.92 ? 1.4 : 1));   // swells just before it pops
-        } else {
-          p.m.position.y += dt * 0.5; p.m.position.x += p.dx * dt;
-          p.m.scale.setScalar(p.s * (0.5 + k * 1.6) * (k > 0.7 ? (1 - k) / 0.3 : 1));
-          p.m.rotation.y += dt * 0.5;
-        }
-      }
-    },
-  };
-}
-
 // ---------- 1. The Crooked Wood ----------
 // Has the dwarf knocked on Thistlebone's door? (Its own flag: Chapter II's "knocked" is for the glass columns.
 // Saves from before the split that are already past the knock count too.)
