@@ -11,7 +11,7 @@ const CHAPTERS = [
   "The Turnips Have Grown Appendages",
   "Procession of the Beetle-shelled Army",
   "The Princess Found a Cursed Mirror",
-  "Will the Trollocs Attack in the Rain?",
+  "Will the Orcs Attack in the Rain?",
   "Balefire from the Belltower",
   "Running Through the Moonlit Fog",
   "Raccoon Bandits Have Occupied the Abandoned Keep",
