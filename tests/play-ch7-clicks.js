@@ -86,13 +86,13 @@
   await click("The dwarf");
   check(!f().huskOn && has("husk"), "clicking the dwarf takes the shell off, back into the drawer");
   check(!find("The dwarf"), "nothing more to click on the dwarf after that");
-  await leave("princessRoom");
+  await leave("castleWalls");
   check(has("husk") && has("mallet"), "Chapter VIII: shell and mallet still in the drawer");
 
   // ---- leaving with the shell still on ----
   await jump("Ch VII: across the road");
   check(f().huskOn && !has("husk"), "checkpoint: across, wearing the shell");
-  await leave("princessRoom");
+  await leave("castleWalls");
   check(!f().huskOn && has("husk"), "leaving with it on takes it off, into the drawer");
 
   // ---- coming back, and the later checkpoints ----
