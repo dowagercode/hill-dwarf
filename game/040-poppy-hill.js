@@ -53,14 +53,54 @@ chapterRoom("poppyHill", {
   });
   [[0, 0], [0.3, 0.1], [-0.25, 0.2], [0.1, -0.25]].forEach(([x, z]) => { put(L, boxG(0.03, 0.4, 0.03), stem, x, 0, z, 0, null, patch); put(L, boxG(0.2, 0.12, 0.2), red, x, 0.4, z, 0, null, patch); });
 
-  const rock = group(L, 2.6, 0, -1.8, 0.4, {
-    name: "Standing stone",
-    say: [["", "A grey stone, leaning. Someone has scratched a little hill dwarf into it, holding a poppy."],
-      ["", "Look closer: the little dwarf has a cloth tied over his nose. And drops of water, dripping off it."],
-      ["Dwarf", "Clever little fellow."]],
-    stand: [2.4, -1.0],
+  // ---- old stones: what's left of a ring, long before the poppies came ----
+  const { stone } = menhir(L, 2.6, -1.8, 1.9, {
+    w: 0.78, d: 0.42, lean: -0.1, ry: 0.3, bend: 0.06,
+    hot: {
+      name: "Standing stone",
+      say: [["", "A tall grey stone, leaning, spotted with lichen. Someone has scratched a little hill dwarf into it, holding a poppy."],
+        ["", "Look closer: the little dwarf has a cloth tied over his nose. And drops of water, dripping off it."],
+        ["Dwarf", "Clever little fellow."]],
+      stand: [2.4, -1.0],
+    },
   });
-  put(L, boxG(0.7, 1.8, 0.4), mat({ map: T.stone, color: 0x9a9a90 }), 0, 0, 0, 0, null, rock);
+  // The carving, cut into the front face: a spiral, and the little dwarf with his wet cloth and poppy.
+  const carving = C(24, 40, (x) => {
+    const cut = (px) => px.forEach(([a, b, w = 1, h = 1]) => { x.fillStyle = "#c2bfb2"; x.fillRect(a, b + 1, w, h); x.fillStyle = "#3c3a34"; x.fillRect(a, b, w, h); });
+    cut([[10, 2, 4], [9, 3], [14, 3], [8, 4], [15, 4], [8, 5], [11, 5, 2], [15, 5], [8, 6], [10, 6], [13, 6], [15, 6], [9, 7], [12, 7], [14, 7], [10, 8, 4]]);   // spiral
+    cut([[10, 13, 4], [9, 14], [14, 14], [9, 15], [14, 15], [8, 16, 8], [9, 18], [14, 18], [10, 19, 4]]);   // head and the cloth over his nose
+    cut([[9, 21], [14, 21], [10, 23], [13, 23], [11, 25, 2]]);   // beard
+    cut([[8, 26], [15, 26], [7, 27], [16, 27], [7, 30], [16, 30], [8, 31, 8], [9, 34, 1, 3], [14, 34, 1, 3]]);   // body and legs
+    cut([[17, 27], [18, 26], [18, 23, 1, 3], [17, 21, 3, 2]]);   // arm up, holding the poppy
+    cut([[6, 18], [5, 20], [6, 22]]);   // drips off the cloth
+    x.fillStyle = "#8a3a2a"; x.fillRect(17, 21, 3, 2);   // a little red ochre still in the poppy
+  }, false);
+  const front = Math.max(...Array.from({ length: stone.geometry.attributes.position.count }, (_, i) => stone.geometry.attributes.position.getZ(i)));
+  put(L, planeG(0.42, 0.7), mat({ map: carving }), 0, 0.55, front + 0.01, 0, null, stone);
+
+  // The rest of the ring: one fallen, two sunk and far off, and a dolmen on the ridge.
+  fallenStone(L, -3.4, -3.0, 1.6, { ry: 0.5, hot: {
+    name: "Fallen stone",
+    say: [["", "Another stone, fallen on its face long ago. Poppies grow out of its cracks."],
+      ["Dwarf", "There were more of these once. A whole ring, I'd guess. Older than the poppies."]],
+    stand: [-3.0, -2.2],
+  } });
+  menhir(L, -1.6, -6.4, 1.3, { lean: 0.15, sink: 0.2 });
+  menhir(L, 1.4, -7.2, 1.0, { lean: -0.25, sink: 0.25, ry: 1 });
+  dolmen(L, -9, -15, 1.6, 0.3);
+  menhir(L, 10, -17, 2.4, { lean: 0.08 });
+
+  // A cairn by the path. The dwarf can add a stone for luck.
+  const pile = cairn(L, -4.8, -1.6, 1, {
+    name: "Cairn",
+    say: () => f.cairnStone ? [["Dwarf", "My stone's still on top. Good luck holds."]]
+      : [["", "A cairn: a little tower of stones. Travellers add one for luck."],
+        ["", "The dwarf picks a pebble out of the poppies and sets it on top. It wobbles, and stays."],
+        () => { f.cairnStone = true; pile.top.visible = true; save(); },
+        ["Dwarf", "There. Grandmother always said: never pass a cairn empty-handed."]],
+    stand: [-4.2, -1.0],
+  });
+  pile.top.visible = !!f.cairnStone;
 
   // The brook, running across the front of the hill.
   const water = mat({ color: 0x6aa0c8, em: 0.35, alpha: 0.8, scroll: [0.2, 0] });
