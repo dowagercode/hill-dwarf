@@ -133,7 +133,7 @@ LV.belltower = () => {
   const platform = group(L, 0, 0, 0);
   put(L, new THREE.CylinderGeometry(RT - 0.02, RT - 0.02, 0.5, 24), mat({ map: T.wood, color: 0x8a7a68, rep: [6, 2] }), 0, Y_TOP - 0.25, 0, 0, null, platform);
   const hatchA = ang(S_TOP);
-  put(L, floorG(1.5, 1.7, 1, 1), mat({ color: 0x030303 }), Math.cos(hatchA) * RW, Y_TOP + 0.01, Math.sin(hatchA) * RW, -hatchA - Math.PI / 2, null, platform);
+  put(L, floorG(1.0, 1.1, 1, 1), mat({ color: 0x030303 }), Math.cos(hatchA) * RW, Y_TOP + 0.01, Math.sin(hatchA) * RW, -hatchA - Math.PI / 2, null, platform);
   platform.visible = false;
 
   // Something on the inside of the wall: x, z from the angle a and radius r, turned to face the middle.
@@ -277,7 +277,7 @@ LV.belltower = () => {
     // The hatch back down, for a second visit.
     const hh = group(L, Math.cos(hatchA) * RW, Y_TOP, Math.sin(hatchA) * RW, 0, { name: "Hatch down the stair", stand: [-2.3, -0.1],
       say: () => [{ choices: [["Climb back down", () => [() => descend()]], ["Stay up here", () => [["Dwarf", "Not yet."]]]] }] });
-    put(L, boxG(1.4, 0.04, 1.6), mat({ color: 0x030303 }), 0, 0.03, 0, 0, null, hh);
+    put(L, boxG(1.0, 0.04, 1.1), mat({ color: 0x030303 }), 0, 0.03, 0, 0, null, hh);
   }
   L.entries.rainCamp = [-2.2, 0.2]; L.entries.fogMoor = [2.3, 0.2];   // (the room places everyone itself)
   L.start = [-2.2, 0.2]; L.walk = [-2.6, 2.6, -2.6, 2.6];
@@ -360,7 +360,7 @@ LV.belltower = () => {
     toast("Nevira's hairpin flashes. The beetle tumbles into the dark.");
     return true;
   }
-  const act = () => jump() || stab() || duck();
+  const act = () => jump() || duck() || stab();   // Space: jump at an edge, else duck at a niche, else Nevira
   window.addEventListener("keydown", (e) => {
     if ((e.key !== " " && e.key !== "Enter") || !started || !mine() || talkingNow() || mode !== "climb") return;
     e.preventDefault(); act();
