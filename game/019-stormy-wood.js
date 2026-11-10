@@ -92,6 +92,13 @@ sceneGoal("stormWood", () => "Get out of the rain.");
     e.stopPropagation(); cine.hurry();
   }, true);
 
+  // While the scene plays it walks the dwarf itself: walking keys must not fight it.
+  window.addEventListener("keydown", (e) => {
+    const cine = L && L.id === "stormWood" && L.cine;
+    if (cine && !cine.done() && !e.ctrlKey && !e.metaKey && !e.altKey && ["arrowup", "arrowdown", "arrowleft", "arrowright", "h", "j", "k", "l"].includes(e.key.toLowerCase())
+      && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) && !talking()) e.stopImmediatePropagation();
+  }, true);
+
   LV.stormWood = () => {
     const L = newLevel("stormWood", "The Stormy Wood");
     const rn = mkRand(1913);
@@ -314,6 +321,9 @@ sceneGoal("stormWood", () => "Get out of the rain.");
     deadTree(-10, 6.5, 1.2, 1.2);
     // The trees the dwarf comes out from behind.
     fir(-3.9, -1.1, 0.85); fir(-4.9, 0.4, 1.0); fir(-4.6, 2.0, 1.1);
+    // Solid: the clearing's trunks, the dead tree and the big rocks (the dwarf walks round them).
+    [[-3.9, -1.1, 0.25], [-4.9, 0.4, 0.3], [-4.6, 2.0, 0.3], [5.1, -0.6, 0.25], [-3.4, -3.0, 0.5], [4.2, -2.8, 0.6], [3.0, 1.2, 0.35], [2.6, -3.4, 0.3]]
+      .forEach(([x, z, r]) => solidCircle(L, x, z, r));
     // Trees around where the camera starts, framing the sky.
     [[-3.8, 9.8, 1.2], [-2.8, 11.6, 1.3], [4.4, 10.2, 1.2], [5.2, 8.0, 1.3], [-5.4, 8.0, 1.25], [6.8, 12.2, 1.2]].forEach(([x, z, s]) => fir(x, z, s, null, true));
 
@@ -531,6 +541,7 @@ sceneGoal("stormWood", () => "Get out of the rain.");
     const GATES = [5.0, 12.7, 15.1];
     let hold = false, hurry = 0;
     const nextGate = () => GATES.find((g) => g > k + 1e-6) ?? Infinity;
+    L.noMap = () => !done;   // no map button or action key while the scene plays
     L.cine = {
       done: () => done,
       hurry: () => { hurry = 1; },   // fast-forward to the next gate
