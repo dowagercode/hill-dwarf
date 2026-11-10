@@ -57,6 +57,10 @@
   check(C.nev.pos.x < -5, "Nevira is with the dwarf at the start");
   check(!!hot("Door to the storeroom") && !M.L.hots.find((o) => o.userData.hot.go === "belltower" && shown(o.userData.hot)), "the way back is open, the way on is not");
   check(!hot("Door to the tower stair"), "the tower door is shut");
+  // every stand point (and the start, and the entries) is clear of the solids
+  const act = M.activeSolids(L);
+  const bad = L.hots.map((o) => o.userData.hot).filter((h) => h.stand && !/orc|Dwarf/i.test(h.name) && M.hitsSolid(act, h.stand[0], h.stand[1])).map((h) => h.name);
+  check(bad.length === 0 && ![L.start, ...Object.values(L.entries)].some((e) => M.hitsSolid(act, e[0], e[1])), "stand points, start and entries are clear of solids" + (bad.length ? " (in a solid: " + bad.join(", ") + ")" : ""));
   L.freezePatrol = true;
 
   // ---- the weather follows the song ----

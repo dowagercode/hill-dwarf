@@ -216,8 +216,8 @@ chapterRoom("rainCamp", {
     [-1, 1].forEach((sx) => [-1, 1].forEach((sz) => { const leg = put(L, boxG(0.06, h, 0.06), mat({ color: 0x1c1a1e }), sx * r * 0.7, 0, sz * r * 0.7, 0, null, g); leg.rotation.z = -sx * 0.15; }));
     put(L, new THREE.CylinderGeometry(r, r * 0.6, 0.3, 8).translate(0, 0.15, 0), mat({ color: 0x26242a }), 0, h, 0, 0, null, g);
     const fl = put(L, new THREE.ConeGeometry(r * 0.75, big ? 1.0 : 0.42, 6).translate(0, big ? 0.5 : 0.21, 0), flameM(), 0, h + 0.28, 0, 0, null, g);
-    const glow = put(L, new THREE.CircleGeometry(big ? 3.2 : 1.5, 16).rotateX(-Math.PI / 2), mat({ color: 0xff8a30, em: 1, alpha: big ? 0.16 : 0.1 }), x, 0.025, z);
-    flames.push({ m: fl, glow, big, base: big ? 0.16 : 0.1 });
+    const glow = put(L, new THREE.CircleGeometry(big ? 3.0 : 1.1, 16).rotateX(-Math.PI / 2), mat({ color: 0xff8a30, em: 1, alpha: big ? 0.14 : 0.07 }), x, 0.025, z);
+    flames.push({ m: fl, glow, big, base: big ? 0.14 : 0.07 });
     solidCircle(L, x, z, r * 1.1);
   };
   brazier(-6.2, -1.7, false); brazier(7.0, -1.75, false); brazier(-0.4, 2.6, false);
@@ -225,8 +225,9 @@ chapterRoom("rainCamp", {
 
   // ---- the tarp that hides you (hiding place 2) ----
   const TARP = [0.1, -1.2];
-  const canvasM = mat({ map: T.plaster, color: 0x6a6258, side: THREE.DoubleSide });
-  put(L, boxG(2.3, 0.05, 1.7), canvasM, TARP[0], 1.28, -1.3).rotation.x = 0.36;
+  const canvasM = mat({ map: T.plaster, color: 0x4c5438, side: THREE.DoubleSide });
+  const hideCanvasM = mat({ map: T.plaster, color: 0x4c5438, side: THREE.DoubleSide, alpha: 0.6 });   // see-through, so you can see him under it
+  put(L, boxG(2.3, 0.05, 1.7), hideCanvasM, TARP[0], 1.28, -1.3).rotation.x = 0.5;
   const poleM = mat({ map: T.wood, color: 0x5a4a38 });
   [-1.15, 1.15].forEach((dx) => put(L, boxG(0.07, 1.05, 0.07), poleM, TARP[0] + dx, 0, -0.55));
   [-1.15, 1.15].forEach((dx) => put(L, boxG(0.07, 1.4, 0.07), poleM, TARP[0] + dx, 0, -2.0));
@@ -295,7 +296,7 @@ chapterRoom("rainCamp", {
       : [["Sir Wendeline", "Too much armour. I'll stay. Don't think I'm not itching to join you."]],
     oSay: wallHint,
   });
-  knight.body.userData.hot.stand = [-6.3, -0.4]; wizard.body.userData.hot.stand = [-6.2, 1.9];
+  knight.body.userData.hot.stand = [-6.3, -0.4]; wizard.body.userData.hot.stand = [-6.2, 0.95];
   // Where the others are: at the storeroom door, or (once they have crossed) at the tower door.
   let crew = "start";
   const place = (where) => {
@@ -338,7 +339,7 @@ chapterRoom("rainCamp", {
     o.torch = torchOf(o);
     o.coneM = mat({ color: 0xffeeb0, em: 1, alpha: 0.4 });
     o.cone = new THREE.Mesh(coneG.g, o.coneM); L.scene.add(o.cone);
-    o.mark = put(L, planeG(0.42, 0.52), mat({ map: exM, em: 1 }), 0, 0, 0);
+    o.mark = put(L, planeG(0.62, 0.76), mat({ map: exM, em: 1 }), 0, 0, 0);
     o.mark.visible = false; o.markT = 9; o.markKind = "!";
     o.ang = big ? Math.PI : (o.dir > 0 ? 0 : Math.PI); o.angT = o.ang; o.sus = 0; o.mv = 0; o.pz = 0; o.grace = 0; o.wait = 0; o.end = 0; o.Rnow = o.R;
     orcs.push(o);
@@ -659,7 +660,7 @@ chapterRoom("rainCamp", {
         const k = o.markT < 0.18 ? 0.3 + (o.markT / 0.18) : o.markT < 0.3 ? 1.3 - ((o.markT - 0.18) / 0.12) * 0.3 : 1;
         o.mark.visible = o.markT < (o.markKind === "!" ? 4.5 : 9) && (o.markKind === "!" || o.pz > 0 || o.markT < 0.5);
         o.mark.scale.setScalar(k);
-        o.mark.position.set(o.x, (o.kind === "big" ? 1.95 : 1.65) + Math.sin(o.markT * 8) * 0.03, o.z);
+        o.mark.position.set(o.x, (o.kind === "big" ? 2.05 : 1.75) + Math.sin(o.markT * 8) * 0.04, o.z);
         o.mark.rotation.y = Math.atan2(curCam.position.x - o.x, curCam.position.z - o.z);
       } else o.mark.visible = false;
     });
