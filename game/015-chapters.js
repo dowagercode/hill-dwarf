@@ -272,8 +272,16 @@ function chapterRoom(id, o, build) {
     const exit = (side, [to, place]) => {
       const x = side * (w / 2 - (o.outdoor ? 0.6 : 0)), sx = side * (w / 2 - 0.8);
       const hot = { name: (o.outdoor ? "Path to the " : "Door to the ") + place, go: to, stand: [sx, 1.2] };
-      if (o.outdoor) exitPost(L, x, 1.0, hot, place.toUpperCase());
-      else onWall(L, side < 0 ? "left" : "right", R, doorTex(...(o.doorCols || ["#16120e", "#3e3226"])), 1.1, 2.0, 1.2, 0, hot);
+      // nextOpen / nextLocked: the way on stays shut (and says nextLocked) until nextOpen() is true.
+      const hots = [hot];
+      if (side > 0 && o.nextOpen) {
+        hot.show = o.nextOpen;
+        hots.push({ name: hot.name, stand: hot.stand, show: () => !o.nextOpen(), say: o.nextLocked || [["Dwarf", "Not yet."]] });
+      }
+      for (const h of hots) {
+        if (o.outdoor) exitPost(L, x, 1.0, h, place.toUpperCase());
+        else onWall(L, side < 0 ? "left" : "right", R, doorTex(...(o.doorCols || ["#16120e", "#3e3226"])), 1.1, 2.0, 1.2, 0, h);
+      }
       L.entries[to] = [side * Math.min(w / 2 - 1.3, 3.4), 1.4];
     };
     if (o.back) exit(-1, o.back);

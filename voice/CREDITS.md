@@ -5,11 +5,11 @@ Written by `voice/make_voices.py`. Dialogue is spoken by [Piper](https://github.
 | Characters | Voice | From | License |
 |---|---|---|---|
 | Narrator, Green King, Master Thistlebone | Norman (`en_US-norman-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
-| Dwarf | Northern English Male (`en_GB-northern_english_male-medium`) | Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83) | CC BY-SA 4.0 |
+| Dwarf, Beetle | Northern English Male (`en_GB-northern_english_male-medium`) | Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83) | CC BY-SA 4.0 |
 | Sir Wendeline, Lost soul | Cori (`en_GB-cori-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
 | Orrin, Villager | John (`en_US-john-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
 | Old Moss, Raccoon bandit | Joe (`en_US-joe-medium`) | OHF-Voice voice datasets | CC0 |
-| Ice elf | Alba (`en_GB-alba-medium`) | University of Edinburgh DataShare (datashare.ed.ac.uk/handle/10283/3270) | CC BY 4.0 |
+| Ice elf, Turnip | Alba (`en_GB-alba-medium`) | University of Edinburgh DataShare (datashare.ed.ac.uk/handle/10283/3270) | CC BY 4.0 |
 | Princess, The bride | Southern English Female (`en_GB-southern_english_female-low`) | Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83) | CC BY-SA 4.0 |
 
 The CC BY and CC BY-SA voices need this credit wherever the game is shared. The game shows it on its credits screen.
