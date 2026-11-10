@@ -318,7 +318,7 @@ function updateActBtn() {
 }
 actBtn.addEventListener("click", (e) => { e.stopPropagation(); doAction(); });
 window.addEventListener("keydown", (e) => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target) || talking()) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target) || talking() || e.defaultPrevented) return;   // defaultPrevented: the dialogue listener above already used this key
   if (e.key !== " " && e.key !== "Enter" && e.key.toLowerCase() !== "e") return;
   if (e.target && e.target.tagName === "BUTTON" && e.key !== "e") return;   // let a focused button take Space/Enter itself
   if (!$("title").hidden || !L || !L.player) return;
