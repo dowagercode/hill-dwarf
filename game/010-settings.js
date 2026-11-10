@@ -17,6 +17,7 @@ const CAST = {
   "Old Moss": { sprite: "keeper", voices: ["Grandpa", "Bruce", "Fred"], pitch: 0.7, rate: 0.85, volume: 0.95 },
   "Ice elf": { voices: ["Zarvox", "Samantha"], pitch: 1.4, rate: 0.7, volume: 0.9 },
   Princess: { voices: ["Moira", "Tessa", "Samantha"], pitch: 1.1, rate: 0.85, volume: 0.51 },
+  Nevira: { voices: ["Moira", "Tessa", "Samantha"], pitch: 1.1, rate: 0.85, volume: 0.51 },
   "Raccoon bandit": { voices: ["Junior", "Albert", "Fred"], pitch: 1.5, rate: 1.05, volume: 0.75 },
   Turnip: { voices: ["Bubbles", "Junior"], pitch: 1.8, rate: 1.1, volume: 1 },
   "Lost soul": { voices: ["Samantha", "Karen"], pitch: 1.3, rate: 0.75, volume: 0.45 },
