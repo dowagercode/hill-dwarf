@@ -250,76 +250,10 @@
     .runes, .mote { animation: none; } .mote { display: none; }
   }
 
-  /* ---------- the gate: the album art in a gold pixel frame, shown in front of everything at the start ---------- */
-  #gate { --side: max(220px, min(calc(100vw - 72px), calc(100dvh - 230px), 760px));
-    position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; padding: 16px; overflow: auto; background: var(--bg0); transition: opacity .7s steps(6); }
-  #gate.out { opacity: 0; pointer-events: none; }
-  #gateFig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: gateRise .6s steps(6) both; }
-  @keyframes gateRise { from { opacity: 0; transform: translateY(8px); } }
-  /* The frame: black line, gold bevel (light top-left, dark bottom-right), black line, then the picture. */
-  #gateArt { position: relative; display: block; padding: calc(var(--p) * 6); cursor: pointer; background: var(--g2);
-    border: var(--p) solid var(--k0);
-    box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1),
-      calc(var(--p) * 3) calc(var(--p) * 3) 0 rgba(0, 0, 0, .6); }
-  #gateArt:hover, #gateArt:active { background: var(--g3); box-shadow: inset var(--p) var(--p) 0 #fff8d0,
-    inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g2), calc(var(--p) * 3) calc(var(--p) * 3) 0 rgba(0, 0, 0, .6); }
-  #gateArt:focus-visible { outline: var(--p) solid var(--g3); outline-offset: calc(var(--p) * 3); }
-  #gateView { position: relative; display: block; width: var(--side); aspect-ratio: 1; overflow: hidden; background: #000;
-    border: var(--p) solid var(--k0); }
-  #gateView img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  #gateTop { clip-path: circle(0% at var(--x, 50%) var(--y, 50%)); transition: clip-path 1.1s steps(14); }
-  #gate.flip #gateTop { clip-path: circle(145% at var(--x, 50%) var(--y, 50%)); }
-  .gc { position: absolute; width: calc(var(--p) * 6); height: calc(var(--p) * 6); background: var(--g3);
-    border: var(--p) solid var(--k0); pointer-events: none; font-size: 0; }
-  .gc.tl { top: calc(var(--p) * -4); left: calc(var(--p) * -4); } .gc.tr { top: calc(var(--p) * -4); right: calc(var(--p) * -4); }
-  .gc.bl { bottom: calc(var(--p) * -4); left: calc(var(--p) * -4); } .gc.br { bottom: calc(var(--p) * -4); right: calc(var(--p) * -4); }
-  /* A parchment plaque under the frame naming the record. */
-  #gateCap { min-width: min(100%, 300px); padding: 8px 20px 7px; text-align: center; color: var(--dark-ink);
-    background: var(--parch); border: var(--p) solid var(--k0); transition: opacity .35s steps(3);
-    box-shadow: inset var(--p) var(--p) 0 var(--parch-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--parch-lo); }
-  #gateCap.swap { opacity: 0; }
-  #gateCap b { display: block; font: 10px/1.8 var(--pxf); color: var(--red-ink); font-weight: normal; }
-  #gateCap span { display: block; font: 8px/1.8 var(--pxf); }
-  #gateHint { margin: -4px 0 0; color: var(--muted); font-size: 8px; text-align: center; }
-  #gateGo { font-size: 12px; padding: 11px 20px; color: var(--g0); background: var(--g2); border: var(--p) solid var(--k0);
-    box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1); }
-  #gateGo:hover { background: var(--g3); }
-  @media (prefers-reduced-motion: reduce) {
-    #gateFig { animation: none; }
-    #gateTop { clip-path: none; opacity: 0; transition: opacity .4s; } #gate.flip #gateTop { clip-path: none; opacity: 1; }
-  }
-
-  #tags { position: absolute; inset: 0; pointer-events: none; }
-  .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
-    font: calc(var(--u) * 4.5) / 1.4 var(--pxf); color: #fce890; background: rgba(12, 8, 18, .8); border: calc(var(--u) * .5) solid #9a6a1c;
-    padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 #000; }
-  .tag:hover { background: #fce890; color: #2a1808; border-color: #0c0812; text-shadow: none; }
-  .tag.edge { transform: translate(-50%, -50%); }
-  #debug { width: min(100%, 860px); margin: 14px auto 0; padding: 10px 12px;
-    border: var(--p) dashed var(--g1); background: var(--k1); display: grid; gap: 8px; font-size: 9px; }
-  .dbgHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  #dbgPoints { display: flex; flex-wrap: wrap; gap: 5px; }
-  #dbgPoints button, #debug .dbgRow button { padding: 6px 8px; font-size: 8px; }
-  .dbgRow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-  #debug select { font: 13px system-ui, sans-serif; padding: 3px; max-width: 220px; }
-  .dbgNote { color: var(--muted); font-size: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div id="gate" role="dialog" aria-modal="true" aria-label="Album covers" hidden>
-  <figure id="gateFig">
-    <button id="gateArt" aria-label="Turn to the other cover">
-      <span id="gateView"><img id="gateBase" alt=""><img id="gateTop" alt=""></span>
-      <i class="gc tl" aria-hidden="true">✦</i><i class="gc tr" aria-hidden="true">✦</i>
-      <i class="gc bl" aria-hidden="true">✦</i><i class="gc br" aria-hidden="true">✦</i>
-    </button>
-    <figcaption id="gateCap" aria-live="polite"></figcaption>
-  </figure>
-  <p id="gateHint">Click the cover</p>
-  <button id="gateGo">Enter</button>
-</div>
 <div id="game">
 <div id="shrine">
   <header id="lintel">
@@ -65105,49 +65039,18 @@ const COVERS = IMAGES.cover && IMAGES["cover-bw"] ? [
     alt: "Painted map of the Merchants' Highway, with the Eye above the mountain" },
 ] : null;
 
-// Title screen: the two covers dissolve into each other every 30 seconds.
-let titleCover = 1;   // which cover the title shows (the engine puts the painted one in #coverImg)
+// Title screen: the two covers dissolve into each other every 15 seconds, starting on the album
+// (Chapters I–XII) and turning to the EP painting (the engine puts the painted one in #coverImg).
+let titleCover = 1;
 const showTitleCover = (i) => { titleCover = i; $("coverAlt").classList.toggle("on", i === 0); };
 if (COVERS) {
   $("coverAlt").src = COVERS[0].img; $("coverAlt").alt = COVERS[0].alt;
-  setInterval(() => { if (!$("title").hidden) showTitleCover(1 - titleCover); }, 30000);
+  $("coverImg").src = COVERS[1].img; $("coverText").hidden = true;   // in place while the game loads (the engine sets them again)
+  $("coverAlt").style.transition = "none"; showTitleCover(0);   // no dissolve for the first one
+  getComputedStyle($("coverAlt")).opacity; $("coverAlt").style.transition = "";
+  setInterval(() => { if (!$("title").hidden) showTitleCover(1 - titleCover); }, 15000);
 } else $("coverAlt").hidden = true;
-
-// The gate: before the title screen, the album cover in a gilded frame. Clicking it spreads the EP painting
-// out from where you clicked; clicking again turns it back. Tests skip it.
-if (COVERS && !location.hash.startsWith("#shot")) {
-  const gate = $("gate"), art = $("gateArt"), view = $("gateView"), top = $("gateTop"), cap = $("gateCap"), hint = $("gateHint");
-  $("gateBase").src = COVERS[0].img; $("gateBase").alt = COVERS[0].alt;
-  top.src = COVERS[1].img; top.alt = COVERS[1].alt;
-  const label = (i) => { cap.innerHTML = `<b>${COVERS[i].title}</b><span>${COVERS[i].sub}</span>${COVERS[i].credit ? `<span>${COVERS[i].credit}</span>` : ""}`; };
-  label(0);
-  let flipped = false, swapTimer;
-  art.onclick = (e) => {
-    const r = view.getBoundingClientRect();   // the reveal grows from the click (or the middle, from the keyboard)
-    const x = e.detail ? ((e.clientX - r.left) / r.width) * 100 : 50, y = e.detail ? ((e.clientY - r.top) / r.height) * 100 : 50;
-    top.style.transition = "none";   // move the centre without animating it, so only the circle's size animates
-    view.style.setProperty("--x", x + "%"); view.style.setProperty("--y", y + "%");
-    getComputedStyle(top).clipPath; top.style.transition = "";
-    flipped = !flipped;
-    gate.classList.toggle("flip", flipped);
-    hint.textContent = flipped ? "Click again to turn it back" : "Click the cover";
-    cap.classList.add("swap"); clearTimeout(swapTimer);
-    swapTimer = setTimeout(() => { label(flipped ? 1 : 0); cap.classList.remove("swap"); }, 350);
-  };
-  showTitleCover(0);   // the title screen starts on whichever cover the gate was showing
-  const close = () => {
-    if (gate.classList.contains("out")) return;
-    $("coverAlt").style.transition = "none"; showTitleCover(flipped ? 1 : 0);
-    getComputedStyle($("coverAlt")).opacity; $("coverAlt").style.transition = "";
-    gate.classList.add("out"); document.body.style.overflow = "";
-    setTimeout(() => { gate.hidden = true; }, 700);
-    $("playBtn").focus({ preventScroll: true });
-  };
-  $("gateGo").onclick = close;
-  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !gate.hidden) close(); });
-  gate.hidden = false; document.body.style.overflow = "hidden";
-  $("gateGo").focus({ preventScroll: true });
-}
+if (!location.hash.startsWith("#shot")) $("playBtn").focus({ preventScroll: true });
 </script>
 </body>
 </html>
