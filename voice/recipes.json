@@ -88,5 +88,17 @@
   4,
   1.2,
   "vibrato=f=5.5:d=0.25"
+ ],
+ "Nymph": [
+  "en_GB-alba-medium",
+  2,
+  1.0,
+  "magic"
+ ],
+ "Satyr": [
+  "en_US-joe-medium",
+  1,
+  0.95,
+  "vibrato=f=6:d=0.12"
  ]
 }

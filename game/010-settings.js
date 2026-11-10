@@ -25,6 +25,8 @@ const CAST = {
   "The bride": { voices: ["Tessa", "Moira"], pitch: 1.2, rate: 0.9, volume: 0.55 },
   Beetle: { voices: ["Trinoids", "Ralph"], pitch: 0.5, rate: 0.8, volume: 1 },
   "Master Thistlebone": { sprite: "potionMaster", voices: ["Whisper", "Albert", "Fred"], pitch: 1.3, rate: 0.8, volume: 0.9 },
+  Nymph: { voices: ["Samantha", "Karen", "Moira"], pitch: 1.4, rate: 0.95, volume: 0.5 },
+  Satyr: { voices: ["Fred", "Albert"], pitch: 1.2, rate: 1.0, volume: 0.88 },
 };
 
 // Items: id: [emoji, name].

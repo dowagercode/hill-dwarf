@@ -70,6 +70,8 @@ CAST = {
     "Green King": ("en_US-norman-medium", -3, 1.1, None),
     "The bride": ("en_GB-southern_english_female-low", 2, 1.0, None),
     "Master Thistlebone": ("en_US-norman-medium", 4, 1.2, "vibrato=f=5.5:d=0.25"),   # old, thin, quavering
+    "Nymph": ("en_GB-alba-medium", 2, 1.0, "magic"),            # light and shimmering
+    "Satyr": ("en_US-joe-medium", 1, 0.95, "vibrato=f=6:d=0.12"),   # a little goatish bleat
 }
 
 
