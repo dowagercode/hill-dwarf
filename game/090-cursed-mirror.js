@@ -196,6 +196,7 @@ chapterRoom("castleWalls", {
   [[0.5, -2.75], [0.95, -2.55], [0.7, -2.15]].forEach(([x, z]) => {
     put(L, new THREE.CylinderGeometry(0.28, 0.28, 0.7, 8).translate(0, 0.35, 0), mat({ map: T.wood, color: 0x8a6a4a }), x, 0, z);
   });
+  solid(L, 0.72, -2.48, 1.0, 0.95);   // the barrels
   const hatch = group(L, HATCH, 0, WALL_Z + 0.05, 0, {
     name: "Coal hatch", stand: [HATCH, -1.9],
     show: () => !f.hatchOpen,
@@ -240,6 +241,7 @@ chapterRoom("castleWalls", {
   const LINE = [4.0, 1.0];
   [-1.1, 1.1].forEach((dx) => put(L, boxG(0.08, 1.9, 0.08), mat({ map: T.wood }), LINE[0] + dx, 0, LINE[1]));
   put(L, boxG(2.2, 0.02, 0.02), mat({ color: 0xc8c0a8 }), LINE[0], 1.85, LINE[1]);
+  solid(L, LINE[0], LINE[1], 2.2, 0.3);   // the washing line and its sheets
   const sheetM = mat({ color: 0xe0e0d8, side: THREE.DoubleSide });
   const sheets = [-0.7, 0, 0.7].map((dx) => put(L, planeG(0.62, 0.95), sheetM, LINE[0] + dx, 0.9, LINE[1]));
   put(L, boxG(2.2, 1.1, 0.2), mat({ color: 0x000000, alpha: 0.001 }), LINE[0], 0.8, LINE[1], 0, {
@@ -323,7 +325,7 @@ chapterRoom("castleStair", {
   put(L, boxG(0.7, 0.1, 2.4).rotateX(-0.7), mat({ map: T.wood, color: 0x4a3a2a }), -w / 2 + 0.5, 1.4, -d / 2 + 1.0);
   scatter(L, 9, [-4.7, -3.7, -2.9, -2.2], (x, z) => put(L, new THREE.DodecahedronGeometry(0.12 + rnd() * 0.1, 0), mat({ color: 0x141414 }), x, 0.08, z, rnd() * 3));
   put(L, boxG(1.0, 0.3, 0.8), mat({ color: 0x000000, alpha: 0.001 }), -4.2, 0.1, -2.5, 0, {
-    name: "Coal pile", stand: [-3.6, -1.7],
+    name: "Coal pile", stand: [-3.6, -1.7], solid: true,
     say: [["Dwarf", "That's how I came in. No going back up that way."]],
   });
 
@@ -510,9 +512,12 @@ chapterRoom("princessRoom", {
   put(L, new THREE.ConeGeometry(0.4, 1.5, 5).translate(0, 0.75, 0), dust, 3.3, 0, 0.2);
   put(L, boxG(0.9, 0.8, 0.4), dust, -3.3, 0, 0.6, 0.4);
   put(L, boxG(0.4, 0.35, 0.4), dust, -3.1, 0.8, 0.5, 0.2);
+  [[-2.75, -2.45, 1.2, 0.9], [3.15, -1.8, 0.8, 1.6], [-1.0, -2.65, 1.1, 0.7]].forEach(([x, z, sw, sd]) => solid(L, x, z, sw, sd));   // crates, wardrobe
+  solidCircle(L, 3.3, 0.2, 0.42);   // the harp
+  solid(L, -3.3, 0.6, 1.0, 0.6);    // the rocking horse
   onWall(L, "back", R, TEX.woodcut, 0.9, 1.4, -2.5, 1.0, { name: "Old woodcut", say: [["Dwarf", "A picture of a princess, at a mirror. Old. Very old."], ["Orrin", "Older than the castle, I'd say."]], stand: [-2.5, -1.4] }, 0x101010);
   put(L, boxG(1.0, 0.8, 0.6), mat({ color: 0x000000, alpha: 0.001 }), -3.3, 0.2, 0.6, 0, {
-    name: "Something under a sheet", stand: [-2.6, 1.0],
+    name: "Something under a sheet", stand: [-2.4, 1.0],
     say: [["", "The dwarf lifts a corner of the sheet. A rocking horse, with one glass eye."], ["", "It rocks, all by itself, once."], ["Dwarf", "...I'll put that back."]],
   });
 
@@ -549,6 +554,7 @@ chapterRoom("princessRoom", {
     spikes.push(put(L, new THREE.ConeGeometry(0.05, 0.28, 4).rotateZ(a - Math.PI / 2), mat({ color: 0xd8f0ff, em: 0.7 }), x, y, -0.18, 0, null, mirror));
   }
   const cover = put(L, boxG(1.5, 2.3, 0.75), dust, 0, 0, 0.02, 0, null, mirror);
+  solid(L, MX, MZ, 1.5, 0.75);
 
   // ---- the portal: a swirl in the glass, and a bloom of colour on the wall behind ----
   const portalMat = (halo) => new THREE.ShaderMaterial({
@@ -601,7 +607,7 @@ chapterRoom("princessRoom", {
 
   // ---- Princess Nevira ----
   neviraSprites();
-  const DOOR = [-w / 2 + 0.7, 1.2], SPOT = [0.55, -1.55], GLASS = [MX - 0.1, MZ + 0.45];
+  const DOOR = [-w / 2 + 0.7, 1.2], SPOT = [0.55, -1.55], GLASS = [MX - 0.1, MZ + 0.62];
   const princess = addChar(L, "princess", ...(f.rescued ? [-1.4, 0.4] : SPOT), 1.15, {
     name: "Princess Nevira", stand: [-0.2, -0.8],
     say: () => f.rescued ? [["Nevira", "The tower's at the far end of the walls. Stay low, stay close. I have the key to its stair."]]

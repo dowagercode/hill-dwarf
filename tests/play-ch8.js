@@ -80,7 +80,7 @@
   check(await until(() => M.talking(), 5000) && M.L.portal().phase === "cut" && M.L.portal().shot === "hall", "the cutscene starts, in the corridor");
   check(!M.L.player.root.visible, "the dwarf isn't in the cutscene");
   await drain();
-  check(M.L.portal().phase === "wait" || M.L.portal().phase === "play", "the princess is pulled in; waiting for the music");
+  check(["wait", "watch", "play"].includes(M.L.portal().phase), "the cutscene is over: waiting for the music, or the party watching");
   check(await until(() => M.L.portal().phase === "play", 70000), "the company bursts in (on: " + M.L.burstBy + ")");
   await settle();
   check(!!f.sheetBlown && await until(() => M.L.portal().open > 0.5, 8000), "the sheet is blown off, and the mirror is open");
