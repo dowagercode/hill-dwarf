@@ -53844,7 +53844,7 @@ function combine(a, b) {
 
 // 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,
 // and the voice credits (each voice with the characters that speak with it).
-const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "011633e3", "011d1220", "017f2627", "01f65498", "022ad34f", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "034479da", "03a00a47", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "076f3acf", "08dcfcd8", "0941f71c", "09de8e6d", "0a2ea654", "0a63d782", "0a78803a", "0a856385", "0b02c2e3", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0bb95bbe", "0c0f17e4", "0c57c735", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0ec16f0f", "0ecd8d38", "0f11aba8", "0f227247", "0f268863", "0f5b2625", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "10793f10", "10cccee0", "110772b7", "112a45a3", "1178cec0", "1231e63e", "126a1c5c", "1287eb16", "12ebc513", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "145d6308", "16236894", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "17154eb1", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1c266cbc", "1c5eccfa", "1c747cf0", "1d2dbd78", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1eeb68e8", "1efbf2f4", "1f0cb8f2", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "207a97b3", "20a77326", "215f6539", "216d4714", "21df884a", "221b35ba", "236b0e62", "24484afb", "2568cafe", "260e2e4c", "26409b14", "26490601", "26564541", "26db81e5", "270ff783", "273b199a", "2775231b", "28897b89", "28a49908", "28b7da2a", "298b89b6", "29ac841f", "2a8a6e08", "2a934c8f", "2a9413be", "2ac31f4b", "2b602618", "2b7415c6", "2bf37faf", "2c2067d0", "2c2cc83a", "2d847e00", "2dfd2525", "2e4b2856", "2e4ff37d", "2e8f7083", "2e9f2ce6", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068d7cd", "3095e56e", "30c42470", "318232ee", "31fa3983", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "3414108e", "34b2c251", "34f53a54", "35b05bdd", "35d0eb31", "3600f9f9", "360a2c4e", "360fa98d", "361f3471", "36203ab3", "369e719b", "37d7dbb3", "37f6001e", "381fd6d4", "389954b1", "393e8839", "395d9367", "39bf0574", "3a0381d4", "3a0f4e99", "3a56cd84", "3aa8dc5a", "3ac4bde9", "3acc4d14", "3b05a6d3", "3b0a02eb", "3b671742", "3bcb4c96", "3bd219ff", "3bec0776", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d90eb1c", "3dccf7d6", "3f69eb2e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3fb14abf", "3fd089f3", "3ffed7bc", "40456f95", "4112d9e8", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41f22db9", "41f9db1f", "42662fea", "42ff9be4", "4396b56b", "44a08b23", "4576c9cd", "458e31a1", "45f1ebee", "46b86ad9", "46c0778b", "4797021d", "47a098f9", "48628d8a", "4871a88d", "48dc3c7c", "4a05be70", "4a067934", "4a5f2aff", "4a67ceb6", "4ad092b9", "4bfdbc5d", "4c870a8d", "4c96ec07", "4d1cb3b7", "4d6c4772", "4d85602e", "4eb0fbf8", "4f690007", "4fbd5771", "51909761", "51a4753d", "51c8b5c5", "5224f150", "53c4a467", "53c5deff", "546bc1fe", "5497112e", "54a91f25", "54f2371c", "5575d017", "55d824a5", "55e889bb", "55fe92f1", "565ef9ae", "56766710", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "58cbaed6", "58e49b30", "59241a05", "59a6f518", "5a491176", "5b1b3337", "5b5d4380", "5cd8669c", "5d005fab", "5e211d13", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "600814bc", "6046e3d5", "6116d04c", "615e5690", "62bbde75", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65379e92", "653c0006", "65640ee2", "66022b8f", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "690ec7a4", "6a6e82bb", "6abe7987", "6b93ed17", "6bb32d6c", "6bbc62bc", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d5b5521", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f12419f", "6f3add3f", "6fc491df", "6fc90bbe", "70b4bfe9", "712a7f34", "71306473", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "7344e905", "7388eeae", "73ce84e4", "73de219d", "73ea24b2", "73fe761d", "7403ccbc", "7408b3e3", "744fba9b", "748e9a10", "74bb220b", "75358211", "75463882", "755292d3", "75c42e3d", "76dd8118", "777f0e9e", "78ce3f6e", "78fb22f7", "79121f42", "791c33aa", "799bbdf3", "7a5b9f5f", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7ade9ab2", "7b85a935", "7b86bf85", "7bf64c2d", "7c046da7", "7c5477a8", "7c764c0d", "7cf96b72", "7de6b733", "7e758aee", "7efebec5", "7f129136", "7f687466", "7f6bf480", "7f79c01d", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "808ae52f", "8098cef9", "815ed64c", "81a020b7", "83636518", "83adb175", "83b1a6dc", "83fecab3", "85400909", "8548cc49", "857f1a9d", "85b1f1f2", "863c8cd3", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "87759afe", "878b1966", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "89859696", "8a3e3c12", "8b0a78fd", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8cc54467", "8d1e4811", "8d59816f", "8d615237", "8dd071ab", "8edbdde4", "8ef33f93", "8fe41e15", "9083c999", "90cc0e2a", "913bdbfe", "9146f0ec", "915b075a", "929c336a", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94d184ed", "9528195c", "95760d2c", "9580f2c7", "958fd7f8", "95bf8a81", "96b6f0ea", "96bb612c", "96ca08bd", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "9812601a", "98f4a966", "993ccfb3", "9966b423", "9985fd5e", "99df0d57", "9a13bbb9", "9a65a6b4", "9ad513b1", "9af50805", "9b01a407", "9b165243", "9b2e3ec8", "9c80dc58", "9c95bae4", "9cd811d0", "9d761cc4", "9d8cc107", "9da1f6cb", "9da7a85e", "9e05d621", "9e18f7c0", "9e68cb18", "9f05325f", "9f1ab9d9", "9f59c39f", "9f764e5b", "a03f089f", "a03f9758", "a10b7e8d", "a1290bf6", "a135b664", "a1374797", "a161d022", "a2134f8f", "a242805d", "a2aeb330", "a34760d6", "a362804c", "a3c19ee4", "a47910e5", "a53c7601", "a5431740", "a601b85c", "a60da9c2", "a67509cb", "a68ff2bb", "a6b9f7e0", "a726b9f7", "a7403163", "a755f732", "a853e039", "a8aff00a", "a8e2b5ff", "a96863e0", "a96ed4ea", "a9ec2e69", "aa57d3e4", "aaa599e4", "ac018874", "ac468390", "ac99f69a", "acf2833c", "ad51a7a9", "add4663d", "adfca1cd", "adfd03d2", "afd1be5d", "afd68907", "afe1003d", "afff8ff5", "b024d44c", "b0480c83", "b04a07c6", "b0e38737", "b16bf44d", "b16dc531", "b1f6812a", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b3adf586", "b3dc0e37", "b3f78dce", "b46600f3", "b480f169", "b4abca19", "b4b21752", "b56b945a", "b64b867b", "b6689ee4", "b6c817c4", "b7fb9961", "b82ff5e0", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b918d1ab", "b9481f59", "b957b4fb", "b9c28bc9", "ba104783", "ba639e00", "bab07fbe", "baf5f038", "bbbd4e5f", "bbd60059", "bcd67186", "bcfe97dc", "bd735040", "bdb6351e", "be00f178", "be8719be", "bea83332", "bedda518", "bf1f0b67", "bf2f5be2", "bf9570e0", "bf95c692", "bff0ccb4", "bff73029", "c0610844", "c0719d1a", "c07963ec", "c1424419", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c2810edf", "c290ec48", "c2ef2235", "c319c080", "c3534b1a", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5377518", "c555b638", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c6f5d19f", "c7769037", "c7fd990e", "c81a9211", "c8a51892", "c8e1d187", "c9491e86", "c9b09187", "ca093f23", "ca4df1f1", "caa0283c", "cb695d99", "ccb59c48", "ccd8d6bc", "cd39ff50", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d0d42681", "d0e07bdb", "d15aa5a1", "d18b77fc", "d27704c8", "d27c5ef4", "d27f9069", "d3864108", "d431855f", "d443dd38", "d4f24d8e", "d5275b72", "d5bfb21f", "d60008ea", "d6420543", "d7621f7d", "d7a3d08e", "d811a26c", "d8d99ce6", "d8fa13c2", "d91910c1", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "daa3bf7b", "db4b6de0", "dbc52a0b", "dbc620be", "dc72da1d", "dd0edc5a", "dd48770c", "dd919b6e", "ddf7e424", "dee56118", "df4985b0", "dfd291bb", "e0bc3754", "e0ee41bd", "e0fe8188", "e11d013b", "e1a20c59", "e1d25a89", "e1ecc0b4", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4aec7bc", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e66bbcbb", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e85def01", "e8a464e8", "e8b51bc8", "e9336ba2", "e9475946", "e9d62978", "ea73c690", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "ebf7871d", "ec2208f3", "ec2f739d", "ec35d9c7", "eca17efa", "ed1cc593", "ed4650b4", "ee3d0e89", "ee495e30", "ef39c28a", "ef3a21c7", "ef3fdf2c", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f292a73f", "f295c5c9", "f2b4b877", "f2fb1160", "f3b017cd", "f40976e9", "f40fae8f", "f4b6f186", "f51aa1b6", "f5996f1f", "f60c1496", "f79c53e8", "f7ebe28e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f9020b96", "f90ef5bc", "f986ee36", "f9a8801f", "fa28d10c", "fa59db91", "faecc7ab", "fbcbc411", "fc8255a5", "fc84eccc", "fc93f0a9", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff86608a", "ff8d9a0f", "ffd224b9"]);
+const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "00b188ac", "011633e3", "011d1220", "0148f120", "015efd30", "017f2627", "01c82780", "01f65498", "022ad34f", "024fc05c", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "032bda85", "034479da", "035b6c30", "03907454", "03a00a47", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "076f3acf", "07fc7bc8", "08dcfcd8", "0941f71c", "09de8e6d", "0a2ea654", "0a63d0b7", "0a63d782", "0a78803a", "0a856385", "0b02c2e3", "0b1652d1", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0bb95bbe", "0c0458ef", "0c0f17e4", "0c57c735", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0ec16f0f", "0ecd8d38", "0f11aba8", "0f227247", "0f268863", "0f5b2625", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "10793f10", "107f7bb8", "10bb6699", "10cbe438", "10cccee0", "110772b7", "112a45a3", "1178cec0", "1231e63e", "125aae82", "126a1c5c", "1287eb16", "12ebc513", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "145d6308", "14db5c29", "15052ba2", "16236894", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "17154eb1", "17678f0b", "176acc9a", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1906453a", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1c08b8ab", "1c266cbc", "1c5eccfa", "1c747cf0", "1c920a4a", "1d2dbd78", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1eeb68e8", "1efbf2f4", "1f0cb8f2", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "207a97b3", "20a77326", "215f6539", "216d4714", "21cdb846", "21df884a", "221b35ba", "236b0e62", "24484afb", "24f1dd8b", "2507fec4", "2562a0f1", "2568cafe", "260e2e4c", "26409b14", "26490601", "26564541", "26db81e5", "270ff783", "273b199a", "2775231b", "27c5ab32", "28897b89", "28a49908", "28b7da2a", "29553f03", "298b89b6", "29ac841f", "2a5c4939", "2a8a6e08", "2a934c8f", "2a9413be", "2ac31f4b", "2b602618", "2b7415c6", "2b7d2ecb", "2bf37faf", "2c2067d0", "2c2cc83a", "2cdb1695", "2d52fe68", "2d847e00", "2dfd2525", "2e4b2856", "2e4ff37d", "2e8f7083", "2e9f2ce6", "2eb55653", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068d7cd", "3095e56e", "30c42470", "317f44e6", "318232ee", "31fa3983", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "33d770e6", "3414108e", "34b2c251", "34f53a54", "355ffb40", "35d0eb31", "3600f9f9", "360a2c4e", "360fa98d", "361f3471", "36203ab3", "369e719b", "37d7dbb3", "37f6001e", "381fd6d4", "389954b1", "38c95133", "393e8839", "395d9367", "39bf0574", "3a0381d4", "3a0f4e99", "3a10e468", "3a56cd84", "3aa8dc5a", "3ac4bde9", "3acc4d14", "3b05a6d3", "3b0a02eb", "3b671742", "3bc4d48e", "3bcb4c96", "3bd219ff", "3bec0776", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3cc0be8c", "3cc17356", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d90eb1c", "3dccf7d6", "3e4a48bb", "3e81d586", "3f69eb2e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3fb14abf", "3fb27b2f", "3fd089f3", "3ffed7bc", "40456f95", "4112d9e8", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41f22db9", "41f9db1f", "42662fea", "42ff9be4", "4396b56b", "44a08b23", "44cc8d14", "4576c9cd", "458e31a1", "45f1ebee", "4607fb1c", "46a17241", "46b86ad9", "46c0778b", "473a5dcc", "4797021d", "47a098f9", "48628d8a", "4871a88d", "48dc3c7c", "4948bbde", "4a05be70", "4a067934", "4a092654", "4a5f2aff", "4a67ceb6", "4a8fbacf", "4ad092b9", "4aeff18b", "4bc3fbc5", "4bfdbc5d", "4c870a8d", "4c96ec07", "4d1cb3b7", "4d6c4772", "4d85602e", "4df3e76f", "4e5ad33d", "4eb0fbf8", "4f690007", "4fbd5771", "50426ee8", "507fe0b3", "51909761", "51a4753d", "51c8b5c5", "5224f150", "52b130c2", "533eade8", "53c4a467", "53c5deff", "546bc1fe", "5497112e", "54a91f25", "54d400b9", "54f2371c", "5575d017", "55d824a5", "55e889bb", "55fe92f1", "5618a46e", "565ef9ae", "56766710", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "58c8bede", "58cbaed6", "58e49b30", "59241a05", "59a6f518", "5a491176", "5a941f5e", "5b1b3337", "5b5d4380", "5c069317", "5cd8669c", "5d005fab", "5e211d13", "5e5548f6", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "600814bc", "6046e3d5", "60b102c1", "6116d04c", "615e5690", "619f3ef5", "62bbde75", "637b674c", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65379e92", "653c0006", "65640ee2", "65981094", "66022b8f", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "6676e6f3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "690ec7a4", "69ab3bb4", "6a6e82bb", "6abe7987", "6b355f37", "6b93ed17", "6ba8ee4f", "6bb32d6c", "6bbc62bc", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d5b5521", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f12419f", "6f3add3f", "6fc491df", "6fc90bbe", "702fe728", "70b4bfe9", "712a7f34", "71306473", "7152c52c", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "7344e905", "7353c537", "7388eeae", "73ce84e4", "73de219d", "73e2427b", "73ea24b2", "73fe761d", "7403ccbc", "7408b3e3", "744fba9b", "748e9a10", "74bb220b", "75165c59", "75358211", "75463882", "755292d3", "75c42e3d", "75f4bbdb", "76dd8118", "77399094", "777f0e9e", "78ce3f6e", "78dcaa39", "78fb22f7", "79121f42", "791c33aa", "799bbdf3", "7a35f6a7", "7a5b9f5f", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7aa86d29", "7ade9ab2", "7af9bc33", "7b81e7c2", "7b85a935", "7b86bf85", "7baffd6b", "7bf64c2d", "7c046da7", "7c5477a8", "7c764c0d", "7cf96b72", "7de6b733", "7e758aee", "7eb7b4e6", "7efebec5", "7f129136", "7f687466", "7f6bf480", "7f79c01d", "7f9922ac", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "808ae52f", "8098cef9", "815ed64c", "81a020b7", "833a8707", "83636518", "8375637d", "83adb175", "83b1a6dc", "83fecab3", "85400909", "8548cc49", "857c1880", "857f1a9d", "85b1f1f2", "85d7f8ca", "863c8cd3", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "876dea26", "87759afe", "878b1966", "87af27ac", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "89859696", "89989877", "8a3e3c12", "8b0a78fd", "8b3bb574", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8cc54467", "8cee10d9", "8cfe6aa5", "8d1e4811", "8d59816f", "8d615237", "8dd071ab", "8ef33f93", "9083c999", "90cc0e2a", "913bdbfe", "9146f0ec", "915b075a", "929c336a", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94996afe", "949c77d2", "94d184ed", "9528195c", "95760d2c", "9580f2c7", "958fd7f8", "95bf8a81", "96b6f0ea", "96bb612c", "96ca08bd", "96d9a296", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "97f6e15e", "9812601a", "98f4a966", "993ccfb3", "9966b423", "9985fd5e", "99df0d57", "9a13bbb9", "9a58985f", "9a65a6b4", "9ad513b1", "9af50805", "9b01a407", "9b165243", "9b2e3ec8", "9c80dc58", "9c95bae4", "9cbd93df", "9cd811d0", "9d761cc4", "9d8cc107", "9d98749c", "9da1f6cb", "9da7a85e", "9da8999f", "9e05d621", "9e18f7c0", "9e68cb18", "9f05325f", "9f1ab9d9", "9f451756", "9f59c39f", "9f764e5b", "9fffba25", "a03f089f", "a03f9758", "a0a49b5e", "a0fcbdec", "a10b7e8d", "a1290bf6", "a134bb45", "a135b664", "a1374797", "a161d022", "a1c68054", "a2134f8f", "a242805d", "a2aeb330", "a34760d6", "a362804c", "a3746c58", "a3c19ee4", "a47910e5", "a4ac4acc", "a53c7601", "a5431740", "a5b8f0b5", "a601b85c", "a60da9c2", "a67509cb", "a68ff2bb", "a6b9f7e0", "a6ff8797", "a726b9f7", "a7403163", "a755f732", "a853e039", "a8aff00a", "a8e2b5ff", "a96863e0", "a96ed4ea", "a96f2dfc", "a9ec2e69", "aa57d3e4", "aaa599e4", "ac018874", "ac468390", "ac99f69a", "acf2833c", "ad51a7a9", "add4663d", "adfca1cd", "adfd03d2", "ae197eb1", "afa109dd", "afd1be5d", "afd68907", "afe1003d", "afff8ff5", "b024d44c", "b031dd45", "b0480c83", "b04a07c6", "b0e38737", "b16bf44d", "b16dc531", "b1f6812a", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b3adf586", "b3dc0e37", "b3f78dce", "b46600f3", "b480f169", "b4abca19", "b4b21752", "b54fc0dd", "b56b945a", "b64b867b", "b6689ee4", "b68e3870", "b6c817c4", "b6d46bba", "b760a5f8", "b7fb9961", "b82ff5e0", "b8396176", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b918d1ab", "b9481f59", "b957b4fb", "b9c28bc9", "ba104783", "ba639e00", "baab4b4f", "bab07fbe", "baf5f038", "bbbd4e5f", "bbd60059", "bc785284", "bcd67186", "bcfe97dc", "bd735040", "bd8a5889", "bdb6351e", "be00f178", "be8719be", "bea83332", "bedb7f7d", "bedda518", "bf023d74", "bf1f0b67", "bf2f5be2", "bf82dee6", "bf9570e0", "bf95c692", "bff0ccb4", "c0610844", "c0719d1a", "c07963ec", "c09e1519", "c1424419", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c2810edf", "c290ec48", "c2ef2235", "c319c080", "c3439574", "c3534b1a", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5377518", "c53d09a5", "c555b638", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c644d400", "c6f5d19f", "c6fcbfd6", "c7374623", "c7769037", "c7f2f55e", "c7fd990e", "c81a9211", "c8284997", "c8293951", "c8a51892", "c8da8417", "c8e1d187", "c93d9e0b", "c9491e86", "c9a1611e", "c9b09187", "ca093f23", "ca4df1f1", "ca6104d2", "caa0283c", "caaf6447", "cb695d99", "ccb59c48", "ccd8d6bc", "cd23847d", "cd39ff50", "cd51161b", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "ce364b70", "cec7eeba", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d0d42681", "d0e07bdb", "d15aa5a1", "d1768c62", "d18b77fc", "d1c4d158", "d27704c8", "d27c5ef4", "d27f9069", "d2b2dc18", "d2f9567d", "d3864108", "d431855f", "d443dd38", "d4f24d8e", "d5242728", "d5275b72", "d5bfb21f", "d60008ea", "d6420543", "d7621f7d", "d7a3d08e", "d811a26c", "d870f094", "d8d99ce6", "d91910c1", "d970977f", "d9e87681", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "da8100c1", "daa3bf7b", "db4b6de0", "dbc52a0b", "dbc620be", "dc72da1d", "dc8c2b29", "dd0edc5a", "dd48770c", "dd919b6e", "dd9be4ed", "ddf7e424", "de6bed7e", "dee56118", "df4985b0", "dfba7907", "dfd291bb", "e0bc3754", "e0ee41bd", "e0fe8188", "e11d013b", "e1a20c59", "e1d25a89", "e1ecc0b4", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4aec7bc", "e582df54", "e5b2d3fd", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e66bbcbb", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e85def01", "e8a464e8", "e8b51bc8", "e9336ba2", "e9475946", "e9525026", "e9cce7ca", "e9d4cb3c", "e9d62978", "ea73c690", "eabab5b3", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "ebf7871d", "ec2208f3", "ec2f739d", "ec35d9c7", "ec7db3ac", "eca17efa", "ed1cc593", "ed4650b4", "ed84e7f8", "edd50b7f", "ee3d0e89", "ee495e30", "ef39c28a", "ef3a21c7", "ef3fdf2c", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f292a73f", "f295c5c9", "f2abc022", "f2b4b877", "f2fb1160", "f3482ca7", "f351a60e", "f3b017cd", "f3ddd2c1", "f40976e9", "f40fae8f", "f4686b03", "f4a5a431", "f4b6f186", "f51aa1b6", "f5996f1f", "f60c1496", "f60ec7a4", "f79c53e8", "f7bbcce3", "f7ebe28e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f8ccf588", "f8eee36c", "f9020b96", "f90ef5bc", "f986ee36", "f9a8801f", "fa28d10c", "fa3ac170", "fa59db91", "faecc7ab", "fb3d52ca", "fbcbc411", "fc8255a5", "fc84eccc", "fc93f0a9", "fcbdb932", "fcf442c0", "fd749dda", "fda3682a", "fdcf261f", "fdf949b0", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff4d2a21", "ff86608a", "ff8d9a0f", "ffd224b9", "ffe6eb5a"]);
 const VOICE_CREDITS = [
  {
   "voice": "Norman",
@@ -53893,7 +53893,8 @@ const VOICE_CREDITS = [
   "model": "en_US-joe-medium",
   "characters": [
    "Old Moss",
-   "Raccoon bandit"
+   "Raccoon bandit",
+   "Satyr"
   ],
   "source": "OHF-Voice voice datasets",
   "license": "CC0"
@@ -53903,7 +53904,8 @@ const VOICE_CREDITS = [
   "model": "en_GB-alba-medium",
   "characters": [
    "Ice elf",
-   "Turnip"
+   "Turnip",
+   "Nymph"
   ],
   "source": "University of Edinburgh DataShare (datashare.ed.ac.uk/handle/10283/3270)",
   "license": "CC BY 4.0"
@@ -53951,6 +53953,8 @@ const CAST = {
   Beetle: { voices: ["Trinoids", "Ralph"], pitch: 0.5, rate: 0.8, volume: 1 },
   "Master Thistlebone": { sprite: "potionMaster", voices: ["Whisper", "Albert", "Fred"], pitch: 1.3, rate: 0.8, volume: 0.9 },
   Frog: { voices: ["Bubbles", "Junior"], pitch: 1.6, rate: 1.1, volume: 0.9 },
+  Nymph: { voices: ["Samantha", "Karen", "Moira"], pitch: 1.4, rate: 0.95, volume: 0.5 },
+  Satyr: { voices: ["Fred", "Albert"], pitch: 1.2, rate: 1.0, volume: 0.88 },
 };
 
 // Items: id: [emoji, name].
@@ -57558,23 +57562,154 @@ chapterRoom("fogMoor", {
 });
 
 // 130-raccoon-keep.js: Chapter XII, Raccoon Bandits Have Occupied the Abandoned Keep.
+// The end of the first long road (the album ends here; the EP starts at Akalea).
+// The puzzle: raccoons can't resist anything shiny.
+//   1. Take the old shield off the wall. It's black with tarnish, and the raccoons call it junk.
+//   2. Scrub it with wet grit from the rain barrel: now it shines.
+//   3. Stand in the moonlight that falls through the broken roof and catch it with the shield.
+//      A spot of light dances across the floor and out of the door, and every raccoon runs after it.
+// Then a breather: the company sits by the fire, looks back on the road so far, and sleeps till dawn.
+// Coming back: morning sun through the roof, the fire gone to ash, and one little raccoon who came
+// back for the loot. Flash the shield for it and it plays.
+
+Object.assign(ITEMS, {
+  oldShield: ["🛡️", "Tarnished shield"],
+  brightShield: ["🪞", "Polished shield"],
+});
+
+function keepHint() {
+  const f = S.flags;
+  if (f.back_keep) return [["Orrin", "The highway runs south, through the woods. Merchants, mules, and mud. Lovely."]];
+  if (f.rested) return [["Orrin", "Halfway, dwarf. The rest of the road is still ahead of us."]];
+  if (f.raccoonsGone) return [["Orrin", "Sit by the fire. We've earned it. Even I have."]];
+  if (has("brightShield")) return [["Orrin", "Now it shines. But nothing shines in the dark. It needs a light to catch."]];
+  if (has("oldShield")) return [["Orrin", "Too dirty to catch anything. Scrub it. Water and grit, the way your grandmother did the pots."]];
+  return [["Orrin", "Raccoons can't resist anything shiny. Look at that pile."], ["Orrin", "Now look up."]];
+}
 
 chapterRoom("keep", {
   ch: 12, name: "The Abandoned Keep", w: 11, d: 7, h: 3.6,
   wall: "stone", floor: "stone", ceil: 0x0a0a0c,
   back: ["fogMoor", "moors"], next: ["akalea", "merchants' highway"],
-  light: { amb: 0x585460, dir: [0.3, -1, -0.3], dirCol: 0x403c48, pts: [[[0, 1.2, -1.5], 0xffa050, 5]] },
+  nextOpen: () => !!S.flags.rested,
+  nextLocked: [["Dwarf", "Out there again? Not tonight. Not before I've sat down."]],
+  light: { amb: 0x585460, dir: [0.3, -1, -0.3], dirCol: 0x403c48, pts: [[[1.4, 1.2, -1.6], 0xffa050, 5], [[-1.8, 2.5, -0.4], 0x9ab0e0, 3]] },
   fog: [0x0a0a0c, 8, 20],
   goal: "Drive the raccoon bandits out of the keep.",
   onEnter: [["", "Out of the fog, an old keep. Shelter at last. But someone has already moved in."],
     ["Raccoon bandit", "Oi! This is OUR keep. Finders keepers."]],
-}, (L) => {
+}, (L, R) => {
+  const f = S.flags;
+  const V2 = (x, z) => new THREE.Vector2(x, z);
+  const BEAM = [-1.8, -0.4], DOOR = [-5.2, 1.2];
+
+  // ---- night, then dawn after the rest, then a sunny morning when he comes back ----
+  const night = L.light, nightFog = L.fog;
+  const dawn = { amb: 0x8a7a70, dir: [0.4, -1, -0.3], dirCol: 0xc89060, pts: [[[1.4, 1.2, -1.6], 0xffa050, 6], [[-1.8, 2.5, -0.4], 0xffd8a0, 4]] };
+  const day = { amb: 0x9a948a, dir: [0.4, -1, -0.3], dirCol: 0xd8b888, pts: [[[-1.8, 2.5, -0.4], 0xfff0c0, 5]] };
+  const morning = () => !!f.rested;
+  Object.defineProperty(L, "light", { get: () => f.back_keep ? day : morning() ? dawn : night, configurable: true });
+  Object.defineProperty(L, "fog", { get: () => morning() ? [0x2a2420, 9, 22] : nightFog, configurable: true });
+  Object.defineProperty(L, "bg", { get: () => L.fog[0], configurable: true });
+
   // Fallen stones and a pile of stolen things.
   scatter(L, 8, [-5, 5, -3.2, -2.4], (x, z) => put(L, boxG(0.5 + rnd() * 0.5, 0.3 + rnd() * 0.4, 0.5), mat({ map: T.stone, color: 0x707070 }), x, 0, z, rnd() * 3));
-  const loot = group(L, 0, 0, -2.2, 0, { name: "Pile of loot", say: [["Dwarf", "Spoons. Buttons. A tiara. Somebody's false teeth. Raccoons will steal anything shiny."]], stand: [0, -1.2] });
+  const loot = group(L, 0, 0, -2.2, 0, {
+    name: "Pile of loot",
+    say: () => f.raccoonsGone ? [["Dwarf", "They left it all behind. Spoons, buttons, a tiara, somebody's false teeth."], ["Dwarf", "I'll not touch it. Finders keepers, I suppose."]]
+      : [["Dwarf", "Spoons. Buttons. A tiara. Somebody's false teeth. Raccoons will steal anything shiny."]],
+    stand: [0, -1.2],
+  });
   put(L, new THREE.ConeGeometry(0.8, 0.6, 7).translate(0, 0.3, 0), mat({ color: 0xc8a840, em: 0.3 }), 0, 0, 0, 0, null, loot);
-  const fire = put(L, new THREE.ConeGeometry(0.2, 0.4, 5), mat({ color: 0xff8a2a, em: 1 }), 1.4, 0.2, -1.6);
+  [[-0.3, 0.45, 0.2, 0xe8e8f0], [0.25, 0.4, -0.1, 0xd0b050], [0.05, 0.6, 0.05, 0xf0d070]].forEach(([x, y, z, c]) =>
+    put(L, boxG(0.12, 0.04, 0.08), mat({ color: c, em: 0.5 }), x, y, z, x * 4, null, loot));
 
+  // ---- the raccoons' little fire, which becomes the company's campfire ----
+  const camp = group(L, 1.4, 0, -1.6, 0, {
+    name: "The fire", stand: [1.4, -0.6],
+    say: () => f.back_keep ? [["Dwarf", "Cold ash. Still smells of a good night, though."]]
+      : f.rested ? [["Dwarf", "Burned down to embers. Best fire I've sat by since the tavern."]]
+      : f.raccoonsGone ? restScene()
+      : [["Raccoon bandit", "Our fire! Ours! Warm your own hands."]],
+  });
+  const ring = mat({ map: T.stone, color: 0x8a8278 });
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; put(L, boxG(0.2, 0.14, 0.16), ring, Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42, -a, null, camp); }
+  const logs = [0.4, -0.5, 1.6].map((a) => put(L, new THREE.CylinderGeometry(0.05, 0.05, 0.7, 5).rotateZ(Math.PI / 2), mat({ color: 0x3a2414 }), 0, 0.06, 0, a, null, camp));
+  const flame = put(L, new THREE.ConeGeometry(0.2, 0.4, 5).translate(0, 0.2, 0), mat({ color: 0xff8a2a, em: 1 }), 0, 0.02, 0, 0, null, camp);
+  const flame2 = put(L, new THREE.ConeGeometry(0.12, 0.3, 5).translate(0, 0.15, 0), mat({ color: 0xffd060, em: 1 }), 0.06, 0.02, 0.05, 0, null, camp);
+  const ash = put(L, new THREE.CylinderGeometry(0.3, 0.34, 0.05, 7), mat({ color: 0x4a4440 }), 0, 0, 0, 0, null, camp);
+
+  // ---- the hole in the roof, and the moonlight (or sunlight) falling through it ----
+  const skyM = mat({ color: 0x8090c0, em: 1 });
+  put(L, planeG(1.0, 1.0).rotateX(Math.PI / 2), skyM, BEAM[0], 3.59, BEAM[1] - 0.5);
+  const beamM = mat({ color: 0xb8c8f0, em: 1, alpha: 0.14 }), patchM = mat({ color: 0xc8d4f0, em: 1, alpha: 0.4 });
+  put(L, boxG(0.9, 3.6, 0.9), beamM, BEAM[0], 0, BEAM[1] - 0.25, 0.1);
+  put(L, floorG(1.0, 1.0, 1, 1), patchM, BEAM[0], 0.015, BEAM[1]);
+  put(L, boxG(1.0, 0.05, 1.0), mat({ color: 0, alpha: 0.001 }), BEAM[0], 0.01, BEAM[1], 0, {
+    get name() { return morning() ? "Sunlight" : "Moonlight"; },
+    stand: [BEAM[0], BEAM[1] + 0.2],
+    say: () => morning() ? [["Dwarf", "Sun through the roof. Warm on the beard."]]
+      : [["", "Moonlight falls through a hole in the roof, in one bright square on the floor."], ["Dwarf", "The moon's followed us all the way from the moors."]],
+    use: {
+      oldShield: () => [["", "The dwarf holds the shield up in the moonlight. The light just sits on it, dull and grey."],
+        ["Dwarf", "Too dirty to shine."], flag("triedShield")],
+      brightShield: () => chase(),
+      mallet: () => [["Dwarf", "You can't hit moonlight. I've tried. Long story."]],
+    },
+  });
+  // The spot of light the shield throws, that the raccoons chase.
+  const spot = put(L, new THREE.CircleGeometry(0.22, 10).rotateX(-Math.PI / 2), mat({ color: 0xf0f4ff, em: 1, alpha: 0.85 }), BEAM[0], 0.03, BEAM[1]);
+  spot.visible = false;
+  let spotPath = null, spotT = 0;
+
+  // ---- the old shield on the wall; after the chase he hangs it back up, polished ----
+  const shieldTex = (dull) => C(24, 24, (x) => {
+    x.fillStyle = dull ? "#5a5448" : "#d8dce4"; x.beginPath(); x.arc(12, 12, 11, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = dull ? "#7a6a4a" : "#8a8e98"; x.lineWidth = 2; x.stroke();
+    x.fillStyle = dull ? "#2a2824" : "#f8f8ff"; x.beginPath(); x.arc(12, 12, 3, 0, Math.PI * 2); x.fill();
+    if (dull) noise(x, 24, 24, ["#4a4436", "#3e3a2e", "#6a5a3a"], 90);
+    else { x.fillStyle = "#ffffff"; x.fillRect(6, 6, 3, 2); }
+  }, false);
+  onWall(L, "back", R, shieldTex(true), 0.9, 0.9, -3.4, 1.3, {
+    name: "Old shield", show: () => !f.got_oldShield, stand: [-3.4, -1.4],
+    say: () => [["", "A round shield, black with tarnish. Nobody's polished it in a hundred years."],
+      ["Raccoon bandit", "Take it. It's junk. We only keep the good stuff."], ...take("oldShield")],
+  });
+  let kitPlay = 0;
+  onWall(L, "back", R, shieldTex(false), 0.9, 0.9, -3.4, 1.3, {
+    name: "Polished shield", show: () => !!f.raccoonsGone, stand: [-3.4, -1.4],
+    say: () => !f.back_keep ? [["Dwarf", "Back on the wall where it belongs. Shining, now."]]
+      : [["", "The polished shield hangs on the wall, flashing in the sun."],
+        { choices: [
+          ["Flash it for the little one", () => [["", "The dwarf tips the shield. A spot of sunlight skips across the floor."],
+            () => { kitPlay = 5; }, ["", "The little raccoon chases it round and round, and round, and falls over."],
+            ["Raccoon bandit", "Again! Again!"],
+            ...(f.kitGift ? [] : [["Raccoon bandit", "Here. For you. You look like you need them."],
+              ["", "It drops something in the dwarf's hand. Somebody's false teeth."],
+              ["Dwarf", "I have all my own teeth, thank you."],
+              ["Sir Wendeline", "Take them. It's a present. It would be rude not to."], flag("kitGift")])]],
+          ["Leave it", () => [["Dwarf", "Let it shine."]]],
+        ] }],
+  });
+
+  // ---- the rain barrel, with grit at the bottom ----
+  const barrel = group(L, 4.3, 0, -2.6, 0, {
+    name: "Rain barrel", stand: [3.8, -1.6],
+    say: [["", "A barrel under a crack in the wall, full of rainwater. There's a layer of wet grit at the bottom."]],
+    use: {
+      oldShield: () => [["", "The dwarf scoops up a fistful of wet grit and scrubs. Round and round, and round."],
+        ["", "The black comes off in flakes. Under it, silver."],
+        () => remove("oldShield"), ...take("brightShield"),
+        ["Dwarf", "I can see my own beard in it. Handsome beard."]],
+      brightShield: () => [["Dwarf", "Any cleaner and it'll wear through."]],
+      mallet: () => [["", "Bonk. The barrel answers with a deep, wet bonk."]],
+    },
+  });
+  put(L, new THREE.CylinderGeometry(0.4, 0.36, 0.95, 9).translate(0, 0.475, 0), mat({ map: T.wood, color: 0x7a5a3a }), 0, 0, 0, 0, null, barrel);
+  put(L, new THREE.CircleGeometry(0.37, 9).rotateX(-Math.PI / 2), mat({ color: 0x3a4a5a, em: 0.2, wave: 1 }), 0, 0.9, 0, 0, null, barrel);
+  [0.2, 0.75].forEach((y) => put(L, new THREE.CylinderGeometry(0.41, 0.41, 0.05, 9, 1, true), mat({ color: 0x2a2420, side: THREE.DoubleSide }), 0, y, 0, 0, null, barrel));
+
+  // ---- the raccoons ----
   if (!SPR.raccoon) pixelSprite("raccoon", [
     "..e.......e...",
     "..ee.....ee...",
@@ -57595,42 +57730,558 @@ chapterRoom("keep", {
     [["Raccoon bandit", "We've got the high ground. And the snacks."]],
     [["Raccoon bandit", "Don't look at the loot. Stop looking at the loot."]],
   ];
-  [[-2.4, -1.4], [2.6, -1.8], [3.8, 0.4]].forEach(([x, z], i) => {
-    const c = addChar(L, "raccoon", x, z, 0.85, { name: "Raccoon bandit", say: lines[i] }, "Raccoon bandit");
+  const raccoonUse = {
+    oldShield: () => [["Raccoon bandit", "That? Dull. Rusty. Worthless. Take it away."]],
+    brightShield: () => [["Raccoon bandit", "Ooh. Shiny. Wait, no. In the dark it's just a plate."]],
+    mallet: () => [["Raccoon bandit", "You hit us, we bite you. Fair's fair."]],
+  };
+  let chasing = false;
+  const gang = [[-0.9, -1.5], [2.6, -1.8], [3.8, 0.4]].map(([x, z], i) => {
+    const c = addChar(L, "raccoon", x, z, 0.85, { name: "Raccoon bandit", say: lines[i], use: raccoonUse }, "Raccoon bandit");
     if (x > 0) c.face = -1;
+    c.show = () => !f.raccoonsGone || (chasing && !c.out);
+    return c;
   });
-  L.update = (t) => fire.scale.set(1, 1 + Math.sin(t * 8) * 0.2, 1);
+
+  // The one who came back, for the return visit.
+  const kit = addChar(L, "raccoon", 0.7, -1.3, 0.65, {
+    name: "Little raccoon", stand: [1.0, -0.6],
+    say: () => [["Raccoon bandit", "I came back for the spoons. Don't tell the others."]],
+    use: raccoonUse,
+  }, "Raccoon bandit");
+  kit.show = () => !!f.back_keep;
+
+  // ---- the chase ----
+  function chase() {
+    return [["", "The dwarf steps into the moonlight and tips the polished shield."],
+      () => { L.player.pos.set(BEAM[0], BEAM[1] + 0.2); L.player.target = null; spot.visible = true; spot.position.set(-0.6, 0.03, 0.4); },
+      ["", "A spot of light leaps off it and lands on the floor. It wobbles. It glitters."],
+      ["Raccoon bandit", "...Ooooh."],
+      () => { gang.forEach((c, i) => { c.speed = 1.2; c.target = V2(-0.2 + i * 0.5, 0.2 + i * 0.3); }); },
+      ["Raccoon bandit", "Shiny. Shiny! It's the shiniest thing I've ever seen!"],
+      ["", "The dwarf tilts the shield, slowly, slowly, toward the door. The spot of light creeps after it."],
+      () => {
+        chasing = true; f.raccoonsGone = true; save();
+        spotPath = [V2(-0.6, 0.4), V2(...DOOR)]; spotT = 0;
+        gang.forEach((c, i) => { c.speed = 2.8 + i * 0.3; c.target = V2(DOOR[0] + 0.2, DOOR[1] + (i - 1) * 0.4); c.onArrive = () => { c.out = true; }; });
+      },
+      ["", "Out of the door it goes, into the night, and every raccoon in the keep goes tumbling after it."],
+      ["Raccoon bandit", "Mine! No, mine! Get it! GET IT!"],
+      () => { gang.forEach((c) => { c.out = true; }); chasing = false; spot.visible = false; remove("brightShield"); },
+      () => { knight.speed = 3; knight.target = V2(DOOR[0] + 0.5, DOOR[1]); },
+      ["", "Sir Wendeline slams the door behind them and puts her back to it."],
+      ["Sir Wendeline", "Ha! Finders keepers!"],
+      ["", "The dwarf hangs the shield back on the wall, shining now."],
+      ["Orrin", "Clever. Now. A fire, and a sit down, before something else wants this keep."]];
+  }
+
+  // ---- the breather: the end of the first long road ----
+  function restScene() {
+    return [["", "The raccoons are gone. The keep is quiet. For the first time in days, nobody is chasing anybody."],
+      ["Sir Wendeline", "Sit, friend. Sit down before you fall down."],
+      () => { fireBig = true; },
+      ["", "Wendeline feeds the raccoons' little fire with old chair legs, until it crackles."],
+      () => sitDown(),
+      ["", "The three of them sit round it. Boots off. Socks steaming."],
+      ["Dwarf", "A tavern full of moss. Glass that sings. Poppies. Ice elves."],
+      ["Sir Wendeline", "A potion master. Turnips with legs. An army in beetle shells."],
+      ["Dwarf", "A castle. A mirror. Orcs in the rain. A bell, and a long run through the fog."],
+      ["Sir Wendeline", "And raccoons."],
+      ["Dwarf", "And raccoons."],
+      ["Sir Wendeline", "When you say it all at once, it's a lot of road."],
+      { choices: [
+        ["What will you do, after?", () => [["Sir Wendeline", "Go home. Hang up my sword. Grow beans."],
+          ["Sir Wendeline", "I'll talk to them. I hear it helps."], ...goodnight()]],
+        ["Do you miss home?", () => [["Dwarf", "Under the hills it's always the same. Warm, and dark, and quiet."],
+          ["Dwarf", "I didn't know I'd miss the rain. But I think I would."], ...goodnight()]],
+        ["Say nothing", () => [["", "The dwarf says nothing. The fire says plenty."], ...goodnight()]],
+      ] }];
+  }
+  // (A choice replaces the rest of the talk, so what comes after it is added to each answer.)
+  function goodnight() {
+    return [["Orrin", "Halfway, by my reckoning. Tomorrow, the merchants' highway. Then the mountain."],
+      ["Orrin", "Sleep, both of you. I'll keep watch. I always do."],
+      ["", "Wendeline is asleep first, still in her armour. She snores like a kettle."],
+      ["", "The dwarf lies back on his cloak and watches the moonlight creep across the floor."],
+      ["", "Orrin sits by the door with his staff across his knees, looking up the road, toward the mountain."],
+      () => { fade.style.opacity = 0.6; },
+      ["", "So ends the first long road."],
+      () => { f.rested = true; save(); applyLight(L); renderExits(); standUp(); fade.style.opacity = 0; },
+      ["", "Morning comes, grey and gold. Below the keep, the merchants' highway winds south into the trees."],
+      ["Sir Wendeline", "I dreamed of beans."],
+      ["Dwarf", "Boots on. Let's go."]];
+  }
+
+  // ---- the company ----
+  const HOME = { w: [-4.3, 0.1], o: [-2.0, 2.6] };
+  const SIT = { w: [0.2, -1.3], o: [2.7, -1.8], p: [2.1, -0.6] };
+  const { knight, wizard } = company(L, {
+    w: HOME.w, o: HOME.o,
+    wSay: () => f.back_keep ? [["Sir Wendeline", "A raccoon came back. A small one. Can we keep it? I know. I know."]]
+      : f.rested ? [["Sir Wendeline", "Best sleep I've had since the tavern. Even with Orrin muttering all night."]]
+      : f.raccoonsGone ? [["Sir Wendeline", "Come and sit by the fire, friend. The road can wait one night."]]
+      : [["Sir Wendeline", "I won't fight raccoons. They have little hands. It would be like fighting children."]],
+    oSay: keepHint,
+    wUse: { brightShield: () => [["Sir Wendeline", "Oh, that's lovely. I can see right up my own nose."]] },
+    oUse: { brightShield: () => [["Orrin", "Don't point that at me. I know what I look like."]] },
+  });
+  const place = (who, [x, z], dx) => { who.pos.set(x, z); who.target = null; who.body.userData.hot.stand = [x + dx, z + 0.5]; };
+  function sitDown() { knight.target = V2(...SIT.w); wizard.target = V2(...SIT.o); L.player.target = V2(...SIT.p); }
+  function standUp() { place(knight, SIT.w, 0.8); place(wizard, SIT.o, -0.8); wizard.face = -1; }
+  if (f.raccoonsGone && !f.back_keep) standUp();
+
+  let fireBig = !!f.rested;
+  L.update = (t, dt) => {
+    // The fire: small (the raccoons'), big (the company's), embers at dawn, ash on the way back.
+    const lit = !f.back_keep, big = fireBig, ember = f.rested && !f.back_keep;
+    const k = (big ? (ember ? 0.9 : 1.8) : 1) * (1 + Math.sin(t * 8) * 0.18);
+    [flame, flame2].forEach((m, i) => { m.visible = lit; m.scale.set(big ? 1.6 : 1, k * (i ? 1.1 : 1), big ? 1.6 : 1); });
+    logs.forEach((m) => (m.visible = big));
+    ash.visible = !!f.back_keep;
+    const sun = morning() || !!f.back_keep;
+    beamM.uniforms.uColor.value.set(sun ? 0xffe0a0 : 0xb8c8f0);
+    patchM.uniforms.uColor.value.set(sun ? 0xffe8b0 : 0xc8d4f0);
+    skyM.uniforms.uColor.value.set(sun ? 0xf0e0b0 : 0x8090c0);
+    // The spot of light runs for the door, wobbling, with the raccoons behind it.
+    if (spotPath && spot.visible) {
+      spotT = Math.min(1, spotT + dt * 0.6);
+      const p = spotPath[0].clone().lerp(spotPath[1], spotT);
+      spot.position.set(p.x + Math.sin(t * 9) * 0.15, 0.03, p.y + Math.cos(t * 7) * 0.12);
+      if (spotT >= 1) spotPath = null;
+    }
+    // The little raccoon, playing.
+    if (kitPlay > 0) {
+      kitPlay = Math.max(0, kitPlay - dt);
+      const a = t * 4;
+      kit.target = null; kit.pos.set(0.4 + Math.cos(a) * 0.8, -0.6 + Math.sin(a) * 0.4);
+      kit.face = Math.sin(a) > 0 ? -1 : 1;
+    }
+  };
 });
 
+sceneGoal("keep", () => {
+  const f = S.flags;
+  if (f.rested) return "Set out on the merchants' highway.";
+  if (f.raccoonsGone) return "Rest by the fire.";
+  if (has("brightShield")) return "Catch some light with the polished shield.";
+  if (has("oldShield")) return "Make the old shield shine.";
+  return "Drive the raccoon bandits out of the keep.";
+});
+solvedRoom("keep", () => !!S.flags.rested,
+  [["", "Sun pours in through the broken roof. The fire is cold ash."],
+    ["", "And on the loot pile, one small raccoon, with a spoon in each hand."],
+    ["Raccoon bandit", "...Finders keepers?"]],
+  [["Dwarf", "The keep, in daylight. Not so grim, really."]]);
+checkpoint("Ch XII: have the old shield", "keep", { got_oldShield: 1 }, ["mallet", "oldShield"]);
+checkpoint("Ch XII: shield polished", "keep", { got_brightShield: 1, triedShield: 1 }, ["mallet", "brightShield"]);
+checkpoint("Ch XII: raccoons gone", "keep", { raccoonsGone: 1 }, ["mallet"]);
+checkpoint("Ch XII: rested till dawn", "keep", { rested: 1 }, ["mallet"]);
+checkpoint("Ch XII: back in the keep", "keep", { back_keep: 1 }, ["mallet"]);
+
 // 140-spring-akalea.js: Chapter XIII, The Spring of Akalea.
-// (Wayward Wanderings on the Merchants' Highway begins.) Off the merchants' road, a holy spring in a quiet glade.
+// (Wayward Wanderings on the Merchants' Highway begins.) Off the merchants' road, a faerie spring
+// in a deep, green, sun-shafted wood, with nymphs and a satyr about.
+// The puzzle: the spring has gone still. Akalea only sings when someone plays for her, and the satyr
+// can't play: he sat on his panpipes and snapped off the long, deep pipe.
+//   1. Talk to the satyr. He needs a new reed from Akalea's reed bed, one that hums
+//      "like a bumblebee asleep in a foxglove".
+//   2. The reeds all look alike. Tap them with the tuning mallet: one clump rings high (a wren),
+//      one sharp (a woodpecker), and the fat ones out in the water hum low. Take one.
+//      A wrong reed gets blown, squeaks, and goes back in the water.
+//   3. Give the right reed to the satyr. He plays, the spring wakes and sings, the statue's jar
+//      pours, and the nymphs (and Sir Wendeline) dance on the beat of the song.
+//   4. Drink. The nymph gives the dwarf a flask of the water: "where you go next, folk forget
+//      themselves" (for the Grotto of Lost Souls). The path on opens.
+// Coming back: dusk, fireflies, the satyr asleep on his stump, and the faerie ring of mushrooms
+// lit up. Step into it to dance with the nymphs (an optional bonus).
+
+Object.assign(ITEMS, {
+  reed: ["🎋", "Reed"],
+  springWater: ["💧", "Flask of Akalea's water"],
+});
+
+function akaleaHint() {
+  const f = S.flags;
+  if (f.back_akalea) return [["Orrin", "Dusk in a faerie wood. Mind the mushrooms, dwarf. Rings are for dancing in, not for sitting on."]];
+  if (f.drankAkalea) return [["Orrin", "On to the grotto, then. Under the hill. Keep your wits about you in there."]];
+  if (f.springSings) return [["Orrin", "Go on, drink. Not me, thank you. I had a cup here once, long ago. Once was enough."]];
+  if (has("reed")) return [["Orrin", "Take it to the goat-legged fellow. Gently. Satyrs are sensitive about their pipes."]];
+  if (f.satyrAsked) return [["Orrin", "Reeds sing when you tap them. Your mason's mallet listens to stone. Why not to reeds?"]];
+  return [["Orrin", "A faerie spring, fast asleep. Faerie things wake for music, dwarf. Not for coins."]];
+}
 
 chapterRoom("akalea", {
   ch: 13, name: "The Spring of Akalea", outdoor: true, w: 12, d: 8,
-  floor: "grass", floorColor: 0xb0c890,
+  floor: "grass", floorColor: 0x98c878,
   back: ["keep", "keep"], next: ["grotto", "grotto"],
-  light: { amb: 0x909a88, dir: [0.3, -1, -0.4], dirCol: 0xa09870, pts: [[[0, 0.8, -1.4], 0xa0f0ff, 5]] },
-  fog: [0xc8d0b0, 8, 26],
+  nextOpen: () => !!S.flags.drankAkalea,
+  nextLocked: [["Sir Wendeline", "Leave without a drink? After all that road? Not likely."]],
+  light: { amb: 0x98a890, dir: [0.4, -1, -0.5], dirCol: 0xc8b880, pts: [[[0, 0.8, -1.5], 0x80a8b0, 3]] },
+  fog: [0xb8d0a8, 9, 28],
   goal: "Drink from the Spring of Akalea.",
-  onEnter: [["", "Off the merchants' highway, a path leads to a glade, and a spring so clear it seems to hold its own light."],
-    ["Dwarf", "Akalea. Merchants leave coins here for luck. Dwarves leave nothing. Dwarves are thrifty."]],
+  onEnter: [["", "Off the merchants' highway, a path leads down into a deep green wood. Sunlight falls in long gold shafts."],
+    ["", "In a glade at the bottom, a spring, ringed with stones. Something is laughing in the trees. Something with hooves."],
+    ["Dwarf", "Akalea. Merchants leave coins here for luck. Dwarves leave nothing. Dwarves are thrifty."],
+    ["Sir Wendeline", "Nymphs! Real nymphs! Don't stare, friend. It's rude."]],
 }, (L) => {
-  // The spring: a ring of stones round a glowing pool.
-  const spring = group(L, 0, 0, -1.4, 0, {
-    name: "The spring",
-    say: [["", "The dwarf cups a hand and drinks. The water is so cold it rings in the teeth."], ["Dwarf", "My feet don't ache. For the first time in a hundred miles, my feet don't ache."]],
-    stand: [0, -0.3],
-  });
-  put(L, new THREE.CircleGeometry(1.2, 12).rotateX(-Math.PI / 2), mat({ color: 0x8ae0f0, em: 0.8, wave: 1 }), 0, 0.03, 0, 0, null, spring);
-  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; put(L, boxG(0.32, 0.22, 0.26), mat({ map: T.stone, color: 0xb0b0a0 }), Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3, -a, null, spring); }
+  const f = S.flags;
+  const V2 = (x, z) => new THREE.Vector2(x, z);
+  const SPRING = [0, -1.5], REEDS = [-2.5, -1.7], STUMP = [3.4, -1.0], RING = [2.0, 2.0];
 
-  const statue = group(L, 2.8, 0, -2.4, 0, { name: "Statue", say: [["", "A worn statue of a woman pouring water from a jar. Her face has been rubbed smooth by a thousand hopeful hands."]], stand: [2.4, -1.2] });
-  put(L, boxG(0.7, 0.4, 0.7), mat({ map: T.stone }), 0, 0, 0, 0, null, statue);
-  put(L, new THREE.CylinderGeometry(0.18, 0.3, 1.3, 6), mat({ map: T.stone, color: 0xc8c8b8 }), 0, 1.05, 0, 0, null, statue);
-  put(L, new THREE.SphereGeometry(0.16, 6, 5), mat({ map: T.stone, color: 0xc8c8b8 }), 0, 1.85, 0, 0, null, statue);
+  // A closer camera than the plain chapter rooms have, down in the glade.
+  L.cams.length = 0;
+  cam(L, [0, 2.8, 7.8], [0, 0.9, -1.2], 54);
+
+  // ---- day, or dusk when he comes back ----
+  const dusk = () => !!f.back_akalea;
+  const sings = () => !!f.springSings;
+  const dayLight = L.light, dayFog = L.fog;
+  const singLight = { amb: 0xa0b098, dir: [0.4, -1, -0.5], dirCol: 0xd8c890, pts: [[[0, 0.8, -1.5], 0xa0f0ff, 6]] };
+  const duskLight = { amb: 0x6a6080, dir: [-0.6, -0.6, -0.4], dirCol: 0xd08860, pts: [[[0, 0.8, -1.5], 0xa0f0ff, 6], [[RING[0], 0.4, RING[1]], 0xd0ffb0, 3]] };
+  Object.defineProperty(L, "light", { get: () => dusk() ? duskLight : sings() ? singLight : dayLight, configurable: true });
+  Object.defineProperty(L, "fog", { get: () => dusk() ? [0x4a3e5a, 8, 26] : dayFog, configurable: true });
+  Object.defineProperty(L, "bg", { get: () => L.fog[0], configurable: true });
+
+  // ---- the wood: tall trees all round, with sunlight falling between them ----
+  const bark = mat({ color: 0x5a4632 }), leafCols = [0x3a6a2a, 0x4a7a32, 0x2e5a24, 0x5a8a3a];
+  const tree = (x, z, s) => {
+    const g = group(L, x, 0, z, rnd() * 3);
+    put(L, new THREE.CylinderGeometry(0.16 * s, 0.28 * s, 3.4 * s, 6).translate(0, 1.7 * s, 0), bark, 0, 0, 0, 0, null, g);
+    [[0, 3.3, 1.3], [0.5, 2.7, 0.9], [-0.5, 2.9, 1.0], [0.1, 4.0, 0.9]].forEach(([dx, y, r], i) =>
+      put(L, new THREE.IcosahedronGeometry(r * s, 0), mat({ map: T.leaves, color: leafCols[i % 4] }), dx * s, y * s, (i % 2 ? 0.3 : -0.2) * s, i, null, g));
+    return g;
+  };
+  [[-5.6, -3.4, 1.2], [-3.8, -4.6, 1.4], [-1.4, -5.4, 1.1], [1.6, -5.6, 1.3], [4.0, -4.4, 1.4], [6.0, -2.8, 1.2],
+    [-6.8, -0.6, 1.1], [7.0, 0.4, 1.0], [-8.5, -4.5, 1.5], [8.6, -5.0, 1.5], [0, -8, 1.6], [-4.5, -8, 1.5], [4.6, -8.4, 1.6]]
+    .forEach(([x, z, s]) => tree(x, z, s));
+  // Shafts of light between the trees.
+  const shaftM = mat({ color: 0xfff0b0, em: 1, alpha: 0.13, side: THREE.DoubleSide });
+  const shafts = [[-3.2, -2.6], [1.8, -3.4], [4.2, -1.6], [-1.0, -4.0]].map(([x, z]) =>
+    put(L, planeG(0.9, 7).translate(0, 3.5, 0).rotateZ(0.32), shaftM, x, -0.4, z, 0.3));
+  // Flowers and ferns in the grass.
+  const flowerCols = [0xf0a0c0, 0xffffff, 0xf0e070, 0xa0b0f0, 0xe08aa0];
+  scatter(L, 140, [-7, 7, -3.4, 3.6], (x, z, i) => {
+    if (Math.hypot(x - SPRING[0], z - SPRING[1]) < 1.6) return;
+    if (i % 3) put(L, boxG(0.07, 0.07, 0.07), mat({ color: flowerCols[i % 5], em: 0.25 }), x, 0.1 + rnd() * 0.1, z);
+    else put(L, new THREE.ConeGeometry(0.12, 0.35, 4).translate(0, 0.17, 0), mat({ color: 0x4a8a3a }), x, 0, z, rnd() * 3);
+  });
+
+  // ---- the spring ----
+  const water = mat({ color: 0x4a7a88, em: 0.3, wave: 1 });
+  const spring = group(L, SPRING[0], 0, SPRING[1], 0, {
+    name: "The spring", stand: [SPRING[0], SPRING[1] + 1.3],
+    say: () => f.drankAkalea ? [["Dwarf", "Still singing. I could listen to her all day."]]
+      : sings() ? drink()
+      : [["", "The water is clear, but perfectly still. Not one ripple."],
+        ["", "The dwarf cups a hand and drinks. It tastes of nothing at all, like water that's forgotten what it's for."], flag("triedDrink")],
+    use: {
+      mallet: () => [["", "Plink. The mallet taps the still water. Not a sound comes back."]],
+      reed: () => [["Dwarf", "It wants playing, not dunking."]],
+      springWater: () => [["Dwarf", "Pour it back? She gave it to me. Rude."]],
+    },
+  });
+  put(L, new THREE.CircleGeometry(1.2, 14).rotateX(-Math.PI / 2), water, 0, 0.03, 0, 0, null, spring);
+  for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; put(L, boxG(0.32, 0.22, 0.26), mat({ map: T.stone, color: 0xb8b8a8 }), Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3, -a, null, spring); }
+  // Ripples, once she sings.
+  const ripples = [0, 1, 2].map(() => put(L, new THREE.RingGeometry(0.9, 1, 16).rotateX(-Math.PI / 2), mat({ color: 0xd8f8ff, em: 1, alpha: 0.5 }), SPRING[0], 0.05, SPRING[1]));
   // Coins glinting under the water.
-  scatter(L, 14, [-0.9, 0.9, -2.2, -0.6], (x, z) => put(L, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 6), mat({ color: 0xe8c860, em: 0.6 }), x, 0.04, z));
+  scatter(L, 14, [-0.8, 0.8, -2.2, -0.8], (x, z) => (put(L, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 6), mat({ color: 0xe8c860, em: 0.6 }), x, 0.04, z)));
+  put(L, boxG(1.4, 0.05, 1.0), mat({ color: 0, alpha: 0.001 }), 0.3, 0.06, -1.4, 0, {
+    name: "Coins under the water", stand: [0.3, -0.2],
+    say: [["", "Hundreds of coins, green with age. Merchants' luck, years and years of it."],
+      ["Dwarf", "A dwarf could retire on that."], ["Dwarf", "...No. They're hers."]],
+  });
+
+  // The statue of Akalea, pouring from her jar into the spring.
+  const stone = mat({ map: T.stone, color: 0xd0d0c0 });
+  const statue = group(L, 0, 0, -3.1, 0, {
+    name: "Statue", stand: [-0.9, -0.4],
+    say: () => sings() ? [["", "Water spills from the stone lady's jar, and her worn face almost seems to smile."]]
+      : [["", "A worn statue of a woman pouring water from a jar. The jar is dry. Her face has been rubbed smooth by a thousand hopeful hands."]],
+  });
+  put(L, boxG(0.8, 0.45, 0.8), stone, 0, 0, 0, 0, null, statue);
+  put(L, new THREE.CylinderGeometry(0.2, 0.36, 1.4, 6).translate(0, 0.7, 0), stone, 0, 0.45, 0, 0, null, statue);
+  put(L, new THREE.SphereGeometry(0.17, 6, 5), stone, 0, 2.05, 0, 0, null, statue);
+  put(L, new THREE.SphereGeometry(0.2, 6, 5).scale(1, 1.2, 1), stone, 0.32, 1.55, 0.2, 0, null, statue);   // the jar
+  put(L, boxG(0.1, 0.5, 0.1), stone, 0.22, 1.5, 0.1, 0.4, null, statue);                                     // her arm
+  const streamM = mat({ color: 0xc8f4ff, em: 0.9, alpha: 0.6, wave: 1 });
+  const stream = put(L, boxG(0.12, 1.55, 0.12), streamM, 0.42, 0, -2.74, 0);
+
+  // ---- the reed bed, at the spring's edge ----
+  // Each clump: what tapping it sounds like, and what the satyr says if you bring him that one.
+  const REED_NOTES = {
+    edge: [[["", "The dwarf taps a reed at the edge."], ["", "Tink. High and thin, like a wren."]],
+      ["Satyr", "Fweee! That's a wren, not a bumblebee! Back in the water with it."]],
+    middle: [[["", "The dwarf taps a tall reed in the middle."], ["", "Tock. Short and sharp, like a woodpecker."]],
+      ["Satyr", "Tok! Tok! That's a woodpecker! Do I look like a tree?"]],
+    water: [[["", "The dwarf taps a fat reed out in the water."], ["", "Hmmmm. Low and drowsy. A bumblebee, fast asleep in a flower."]], null],
+  };
+  const reedGreen = [0x6a8a3a, 0x7a9a4a, 0x5a7a32, 0x8a8a4a];
+  const reedBed = group(L, REEDS[0], 0, REEDS[1], 0, {
+    name: "Reeds", stand: [REEDS[0] + 0.4, REEDS[1] + 1.0],
+    say: () => !f.satyrAsked ? [["", "Reeds, taller than the dwarf. They whisper when the wind goes through."]]
+      : f.springSings ? [["Dwarf", "Thank you, reeds. One of you is famous now."]]
+      : [["Dwarf", "Hundreds of reeds, and they all look the same. Which one hums like a sleepy bumblebee?"],
+        ["Dwarf", "Knocking with my knuckles just rustles them."]],
+    use: { mallet: () => tapReeds(), reed: () => [["Dwarf", "Plenty more where that came from."]] },
+  });
+  scatter(L, 60, [-0.9, 0.9, -0.55, 0.55], (x, z, i) => {
+    const h = 1.0 + rnd() * 0.9, g = group(L, REEDS[0] + x, 0, REEDS[1] + z, rnd() * 3);
+    g.rotation.z = (rnd() - 0.5) * 0.25;
+    put(L, boxG(0.045, h, 0.045), mat({ color: reedGreen[i % 4] }), 0, 0, 0, 0, null, g);
+    if (i % 3 === 0) put(L, boxG(0.08, 0.22, 0.08), mat({ color: 0x6a4a2a }), 0, h - 0.1, 0, 0, null, g);
+    else put(L, boxG(0.02, 0.5, 0.12), mat({ color: reedGreen[(i + 1) % 4] }), 0, h * 0.4, 0.04, 0, null, g);
+  });
+  put(L, boxG(1.6, 1.6, 1.0), mat({ color: 0, alpha: 0.001 }), 0, 0, 0, 0, null, reedBed);   // easier to click
+  function tapReeds() {
+    if (f.springSings) return [["Dwarf", "The satyr has his reed. Leave the rest be."]];
+    const tap = (which, label) => [label, () => {
+      const lines = REED_NOTES[which][0];
+      if (has("reed")) return [...lines, ["Dwarf", "I've got one already."]];
+      if (!f.satyrAsked) return [...lines, ["Dwarf", "Pretty. But what would I want with a reed?"]];
+      return [...lines, { choices: [
+        ["Snap it off and take it", () => [() => { f.reedNote = which; save(); }, ...take("reed")]],
+        ["Try another", () => [{ choices: reedChoices() }]],
+      ] }];
+    }];
+    const reedChoices = () => [tap("edge", "The ones at the edge"), tap("middle", "The tall ones in the middle"), tap("water", "The fat ones out in the water"), ["Stop", () => []]];
+    return [["", "The dwarf lifts the tuning mallet. Which reeds?"], { choices: reedChoices() }];
+  }
+
+  // ---- the faerie ring (the bonus, at dusk) ----
+  const shroomM = mat({ color: 0xf0ece0, em: 0.3 });
+  const ring = group(L, RING[0], 0, RING[1], 0, {
+    name: "Ring of mushrooms", stand: [RING[0] - 1.0, RING[1] - 0.3],
+    say: () => !dusk() ? [["", "A ring of little white mushrooms in the grass."], ["Nymph", "Not now, little bearded one. Rings dance at dusk."]]
+      : [["", "The mushroom ring glows softly. The nymphs are dancing in it, round and round."],
+        ["Nymph", "Dance with us! Only for a minute. Faerie minutes are very short."],
+        { choices: [
+          ["Step into the ring", () => [() => { dance = 6; }, ["", "The dwarf steps into the ring. The nymphs take his hands. Round and round, and round."],
+            ["", "The fireflies spin. The trees spin. The dwarf's beard spins."],
+            ["Dwarf", "Ha! Ha ha!"],
+            () => { dance = 0; L.player.pos.set(RING[0] - 1.0, RING[1] - 0.3); L.player.target = null; },
+            ["Sir Wendeline", "There you are! You've been gone an hour. We had supper without you."],
+            ["Dwarf", "An hour? It felt like a minute."],
+            ...(f.ringDanced ? [] : [["Orrin", "That's faeries for you. Count your toes, dwarf."], ["Dwarf", "...Ten. Good."]]), flag("ringDanced")]],
+          ["Not today", () => [["Dwarf", "Dwarves don't dance. Not where anyone can see."]]],
+        ] }],
+  });
+  const ringGlow = [];
+  for (let k = 0; k < 11; k++) {
+    const a = (k / 11) * Math.PI * 2, x = Math.cos(a) * 0.75, z = Math.sin(a) * 0.75;
+    put(L, new THREE.CylinderGeometry(0.035, 0.045, 0.18, 4).translate(0, 0.09, 0), shroomM, x, 0, z, 0, null, ring);
+    ringGlow.push(put(L, new THREE.SphereGeometry(0.12, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), mat({ color: 0xf0ece0, em: 0.3 }), x, 0.16, z, 0, null, ring));
+  }
+  put(L, boxG(1.7, 0.2, 1.7), mat({ color: 0, alpha: 0.001 }), 0, 0, 0, 0, null, ring);   // easier to click
+  const ringFloor = put(L, new THREE.CircleGeometry(0.85, 14).rotateX(-Math.PI / 2), mat({ color: 0xc8ffa0, em: 1, alpha: 0.25 }), 0, 0.02, 0, 0, null, ring);
+
+  // ---- pollen in the sunlight by day, fireflies at dusk ----
+  const moteM = mat({ color: 0xfff0b0, em: 1, alpha: 0.8 });
+  const motes = [];
+  scatter(L, 40, [-5.5, 5.5, -3.2, 3], (x, z) => motes.push([put(L, boxG(0.07, 0.07, 0.07), moteM, x, 1, z), x, z, rnd() * 6]));
+
+  // ---- the nymphs and the satyr ----
+  if (!SPR.nymph) {
+    const rows = [
+      "....fhhhf.....",
+      "...hhhhhhh....",
+      "..hhsssssh....",
+      "..hhskssksh...",
+      "..hhsssssh....",
+      "..hhhsnsshh...",
+      ".hhh.sss.hh...",
+      ".hh.ddddd.h...",
+      "..sdddDdddds..",
+      "..s.ddDdd.s...",
+      "...ddddddd....",
+      "...dDddDdd....",
+      "..ddddddddd...",
+      "..dDdddDddd...",
+      "....ss..ss....",
+    ];
+    pixelSprite("nymph", rows, { f: "#f8f0a0", h: "#5ab8b0", s: "#e8d8c8", k: "#1a3a40", n: "#d88a98", d: "#a8e0d8", D: "#6ab0a8" });
+    pixelSprite("dryad", rows, { f: "#f07090", h: "#c8783a", s: "#e8d0b0", k: "#2a2a1a", n: "#c87070", d: "#9ac870", D: "#6a9a48" });
+    pixelSprite("satyr", [
+      ".c.........c..",
+      ".cc.rrrrr.cc..",
+      "..crrrrrrrc...",
+      "...rsssssr....",
+      "...rskssks....",
+      "...sssnsss....",
+      "...sbbbbbs....",
+      "....bbbbb.....",
+      "..ssssssss.p..",
+      ".ss.ssss.sppp.",
+      ".s..ssss...pp.",
+      "...gggggg.....",
+      "...ggg.ggg....",
+      "....gg..gg....",
+      "...gg..gg.....",
+      "...kk..kk.....",
+    ], { c: "#e8dcb0", r: "#5a3218", s: "#d8a070", k: "#1a1008", n: "#8a4a3a", b: "#6a3a1a", g: "#7a5232", p: "#d8b860" });
+  }
+
+  const naiad = addChar(L, "nymph", 1.2, -0.6, 1.1, {
+    name: "Nymph of the spring", stand: [1.8, 0.1],
+    say: () => dusk() ? [["Nymph", "You came back! Come and dance. The ring is lit."]]
+      : f.drankAkalea ? [["Nymph", "Go well, little bearded one. Come back at dusk. We dance at dusk."]]
+      : sings() ? [["Nymph", "Listen to her! Go on. Drink, drink."]]
+      : f.metNaiad ? [["Nymph", "A song, little bearded one. Bring Akalea a song, and she'll give you a drink."]]
+      : [["Nymph", "Shh. Akalea is sleeping."],
+        ["Dwarf", "The spring?"],
+        ["Nymph", "She only sings when someone plays for her. Our satyr always played. But he hasn't, not for a week."],
+        ["Nymph", "He sat on his pipes. Tee hee."],
+        ["Nymph", "Bring her a song, and she'll give you a drink. A real one."], flag("metNaiad")],
+    use: {
+      mallet: () => [["Nymph", "Ooh, a little hammer. What a serious little man you are."]],
+      reed: () => [["Nymph", "Not for me. For him. The one with the hooves."]],
+      springWater: () => [["Nymph", "Keep it. You'll want it more than I do."]],
+    },
+  }, "Nymph");
+  naiad.face = -1;
+  const dryad = addChar(L, "dryad", -4.0, -1.0, 1.1, {
+    name: "Dancing nymph", stand: [-3.3, -0.4],
+    say: () => dusk() ? [["Nymph", "Round and round! Into the ring with you!"]]
+      : sings() ? [["Nymph", "Dance with me, knight! Oh, she's terrible. I love her."]]
+      : [["Nymph", "I can't dance without music. Well. I can. But it's sad dancing."], ["", "She does a sad little twirl to show him."]],
+    use: { mallet: () => [["Nymph", "Tap tap tap. That's not music. That's carpentry."]] },
+  }, "Nymph");
+
+  const stump = group(L, STUMP[0], 0, STUMP[1], 0);
+  put(L, new THREE.CylinderGeometry(0.34, 0.42, 0.45, 8).translate(0, 0.22, 0), mat({ map: T.wood, color: 0x7a5a3a }), 0, 0, 0, 0, null, stump);
+  put(L, new THREE.CircleGeometry(0.34, 8).rotateX(-Math.PI / 2), mat({ color: 0xc8a878 }), 0, 0.46, 0, 0, null, stump);
+  const satyr = addChar(L, "satyr", STUMP[0], STUMP[1], 1.2, {
+    name: "Satyr", stand: [STUMP[0] - 0.8, STUMP[1] + 0.6],
+    say: () => dusk() ? [["", "The satyr is fast asleep on his stump, his pipes rising and falling on his chest."], ["Satyr", "Mm. Bumblebee..."]]
+      : sings() ? [["Satyr", "Ha! Hear her? Hear her sing! I'll never sit on anything again. Ever."]]
+      : f.satyrAsked ? [["Satyr", "Like a bumblebee. Asleep. In a foxglove. Not a wren. Not a woodpecker. A bumblebee."]]
+      : [["Satyr", "A dwarf! In Akalea! Have you come to dance? No? Good. I can't play."],
+        ["Satyr", "Look at my pipes. The long one, the deep one, snapped clean off."],
+        ["Satyr", "I sat on them. Don't laugh."],
+        ["Sir Wendeline", "Nobody's laughing."],
+        ["Satyr", "Without a bottom note my tunes just float away. And without a tune, Akalea won't sing."],
+        ["Satyr", "Fetch me a new reed from her bed. The right one. It must hum like a bumblebee asleep in a foxglove."], flag("satyrAsked")],
+    use: {
+      reed: () => giveReed(),
+      mallet: () => [["Satyr", "Don't you dare. My horns ring for a week."]],
+      springWater: () => [["Satyr", "Water? I'm a satyr. Have you got any wine?"]],
+    },
+  }, "Satyr");
+  satyr.yOff = 0.42; satyr.face = -1;
+  const snore = put(L, planeG(0.5, 0.16), mat({ map: snoreTex(), alpha: 1, em: 1 }), STUMP[0] + 0.3, 2.0, STUMP[1]);
+
+  function giveReed() {
+    if (!f.satyrAsked) return [["Satyr", "A reed? For me? How did you know?"]];
+    const note = f.reedNote, wrong = REED_NOTES[note] && REED_NOTES[note][1];
+    if (wrong) return [["", "The satyr fits the reed into his pipes and blows."],
+      wrong, () => { remove("reed"); f.reedNote = null; save(); },
+      ["", "He tosses the reed back into the spring. Plop."]];
+    return [["", "The satyr fits the reed into his pipes, and blows one long, low note."],
+      ["", "Hmmmmmm. Like a bumblebee, asleep in a foxglove."],
+      ["Satyr", "That's it. That's the one! Now, listen. Listen to this."],
+      () => { remove("reed"); f.springSings = true; save(); applyLight(L); },
+      ["", "He plays. The tune goes up, and down, and round. And the spring wakes."],
+      ["", "Rings run out across the water. The stone lady's jar fills, and spills, and pours."],
+      ["", "Akalea is singing."],
+      () => { knight.target = V2(-3.2, -0.2); },
+      ["Nymph", "Dance! Dance! Knight, dance with me!"],
+      ["Sir Wendeline", "Oh. Oh, I don't really... oh, all right."],
+      ["Orrin", "Now, dwarf. She's awake. Go and have your drink."]];
+  }
+
+  function drink() {
+    return [["", "The dwarf kneels at the edge and drinks. The water is so cold it rings in the teeth."],
+      ["Dwarf", "My feet don't ache. For the first time in a hundred miles, my feet don't ache."],
+      ["Nymph", "Akalea shows you your own face, little bearded one. Honest faces like what they see."],
+      ["Sir Wendeline", "Let me try. Oh! It tastes like the first morning of spring."],
+      ["Orrin", "Not for me, thank you. I'm not thirsty."],
+      ["Nymph", "Take some with you. Where you're going next, folk forget themselves. One sip, and you'll remember."],
+      ...take("springWater"), flag("drankAkalea"), () => renderExits(),
+      ["Dwarf", "Thank you, Akalea. I'd leave a coin. But you've got plenty."]];
+  }
+
+  // ---- the company ----
+  const { knight } = company(L, {
+    w: [-3.9, 0.8], o: [-2.2, 2.5],
+    wSay: () => dusk() ? [["Sir Wendeline", "I danced. In front of nymphs. Never tell anyone, friend. Never."]]
+      : sings() ? [["Sir Wendeline", "I can't stop. My feet won't let me. Is this a spell? It's a lovely spell."]]
+      : [["Sir Wendeline", "Isn't it beautiful? I didn't know there were places like this left, so near the road."]],
+    oSay: akaleaHint,
+    wUse: { springWater: () => [["Sir Wendeline", "Keep it safe. I've a feeling we'll need it."]] },
+    oUse: { springWater: () => [["Orrin", "Honest water, from an honest spring. Keep it safe, dwarf."]] },
+  });
+  if (sings() && !dusk()) { knight.pos.set(-3.2, -0.2); knight.body.userData.hot.stand = [-2.4, 0.3]; }
+
+  // ---- the song: the nymphs (and Wendeline) dance on the beat, and the spring ripples on the hits ----
+  const dancers = [naiad, dryad, knight];
+  let ripple = 0, dance = 0;
+  L.onBeat = (i) => { if (sings() && !dusk() && i % 2 === 0) dancers.forEach((c) => (c.hopT = 0.26)); };
+  L.onHit = () => { if (sings()) ripple = 1; };
+
+  L.update = (t, dt) => {
+    const on = sings(), dk = dusk();
+    // Without the song playing (or with it muted by a test), keep them dancing on a steady count.
+    if (on && !dk && SONG.ch !== 13 && Math.floor(t * 2) !== Math.floor((t - dt) * 2)) dancers.forEach((c) => (c.hopT = 0.26));
+    water.uniforms.uColor.value.set(on ? 0x8ae0f0 : 0x4a7a88);
+    water.uniforms.uEm.value = on ? 0.85 + Math.sin(t * 3) * 0.1 + ripple * 0.15 : 0.3;
+    stream.visible = on;
+    ripple = Math.max(0, ripple - dt * 1.5);
+    ripples.forEach((m, i) => {
+      m.visible = on;
+      const k = ((t * 0.5 + i / 3) % 1);
+      m.scale.setScalar(0.15 + k * 1.05);
+      m.material.uniforms.uAlpha.value = (1 - k) * 0.5;
+    });
+    shafts.forEach((m) => (m.visible = !dk));
+    // Pollen drifts by day; at dusk the fireflies blink.
+    moteM.uniforms.uColor.value.set(dk ? 0xd8ff70 : 0xfff0b0);
+    motes.forEach(([m, x, z, p], i) => {
+      m.position.set(x + Math.sin(t * 0.3 + p) * 0.6, 0.6 + Math.sin(t * 0.5 + p) * 0.4 + (dk ? 0 : 0.6), z + Math.cos(t * 0.25 + p) * 0.5);
+      m.visible = dk ? Math.sin(t * 2 + p * 3) > -0.3 : i % 2 === 0;
+    });
+    ringGlow.forEach((m, i) => {
+      m.material.uniforms.uEm.value = dk ? 0.75 + Math.sin(t * 2 + i) * 0.25 : 0.3;
+      m.material.uniforms.uColor.value.set(dk ? 0xe8ffc0 : 0xf0ece0);
+    });
+    ringFloor.visible = dk;
+    // At dusk the satyr sleeps and the nymphs dance in the ring.
+    snore.visible = dk; snore.position.y = 2.0 + Math.sin(t * 1.5) * 0.05;
+    satyr.yOff = dk ? 0.3 : 0.42;
+    if (dk) {
+      [naiad, dryad].forEach((c, i) => {
+        const a = t * 0.8 + i * Math.PI;
+        c.target = null; c.pos.set(RING[0] + Math.cos(a) * 0.75, RING[1] + Math.sin(a) * 0.45);
+        c.face = Math.sin(a) > 0 ? -1 : 1;
+      });
+    }
+    if (dance > 0) {
+      dance = Math.max(0, dance - dt);
+      const a = t * 3;
+      L.player.target = null; L.player.pos.set(RING[0] + Math.cos(a) * 0.3, RING[1] + Math.sin(a) * 0.2);
+      L.player.face = Math.sin(a * 2) > 0 ? 1 : -1;
+    }
+  };
 });
+
+sceneGoal("akalea", () => {
+  const f = S.flags;
+  if (f.drankAkalea || f.back_akalea) return "Take the path on, toward the grotto.";
+  if (f.springSings) return "Drink from the Spring of Akalea.";
+  if (has("reed")) return "Give the reed to the satyr.";
+  if (f.satyrAsked) return "Find the reed that hums like a sleepy bumblebee.";
+  if (f.metNaiad || f.triedDrink) return "Bring Akalea a song.";
+  return "Drink from the Spring of Akalea.";
+});
+solvedRoom("akalea", () => !!S.flags.drankAkalea,
+  [["", "Dusk in the wood. Fireflies are coming out between the trees."],
+    ["", "The satyr is asleep on his stump. And the ring of mushrooms in the grass is glowing."],
+    ["Nymph", "Little bearded one! You came back! Come and dance."]],
+  [["Dwarf", "Fireflies, and singing water. I could get used to this."]]);
+checkpoint("Ch XIII: met the satyr", "akalea", { metNaiad: 1, satyrAsked: 1 }, ["mallet"]);
+checkpoint("Ch XIII: have the right reed", "akalea", { got_reed: 1, reedNote: "water" }, ["mallet", "reed"]);
+checkpoint("Ch XIII: the spring sings", "akalea", { springSings: 1 }, ["mallet"]);
+checkpoint("Ch XIII: drank from the spring", "akalea", { drankAkalea: 1, got_springWater: 1 }, ["mallet", "springWater"]);
+checkpoint("Ch XIII: back at dusk", "akalea", { back_akalea: 1 }, ["mallet", "springWater"]);
 
 // 150-grotto-lost-souls.js: Chapter XIV, Inhabitants of the Grotto of Lost Souls.
 
