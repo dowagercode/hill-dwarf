@@ -38,7 +38,8 @@
   };
   const leave = async (to) => {
     await settle();
-    const o = M.L.hots.find((x) => x.userData.hot.go === to && shown(x.userData.hot));
+    const o = M.L.hots.find((x) => x.userData.hot.go === to && shown(x.userData.hot))
+      || (to === "rainCamp" && M.L.hots.find((x) => x.userData.hot.name === "Door to the castle walls" && shown(x.userData.hot)));
     if (!check(!!o, `exit from ${M.L.id} to ${to} is open`)) return false;
     M.act(o.userData.hot);
     const ok = await until(() => M.L.id === to && !M.busy, 25000);

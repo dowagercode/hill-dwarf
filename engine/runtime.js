@@ -290,8 +290,11 @@ function actReady() {
   if (typeof L.noMap === "function" ? L.noMap() : L.noMap) return false;
   return true;
 }
+// A room can take the action key for itself while it needs it (e.g. jumping on the tower stair):
+// while L.ownsAction() is true, Space/Enter/e call L.onAction() instead, and no prompt shows.
+const roomOwnsAction = () => !!(L && L.ownsAction && L.ownsAction());
 function actTarget() {
-  if (!actReady() || L.player.target || heldKeys.size) return null;
+  if (!actReady() || roomOwnsAction() || L.player.target || heldKeys.size) return null;
   const p = L.player.pos; let best = null, bs = Infinity;
   L.hots.forEach((o) => {
     const h = o.userData.hot;
@@ -319,6 +322,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key !== " " && e.key !== "Enter" && e.key.toLowerCase() !== "e") return;
   if (e.target && e.target.tagName === "BUTTON" && e.key !== "e") return;   // let a focused button take Space/Enter itself
   if (!$("title").hidden || !L || !L.player) return;
+  if (roomOwnsAction()) { if (L.onAction && L.onAction(e)) e.preventDefault(); return; }
   if (doAction()) e.preventDefault();
 });
 const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();

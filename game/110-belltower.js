@@ -361,10 +361,9 @@ LV.belltower = () => {
     return true;
   }
   const act = () => jump() || duck() || stab();   // Space: jump at an edge, else duck at a niche, else Nevira
-  window.addEventListener("keydown", (e) => {
-    if ((e.key !== " " && e.key !== "Enter") || !started || !mine() || talkingNow() || mode !== "climb") return;
-    e.preventDefault(); act();
-  });
+  // Space/Enter on the stair: the engine's action key hands them to the room while climbing.
+  L.ownsAction = () => started && mine() && mode === "climb";
+  L.onAction = (e) => { if (e.key !== " " && e.key !== "Enter" || talkingNow()) return false; act(); return true; };
   towerUI.on = (cls) => { if (!mine()) return; if (cls === "tJump") jump(); else if (cls === "tStab") stab(); else if (cls === "tDuck") duck(); };
 
   // Beetle soldiers, one at a time as the dwarf climbs past their posts.
