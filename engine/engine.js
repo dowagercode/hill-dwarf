@@ -225,6 +225,8 @@ function addChar(L, key, x, z, h = 1.3, hot, speaker) {
   sh.position.y = 0.025; root.add(sh);
   if (hot) { body.userData.hot = hot; L.hots.push(body); }
   const c = { key, speaker, root, body, h, pos: new THREE.Vector2(x, z), target: null, face: 1, walkT: 0, speed: 2.4, phase: rnd() * 6 };
+  // Angles: if SPR has key + "_side" / "_back" / "_q" (three-quarter front) / "_qback", walking picks among them.
+  if (["_side", "_back", "_q", "_qback"].some((k) => SPR[key + k])) { c.angles = true; c.view = ""; }
   L.chars.push(c);
   return c;
 }
