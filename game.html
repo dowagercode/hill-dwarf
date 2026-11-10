@@ -54369,6 +54369,14 @@ function setMusic(on) {
   });
 }
 
+// What a camera (4:3, looking down the room from the front, x = 0) sees of the floor:
+// front = the z where the floor meets the bottom of the picture; half(z) = half the picture's width on the floor at depth z.
+function floorView([, cy, cz], [, ly, lz], fov) {
+  const t = Math.tan((fov / 2) * Math.PI / 180), len = Math.hypot(ly - cy, lz - cz), fy = (ly - cy) / len, fz = (lz - cz) / len;
+  const down = Math.atan2(cy - ly, cz - lz) + (fov / 2) * Math.PI / 180;
+  return { front: cz - cy / Math.tan(down), half: (z) => (-cy * fy + (z - cz) * fz) * t * (4 / 3) };
+}
+
 // ---------- title cards ----------
 {
   const st = document.createElement("style");
@@ -54517,11 +54525,19 @@ function chapterRoom(id, o, build) {
     };
     if (o.back) exit(-1, o.back);
     if (o.next) exit(1, o.next);
-    L.walk = [-w / 2 + 0.7, w / 2 - 0.7, -d / 2 + 1.6, d / 2 - 0.6];
+    // The floor is walkable right up to the bottom of the picture (indoors: or to the front edge of the floor).
+    // In wide rooms the camera sits far back, so that front strip is narrower than the room: walkSide keeps
+    // everyone inside the picture there. Behind the old front line (d / 2 - 0.6) nothing changes.
+    const camAt = [0, 2.9 + Math.max(0, w - 10) * 0.25, d - 0.4 + Math.max(0, w - 10) * 0.9], camLook = [0, 1.0, -0.9], camFov = 52;
+    const view = floorView(camAt, camLook, camFov), oldFront = d / 2 - 0.6;
+    const front = Math.max(oldFront, Math.min(o.outdoor ? 99 : d / 2 - 0.15, view.front - 0.25));
+    L.walk = [-w / 2 + 0.7, w / 2 - 0.7, -d / 2 + 1.6, front];
+    // (A room that lays out its own L.walk afterwards is left alone.)
+    L.walkSide = (z) => (L.walk[3] !== front || z <= oldFront + 0.001 ? Infinity : Math.max(1, view.half(z) - 0.45));
     L.start = [-Math.min(w / 2 - 1.3, 3.4), 1.4];
     L.light = o.light || { amb: 0x606068, dir: [0.3, -1, -0.4], dirCol: 0x505050, pts: [] };
     L.fog = o.fog || [0x080808, 9, 22]; L.bg = L.fog[0];
-    cam(L, [0, 2.9 + Math.max(0, w - 10) * 0.25, d - 0.4 + Math.max(0, w - 10) * 0.9], [0, 1.0, -0.9], 52);   // wider rooms: camera steps back
+    cam(L, camAt, camLook, camFov);   // wider rooms: camera steps back
     L.onEnter = o.onEnter;
     if (build) build(L, R, w, d);
     return L;
@@ -56559,7 +56575,7 @@ LV.tavern = () => {
   solid(L, -2.6, 0.6, 2.8, 0.9);              // heroes' table
   solidCircle(L, 1.4, 1.6, 0.55);             // far table
 
-  L.walk = [-3.8, 4.3, -1.6, 2.6];
+  L.walk = [-3.8, 4.3, -1.6, 2.9];   // right up to the bottom of the picture
   L.start = [-2.2, 2.0];
   L.entries = { glassHall: [3.6, 1.4], stormWood: [-3.6, -1.2] };   // stormWood: in at the tavern door
   L.light = { amb: 0x4a4038, dir: [0.3, -1, -0.4], dirCol: 0x403020,
@@ -64388,7 +64404,13 @@ function pick() {
   }
   return null;
 }
-const clampWalk = (x, z) => new THREE.Vector2(Math.min(L.walk[1], Math.max(L.walk[0], x)), Math.min(L.walk[3], Math.max(L.walk[2], z)));
+// The walkable area is the box L.walk. A room can also set L.walkSide(z): how far from the middle (x = 0) a
+// character may stand at depth z, for a floor that narrows toward the camera (so nobody walks off the picture).
+const walkSide = (z) => (L.walkSide ? L.walkSide(z) : Infinity);
+const clampWalk = (x, z) => {
+  const cz = Math.min(L.walk[3], Math.max(L.walk[2], z)), side = walkSide(cz);
+  return new THREE.Vector2(Math.min(L.walk[1], side, Math.max(L.walk[0], -side, x)), cz);
+};
 function walkTo(v, then) { L.player.target = v; L.player.onArrive = then || null; }
 function act(h) {
   if (h.run) h.run();
@@ -64588,7 +64610,7 @@ function planRoute(act, sx, sz, gx, gz) {
   const W = L.walk, nx = Math.round((W[1] - W[0]) / NAV_CELL) + 1, nz = Math.round((W[3] - W[2]) / NAV_CELL) + 1;
   const cx = (i) => W[0] + i * NAV_CELL, cz = (j) => W[2] + j * NAV_CELL;
   const blocked = new Uint8Array(nx * nz);
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (hitsSolid(act, cx(i), cz(j))) blocked[j * nx + i] = 1;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (hitsSolid(act, cx(i), cz(j)) || Math.abs(cx(i)) > walkSide(cz(j)) + 0.01) blocked[j * nx + i] = 1;
   const nearest = (x, z) => {   // nearest free cell to a point
     let best = -1, bd = 1e9;
     for (let k = 0; k < blocked.length; k++) if (!blocked[k]) { const d = (cx(k % nx) - x) ** 2 + (cz((k / nx) | 0) - z) ** 2; if (d < bd) { bd = d; best = k; } }

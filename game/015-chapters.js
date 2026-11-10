@@ -144,6 +144,14 @@ function setMusic(on) {
   });
 }
 
+// What a camera (4:3, looking down the room from the front, x = 0) sees of the floor:
+// front = the z where the floor meets the bottom of the picture; half(z) = half the picture's width on the floor at depth z.
+function floorView([, cy, cz], [, ly, lz], fov) {
+  const t = Math.tan((fov / 2) * Math.PI / 180), len = Math.hypot(ly - cy, lz - cz), fy = (ly - cy) / len, fz = (lz - cz) / len;
+  const down = Math.atan2(cy - ly, cz - lz) + (fov / 2) * Math.PI / 180;
+  return { front: cz - cy / Math.tan(down), half: (z) => (-cy * fy + (z - cz) * fz) * t * (4 / 3) };
+}
+
 // ---------- title cards ----------
 {
   const st = document.createElement("style");
@@ -292,11 +300,19 @@ function chapterRoom(id, o, build) {
     };
     if (o.back) exit(-1, o.back);
     if (o.next) exit(1, o.next);
-    L.walk = [-w / 2 + 0.7, w / 2 - 0.7, -d / 2 + 1.6, d / 2 - 0.6];
+    // The floor is walkable right up to the bottom of the picture (indoors: or to the front edge of the floor).
+    // In wide rooms the camera sits far back, so that front strip is narrower than the room: walkSide keeps
+    // everyone inside the picture there. Behind the old front line (d / 2 - 0.6) nothing changes.
+    const camAt = [0, 2.9 + Math.max(0, w - 10) * 0.25, d - 0.4 + Math.max(0, w - 10) * 0.9], camLook = [0, 1.0, -0.9], camFov = 52;
+    const view = floorView(camAt, camLook, camFov), oldFront = d / 2 - 0.6;
+    const front = Math.max(oldFront, Math.min(o.outdoor ? 99 : d / 2 - 0.15, view.front - 0.25));
+    L.walk = [-w / 2 + 0.7, w / 2 - 0.7, -d / 2 + 1.6, front];
+    // (A room that lays out its own L.walk afterwards is left alone.)
+    L.walkSide = (z) => (L.walk[3] !== front || z <= oldFront + 0.001 ? Infinity : Math.max(1, view.half(z) - 0.45));
     L.start = [-Math.min(w / 2 - 1.3, 3.4), 1.4];
     L.light = o.light || { amb: 0x606068, dir: [0.3, -1, -0.4], dirCol: 0x505050, pts: [] };
     L.fog = o.fog || [0x080808, 9, 22]; L.bg = L.fog[0];
-    cam(L, [0, 2.9 + Math.max(0, w - 10) * 0.25, d - 0.4 + Math.max(0, w - 10) * 0.9], [0, 1.0, -0.9], 52);   // wider rooms: camera steps back
+    cam(L, camAt, camLook, camFov);   // wider rooms: camera steps back
     L.onEnter = o.onEnter;
     if (build) build(L, R, w, d);
     return L;

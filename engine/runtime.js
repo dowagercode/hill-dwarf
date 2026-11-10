@@ -192,7 +192,13 @@ function pick() {
   }
   return null;
 }
-const clampWalk = (x, z) => new THREE.Vector2(Math.min(L.walk[1], Math.max(L.walk[0], x)), Math.min(L.walk[3], Math.max(L.walk[2], z)));
+// The walkable area is the box L.walk. A room can also set L.walkSide(z): how far from the middle (x = 0) a
+// character may stand at depth z, for a floor that narrows toward the camera (so nobody walks off the picture).
+const walkSide = (z) => (L.walkSide ? L.walkSide(z) : Infinity);
+const clampWalk = (x, z) => {
+  const cz = Math.min(L.walk[3], Math.max(L.walk[2], z)), side = walkSide(cz);
+  return new THREE.Vector2(Math.min(L.walk[1], side, Math.max(L.walk[0], -side, x)), cz);
+};
 function walkTo(v, then) { L.player.target = v; L.player.onArrive = then || null; }
 function act(h) {
   if (h.run) h.run();
@@ -392,7 +398,7 @@ function planRoute(act, sx, sz, gx, gz) {
   const W = L.walk, nx = Math.round((W[1] - W[0]) / NAV_CELL) + 1, nz = Math.round((W[3] - W[2]) / NAV_CELL) + 1;
   const cx = (i) => W[0] + i * NAV_CELL, cz = (j) => W[2] + j * NAV_CELL;
   const blocked = new Uint8Array(nx * nz);
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (hitsSolid(act, cx(i), cz(j))) blocked[j * nx + i] = 1;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (hitsSolid(act, cx(i), cz(j)) || Math.abs(cx(i)) > walkSide(cz(j)) + 0.01) blocked[j * nx + i] = 1;
   const nearest = (x, z) => {   // nearest free cell to a point
     let best = -1, bd = 1e9;
     for (let k = 0; k < blocked.length; k++) if (!blocked[k]) { const d = (cx(k % nx) - x) ** 2 + (cz((k / nx) | 0) - z) ** 2; if (d < bd) { bd = d; best = k; } }
