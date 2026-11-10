@@ -57839,13 +57839,14 @@ chapterRoom("weddingWood", {
   scatter(L, 14, [-6, 6, -3, 3.5], (x, z) => { put(L, boxG(0.03, 0.08, 0.03), cap, x, 0, z); put(L, boxG(0.1, 0.03, 0.1), cap, x, 0.08, z); });
 
   // The paths: one in from the front, then a fork to each mouth at the back.
-  const dirt = mat({ map: T.dirt, color: 0x9a8a70, rep: [1, 3] });
-  put(L, floorG(1.3, 5), dirt, 0, 0.01, 1.6);
+  const dirt = mat({ map: T.dirt, color: 0xe0c8a0, rep: [1, 3] });
+  put(L, floorG(1.3, 5), dirt, 0, 0.04, 1.6);
+  const forkDirt = mat({ map: T.dirt, color: 0xf0d8b0, rep: [1, 3], fog: 0.6 });   // the forks show a little through the fog
   const pathStrip = (p) => {
     const x = MAZE_X[p], dz = -3.6 + 0.8, len = Math.hypot(x, dz);
-    const g = group(L, x / 2, 0.012, (-3.6 - 0.8) / 2, Math.atan2(x, dz));
-    put(L, floorG(1.1, len + 0.6), dirt, 0, 0, 0, 0, null, g);
-    put(L, floorG(1.1, 6), dirt, 0, 0, len / 2 + 3, 0, null, g);   // on into the fog
+    const g = group(L, x / 2, 0.035, (-3.6 - 0.8) / 2, Math.atan2(x, dz));
+    put(L, floorG(1.4, len + 0.8), forkDirt, 0, 0, 0, 0, null, g);
+    put(L, floorG(1.4, 6), forkDirt, 0, 0, len / 2 + 3, 0, null, g);   // on into the fog
     return g;
   };
   const strips = { left: pathStrip("left"), middle: pathStrip("middle"), right: pathStrip("right") };
@@ -57888,12 +57889,12 @@ chapterRoom("weddingWood", {
       ["Sir Wendeline", "Wedding green. A guest must have tied it, to mark the way."]],
     stand: [2.9, -2.2],
   });
-  put(L, boxG(0.12, 1.9, 0.12), bark, 0, 0, 0, 0, null, ribbon);
-  const twig = put(L, boxG(0.7, 0.06, 0.06), bark, -0.3, 1.75, 0, 0, null, ribbon);
-  const green = mat({ color: 0x5ad040, em: 0.8, fog: 0.35, side: THREE.DoubleSide });
-  put(L, boxG(0.16, 0.1, 0.03), green, -0.45, 1.72, 0.03, 0, null, ribbon);
-  const tails = [put(L, planeG(0.06, 0.45).translate(0, -0.45, 0), green, -0.5, 1.75, 0.04, 0, null, ribbon),
-    put(L, planeG(0.06, 0.38).translate(0, -0.38, 0), green, -0.4, 1.75, 0.04, 0, null, ribbon)];
+  put(L, boxG(0.14, 1.7, 0.14), bark, 0, 0, 0, 0, null, ribbon);
+  const twig = put(L, boxG(0.8, 0.07, 0.07), bark, -0.35, 1.5, 0, 0, null, ribbon);
+  const green = mat({ color: 0x6aff40, em: 1, fog: 0.15, side: THREE.DoubleSide });
+  put(L, boxG(0.26, 0.16, 0.04), green, -0.5, 1.44, 0.04, 0, null, ribbon);
+  const tails = [put(L, planeG(0.1, 0.6).translate(0, -0.6, 0), green, -0.56, 1.48, 0.06, 0, null, ribbon),
+    put(L, planeG(0.1, 0.5).translate(0, -0.5, 0), green, -0.44, 1.48, 0.06, 0, null, ribbon)];
 
   // ---- the second fork: the standing stone, music from the left ----
   const { stone } = menhir(L, 1.2, -1.9, 1.8, {
@@ -57923,7 +57924,7 @@ chapterRoom("weddingWood", {
     stand: [-2.3, -1.4],
   });
   put(L, boxG(0.9, 0.8, 0.3), hitBox, 0, 0.7, 0, 0, null, music);
-  const notes = [0, 1, 2, 3].map(() => put(L, planeG(0.2, 0.25), mat({ map: noteTex, em: 1, fog: 0.3, alpha: 0.9, side: THREE.DoubleSide }), 0, 1, 0, 0, null, music));
+  const notes = [0, 1, 2, 3].map(() => put(L, planeG(0.34, 0.42), mat({ map: noteTex, em: 1, fog: 0.3, alpha: 0.9, side: THREE.DoubleSide }), 0, 1, 0, 0, null, music));
 
   // ---- the third fork: the dolmen, and a frog late for the wedding ----
   at(dolmen(L, 2.3, -2.0, 1.0, -0.2), 2);
@@ -57943,7 +57944,7 @@ chapterRoom("weddingWood", {
   // On the way: the frog, late. Once the fog lifts: the frog on the stump, with a fiddle. The bonus is a jig.
   let danceT = 0;
   const frogHome = new THREE.Vector2(1.5, -1.3), frogStump = new THREE.Vector2(-1.3, -1.22);
-  const frog = addChar(L, "frog", frogHome.x, frogHome.y, 0.42, {
+  const frog = addChar(L, "frog", frogHome.x, frogHome.y, 0.55, {
     name: "Frog in a hat",
     say: () => st() < 3 ? [["Frog", "Late, late, late! The King's own wedding, and I'm late!"],
       ["Dwarf", "You're going to the wedding? Which way is it?"],
@@ -58011,7 +58012,7 @@ chapterRoom("weddingWood", {
 
   // The ways out: back to the village from the first fork, on to the hall once through.
   exitPost(L, -5.4, 1.0, { name: "Path to the village", go: "village", show: () => st() === 0 || st() === 3, stand: [-4.6, 1.2] }, "VILLAGE");
-  exitPost(L, 5.4, 1.0, { name: "Path to the green king's hall", go: "greenHall", show: () => st() === 3, stand: [4.6, 1.2] }, "GREEN KING'S HALL");
+  exitPost(L, 5.4, 1.0, { name: "Path to the Green King's hall", go: "greenHall", show: () => st() === 3, stand: [4.6, 1.2] }, "GREEN KING'S HALL");
   L.entries.village = [-4.4, 1.4]; L.entries.greenHall = [4.4, 1.4];
   L.start = [-4.4, 1.4];
 
@@ -58040,11 +58041,21 @@ chapterRoom("weddingWood", {
   }
 
   // ---- fog banks drifting through the trees ----
+  // Each bank is a ragged cloud shape (the shader drops see-through pixels), not a hard-edged sheet.
+  const cloud = (seed) => C(64, 24, (x) => {
+    let r = seed; const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    x.fillStyle = "#ffffff";
+    for (let k = 0; k < 14; k++) {
+      const cx = 6 + rr() * 52, cy = 14 + rr() * 6, rad = 4 + rr() * 7 * (1 - Math.abs(cx - 32) / 40);
+      x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill();
+    }
+    x.fillRect(4, 20, 56, 4);
+  }, false);
   const banks = [];
-  for (let i = 0; i < 12; i++) {
-    const back = i < 7, z = back ? -2.6 - i * 0.9 : -1.2 + (i - 7) * 1.1;
-    const m = mat({ color: 0xc8d0c0, em: 1, alpha: back ? 0.42 : 0.2, fog: 0.4, side: THREE.DoubleSide });
-    const b = put(L, planeG(back ? 9 : 7, back ? 2.6 : 0.7), m, (woodRnd() - 0.5) * 8, back ? 0 : 0.02, z);
+  for (let i = 0; i < 7; i++) {
+    const back = true, z = -2.6 - i * 0.9;
+    const m = mat({ map: cloud(i * 977 + 13), color: 0xc8d0c0, em: 1, alpha: back ? 0.45 : 0.16, fog: 0.4, side: THREE.DoubleSide });
+    const b = put(L, planeG(back ? 8 : 6, back ? 3.0 : 1.1), m, (woodRnd() - 0.5) * 8, back ? 0 : 0.02, z);
     banks.push({ b, m, a: m.uniforms.uAlpha.value, x: b.position.x, sp: 0.08 + woodRnd() * 0.1, ph: woodRnd() * 6 });
   }
 
@@ -58065,6 +58076,12 @@ chapterRoom("weddingWood", {
   L.update = (t, dt) => {
     const s = st();
     only.forEach(([o, states]) => (o.visible = states.includes(s)));
+    // Walking up into a path mouth (with the keys, or by clicking the ground there) takes that path.
+    const p = L.player.pos;
+    if (s < 3 && !busy && !talking() && !L.player.target && p.y < L.walk[2] + 0.08) {
+      const into = MAZE[s].paths.find((q) => Math.abs(p.x - MAZE_X[q]) < 0.7);
+      if (into) mazeWalk(into);
+    }
     const want = s === 3 ? FOG_LIGHT : FOG_HEAVY;
     if (L.fog !== want) { L.fog = want; L.bg = want[0]; applyLight(L); }
     // Path strips: the ones you can take; once the fog lifts, only the middle one.
@@ -58086,7 +58103,7 @@ chapterRoom("weddingWood", {
     bow.rotation.z = Math.sin(t * (danceT > 0 ? 14 : 3)) * 0.35;
     if (s === 3 && danceT > 0 && bump > 0.9) frog.hopT = 0.2;
   };
-  if (location.hash.startsWith("#shot")) L.maze = { walk: mazeWalk, frog };   // for tests
+  if (location.hash.startsWith("#shot")) L.maze = { walk: mazeWalk, frog, strips };   // for tests
 });
 
 sceneGoal("weddingWood", () => {
