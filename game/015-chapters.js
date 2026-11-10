@@ -262,7 +262,8 @@ function exitPost(L, x, z, hot, label) {
 function chapterRoom(id, o, build) {
   ROOM_CHAPTER[id] = o.ch;
   if (o.goal) ROOM_GOALS[id] = o.goal;
-  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, []]);
+  // After Chapter VII the dwarf carries the mallet and the beetle shell.
+  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, o.ch > 7 ? ["mallet", "husk"] : []]);
   LV[id] = () => {
     const L = newLevel(id, o.name);
     const w = o.w || 10, d = o.d || 7, R = [w, d];

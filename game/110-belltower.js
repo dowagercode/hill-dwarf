@@ -47,4 +47,4 @@ chapterRoom("belltower", {
 Object.defineProperty(ROOM_GOALS, "belltower", { enumerable: true, get() {
   return S.flags.beaconLit ? "The beacon is lit. Run for the moors." : "Light the balefire, the castle's warning beacon.";
 } });
-CHECKPOINTS.push(["Ch X: beacon lit", "belltower", { beaconLit: 1 }, []]);
+CHECKPOINTS.push(["Ch X: beacon lit", "belltower", { beaconLit: 1 }, ["mallet", "husk"]]);
