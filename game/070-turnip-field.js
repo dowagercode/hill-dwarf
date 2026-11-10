@@ -65,6 +65,7 @@ chapterRoom("turnipField", {
   // The fence by the hut, with a gap to step through.
   const wood = mat({ map: T.wood, color: 0x8a7a68 });
   for (let z = -2.6; z <= 3.5; z += 0.7) put(L, boxG(0.1, 0.7, 0.1), wood, FENCE - 0.1, 0, z);
+  [[-2.6, 0.6], [2.0, 3.5]].forEach(([a, b]) => solid(L, FENCE - 0.1, (a + b) / 2, 0.1, b - a));   // solid, except the gap
   [[-2.6, 0.6], [2.0, 3.5]].forEach(([a, b]) => [0.25, 0.55].forEach((y) => put(L, boxG(0.05, 0.07, b - a), wood, FENCE - 0.1, y, (a + b) / 2)));
 
   // ---- cover ----
@@ -77,6 +78,7 @@ chapterRoom("turnipField", {
     say: seen("scarecrow", [["", "A scarecrow in a patched coat, its sack face stitched into a frown."], ["Dwarf", "Wide enough to hide behind. Just about."]]),
   });
   put(L, boxG(0.08, 1.6, 0.08), wood, 0, 0, 0, 0, null, crow);
+  solidCircle(L, -1.4, 0.9, 0.15);
   put(L, boxG(1.1, 0.07, 0.07), wood, 0, 1.15, 0, 0, null, crow);
   put(L, boxG(0.5, 0.55, 0.18), mat({ color: 0x5a4a30 }), 0, 0.65, 0, 0, null, crow);
   put(L, boxG(0.3, 0.3, 0.25), mat({ color: 0xb8a070 }), 0, 1.3, 0, 0, null, crow);
@@ -86,10 +88,11 @@ chapterRoom("turnipField", {
     say: seen("barrow", [["", "A wheelbarrow, heaped with turnip tops. Nothing in it is moving. Yet."], ["Dwarf", "Good cover. Smells of soup."]]),
   });
   put(L, boxG(0.95, 0.4, 0.6), wood, 0, 0.18, 0, 0, null, barrow);
+  solid(L, 1.6, 0.85, 0.9, 0.5);
   put(L, boxG(0.8, 0.18, 0.45), mat({ color: 0x4a8a2a }), 0, 0.55, 0, 0, null, barrow);
   put(L, new THREE.CylinderGeometry(0.17, 0.17, 0.08, 8).rotateX(Math.PI / 2), mat({ color: 0x3a2a1a }), 0.55, 0.17, 0, 0, null, barrow);
   // The garden gate, by the way out.
-  [0.4, 2.0].forEach((z) => put(L, boxG(0.12, 0.9, 0.12), wood, 4.6, 0, z));
+  [0.4, 2.0].forEach((z) => { put(L, boxG(0.12, 0.9, 0.12), wood, 4.6, 0, z); solidCircle(L, 4.6, z, 0.08); });
   const hinge = group(L, 4.6, 0, 0.4);
   [0.25, 0.65].forEach((y) => put(L, boxG(0.05, 0.08, 1.55), wood, 0, y, 0.8, 0, null, hinge));
   [0.3, 0.8, 1.3].forEach((z) => put(L, boxG(0.05, 0.75, 0.08), wood, 0, 0.05, z, 0, null, hinge));
@@ -163,6 +166,7 @@ chapterRoom("turnipField", {
       : [["Sir Wendeline", "Look at its little arms! Can we keep one?"]],
     oSay: turnipHint,
   });
+  knight.body.userData.hot.stand = [-4.3, -0.8];   // the fence is solid: stand on this side of it
   const atGate = () => {
     knight.pos.set(4.8, -1.2); wizard.pos.set(4.6, 0.0);
     knight.body.userData.hot.stand = [4.6, -0.5]; wizard.body.userData.hot.stand = [4.4, 0.7];

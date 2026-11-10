@@ -36,6 +36,7 @@ function getLevel(id) {
   if (!built[id]) {
     const lv = LV[id]();
     if (!lv.player) lv.player = addChar(lv, PLAYER, ...lv.start, 1.3);
+    lv.hots.forEach((o) => { if (o.userData.hot.solid) solidOf(lv, o); });   // hot: { solid: true } = its footprint is solid
     addRoomSparkles(lv);
     built[id] = lv;
   }
@@ -293,7 +294,119 @@ function keyWalk() {
   const r = new THREE.Vector2(kRight.x, kRight.z).normalize(), f = new THREE.Vector2(kFwd.x, kFwd.z).normalize();
   const v = r.multiplyScalar(dx).add(f.multiplyScalar(dy)).normalize().multiplyScalar(0.35);   // a short step ahead
   keyTarget = clampWalk(p.pos.x + v.x, p.pos.y + v.y);
+  const act = L.solids && L.solids.length ? activeSolids(L) : null;
+  if (act && act.length && !hitsSolid(act, p.pos.x, p.pos.y) && hitsSolid(act, keyTarget.x, keyTarget.y)) {
+    // walking into something: slide along it, or stop
+    const kx = clampWalk(p.pos.x + v.x, p.pos.y), kz = clampWalk(p.pos.x, p.pos.y + v.y);
+    const okx = !hitsSolid(act, kx.x, kx.y), okz = !hitsSolid(act, kz.x, kz.y);
+    keyTarget = okx && (!okz || Math.abs(v.x) >= Math.abs(v.y)) ? kx : okz ? kz : p.pos.clone();
+  }
   walkTo(keyTarget);
+}
+
+
+// ---------- solid objects: keep characters out of L.solids ----------
+// Click-walking and followers plan a route (small grid A*, then pulled straight); keys slide along edges.
+// A target inside a solid becomes the nearest free point. A character that starts inside one just walks out.
+// Rooms with no solids skip all of this.
+const NAV_PAD = 0.16, NAV_CELL = 0.1;
+const _bb = new THREE.Box3();
+function activeSolids(lv) {
+  const out = [];
+  (lv.solids || []).forEach((s) => {
+    if (s.show && !s.show()) return;
+    if (s.obj) {
+      if (!s.rc) {   // measure once, after the room is built
+        s.obj.updateMatrixWorld(true); _bb.setFromObject(s.obj);
+        if (_bb.isEmpty()) return;
+        s.rc = { x0: _bb.min.x - s.pad, x1: _bb.max.x + s.pad, z0: _bb.min.z - s.pad, z1: _bb.max.z + s.pad };
+      }
+      if (!s.obj.visible) return;   // hidden things (a room stage, a hot's show) aren't solid
+      const h = s.obj.userData && s.obj.userData.hot;
+      if (h && h.show && !h.show()) return;
+      out.push(s.rc);
+    } else out.push(s);
+  });
+  return out;
+}
+function hitsSolid(act, x, z) {
+  for (let i = 0; i < act.length; i++) {
+    const s = act[i];
+    if (s.r !== undefined) { const dx = x - s.cx, dz = z - s.cz, r = s.r + NAV_PAD; if (dx * dx + dz * dz < r * r) return true; }
+    else if (x > s.x0 - NAV_PAD && x < s.x1 + NAV_PAD && z > s.z0 - NAV_PAD && z < s.z1 + NAV_PAD) return true;
+  }
+  return false;
+}
+function segHits(act, ax, az, bx, bz) {
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.05);
+  for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (hitsSolid(act, ax + (bx - ax) * t, az + (bz - az) * t)) return true; }
+  return false;
+}
+// Route from (sx,sz) to (gx,gz): { goal: [x,z], route: [[x,z],...] }.
+function planRoute(act, sx, sz, gx, gz) {
+  const W = L.walk, nx = Math.round((W[1] - W[0]) / NAV_CELL) + 1, nz = Math.round((W[3] - W[2]) / NAV_CELL) + 1;
+  const cx = (i) => W[0] + i * NAV_CELL, cz = (j) => W[2] + j * NAV_CELL;
+  const blocked = new Uint8Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (hitsSolid(act, cx(i), cz(j))) blocked[j * nx + i] = 1;
+  const nearest = (x, z) => {   // nearest free cell to a point
+    let best = -1, bd = 1e9;
+    for (let k = 0; k < blocked.length; k++) if (!blocked[k]) { const d = (cx(k % nx) - x) ** 2 + (cz((k / nx) | 0) - z) ** 2; if (d < bd) { bd = d; best = k; } }
+    return best;
+  };
+  let goal = [gx, gz];
+  if (hitsSolid(act, gx, gz)) { const k = nearest(gx, gz); if (k < 0) return { goal: [sx, sz], route: [] }; goal = [cx(k % nx), cz((k / nx) | 0)]; }
+  if (!segHits(act, sx, sz, goal[0], goal[1])) return { goal, route: [] };
+  const cell = (x, z) => Math.min(nz - 1, Math.max(0, Math.round((z - W[2]) / NAV_CELL))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - W[0]) / NAV_CELL)));
+  let s0 = cell(sx, sz); const startFree = !blocked[s0] ? s0 : nearest(sx, sz), g0 = cell(goal[0], goal[1]);
+  if (startFree < 0) return { goal, route: [] };
+  s0 = startFree;
+  const g = new Float32Array(nx * nz).fill(1e9), from = new Int32Array(nx * nz).fill(-1), done = new Uint8Array(nx * nz);
+  const gxi = g0 % nx, gzi = (g0 / nx) | 0, h = (k) => Math.hypot((k % nx) - gxi, ((k / nx) | 0) - gzi);
+  const heap = [[h(s0), s0]]; g[s0] = 0;
+  const push = (it) => { heap.push(it); let i = heap.length - 1; while (i > 0) { const q = (i - 1) >> 1; if (heap[q][0] <= heap[i][0]) break; [heap[q], heap[i]] = [heap[i], heap[q]]; i = q; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  while (heap.length) {
+    const k = pop()[1]; if (done[k]) continue; done[k] = 1;
+    if (k === g0) break;
+    const ki = k % nx, kj = (k / nx) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const i = ki + di, j = kj + dj; if (i < 0 || j < 0 || i >= nx || j >= nz) continue;
+      const m = j * nx + i; if (blocked[m] || done[m]) continue;
+      if (di && dj && (blocked[kj * nx + i] || blocked[j * nx + ki])) continue;   // no squeezing past a corner
+      const ng = g[k] + (di && dj ? 1.414 : 1);
+      if (ng < g[m]) { g[m] = ng; from[m] = k; push([ng + h(m), m]); }
+    }
+  }
+  if (!done[g0]) return { goal: [sx, sz], route: [] };   // walled off: stay put
+  const pts = [goal];
+  for (let k = g0; k !== -1; k = from[k]) pts.push([cx(k % nx), cz((k / nx) | 0)]);
+  pts.reverse();   // start cell ... goal
+  pts.unshift([sx, sz]);
+  // pull the path straight: from each point, jump to the farthest one it can see
+  const route = []; let a = 0;
+  while (a < pts.length - 1) {
+    let b = pts.length - 1;
+    while (b > a + 1 && segHits(act, pts[a][0], pts[a][1], pts[b][0], pts[b][1])) b--;
+    route.push(pts[b]); a = b;
+  }
+  return { goal, route };
+}
+// For tests: can the player (from where it stands) reach (x,z)? Not inside a solid, and a route exists.
+function navCheck(x, z) {
+  const act = activeSolids(L), p = L.player.pos, c = clampWalk(x, z);
+  const inside = hitsSolid(act, c.x, c.y), r = planRoute(act, p.x, p.y, c.x, c.y);
+  return { inside, goal: r.goal, ok: !inside && Math.hypot(r.goal[0] - c.x, r.goal[1] - c.y) < 0.02 };
+}
+// Called each frame for a walking character: keeps c.goal (where it really ends up) and c.route (corners to pass) current.
+function navUpdate(c) {
+  if (!L.solids || !L.solids.length) { c.goal = c.target; c.route = null; return; }
+  const tol = c.follow ? 0.3 : 0.001, jumped = c.navP && Math.hypot(c.pos.x - c.navP.x, c.pos.y - c.navP.y) > 0.6;
+  if (!c.route || !c.navT || jumped || Math.hypot(c.target.x - c.navT.x, c.target.y - c.navT.y) > tol) {
+    const r = planRoute(activeSolids(L), c.pos.x, c.pos.y, c.target.x, c.target.y);
+    c.goal = new THREE.Vector2(...r.goal); c.route = r.route.map((q) => new THREE.Vector2(...q)); c.navT = c.target.clone();
+  }
+  if (c.navP) c.navP.copy(c.pos); else c.navP = c.pos.clone();
 }
 
 // ---------- per-frame ----------
@@ -305,12 +418,16 @@ function stepChar(c, dt, t) {
     c.speed = 2.6;
   }
   if (c.target) {
-    const d = c.target.clone().sub(c.pos), dist = d.length();
-    if (dist < 0.04) {
-      c.pos.copy(c.target); c.target = null;
+    navUpdate(c);
+    const aim = c.route && c.route.length ? c.route[0] : c.goal;
+    const d = aim.clone().sub(c.pos), dist = d.length();
+    if (dist < 0.04 && aim !== c.goal) c.route.shift();
+    else if (dist < 0.04) {
+      c.pos.copy(c.goal); c.target = null; c.route = null; c.navT = null;
       if (c.onArrive) { const f = c.onArrive; c.onArrive = null; f(); }
     } else {
       c.pos.addScaledVector(d.normalize(), Math.min(dist, c.speed * dt));
+      if (c.navP) c.navP.copy(c.pos);
       c.walkT += dt;
       camRight.setFromMatrixColumn(curCam.matrixWorld, 0);
       const sx = d.x * camRight.x + d.y * camRight.z;
@@ -325,6 +442,7 @@ function stepChar(c, dt, t) {
       }
     }
   }
+  else c.route = null;
   const moving = !!c.target;
   const y = L.groundY ? L.groundY(c.pos.x, c.pos.y) : 0;
   c.root.position.set(c.pos.x, y, c.pos.y);
@@ -459,7 +577,7 @@ async function start() {
   $("newBtn").onclick = (e) => { e.stopPropagation(); beginGame(true); };
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
-  if (SHOT) window.__game = { S, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR,
+  if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR,
     setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
   requestAnimationFrame(frame);
 }

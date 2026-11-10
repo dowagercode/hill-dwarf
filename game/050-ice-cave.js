@@ -52,6 +52,7 @@ chapterRoom("iceCave", {
     stand: [0.2, -1.2],
   }, "Ice elf");
   elf.face = -1;
+  solidCircle(L, 0.6, -1.9, 0.3);   // the elf stays put
   const wallElves = [-3.4, -1.6, 1.6].map((x) => { const m = put(L, planeG(0.7, 1.1), mat({ map: SPR.iceElf.tex, color: 0x90c0e0, em: 0.4, alpha: 0.35 }), x, 0.6, -3.42); return m; });
 
   // ---- the light: a slit high in the left wall, packed with snow ----
@@ -83,6 +84,7 @@ chapterRoom("iceCave", {
     });
     put(L, boxG(0.3, 0.2, 0.3), mat({ map: T.ice, color: 0x8ab0c8 }), 0, 0, 0, 0, null, g);
     const pane = put(L, boxG(1.0, 1.3, 0.06), glassM, 0, 0.2, 0, 0, null, g);
+    solidCircle(L, x, z, 0.35);
     return { g, pane };
   });
   function turnMirror(i) {

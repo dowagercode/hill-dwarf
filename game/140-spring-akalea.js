@@ -101,6 +101,7 @@ chapterRoom("akalea", {
     },
   });
   put(L, new THREE.CircleGeometry(1.2, 14).rotateX(-Math.PI / 2), water, 0, 0.03, 0, 0, null, spring);
+  solidCircle(L, SPRING[0], SPRING[1], 1.0);   // the pool
   for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; put(L, boxG(0.32, 0.22, 0.26), mat({ map: T.stone, color: 0xb8b8a8 }), Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3, -a, null, spring); }
   // Ripples, once she sings.
   const ripples = [0, 1, 2].map(() => put(L, new THREE.RingGeometry(0.9, 1, 16).rotateX(-Math.PI / 2), mat({ color: 0xd8f8ff, em: 1, alpha: 0.5 }), SPRING[0], 0.05, SPRING[1]));
@@ -120,6 +121,7 @@ chapterRoom("akalea", {
       : [["", "A worn statue of a woman pouring water from a jar. The jar is dry. Her face has been rubbed smooth by a thousand hopeful hands."]],
   });
   put(L, boxG(0.8, 0.45, 0.8), stone, 0, 0, 0, 0, null, statue);
+  solid(L, 0, -3.1, 0.8, 0.8);
   put(L, new THREE.CylinderGeometry(0.2, 0.36, 1.4, 6).translate(0, 0.7, 0), stone, 0, 0.45, 0, 0, null, statue);
   put(L, new THREE.SphereGeometry(0.17, 6, 5), stone, 0, 2.05, 0, 0, null, statue);
   put(L, new THREE.SphereGeometry(0.2, 6, 5).scale(1, 1.2, 1), stone, 0.32, 1.55, 0.2, 0, null, statue);   // the jar
