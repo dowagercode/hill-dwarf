@@ -53862,7 +53862,7 @@ function combine(a, b) {
 
 // 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,
 // and the voice credits (each voice with the characters that speak with it).
-const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "00b188ac", "011633e3", "011d1220", "0148f120", "015efd30", "017f2627", "01c82780", "01f65498", "022ad34f", "024fc05c", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "032a8575", "032bda85", "034479da", "035b6c30", "03907454", "03a00a47", "03ef9da9", "0449b1bd", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "06af810e", "076f3acf", "07fc7bc8", "081cd601", "08626b09", "087e14ab", "08bcb621", "08dcfcd8", "0941f71c", "09de8e6d", "0a2ea654", "0a63d0b7", "0a63d782", "0a78803a", "0a856385", "0abcecfe", "0b02c2e3", "0b1652d1", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0bb95bbe", "0c0458ef", "0c0f17e4", "0c57c735", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0eb66705", "0ec16f0f", "0ecd8d38", "0edef364", "0f11aba8", "0f227247", "0f23207a", "0f268863", "0f5b2625", "0f632f4c", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "10793f10", "107f7bb8", "10bb6699", "10cbe438", "10cccee0", "110772b7", "112a45a3", "1178cec0", "1231e63e", "125aae82", "126a1c5c", "1287eb16", "12ebc513", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "145d6308", "14db5c29", "15052ba2", "151c35d1", "16236894", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "17154eb1", "17678f0b", "176acc9a", "18156341", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1906453a", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1c08b8ab", "1c266cbc", "1c5eccfa", "1c747cf0", "1c920a4a", "1d2dbd78", "1d499335", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1eeb68e8", "1efbf2f4", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "207a97b3", "20a77326", "20aa9cad", "20b93962", "215f6539", "216d4714", "21cdb846", "21df884a", "221b35ba", "236b0e62", "23e8f5a6", "24484afb", "24f1dd8b", "2507fec4", "2562a0f1", "2568cafe", "25bf7ce4", "260e2e4c", "26409b14", "26490601", "26564541", "26db81e5", "270ff783", "273b199a", "2775231b", "27c5ab32", "28897b89", "28a167e4", "28a49908", "28b7da2a", "29553f03", "298b89b6", "2a5c4939", "2a8a6e08", "2a934c8f", "2a9413be", "2ac31f4b", "2b602618", "2b7415c6", "2b7d2ecb", "2bf37faf", "2c2067d0", "2c2cc83a", "2cafabf1", "2cdb1695", "2d52fe68", "2d847e00", "2dfd2525", "2e1c49f6", "2e4b2856", "2e4ff37d", "2e886e75", "2e8f7083", "2e9f2ce6", "2eb55653", "2ecf5f1a", "2fe063e0", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068d7cd", "306d89c1", "308e9ccb", "3095e56e", "30c42470", "3132081d", "317f44e6", "318232ee", "31fa3983", "3209c204", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "3369942c", "33d770e6", "33f6b1ea", "3414108e", "3466e8ab", "34b2c251", "34f53a54", "355ffb40", "35bbe5fa", "35d0eb31", "35ed00ec", "3600f9f9", "360a2c4e", "361f3471", "36203ab3", "3625d27d", "369e719b", "37d7dbb3", "37e3964c", "37f6001e", "381fd6d4", "389954b1", "38c95133", "3916569a", "393e8839", "3a0381d4", "3a0f4e99", "3a10e468", "3a56cd84", "3ac4bde9", "3acc4d14", "3ae2a876", "3b05a6d3", "3b0a02eb", "3b671742", "3bc4d48e", "3bcb4c96", "3bd219ff", "3bec0776", "3c08d2b1", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3cc0be8c", "3cc17356", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d879ee7", "3d90eb1c", "3dccf7d6", "3e4a48bb", "3e81d586", "3f69eb2e", "3f6dfd3e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3f967ca7", "3fa517be", "3fb14abf", "3fb27b2f", "3fd089f3", "3ffed7bc", "401dfbb2", "403868cf", "40456f95", "40609f07", "4112d9e8", "412adcc5", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41f22db9", "421d4e85", "421ddb61", "42662fea", "428a71f7", "429670c8", "42ff9be4", "4396b56b", "44a08b23", "44cc8d14", "4576c9cd", "458e31a1", "45bcbbfc", "45f1ebee", "4607fb1c", "46a17241", "46b86ad9", "46c0778b", "473a5dcc", "4797021d", "47983ac0", "47a098f9", "48628d8a", "48dc3c7c", "4948bbde", "4a05be70", "4a067934", "4a092654", "4a5f2aff", "4a67ceb6", "4a8fbacf", "4ad092b9", "4aeff18b", "4b3fd3a3", "4bc3fbc5", "4bfdbc5d", "4c870a8d", "4c96ec07", "4cfb65d4", "4d1cb3b7", "4d6c4772", "4d85602e", "4d8f359f", "4df3e76f", "4e5ad33d", "4e78dd6c", "4e91dd8f", "4eb0fbf8", "4f690007", "4fbd5771", "5027f40e", "50426ee8", "507fe0b3", "514ad5f4", "51909761", "51a4753d", "51c8b5c5", "5224f150", "52b130c2", "533eade8", "53c4a467", "53c5deff", "546bc1fe", "5497112e", "54a91f25", "54d400b9", "54f2371c", "553aec73", "5575d017", "55908508", "559a543e", "55d824a5", "55e889bb", "55fe92f1", "5618a46e", "565ef9ae", "56766710", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "5798de69", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "58c8bede", "58cbaed6", "58e49b30", "59241a05", "59a6f518", "5a491176", "5a941f5e", "5b1b3337", "5b5d4380", "5bab526d", "5c069317", "5cd8669c", "5ce1a8dc", "5d005fab", "5d89e70f", "5db89e1c", "5e211d13", "5e403006", "5e5548f6", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "5ff33aaf", "600814bc", "6046e3d5", "60b102c1", "6116d04c", "615e5690", "619f3ef5", "62925960", "62bbde75", "634d5054", "637b674c", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65065c6b", "65379e92", "653c0006", "65640ee2", "65696a33", "65981094", "66022b8f", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "6676e6f3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "68aa9728", "690ec7a4", "69ab3bb4", "6a6e82bb", "6abe7987", "6b355f37", "6b93ed17", "6ba8ee4f", "6bb32d6c", "6bbc62bc", "6c2da49d", "6c67dd09", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d144711", "6d1cbfbd", "6d5b5521", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f12419f", "6f3add3f", "6f3bde80", "6fc491df", "6fc90bbe", "702fe728", "70b4bfe9", "70cae3ae", "70da50d7", "70de5186", "712a7f34", "71306473", "7152c52c", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "7344e905", "7353c537", "7388eeae", "73ce84e4", "73de219d", "73e2427b", "73ea24b2", "73fe761d", "7403ccbc", "7408b3e3", "743831eb", "744fba9b", "748e9a10", "74bb220b", "75165c59", "75358211", "75463882", "755292d3", "75c42e3d", "75f4bbdb", "76dd8118", "7702a8f2", "77399094", "777f0e9e", "788d6067", "78ce3f6e", "78dcaa39", "78e67e13", "78fb22f7", "79121f42", "791c33aa", "797de76d", "7a35f6a7", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7aa86d29", "7ade9ab2", "7af9bc33", "7b81e7c2", "7b85a935", "7b86bf85", "7baffd6b", "7bf64c2d", "7c046da7", "7c5477a8", "7c6bd1eb", "7c764c0d", "7cf96b72", "7daec056", "7de2a19c", "7de6b733", "7e758aee", "7eb640da", "7eb7b4e6", "7efe9cdd", "7efebec5", "7f129136", "7f687466", "7f6bf480", "7f79c01d", "7f9922ac", "7fc35974", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "805b078a", "808ae52f", "8098cef9", "815ed64c", "81a020b7", "81ae0f4d", "8316ec68", "833a8707", "83636518", "8375637d", "83847224", "83adb175", "83b1a6dc", "83fecab3", "8420ec7b", "84224d16", "85400909", "8548cc49", "857c1880", "857f1a9d", "858e4c8d", "85b1f1f2", "85d7f8ca", "85f5316a", "863c8cd3", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "876dea26", "87759afe", "878b1966", "87af27ac", "87ca56f5", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "89859696", "89989877", "8a3e3c12", "8b0a78fd", "8b3bb574", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8cc54467", "8cee10d9", "8cfe6aa5", "8d1e4811", "8d42be7a", "8d59816f", "8d615237", "8d97a845", "8dd071ab", "8ebec814", "8ef33f93", "90524bcb", "9083c999", "90cc0e2a", "91361b52", "913bdbfe", "9146f0ec", "915b075a", "92880153", "929c336a", "93021141", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94996afe", "949c77d2", "94d184ed", "9528195c", "95760d2c", "9580f2c7", "95859320", "958fd7f8", "95bf8a81", "95c4752e", "961790ff", "96b6f0ea", "96bb612c", "96ca08bd", "96d9a296", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "97f6e15e", "9812601a", "9872a0bc", "98aff7ea", "98f4a966", "993ccfb3", "9985fd5e", "99df0d57", "9a13bbb9", "9a35d8f3", "9a4af505", "9a58985f", "9a65a6b4", "9ab054f3", "9ad513b1", "9af50805", "9b01a407", "9b08607c", "9b165243", "9b2e3ec8", "9b9f94dd", "9c80dc58", "9c95bae4", "9cbd93df", "9cd811d0", "9d761cc4", "9d8cc107", "9d98749c", "9da1f6cb", "9da7a85e", "9da8999f", "9e05d621", "9e18f7c0", "9e68cb18", "9ed84e24", "9f05325f", "9f1ab9d9", "9f451756", "9f59c39f", "9f764e5b", "9f9844fd", "9fffba25", "a03f089f", "a03f9758", "a0a49b5e", "a0fcbdec", "a10b7e8d", "a1290bf6", "a1349b86", "a134bb45", "a135b664", "a1374797", "a161d022", "a1c68054", "a2134f8f", "a242805d", "a2aeb330", "a34760d6", "a362804c", "a3746c58", "a3c19ee4", "a3ef2dad", "a47910e5", "a4796096", "a4a7ba81", "a4ac4acc", "a53c7601", "a5431740", "a5b8f0b5", "a601b85c", "a606c7a7", "a60da9c2", "a67509cb", "a675f1ac", "a68ff2bb", "a6925ef1", "a6b9f7e0", "a6ff8797", "a726b9f7", "a7403163", "a755f732", "a853e039", "a8aff00a", "a8e2b5ff", "a96863e0", "a96ed4ea", "a96f2dfc", "a9ec2e69", "aa57d3e4", "aa7edc4f", "aaa599e4", "ac018874", "ac468390", "ac99f69a", "acf2833c", "ad51a7a9", "ad746f02", "adb0e172", "add4663d", "adfca1cd", "adfd03d2", "ae197eb1", "afa109dd", "afb134ed", "afd1be5d", "afd68907", "afe1003d", "afec09d6", "afff8ff5", "b024d44c", "b031dd45", "b0480c83", "b04a07c6", "b0ad9334", "b0e38737", "b16bf44d", "b16dc531", "b1b9e2db", "b1f6812a", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b3adf586", "b3bcdd73", "b3dc0e37", "b3ed13b0", "b3f78dce", "b46600f3", "b480f169", "b4abca19", "b4b21752", "b54fc0dd", "b56b945a", "b606ba0b", "b64b867b", "b6689ee4", "b68e3870", "b6c817c4", "b6d46bba", "b760a5f8", "b7fb9961", "b82ff5e0", "b8396176", "b8604351", "b89d33b0", "b8a2029a", "b91092ab", "b9152b85", "b918d1ab", "b9481f59", "b957b4fb", "b990d02c", "b9c28bc9", "ba0ba538", "ba104783", "ba112368", "ba639e00", "baab4b4f", "bab07fbe", "bacb1af0", "baf5f038", "bbbd4e5f", "bbd60059", "bc477d95", "bc785284", "bcd67186", "bcfe97dc", "bd3b1604", "bd735040", "bd8a5889", "bdb6351e", "bdca9890", "be00f178", "be8719be", "bea83332", "bedb7f7d", "bedda518", "beed3256", "bf023d74", "bf1f0b67", "bf2f5be2", "bf3647a2", "bf82dee6", "bf9570e0", "bf95c692", "bfe8635f", "bff0ccb4", "c0610844", "c0719d1a", "c07963ec", "c09e1519", "c1424419", "c157a5cd", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c2810edf", "c290ec48", "c2a12c6e", "c2dbac8e", "c2ef2235", "c319c080", "c3439574", "c3534b1a", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5187d34", "c5377518", "c53cc901", "c53d09a5", "c555b638", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c644d400", "c6f5d19f", "c6fcbfd6", "c7374623", "c7769037", "c7f2f55e", "c7fd990e", "c81a9211", "c8284997", "c8293951", "c8a51892", "c8da8417", "c8e1d187", "c93d9e0b", "c9491e86", "c9a1611e", "c9b09187", "ca093f23", "ca4df1f1", "ca572cba", "ca6104d2", "caa0283c", "caaf6447", "cb695d99", "cb80255e", "ccb59c48", "ccd8d6bc", "cd23847d", "cd39ff50", "cd51161b", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "ce364b70", "cec7eeba", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d0d42681", "d0e07bdb", "d10f59b0", "d11e5eb7", "d15aa5a1", "d1768c62", "d18b77fc", "d1c4d158", "d27704c8", "d27c5ef4", "d27f9069", "d2b2dc18", "d2f9567d", "d3864108", "d431855f", "d443dd38", "d4f24d8e", "d5047661", "d5242728", "d5275b72", "d541deb5", "d5bfb21f", "d60008ea", "d6420543", "d730f771", "d7621f7d", "d7a3d08e", "d811a26c", "d870f094", "d8d99ce6", "d91910c1", "d94b9ac1", "d9600288", "d970977f", "d9e87681", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "da8100c1", "daa3bf7b", "db33a0aa", "db4b6de0", "dbaba799", "dbc52a0b", "dbc620be", "dc63ffb0", "dc72da1d", "dc8c2b29", "dd0edc5a", "dd48770c", "dd919b6e", "dd9be4ed", "ddf7e424", "de6bed7e", "ded8cbac", "dee56118", "df4985b0", "dfba7907", "dfd291bb", "e0bb975d", "e0bc3754", "e0ee41bd", "e0fe8188", "e11d013b", "e1463403", "e1a20c59", "e1d25a89", "e1ecc0b4", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4947ed9", "e4aec7bc", "e582df54", "e58c1bb1", "e5b2d3fd", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e6de0ddc", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e8a464e8", "e8ae16d8", "e8b51bc8", "e9336ba2", "e9475946", "e9525026", "e9cce7ca", "e9d4cb3c", "e9d62978", "ea73c690", "eabab5b3", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "ebdc910c", "ebf7871d", "ec2208f3", "ec2c9ac9", "ec2f739d", "ec35d9c7", "ec7db3ac", "eca17efa", "ecd0eb5d", "ed1cc593", "ed4650b4", "ed84e7f8", "edd50b7f", "ee3d0e89", "ee495e30", "ef39c28a", "ef3a21c7", "ef3fdf2c", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f292a73f", "f295c5c9", "f2abc022", "f2b4b877", "f2fb1160", "f3482ca7", "f351a60e", "f3b017cd", "f3ddd2c1", "f40976e9", "f40fae8f", "f4686b03", "f4a5a431", "f4b48c4b", "f4b6f186", "f51aa1b6", "f5996f1f", "f60c1496", "f60ec7a4", "f68ff34a", "f79c53e8", "f7bbcce3", "f7ebe28e", "f7f6663e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f8ccf588", "f8eee36c", "f9020b96", "f90ef5bc", "f9526f41", "f986ee36", "f9a8801f", "f9da2612", "fa28d10c", "fa3ac170", "fa59db91", "faecc7ab", "fb3d52ca", "fbcbc411", "fc8255a5", "fc84eccc", "fc93f0a9", "fcab6e95", "fcbdb932", "fcf3fb91", "fcf442c0", "fd749dda", "fd81a839", "fda3682a", "fdcf261f", "fdf949b0", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff4d2a21", "ff86608a", "ff8d9a0f", "ffd224b9", "ffe6eb5a"]);
+const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "00b188ac", "011633e3", "011d1220", "0148f120", "015efd30", "017f2627", "01843a70", "01c82780", "01f65498", "021a06a9", "022ad34f", "024fc05c", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "032a8575", "032bda85", "034479da", "035b6c30", "03907454", "03a00a47", "0449b1bd", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "06af810e", "07532723", "076f3acf", "07fc7bc8", "081cd601", "08bcb621", "08dcfcd8", "0941f71c", "09de8e6d", "0a2ea654", "0a63d0b7", "0a63d782", "0a78803a", "0a856385", "0b02c2e3", "0b1652d1", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0bb95bbe", "0c0458ef", "0c0f17e4", "0c4a3684", "0c57c735", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0eb66705", "0ec16f0f", "0ecd8d38", "0edef364", "0f11aba8", "0f227247", "0f268863", "0f5b2625", "0f632f4c", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "10793f10", "107f7bb8", "10bb6699", "10cbe438", "10cccee0", "110772b7", "112a45a3", "1178cec0", "1231e63e", "125aae82", "126a1c5c", "1287eb16", "128867d5", "12ebc513", "13169559", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "145d6308", "14db5c29", "15052ba2", "151c35d1", "16236894", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "16db8b42", "17154eb1", "17678f0b", "176acc9a", "18156341", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1906453a", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1ba1d22c", "1c08b8ab", "1c266cbc", "1c5eccfa", "1c747cf0", "1c920a4a", "1d2dbd78", "1d9f61e6", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1ed740ac", "1eeb68e8", "1efbf2f4", "1f70b8a3", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "207a97b3", "20a77326", "20aa9cad", "20b93962", "215f6539", "216d4714", "21cdb846", "21df884a", "221b35ba", "236b0e62", "23cc310f", "23e8f5a6", "24484afb", "24e23a5a", "24f1dd8b", "2507fec4", "2562a0f1", "2568cafe", "25bf7ce4", "260e2e4c", "26409b14", "26490601", "26564541", "26c0379f", "26db81e5", "270ff783", "273b199a", "274b310e", "2775231b", "27c5ab32", "28897b89", "28a167e4", "28a49908", "28b7da2a", "29553f03", "298b89b6", "2a5c4939", "2a8a6e08", "2a934c8f", "2a9413be", "2a9c7dd8", "2ac31f4b", "2b602618", "2b7415c6", "2b7d2ecb", "2bb751c0", "2bf37faf", "2c2067d0", "2c2cc83a", "2c68bed8", "2cafabf1", "2cdb1695", "2d52fe68", "2d847e00", "2dfd2525", "2e4b2856", "2e4ff37d", "2e898b6a", "2e8f7083", "2e9f2ce6", "2eb55653", "2f162788", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068d7cd", "308e9ccb", "3095e56e", "30c42470", "3132081d", "317f44e6", "318232ee", "31fa3983", "3209c204", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "3369942c", "33d770e6", "3414108e", "34b2c251", "34f53a54", "355ffb40", "35d0eb31", "35ed00ec", "3600f9f9", "360a2c4e", "361f3471", "36203ab3", "3625d27d", "369e719b", "37d7dbb3", "37f6001e", "381fd6d4", "389954b1", "38c95133", "393e8839", "395a2c0f", "3a0381d4", "3a0f4e99", "3a10e468", "3a56cd84", "3ac4bde9", "3acc4d14", "3ae2a876", "3b05a6d3", "3b0a02eb", "3b671742", "3bc4d48e", "3bcb4c96", "3bd219ff", "3bec0776", "3c08d2b1", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3cad37da", "3cc0be8c", "3cc17356", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d90eb1c", "3dccf7d6", "3de19136", "3e4a48bb", "3e81d586", "3f69eb2e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3fa517be", "3fb14abf", "3fb27b2f", "3fd089f3", "3ffed7bc", "401dfbb2", "403868cf", "40456f95", "40609f07", "4096fb62", "4112d9e8", "412adcc5", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41f22db9", "421d4e85", "421ddb61", "42662fea", "429670c8", "42ff9be4", "4396b56b", "44a08b23", "44cc8d14", "4576c9cd", "458e31a1", "459d59e2", "45bcbbfc", "45d9bc08", "45f1ebee", "4607fb1c", "46a17241", "46b86ad9", "46c0778b", "473a5dcc", "4797021d", "47983ac0", "47a098f9", "48628d8a", "48dc3c7c", "4948bbde", "494daa65", "4a057b7e", "4a05be70", "4a067934", "4a092654", "4a5f2aff", "4a67ceb6", "4a8fbacf", "4ad092b9", "4aeff18b", "4afe7c6c", "4b396335", "4bc3fbc5", "4bfdbc5d", "4c730a68", "4c870a8d", "4c96ec07", "4cfb65d4", "4d1cb3b7", "4d6c4772", "4d85602e", "4df3e76f", "4e5ad33d", "4e78dd6c", "4eb0fbf8", "4f690007", "4fad0eaf", "4fbd5771", "50426ee8", "507fe0b3", "514ad5f4", "51909761", "51a4753d", "51c8b5c5", "5224f150", "52b130c2", "533eade8", "53c4a467", "53c5deff", "5405e663", "546bc1fe", "5497112e", "54a91f25", "54d400b9", "54f2371c", "5575d017", "55908508", "559a543e", "55d824a5", "55e889bb", "55fe92f1", "5618a46e", "561b71bf", "565ef9ae", "56766710", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "58c8bede", "58cbaed6", "58df449c", "58e49b30", "59241a05", "59a6f518", "5a491176", "5a941f5e", "5b1b3337", "5b495f89", "5b5d4380", "5bab526d", "5c069317", "5cd8669c", "5ce1a8dc", "5d005fab", "5e211d13", "5e403006", "5e5548f6", "5e7fd1aa", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "5ff33aaf", "600814bc", "6046e3d5", "60b102c1", "61166f97", "6116d04c", "615e5690", "619f3ef5", "62925960", "62bbde75", "6306c34e", "637b674c", "63db8668", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65065c6b", "65379e92", "653c0006", "653cb4c5", "65640ee2", "65981094", "66022b8f", "66165f78", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "6676e6f3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "68aa9728", "690ec7a4", "69ab3bb4", "6a11182b", "6a6e82bb", "6abe7987", "6b355f37", "6b93ed17", "6ba8ee4f", "6bb32d6c", "6bbc62bc", "6c2da49d", "6c67dd09", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d5b5521", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f12419f", "6f3add3f", "6f3bde80", "6fc491df", "6fc90bbe", "702fe728", "70b4bfe9", "70cae3ae", "70da50d7", "712a7f34", "71306473", "7152c52c", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "72ac56a9", "7344e905", "7353c537", "7388eeae", "73ce84e4", "73de219d", "73e2427b", "73ea24b2", "73fe761d", "7403ccbc", "7408b3e3", "743831eb", "744fba9b", "748e9a10", "74bb220b", "75165c59", "75358211", "75463882", "755292d3", "75c42e3d", "75f4bbdb", "769c1307", "76dd8118", "7702a8f2", "77111d16", "77399094", "777f0e9e", "779713cb", "788d6067", "78ce3f6e", "78dcaa39", "78e67e13", "78fb22f7", "79121f42", "791c33aa", "7a35f6a7", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7aa86d29", "7ade9ab2", "7af9bc33", "7b81e7c2", "7b85a935", "7b86bf85", "7baffd6b", "7bf64c2d", "7c046da7", "7c5477a8", "7c6bd1eb", "7c764c0d", "7cf96b72", "7d216e9f", "7d43c13a", "7de6b733", "7e758aee", "7eb640da", "7eb7b4e6", "7efe9cdd", "7efebec5", "7f129136", "7f687466", "7f6bf480", "7f79c01d", "7f9922ac", "7fc35974", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "808ae52f", "8098cef9", "81083ab1", "815ed64c", "81a020b7", "81ae0f4d", "833a8707", "83636518", "8375637d", "8396746b", "83adb175", "83b1a6dc", "83fecab3", "8420ec7b", "84224d16", "85400909", "8548cc49", "855b61df", "857a09df", "857c1880", "857f1a9d", "85b1f1f2", "85d7f8ca", "863c8cd3", "869d7ebb", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "876dea26", "87759afe", "878b1966", "87af27ac", "87ca56f5", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "894e6354", "89859696", "89989877", "8a3e3c12", "8b0a78fd", "8b3bb574", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8c8b1974", "8cc54467", "8cee10d9", "8cfe6aa5", "8d1e4811", "8d42be7a", "8d59816f", "8d615237", "8dd071ab", "8ebec814", "8ef33f93", "90524bcb", "9083c999", "90982978", "90cc0e2a", "91361b52", "913bdbfe", "9146f0ec", "915b075a", "91d57992", "92880153", "929c336a", "93021141", "9304c69a", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94996afe", "949c77d2", "94d184ed", "94d81a02", "9528195c", "95760d2c", "9580f2c7", "95859320", "958fd7f8", "95bf8a81", "95c4752e", "96b6f0ea", "96bb612c", "96ca08bd", "96d9a296", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "97f6e15e", "9812601a", "9872a0bc", "98f4a966", "993ccfb3", "9985fd5e", "99df0d57", "9a13bbb9", "9a35d8f3", "9a4af505", "9a58985f", "9a65a6b4", "9a73e15b", "9ab054f3", "9ad513b1", "9af50805", "9b01a407", "9b165243", "9b2e3ec8", "9c30b08d", "9c6000d2", "9c80dc58", "9c95bae4", "9cbd93df", "9cd811d0", "9d761cc4", "9d8cc107", "9d98749c", "9da1f6cb", "9da7a85e", "9da8999f", "9e05d621", "9e18f7c0", "9e68cb18", "9ed84e24", "9f05325f", "9f1ab9d9", "9f451756", "9f59c39f", "9f764e5b", "9f9844fd", "9fffba25", "a03f089f", "a03f9758", "a0a49b5e", "a0a952bf", "a0ec6b44", "a0fcbdec", "a10b7e8d", "a112c3ea", "a1290bf6", "a134bb45", "a135b664", "a1374797", "a161d022", "a1c68054", "a2134f8f", "a242805d", "a2aeb330", "a34760d6", "a362804c", "a3746c58", "a3c19ee4", "a3ef2dad", "a436d1bf", "a47910e5", "a4796096", "a4ac4acc", "a53c7601", "a5431740", "a5b8f0b5", "a601b85c", "a606c7a7", "a60da9c2", "a67509cb", "a675f1ac", "a68ff2bb", "a6925ef1", "a6b9f7e0", "a6ff8797", "a726b9f7", "a7403163", "a755f732", "a853e039", "a8aff00a", "a8e2b5ff", "a904143c", "a96863e0", "a96ed4ea", "a96f2dfc", "a9ec2e69", "aa57d3e4", "aa7edc4f", "aaa599e4", "ab7ee676", "ac018874", "ac468390", "ac99f69a", "aca3a507", "acf2833c", "ad51a7a9", "ad746f02", "adb0e172", "adcb5f99", "add4663d", "adfca1cd", "adfd03d2", "ae197eb1", "aef5bf9e", "afa109dd", "afc6448a", "afd1be5d", "afd68907", "afe1003d", "afec09d6", "afff8ff5", "b024d44c", "b031dd45", "b0480c83", "b04a07c6", "b0e38737", "b16bf44d", "b16dc531", "b1f6812a", "b2066374", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b2dcdb54", "b3adf586", "b3bcdd73", "b3dc0e37", "b3f78dce", "b46600f3", "b480f169", "b4abca19", "b4b21752", "b54fc0dd", "b56b945a", "b64b867b", "b6689ee4", "b68e3870", "b6c817c4", "b6d46bba", "b760a5f8", "b7fb9961", "b82ff5e0", "b8396176", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b918d1ab", "b9481f59", "b957b4fb", "b990d02c", "b9c28bc9", "ba104783", "ba112368", "ba639e00", "baab4b4f", "bab07fbe", "bacb1af0", "baf5f038", "bba18315", "bbbd4e5f", "bbd60059", "bc477d95", "bc785284", "bcd67186", "bcfe97dc", "bd735040", "bd8a5889", "bdb6351e", "be00f178", "be8719be", "bea83332", "bedb7f7d", "bedda518", "beed3256", "bf023d74", "bf1f0b67", "bf2f5be2", "bf82dee6", "bf9570e0", "bf95c692", "bfe8635f", "bff0ccb4", "c0610844", "c0719d1a", "c07963ec", "c09e1519", "c1424419", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c270f30d", "c2810edf", "c290ec48", "c2dbac8e", "c2ef2235", "c319c080", "c3439574", "c3534b1a", "c354d661", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5136cf5", "c5187d34", "c5377518", "c53cc901", "c53d09a5", "c555b638", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c644d400", "c6f5d19f", "c6fcbfd6", "c7119ae4", "c7374623", "c7769037", "c7f2f55e", "c7fd990e", "c81a9211", "c8284997", "c8293951", "c8a51892", "c8da8417", "c8e1d187", "c93d9e0b", "c9491e86", "c9a1611e", "c9b09187", "ca093f23", "ca4df1f1", "ca572cba", "ca6104d2", "caa0283c", "caaf6447", "cb695d99", "ccb59c48", "ccd8d6bc", "cd23847d", "cd39ff50", "cd51161b", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "ce364b70", "cec7eeba", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d03d5726", "d0d42681", "d0e07bdb", "d10f59b0", "d11da6b2", "d11e5eb7", "d15aa5a1", "d1768c62", "d18b77fc", "d1c4d158", "d27704c8", "d27c5ef4", "d27f9069", "d2b2dc18", "d2f9567d", "d3864108", "d431855f", "d443dd38", "d4f24d8e", "d5047661", "d5242728", "d5275b72", "d5bfb21f", "d60008ea", "d6420543", "d730f771", "d7621f7d", "d7a3d08e", "d811a26c", "d870f094", "d8d99ce6", "d91910c1", "d9600288", "d970977f", "d9e87681", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "da8100c1", "daa3bf7b", "db33a0aa", "db4b6de0", "dbc52a0b", "dbc620be", "dc63ffb0", "dc72da1d", "dc8c2b29", "dd0edc5a", "dd48770c", "dd87da59", "dd919b6e", "dd9be4ed", "ddf7e424", "de1945a5", "de6bed7e", "de6d7e1b", "ded8cbac", "dee56118", "df08d0cf", "df4985b0", "dfba7907", "dfd291bb", "e0bc3754", "e0ee41bd", "e0fe8188", "e11d013b", "e1463403", "e1a20c59", "e1d25a89", "e1ecc0b4", "e213329b", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4947ed9", "e4aec7bc", "e5712008", "e582df54", "e5b2d3fd", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e6de0ddc", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e8a464e8", "e8ae16d8", "e8b51bc8", "e9336ba2", "e9475946", "e9525026", "e9cce7ca", "e9d4cb3c", "e9d62978", "ea73c690", "eabab5b3", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "ebdc910c", "ebf7871d", "ec2208f3", "ec2c9ac9", "ec2f739d", "ec35d9c7", "ec7db3ac", "eca17efa", "ed1cc593", "ed4650b4", "ed7be411", "ed84e7f8", "edd50b7f", "ee3d0e89", "ee495e30", "ee99095d", "ef39c28a", "ef3a21c7", "ef3fdf2c", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f292a73f", "f295c5c9", "f2abc022", "f2b4b877", "f2cb3943", "f2fb1160", "f3482ca7", "f351a60e", "f3b017cd", "f3ddd2c1", "f40976e9", "f40fae8f", "f4686b03", "f4a5a431", "f4b48c4b", "f4b6f186", "f51aa1b6", "f5996f1f", "f60c1496", "f60ec7a4", "f68ff34a", "f79c53e8", "f7bbcce3", "f7ebe28e", "f7f6663e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f8ccf588", "f8eee36c", "f9020b96", "f90ef5bc", "f9526f41", "f986ee36", "f9a8801f", "f9da2612", "fa28d10c", "fa3ac170", "fa59db91", "faecc7ab", "fb3d52ca", "fbcbc411", "fc84eccc", "fc93f0a9", "fcab6e95", "fcbdb932", "fcf3fb91", "fcf442c0", "fcf60beb", "fd749dda", "fd81a839", "fda3682a", "fdcf261f", "fdf949b0", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff4d2a21", "ff86608a", "ff8d9a0f", "ffd224b9", "ffe6eb5a"]);
 const VOICE_CREDITS = [
  {
   "voice": "Norman",
@@ -53932,7 +53932,7 @@ const VOICE_CREDITS = [
   "voice": "Southern English Female",
   "model": "en_GB-southern_english_female-low",
   "characters": [
-   "Princess",
+   "Nevira",
    "The bride"
   ],
   "source": "Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83)",
@@ -53962,6 +53962,7 @@ const CAST = {
   "Old Moss": { sprite: "keeper", voices: ["Grandpa", "Bruce", "Fred"], pitch: 0.7, rate: 0.85, volume: 0.95 },
   "Ice elf": { voices: ["Zarvox", "Samantha"], pitch: 1.4, rate: 0.7, volume: 0.9 },
   Princess: { voices: ["Moira", "Tessa", "Samantha"], pitch: 1.1, rate: 0.85, volume: 0.51 },
+  Nevira: { voices: ["Moira", "Tessa", "Samantha"], pitch: 1.1, rate: 0.85, volume: 0.51 },
   "Raccoon bandit": { voices: ["Junior", "Albert", "Fred"], pitch: 1.5, rate: 1.05, volume: 0.75 },
   Turnip: { voices: ["Bubbles", "Junior"], pitch: 1.8, rate: 1.1, volume: 1 },
   "Lost soul": { voices: ["Samantha", "Karen"], pitch: 1.3, rate: 0.75, volume: 0.45 },
@@ -57733,10 +57734,10 @@ checkpoint("Ch VII: back on the empty road", "beetleRoad", { beetleRighted: 1, s
 }
 
 // 090-cursed-mirror.js: Chapter VIII, The Princess Found a Cursed Mirror.
-// The beetle army got to the castle first. The dwarf goes in to warn everyone and light the balefire
-// (he won't reach it this chapter), and finds the princess has been pulled into a cursed mirror.
-// Three rooms: under the castle walls, the servants' passage, and a storeroom up the back stair.
-// The puzzle:
+// The beetle army got to the castle first. The dwarf goes in to warn everyone and light the balefire.
+// Three rooms: under the castle walls and the servants' passage (these two play on Chapter VII's
+// song, the end of the beetle army's march), then the storeroom up the back stair, on this song.
+// Getting in:
 //   1. The gate is smashed and beetle sentries stand in it.
 //   2. A coal hatch low in the wall is small enough for a dwarf, but its latch is rusted shut.
 //      Knocking it with the tuning mallet is far too loud: a sentry comes to look.
@@ -57745,18 +57746,23 @@ checkpoint("Ch VII: back on the empty road", "beetleRoad", { beetleRighted: 1, s
 //   3. Inside, beetle patrols click past. He lifts the bar on the side door and lets the others in.
 //   4. Three doors: servants hiding in the pantry (warn them; they say the princess fled up the back
 //      stair), a broom cupboard, and the back stair, where a girl cries out and something hums.
-//   5. Cutscene: a little earlier, the princess hides in the storeroom, pulls a dust sheet off a
-//      mirror, and the glass turns into a wild, swirling portal that sucks her in. The company bursts
-//      in on a phrase of the song (SONG_MAPS[8]), with a fallback delay if the song isn't playing.
-//   6. The rescue: reaching in, the swirl spins the dwarf round; tap the crystal spikes with the
-//      tuning mallet and it slows to the music. Still too strong: tie on the rope from a crate and
-//      give the end to Wendeline. Reach in, grab her hand, pull. Horns on the walls: Chapter IX.
-// Coming back: a sentry dozing by the gate; the passage torches gone strange colours; the portal
-// still turning, with things to poke and wave at.
+// The storeroom (the princess song starts here):
+//   5. Cutscene: Princess Nevira runs down a torchlit corridor with beetles behind her, hides in the
+//      storeroom, pulls a dust sheet off a mirror, and stands transfixed by her reflection.
+//   6. The company bursts in when the music turns (0:54). The mirror wakes: colours, a wind that
+//      blows the dust sheet up onto the wardrobe, and Nevira drifting toward the glass.
+//   7. The puzzle: get the sheet back over the glass before it takes her (the pull is timed to reach
+//      the glass as the song winds down, at 2:31; if it does, Wendeline catches her and it starts over).
+//      Wendeline fetches the sheet off the wardrobe. Walking up to the mirror, the dwarf looks into it
+//      and is transfixed too. Orrin: shut your eyes and go by the hum. Then it works.
+//   8. Nevira wakes, with some of the mirror's colours left on her dress. She has the key to the tower
+//      stair next to the storeroom, and leads the company up toward the balefire.
+// Coming back: a sentry dozing by the gate; the passage torches gone strange colours; the mirror
+// humming under its sheet (peek under it, or knock on it).
 
 Object.assign(ITEMS, {
   sheet: ["🧺", "Damp sheet"],
-  rope: ["🪢", "Coil of rope"],
+  dustSheet: ["🏳️", "Dust sheet"],
 });
 Object.assign(COMBOS, {
   "mallet+sheet": () => {
@@ -57797,6 +57803,45 @@ function castleBeetleSprite() {
   ], { a: "#101418", b: "#1a1e26", h: "#c84a2a", l: "#0a0a0a", s: "#6a6a62" });
 }
 
+// ---------- Princess Nevira, shared with the chapters after this one ----------
+// neviraSprites(): makes SPR.princess (black and white, as the castle is) and SPR.princessBright
+// (with the mirror's colours on her dress, after she's freed).
+function neviraSprites() {
+  if (SPR.princess) return;
+  const rows = [
+    "....y.y.y.....",
+    "....yyyyy.....",
+    "...hhhhhhh....",
+    "..hhsssssh....",
+    "..hhskssks....",
+    "..hhssssss....",
+    "..hh.sss......",
+    "..hwwwwwww....",
+    "..wwwwwwwww...",
+    ".s.wwwwwww.s..",
+    "...wpwpwpw....",
+    "..wwwwwwwww...",
+    ".wpwwpwwpwww..",
+    ".wwwwwwwwwww..",
+  ];
+  pixelSprite("princess", rows.map((r) => r.replace(/p/g, "w")), { y: "#d8d8c8", h: "#2a2a2a", s: "#f0e8e0", k: "#101010", w: "#e8e8e8" });
+  pixelSprite("princessBright", rows, { y: "#ffd040", h: "#c83a1a", s: "#f8d0b0", k: "#101010", w: "#40a0ff", p: "#ff50c0" });
+}
+// neviraFollows(L, x, z, say, use): Nevira as a companion in a later room, tagging along behind the
+// dwarf. say: her lines (or a function). Returns the character.
+function neviraFollows(L, x, z, say, use) {
+  neviraSprites();
+  const c = addChar(L, "princessBright", x, z, 1.15, {
+    name: "Princess Nevira", say: say || [["Nevira", "Stay close. I know the way."]], use: use || {}, stand: [x + 0.7, z + 0.4],
+  }, "Nevira");
+  c.speed = 2.6;
+  // The dwarf is added after the room is built, so follow him by looking him up each time.
+  // Setting c.follow (e.g. to null, to stop her) replaces this.
+  let own;
+  Object.defineProperty(c, "follow", { configurable: true, get: () => own !== undefined ? own : L.player || null, set: (v) => { own = v; } });
+  return c;
+}
+
 // ---------- 1. Under the castle walls ----------
 
 function wallsHint() {
@@ -57812,7 +57857,7 @@ function wallsHint() {
 }
 
 chapterRoom("castleWalls", {
-  ch: 8, name: "Under the Castle Walls", outdoor: true, w: 12, d: 8,
+  ch: 7, name: "Under the Castle Walls", outdoor: true, w: 12, d: 8,
   floor: "grass", floorColor: 0x50604a,
   back: ["beetleRoad", "old road"],
   light: { amb: 0x404a5e, dir: [0.4, -0.8, -0.5], dirCol: 0x5a6a9a, pts: [[[-2.2, 2.4, -2.8], 0xffa050, 5], [[4.4, 2.2, -2.8], 0xff9040, 4]] },
@@ -57886,6 +57931,7 @@ chapterRoom("castleWalls", {
   [[0.5, -2.75], [0.95, -2.55], [0.7, -2.15]].forEach(([x, z]) => {
     put(L, new THREE.CylinderGeometry(0.28, 0.28, 0.7, 8).translate(0, 0.35, 0), mat({ map: T.wood, color: 0x8a6a4a }), x, 0, z);
   });
+  solid(L, 0.72, -2.48, 1.0, 0.95);   // the barrels
   const hatch = group(L, HATCH, 0, WALL_Z + 0.05, 0, {
     name: "Coal hatch", stand: [HATCH, -1.9],
     show: () => !f.hatchOpen,
@@ -57930,6 +57976,7 @@ chapterRoom("castleWalls", {
   const LINE = [4.0, 1.0];
   [-1.1, 1.1].forEach((dx) => put(L, boxG(0.08, 1.9, 0.08), mat({ map: T.wood }), LINE[0] + dx, 0, LINE[1]));
   put(L, boxG(2.2, 0.02, 0.02), mat({ color: 0xc8c0a8 }), LINE[0], 1.85, LINE[1]);
+  solid(L, LINE[0], LINE[1], 2.2, 0.3);   // the washing line and its sheets
   const sheetM = mat({ color: 0xe0e0d8, side: THREE.DoubleSide });
   const sheets = [-0.7, 0, 0.7].map((dx) => put(L, planeG(0.62, 0.95), sheetM, LINE[0] + dx, 0.9, LINE[1]));
   put(L, boxG(2.2, 1.1, 0.2), mat({ color: 0x000000, alpha: 0.001 }), LINE[0], 0.8, LINE[1], 0, {
@@ -57996,7 +58043,7 @@ function stairHint() {
 }
 
 chapterRoom("castleStair", {
-  ch: 8, name: "The Servants' Passage", w: 10, d: 6.5, h: 3.4,
+  ch: 7, name: "The Servants' Passage", w: 10, d: 6.5, h: 3.4,
   wall: "stone", floor: "cellarStone", ceil: 0x141018,
   light: { amb: 0x403a48, dir: [0.3, -1, -0.4], dirCol: 0x302a38, pts: [[[-3.6, 2.0, -2.6], 0xff9a50, 4.5], [[3.4, 2.0, -2.6], 0xff9a50, 4.5]] },
   fog: [0x0a080c, 8, 18],
@@ -58013,7 +58060,7 @@ chapterRoom("castleStair", {
   put(L, boxG(0.7, 0.1, 2.4).rotateX(-0.7), mat({ map: T.wood, color: 0x4a3a2a }), -w / 2 + 0.5, 1.4, -d / 2 + 1.0);
   scatter(L, 9, [-4.7, -3.7, -2.9, -2.2], (x, z) => put(L, new THREE.DodecahedronGeometry(0.12 + rnd() * 0.1, 0), mat({ color: 0x141414 }), x, 0.08, z, rnd() * 3));
   put(L, boxG(1.0, 0.3, 0.8), mat({ color: 0x000000, alpha: 0.001 }), -4.2, 0.1, -2.5, 0, {
-    name: "Coal pile", stand: [-3.6, -1.7],
+    name: "Coal pile", stand: [-3.6, -1.7], solid: true,
     say: [["Dwarf", "That's how I came in. No going back up that way."]],
   });
 
@@ -58170,14 +58217,12 @@ solvedRoom("castleStair", () => S.flags.princessDoor,
 
 function storeHint() {
   const f = S.flags;
-  if (f.rescued) return [["Orrin", "I could watch it for a hundred years. But the horns, dwarf. The balefire."]];
-  if (f.ropeTied) return [["Orrin", "Now reach for her. Wendeline won't let go. Will you, Wendeline?"]];
-  if (f.slowed && f.triedReach2) return [["Orrin", "You need an anchor, dwarf. Something to tie you to someone strong."],
-    ["Orrin", "There's all sorts in those crates."]];
-  if (f.slowed) return [["Orrin", "Slower. Good. Now she's close enough to reach."]];
-  if (f.triedReach) return [["Orrin", "It's spinning too fast. Those spikes round the frame: crystal, like the columns on the glass road."],
-    ["Orrin", "Strike them, dwarf. Crystal answers to a note. It'll slow to the music."]];
-  return [["Orrin", "She's in there. Reach in and take her hand, dwarf. What's the worst that could happen?"]];
+  if (f.rescued) return [["Orrin", "Out onto the walls, then. Follow the princess. And keep your voice down."]];
+  if (f.lookedIn) return [["Orrin", "Don't look at it, dwarf! Shut your eyes, and go by the hum. It hums in time with the music."]];
+  if (has("dustSheet")) return [["Orrin", "Cover it up! Throw that sheet back over the glass!"]];
+  if (f.sheetBlown) return [["Orrin", "It was quiet under its sheet. Cover it again, and quickly."],
+    ["Orrin", "The wind flung the sheet onto that wardrobe. Somebody tall, perhaps?"]];
+  return [["Orrin", "Don't look into the glass. Whatever you do."]];
 }
 
 chapterRoom("princessRoom", {
@@ -58185,7 +58230,7 @@ chapterRoom("princessRoom", {
   wall: "darkWall", floor: "wood", ceil: 0x0a0a0a,
   back: ["castleStair", "back stair"], next: ["rainCamp", "castle walls"],
   nextOpen: () => !!S.flags.rescued,
-  nextLocked: [["Dwarf", "Not without the princess."]],
+  nextLocked: [["Dwarf", "Locked. And not without the princess."]],
   light: { amb: 0x707070, dir: [0.3, -1, -0.4], dirCol: 0x505050, pts: [[[1.6, 1.8, -1.8], 0xd8e0ff, 4]] },
   fog: [0x080808, 8, 18],
 }, (L, R) => {
@@ -58202,26 +58247,35 @@ chapterRoom("princessRoom", {
   put(L, new THREE.ConeGeometry(0.4, 1.5, 5).translate(0, 0.75, 0), dust, 3.3, 0, 0.2);
   put(L, boxG(0.9, 0.8, 0.4), dust, -3.3, 0, 0.6, 0.4);
   put(L, boxG(0.4, 0.35, 0.4), dust, -3.1, 0.8, 0.5, 0.2);
+  [[-2.75, -2.45, 1.2, 0.9], [3.15, -1.8, 0.8, 1.6], [-1.0, -2.65, 1.1, 0.7]].forEach(([x, z, sw, sd]) => solid(L, x, z, sw, sd));   // crates, wardrobe
+  solidCircle(L, 3.3, 0.2, 0.42);   // the harp
+  solid(L, -3.3, 0.6, 1.0, 0.6);    // the rocking horse
   onWall(L, "back", R, TEX.woodcut, 0.9, 1.4, -2.5, 1.0, { name: "Old woodcut", say: [["Dwarf", "A picture of a princess, at a mirror. Old. Very old."], ["Orrin", "Older than the castle, I'd say."]], stand: [-2.5, -1.4] }, 0x101010);
-  put(L, boxG(0.8, 0.5, 0.6), mat({ color: 0x000000, alpha: 0.001 }), 3.1, 0.2, -2.3, 0, {
-    name: "Open crate", stand: [2.6, -1.3],
-    say: () => f.got_rope ? [["Dwarf", "Candlesticks, a chipped jug, a moth-eaten flag. Nothing else useful."]]
-      : [["", "An open crate, packed with straw. Candlesticks. A chipped jug. And a good long coil of rope."], ...take("rope")],
-  });
   put(L, boxG(1.0, 0.8, 0.6), mat({ color: 0x000000, alpha: 0.001 }), -3.3, 0.2, 0.6, 0, {
-    name: "Something under a sheet", stand: [-2.6, 1.0],
+    name: "Something under a sheet", stand: [-2.4, 1.0],
     say: [["", "The dwarf lifts a corner of the sheet. A rocking horse, with one glass eye."], ["", "It rocks, all by itself, once."], ["Dwarf", "...I'll put that back."]],
   });
 
+  // The mirror's own dust sheet: on the mirror, then blown up onto the wardrobe, then back on.
+  const sheetUp = group(L, -1.0, 2.1, -2.65, 0, {
+    name: "Dust sheet on the wardrobe", stand: [-1.0, -1.5],
+    show: () => !!f.sheetBlown && !f.got_dustSheet,
+    say: () => [["", "The dust sheet is snagged on top of the wardrobe, flapping in the wind from the mirror."],
+      ["", "The dwarf jumps. His fingers miss it by a foot. Then by two feet."],
+      ["Dwarf", "Too high. Most things are."], flag("triedSheet")],
+  });
+  put(L, boxG(1.1, 0.1, 0.7), dust, 0, 0, 0, 0, null, sheetUp);
+  const flap = put(L, planeG(0.9, 0.7), mat({ color: 0xd8d8d0, side: THREE.DoubleSide }), 0, -0.6, 0.36, 0, null, sheetUp);
+
   // ---- the mirror ----
   const MX = 1.6, MZ = -2.4, MY = 1.395;   // centre of the glass
-  let burn = 0;
   const mirror = group(L, MX, 0, MZ, 0, {
     name: "Cursed mirror", stand: [1.1, -1.3],
-    say: () => f.rescued ? portalBonus() : reach(),
+    say: () => f.rescued ? coveredBonus() : touchMirror(),
     use: {
-      mallet: () => f.slowed ? [["Dwarf", "It's as slow as it'll go."]] : slowIt(),
-      rope: () => [["Dwarf", "Tie a rope to a mirror? No. To someone strong. Someone who won't let go."]],
+      dustSheet: () => coverMirror(),
+      mallet: () => f.rescued ? [["Dwarf", "Let sleeping mirrors lie."]] : [["", "The dwarf raises the mallet... and catches his own eye in the glass. His arm goes limp."],
+        ["Sir Wendeline", "Don't look at it, friend! Not at it!"]],
     },
   });
   put(L, boxG(1.4, 0.75, 0.6), mat({ color: 0x1a1a1a }), 0, 0, 0, 0, null, mirror);
@@ -58234,8 +58288,8 @@ chapterRoom("princessRoom", {
     if (y < 0.85) continue;
     spikes.push(put(L, new THREE.ConeGeometry(0.05, 0.28, 4).rotateZ(a - Math.PI / 2), mat({ color: 0xd8f0ff, em: 0.7 }), x, y, -0.18, 0, null, mirror));
   }
-  // Its dust sheet, until the princess pulls it off.
   const cover = put(L, boxG(1.5, 2.3, 0.75), dust, 0, 0, 0.02, 0, null, mirror);
+  solid(L, MX, MZ, 1.5, 0.75);
 
   // ---- the portal: a swirl in the glass, and a bloom of colour on the wall behind ----
   const portalMat = (halo) => new THREE.ShaderMaterial({
@@ -58267,169 +58321,215 @@ chapterRoom("princessRoom", {
   swirl.position.set(0, MY, -0.13); mirror.add(swirl);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), haloM);
   halo.position.set(MX, MY, -d / 2 + 0.05); L.scene.add(halo);
-  // Flecks of colour that spiral out of the glass into the room.
   const flecks = [];
   for (let i = 0; i < 48; i++) {
     const m = put(L, boxG(0.07, 0.07, 0.07), mat({ color: 0xffffff, em: 1 }), MX, MY, MZ);
     flecks.push({ m, p: i / 48, a: rnd() * 6.28, s: 0.6 + rnd() * 0.8 });
   }
 
-  // ---- the princess: in the room, then inside the swirl, then out again (in colour) ----
-  const princessRows = [
-    "....y.y.y.....",
-    "....yyyyy.....",
-    "...hhhhhhh....",
-    "..hhsssssh....",
-    "..hhskssks....",
-    "..hhssssss....",
-    "..hh.sss......",
-    "..hwwwwwww....",
-    "..wwwwwwwww...",
-    ".s.wwwwwww.s..",
-    "...wpwpwpw....",
-    "..wwwwwwwww...",
-    ".wpwwpwwpwww..",
-    ".wwwwwwwwwww..",
-  ];
-  if (!SPR.princess) pixelSprite("princess", princessRows.map((r) => r.replace(/p/g, "w")), { y: "#d8d8c8", h: "#2a2a2a", s: "#f0e8e0", k: "#101010", w: "#e8e8e8" });
-  if (!SPR.princessBright) pixelSprite("princessBright", princessRows, { y: "#ffd040", h: "#c83a1a", s: "#f8d0b0", k: "#101010", w: "#40a0ff", p: "#ff50c0" });
-  const DOOR = [-w / 2 + 0.7, 1.2], AFTER = [0.2, -1.2];
-  const princess = addChar(L, "princess", ...(f.princessTaken ? AFTER : DOOR), 1.15, {
-    name: "Princess", stand: [-0.4, -0.6],
-    // Before she's out, she's inside the mirror, so clicking her is clicking the mirror.
-    say: () => !f.rescued ? reach() : [["Princess", "Go on. Light your fire. I'll stay here, out of the way of the claws."],
-      ["Princess", "And away from that thing. I'm never looking in a mirror again."]],
-  }, "Princess");
-  princess.speed = 1.8;
-  princess.show = () => phase === "cut" || !!f.rescued;
-  if (f.rescued) princess.body.material.uniforms.map.value = SPR.princessBright.tex;
-  // The princess inside the swirl: small, in colour, drifting.
-  const inside = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), mat({ map: SPR.princessBright.tex, em: 1, alpha: 1 }));
-  inside.position.set(0, MY, -0.12); mirror.add(inside);
-  // Her reflection, left behind in there after she's pulled out (black and white).
-  const echo = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), mat({ map: SPR.princess.tex, em: 1, alpha: 1 }));
-  echo.position.set(0, MY, -0.11); mirror.add(echo);
-  let suck = -1, pulled = -1, wave = 0;
+  // ---- the corridor, for the cutscene: built off to the side, out of sight of the storeroom ----
+  const CX = 40, hall = new THREE.Group(); L.scene.add(hall);
+  const inHall = (m) => { hall.attach(m); return m; };
+  inHall(put(L, floorG(18, 3), mat({ map: T.wood, rep: [9, 1.5], color: 0x8a8a8a }), CX, 0, 0));
+  inHall(put(L, planeG(18, 3), mat({ map: T.darkWall, rep: [12, 2] }), CX, 0, -1.5));
+  const torches = [-6, -2, 2, 6].map((x) => {
+    inHall(put(L, boxG(0.08, 0.4, 0.08), mat({ color: 0x2a2018 }), CX + x, 1.4, -1.42));
+    return inHall(put(L, new THREE.ConeGeometry(0.1, 0.3, 5), mat({ color: 0xffa040, em: 1 }), CX + x, 1.85, -1.4));
+  });
+  castleBeetleSprite();
+  const chasers = [0, 1].map((i) => { const c = addChar(L, "castleBeetle", CX - 11 - i * 1.2, 0.3 + i * 0.4, 1.1); c.speed = 1.6; return c; });
+  let shot = "store";   // "hall" (the corridor), "store" (close on the mirror), or the normal room view
+
+  // ---- Princess Nevira ----
+  neviraSprites();
+  const DOOR = [-w / 2 + 0.7, 1.2], SPOT = [0.55, -1.55], GLASS = [MX - 0.1, MZ + 0.62];
+  const princess = addChar(L, "princess", ...(f.rescued ? [-1.4, 0.4] : SPOT), 1.15, {
+    name: "Princess Nevira", stand: [-0.2, -0.8],
+    say: () => f.rescued ? [["Nevira", "The tower's at the far end of the walls. Stay low, stay close. I have the key to its stair."]]
+      : [["Dwarf", "Your Highness! Look at me! Not at the glass!"], ["", "She doesn't turn. She's smiling at something only she can see."]],
+    use: { dustSheet: () => [["Dwarf", "Covering her won't help. It's the mirror that wants covering."]] },
+  }, "Nevira");
+  princess.speed = 2.6;
+  if (f.rescued) { princess.body.material.uniforms.map.value = SPR.princessBright.tex; princess.follow = null; }
 
   // ---- the company: they come in after the cutscene ----
   const { knight, wizard } = company(L, {
     w: [-1.9, 0.5], o: [-1.0, 1.6],
-    wSay: () => f.rescued ? [["Sir Wendeline", "Your Highness, stay hidden. We'll come back for you. I swear it."]]
-      : f.slowed && !f.ropeTied ? [["Sir Wendeline", "Whatever you need me to hold, I'll hold."]]
-      : [["Sir Wendeline", "Hold on, Your Highness! We're coming!"]],
-    wUse: { rope: () => tieRope() },
+    wSay: () => f.rescued ? [["Sir Wendeline", "Lead on, Your Highness. We're right behind you."]]
+      : f.sheetBlown && !f.got_dustSheet ? [["Sir Wendeline", "The sheet? Stand back."],
+        ["", "Sir Wendeline jumps, snatches the dust sheet off the wardrobe, and lands with a clank."], ...take("dustSheet"),
+        ["Sir Wendeline", "Now cover that thing up. And don't look at it."]]
+      : [["Sir Wendeline", "I've got hold of her skirts if it pulls any harder. Hurry, friend!"]],
     oSay: storeHint,
   });
 
-  // phase: "cut" (the cutscene: the princess alone), "wait" (for the music), "play" (the rescue).
-  let phase = f.princessTaken ? "play" : "cut";
+  // phase: "cut" (the cutscene), "wait" (for the music to turn), "play" (the rescue).
+  let phase = f.sheetBlown || f.rescued ? "play" : "cut";
   const crew = () => [L.player, knight, wizard];
   let hidden = phase !== "play";
   [knight, wizard].forEach((c) => { c.show = () => !hidden; c.body.userData.hot.show = () => !hidden; });
+  princess.show = () => phase !== "cut" || shot === "store" || shot === "hall";
+  L.portalPhase = () => phase;
 
-  // Close up on the mirror for the cutscene.
-  let cine = false;
-  cam(L, [-1.6, 1.6, 1.7], [MX - 0.5, MY - 0.45, MZ], 50, () => cine);
-  L.cams.unshift(L.cams.pop());
+  // Two cutscene shots: the corridor, and close on the mirror.
+  cam(L, [-1.6, 1.6, 1.7], [MX - 0.5, MY - 0.45, MZ], 50, () => phase === "cut" && shot === "store");
+  cam(L, [CX - 3, 1.3, 4.6], [CX + 0.5, 0.35, -0.6], 52, () => phase === "cut" && shot === "hall");
+  L.cams.unshift(L.cams.pop()); L.cams.unshift(L.cams.pop());
 
-  // How far open: 0 shut, 1 wide open. It eases toward `target`, so the player watches it happen.
-  // speed: how fast it turns (the mallet slows it to the music).
-  let open = f.princessTaken ? 1 : 0, target = open, speed = f.slowed ? 0.35 : 1, swirlT = 0;
-  const stage = (v, c) => () => { target = v; if (c != null) cine = c; };
-  L.portal = () => ({ open, target, cine, phase, speed });   // for tests
+  // How far open the mirror is: 0 asleep, 1 wide open. It eases toward `target`.
+  let open = f.sheetBlown && !f.rescued ? 1 : 0, target = open, swirlT = 0;
+  // How far the mirror has pulled her: 0 on her feet, 1 at the glass. Wendeline grabs her at 1.
+  let pull = 0, pullDur = 75, saves = 0;
+  L.portal = () => ({ open, target, phase, pull, shot });   // for tests
 
-  // ---- the cutscene: a little earlier ----
-  L.onEnter = () => f.princessTaken ? [["", "The storeroom. Crates, dust sheets, and the mirror, turning."]] : [
-    () => { cine = true; princess.pos.set(...DOOR); princess.target = V2(-0.6, 0.2); },
-    ["", "A little earlier. A storeroom at the top of the back stair: crates, and old furniture under dust sheets."],
-    ["", "The door bangs open. The princess slips in, and pushes it shut behind her."],
-    ["Princess", "Click, click, click. They're on every stair."],
-    () => { princess.target = V2(0.55, -1.75); },
-    ["", "In the dark, under one of the dust sheets, something is humming."],
-    () => { cover.visible = false; target = 0.3; },
-    ["", "She pulls the sheet away. A mirror, ringed with crystal spikes."],
-    ["", "In the glass, her reflection turns its head. She doesn't."],
-    ["Princess", "Who... who are you?"],
-    stage(1),
-    ["", "The glass melts into colours. They turn and turn, faster and faster, and the room fills with them."],
-    () => { suck = 0; },
-    ["Princess", "No... let go! Let GO!"],
-    ["", "It pulls her in, and she's gone. The colours close over her."],
+  // ---- the cutscene ----
+  L.onEnter = () => f.rescued ? [["", "The storeroom. The mirror stands under its sheet, humming to itself."]]
+    : f.sheetBlown ? [["", "The storeroom. The mirror is wide open, and it has the princess."]] : [
+    () => { shot = "hall"; princess.pos.set(CX - 8, 0.2); princess.target = V2(CX + 9, 0.2); chasers.forEach((c, i) => { c.pos.set(CX - 11 - i * 1.2, 0.3 + i * 0.4); c.target = V2(CX + 9, 0.3); }); },
+    ["", "Meanwhile, deeper in the castle."],
+    ["", "Princess Nevira runs, skirts bunched in both fists, down a corridor of guttering torches."],
+    ["Nevira", "Click, click, click. They're on every stair!"],
+    ["", "Behind her, black shells scrape round the corner."],
+    () => { shot = "store"; princess.pos.set(...DOOR); princess.target = V2(-0.6, 0.2); },
+    ["", "A storeroom at the top of the back stair. She slips inside and pulls the door shut behind her."],
+    ["Nevira", "Crates. Dust sheets. Somewhere to hide..."],
+    () => { princess.target = V2(...SPOT); },
+    ["", "Under one of the dust sheets, something is humming. Softly. Sweetly. As if it knows her name."],
+    () => { cover.visible = false; target = 0.12; },
+    ["", "She pulls the sheet away. A tall mirror, ringed with crystal spikes."],
+    ["", "In the glass, her reflection smiles at her. She can't look away."],
+    ["Nevira", "...Oh. How beautiful."],
     () => startWait(),
   ];
 
-  // The company bursts in on the music: the next phrase of track 8 (a big hit on a bar line, or a new
-  // section). If the song isn't playing here, or has no map, a short fallback delay does it instead.
-  let waitT = 0;
+  // The company bursts in when the music turns: the start of the song's second section (0:54).
+  // If she got there late, the next strong beat does it; with no music, a short pause.
+  const SHIFT = 54, LATE = 151;   // the music turns at 0:54; the song winds down at 2:31
+  let waitT = 0, waitFor = 2;
   const live = () => SONG_MAPS[8] && MUSIC.ch === 8 && !MUSIC.next && !MUSIC.el.paused && MUSIC.el.currentTime > 0;
-  function startWait() { phase = "wait"; waitT = 0; busy = true; }
-  L.onHit = (i) => { if (phase === "wait" && waitT > 1.5 && (i % 4 === 0 || waitT > 4)) burstIn("hit"); };
-  L.onBeat = (i) => { if (phase === "wait" && waitT > 5 && i % 4 === 0) burstIn("beat"); };
-  L.onSection = () => { if (phase === "wait" && waitT > 0.5) burstIn("section"); };
+  const songT = () => live() ? MUSIC.el.currentTime : -1;
+  function startWait() {
+    phase = "wait"; waitT = 0; busy = true;
+    const t = songT();
+    waitFor = t < 0 ? 2.5 : t < SHIFT ? SHIFT - t + 2.5 : 5;
+    if (t >= 0 && t < SHIFT - 8) watchEarly();
+  }
+  // Early: the party comes in while the mirror is still only humming, and watches it draw her in,
+  // flabbergasted, until the music turns and the mirror wakes properly.
+  let wakeWaiting = false;
+  function watchEarly() {
+    L.burstBy = "early";
+    phase = "watch"; hidden = false; shot = "room"; busy = false;
+    crew().forEach((c, i) => { c.pos.set(DOOR[0], DOOR[1] + i * 0.25); c.target = null; });
+    L.player.target = V2(-0.3, -0.4); knight.target = V2(-1.9, 0.5); wizard.target = V2(-1.0, 1.6);
+    target = 0.35;
+    say([["", "BANG. The door flies open, and in tumble the dwarf, Sir Wendeline and Orrin."],
+      ["Dwarf", "Your Highness? We heard..."],
+      ["", "The princess doesn't turn. She's gazing into the mirror, and the mirror is gazing back."],
+      ["Sir Wendeline", "Is she... floating? Her feet aren't touching the floor!"],
+      ["Dwarf", "Great granite grandmothers. Look at the glass. It's breathing."],
+      ["Orrin", "Fascinating. Absolutely fascinating. Nobody touch anything."],
+      ["Sir Wendeline", "Fascinating? It's eating the princess, Orrin!"],
+      ["Orrin", "Slowly. It's eating her slowly. That's the fascinating part."],
+      ["Dwarf", "Do something!"],
+      ["Orrin", "I am doing something. I'm watching."]]);
+  }
+  function wake() {
+    wakeWaiting = false; phase = "play"; busy = false;
+    say([["", "Then the music turns, and the mirror flares."],
+      () => { target = 1; f.sheetBlown = true; save(); startPull(); },
+      ["", "Colours pour out of the glass, and a wind with them. It whips the dust sheet up onto the old wardrobe."],
+      ["", "The princess drifts toward the glass, faster now."],
+      ["Sir Wendeline", "It's pulling her in!"],
+      ["Orrin", "Don't look into it! Whatever you do, don't look into the glass!"]]);
+  }
+  L.onSection = (i, s) => {
+    if (Math.abs(s.t - SHIFT) >= 2) return;
+    if (phase === "wait") burstIn("section");
+    else if (phase === "watch") wakeWaiting = true;
+  };
+  L.onHit = (i) => { if (phase === "wait" && songT() > SHIFT && waitT > 1.5 && i % 4 === 0) burstIn("hit"); };
   function burstIn(by) {
     if (phase !== "wait") return;
     L.burstBy = by;   // for tests: what the entrance landed on
-    phase = "play"; hidden = false; cine = false; busy = false;
-    f.princessTaken = true; save();
+    phase = "play"; hidden = false; busy = false; shot = "room";
     crew().forEach((c, i) => { c.pos.set(DOOR[0], DOOR[1] + i * 0.25); c.target = null; });
     L.player.target = V2(-0.3, -0.4); knight.target = V2(-1.9, 0.5); wizard.target = V2(-1.0, 1.6);
     say([["", "BANG. The door flies open, and in tumble the dwarf, Sir Wendeline and Orrin."],
-      ["Dwarf", "Your Highness? We heard you shout..."],
-      ["Sir Wendeline", "There! In the glass!"],
-      ["", "Deep inside the swirl, a tiny figure in colour beats her fists against the inside of the mirror."],
-      ["Dwarf", "Hold on, Your Highness! We'll get you out!"]]);
+      ["Dwarf", "Your Highness? We heard..."],
+      () => { target = 1; f.sheetBlown = true; save(); startPull(); },
+      ["", "The mirror flares. Colours pour out of the glass, and a wind with them."],
+      ["", "The wind whips the dust sheet off the floor and flings it up onto the old wardrobe."],
+      ["", "And the princess rises onto her toes, and drifts, one slow step at a time, toward the glass."],
+      ["Sir Wendeline", "It's pulling her in!"],
+      ["Orrin", "Don't look into it! Whatever you do, don't look into the glass!"]]);
+  }
+  function startPull() {
+    const t = songT();
+    pullDur = (t > 0 && t < LATE - 30 ? LATE - t : 60) / (1 - pull);   // reach the glass as the song winds down
   }
 
-  // ---- the rescue ----
-  function reach() {
-    if (f.slowed && f.ropeTied) return [
-      ["", "The dwarf leans into the colours, up to his shoulders. It's warm in there, and it sings."],
-      ["", "His fingers find a small, cold hand."],
-      ["Dwarf", "Got her! PULL!"],
-      () => { pulled = 0; },
-      ["", "Sir Wendeline heaves on the rope. Out they come, dwarf and princess, in a burst of colour, and land in a heap."],
-      () => { f.rescued = true; save(); princess.pos.set(...AFTER); princess.body.material.uniforms.map.value = SPR.princessBright.tex; renderExits(); },
-      ["", "The princess sits up. Her dress has come out blue and pink. Every colour the mirror had."],
-      ["Princess", "I'm out. I'm out! Thank you. All of you."],
-      ["Orrin", "...What a pity. It looked so lovely in there."],
+  // ---- the puzzle: get the sheet back over the glass, without looking ----
+  function touchMirror() {
+    if (has("dustSheet")) return coverMirror();
+    return [["", "The dwarf steps toward the mirror. The colours pull at his beard, his hood, his eyes..."],
+      ["", "Sir Wendeline hauls him back by the collar."],
+      ["Sir Wendeline", "Not with your bare hands, friend. Cover it!"]];
+  }
+  function coverMirror() {
+    if (f.rescued) return [["Dwarf", "It's covered. It can stay covered."]];
+    if (!f.lookedIn) return [["", "The dwarf marches up to the mirror with the sheet held high, and looks. Just for a moment."],
+      ["", "His reflection smiles at him. It's wearing a crown. He forgets what his arms are for."],
+      () => { f.lookedIn = true; save(); },
+      ["", "Sir Wendeline grabs him by the hood and yanks him back."],
+      ["Sir Wendeline", "Don't look at it!"],
+      ["Orrin", "Shut your eyes, dwarf. Go by the hum. It hums in time with the music."]];
+    return [{ choices: [
+      ["Shut your eyes, go by the hum", () => freeHer()],
+      ["Be quick, and don't look", () => [["", "The dwarf tries very hard not to look. He looks."],
+        ["", "Sir Wendeline yanks him back again."], ["Orrin", "Eyes SHUT, dwarf. Follow the hum."]]],
+    ] }];
+  }
+  function freeHer() {
+    return [["", "Eyes squeezed shut, the dwarf follows the hum. One step on the beat. Another."],
+      ["", "The hum fills his head. He lifts the sheet, and throws it over the glass."],
+      () => { remove("dustSheet"); cover.visible = true; target = 0; pull = 0; f.mirrorCovered = true; save(); },
+      ["", "The colours snap back into the mirror like a door slamming. The hum stops."],
+      ["", "Princess Nevira drops to the floor, and blinks, as if she's just woken up."],
+      () => { princess.body.material.uniforms.map.value = SPR.princessBright.tex; },
+      ["", "Her dress has kept some of the mirror's colours: blue and pink and gold."],
+      ["Nevira", "I couldn't look away. It was showing me... me. But not me."],
+      ["Nevira", "Who are you?"],
+      ["Dwarf", "A hill dwarf, Your Highness. We came to warn the castle, and to light the balefire."],
+      ["Nevira", "The balefire? Then you need the tower, at the far end of the walls."],
+      ["Nevira", "The walls are crawling with orcs tonight. But I know every shadow up there."],
+      ["Nevira", "And the tower stair is always locked. But I have the key. Come on, I'll take you."],
+      ["Sir Wendeline", "Lead the way, Your Highness."],
+      ["Nevira", "Nevira. Just Nevira. Now stay low, and keep up."],
+      ["Orrin", "...A pity to cover it up. Such lovely colours."],
       ["Sir Wendeline", "Orrin!"], ["Orrin", "For her, I mean. For her."],
-      ["", "Far off, up on the castle walls, a horn sounds. Then another."],
-      ["Dwarf", "The balefire. We still have to light the balefire. Up to the walls!"]];
-    if (f.slowed) return [
-      ["", "Slower now, the swirl brings her drifting close. The dwarf reaches in..."],
-      ["", "...and it pulls. Hard. His boots skid across the floor."],
-      ["", "Sir Wendeline grabs his belt and hauls him back out."],
-      ["Sir Wendeline", "I can't hold you with my bare hands, friend. Not against that."], flag("triedReach2")];
-    return [["", "The dwarf reaches into the swirl. It grabs his arm and spins him round like a top."],
-      ["", "Sir Wendeline catches him by the collar and pulls him out, dizzy."],
-      ["Dwarf", "It's going too fast. She's too far in. I can't reach her."], flag("triedReach")];
+      () => { f.rescued = true; save(); renderExits(); princess.target = V2(w / 2 - 1.2, 1.2); }];
   }
-  function slowIt() {
-    return [["", "The dwarf taps the nearest crystal spike with the tuning mallet. Ting."],
-      ["", "The note runs all round the frame. Spike by spike, the crystals take it up."],
-      () => { speed = 0.35; f.slowed = true; save(); },
-      ["", "And the swirl slows, and slows, until it turns in time with the music, like a top winding down."],
-      ["", "The little figure inside drifts closer."],
-      ["Princess", "...Help me!"]];
-  }
-  function tieRope() {
-    if (!f.slowed) return [["Sir Wendeline", "A rope? It's spinning far too fast for that, friend. We'd both go in."]];
-    return [() => { remove("rope"); f.ropeTied = true; save(); },
-      ["", "The dwarf ties the rope round his middle and gives the other end to Sir Wendeline."],
-      ["Sir Wendeline", "I won't let go. Not if it pulls my arms off."]];
-  }
-  function portalBonus() {
-    return [["", "The portal turns slowly in the old frame, never the same twice."],
+  // Coming back: the mirror under its sheet, still humming.
+  function coveredBonus() {
+    return [["", "The mirror stands under its dust sheet, humming quietly to itself."],
       { choices: [
-        ["Poke a finger in", () => [["", "The dwarf pokes one finger into the swirl. It tingles."],
-          ["", "It comes out striped like a sweet: red, gold, green and blue."],
-          ["Dwarf", "...That'll wash off. Won't it?"], flag("stripyFinger")]],
-        ["Wave at it", () => [() => { wave = 5; },
-          ["", "Far, far inside, a tiny grey figure turns round and waves back. Her reflection, left behind."],
-          ["Princess", "...She stayed."], flag("wavedPortal")]],
-        ["Leave it be", () => [["Dwarf", "Best not get too close."]]],
+        ["Peek under the sheet", () => [["", "The dwarf lifts one corner, an inch, and peeks with one eye."],
+          ["", "His reflection is wearing a crown. It winks."], ["Dwarf", "Nope."], flag("peekedMirror")]],
+        ["Knock on it", () => [["", "Knock, knock, on the glass through the sheet."],
+          ["", "From inside the mirror, very faintly: knock, knock."], ["Dwarf", "...I'm not answering that."], flag("knockedMirror")]],
+        ["Leave it be", () => [["Dwarf", "Best not."]]],
       ] }];
   }
+  // If she reaches the glass before the sheet goes back on, Wendeline catches her.
+  function caught() {
+    saves++; pull = 0.3; pullDur = 40;
+    if (!talking()) say([["", "The princess is at the glass, one hand on it, and the colours are climbing her arm."],
+      ["", "Sir Wendeline dives, catches her round the waist, and drags her back."],
+      ["Sir Wendeline", "I can't hold her forever! The sheet, friend!"]]);
+  }
+  // The song winds down: Orrin hurries them along.
+  L.cues = [[LATE, () => { if (phase === "play" && !f.rescued && !talking()) say([["Orrin", "The song is ending, dwarf! The sheet! Now!"]]); }]];
 
   // ---- light and colour ----
   const base = { amb: new THREE.Color(0x707070), dir: new THREE.Color(0x505050), fog: new THREE.Color(0x080808) };
@@ -58437,23 +58537,45 @@ chapterRoom("princessRoom", {
   const per = 60 / ((SONG_MAPS[8] && SONG_MAPS[8].bpm) || 108);
   L.update = (t, dt) => {
     if (L.player) L.player.show = () => !hidden;
-    cover.visible = cover.visible && !f.princessTaken;
-    if (phase === "wait") {
+    hall.visible = phase === "cut" && shot === "hall";
+    chasers.forEach((c) => (c.root.visible = hall.visible));
+    torches.forEach((m, i) => m.scale.set(1, 0.8 + Math.sin(t * 9 + i * 2) * 0.25, 1));
+    if (!f.sheetBlown && phase !== "play") cover.visible = cover.visible && true;
+    if (f.mirrorCovered || f.rescued) cover.visible = true;
+    sheetUp.visible = !!f.sheetBlown && !f.got_dustSheet;
+    flap.rotation.x = Math.sin(t * 7) * 0.4 * open;
+    if (phase === "wait") { waitT += dt; if (waitT > waitFor) burstIn("fallback"); }
+    if (phase === "watch") {
       waitT += dt;
-      if (waitT > (live() ? 8 : 2)) burstIn("fallback");
+      if (waitT > waitFor) wakeWaiting = true;
+      if (wakeWaiting && !talking()) wake();
+      // Drawn in, ever so slowly, while they watch.
+      pull = Math.min(0.2, pull + dt / 150);
+      princess.target = null;
+      princess.pos.set(SPOT[0] + (GLASS[0] - SPOT[0]) * pull, SPOT[1] + (GLASS[1] - SPOT[1]) * pull);
+      princess.yOff = pull * 0.6 + Math.sin(t * 2) * 0.03;
     }
 
-    burn = Math.max(0, burn - dt * 0.25);
-    glassM.uniforms.uColor.value.setRGB(0.6 + burn * 0.4, 0.66, 0.75 - burn * 0.6);
-    open += Math.sign(target - open) * Math.min(Math.abs(target - open), dt * (phase === "cut" ? 0.3 : 0.22));
-    swirlT += dt * speed;
-    // The pulse follows the song's beat (or keeps time on its own when the song isn't playing here).
+    // The pull: she drifts toward the glass, rising and shrinking a little, until the sheet goes on.
+    const pulling = phase === "play" && !!f.sheetBlown && !f.rescued && !f.mirrorCovered;
+    if (pulling) {
+      if (!talking() || pull < 0.95) pull = Math.min(1, pull + dt / pullDur);
+      if (pull >= 1) caught();
+      princess.target = null;
+      princess.pos.set(SPOT[0] + (GLASS[0] - SPOT[0]) * pull, SPOT[1] + (GLASS[1] - SPOT[1]) * pull);
+      princess.yOff = pull * 0.35 + Math.sin(t * 2) * 0.03; princess.scaleMul = 1 - pull * 0.3;
+    } else if (phase === "play") { princess.yOff = 0; princess.scaleMul = 1; }
+    if (f.rescued && !princess.target && !princess.follow && L.player) princess.follow = L.player;
+
+    open += Math.sign(target - open) * Math.min(Math.abs(target - open), dt * (target === 0 ? 1.5 : phase === "cut" ? 0.3 : 0.4));
+    swirlT += dt;
     const on = SONG.ch === 8 && SONG.t > 0;
     const beat = on ? SONG.beat : (t / per) % 1;
     const pulse = Math.pow(1 - beat, 3) * (0.5 + 0.5 * (on ? SONG.energy : 0.6));
     const o = open, glow = Math.min(1, o * 1.4);
+    glassM.uniforms.uColor.value.setRGB(0.6 + o * 0.4, 0.66, 0.75);
 
-    swirl.visible = o > 0.02;
+    swirl.visible = o > 0.02 && !cover.visible;
     swirlM.uniforms.uT.value = haloM.uniforms.uT.value = swirlT;
     swirlM.uniforms.uOpen.value = 0.3 + o * 1.4 + pulse * 0.05;
     swirlM.uniforms.uPulse.value = haloM.uniforms.uPulse.value = pulse * glow;
@@ -58461,55 +58583,26 @@ chapterRoom("princessRoom", {
     haloM.uniforms.uOpen.value = Math.max(0, (o - 0.2) / 0.8) * (0.95 + pulse * 0.08);
     halo.scale.setScalar(0.6 + o * 0.5 + pulse * 0.04 * o);
     halo.rotation.z = swirlT * 0.1;
-
-    // The spikes ring: they shimmer and shake.
     spikes.forEach((s, i) => {
       const u = s.material.uniforms;
       if (o > 0.01) { col.setHSL((swirlT * 0.4 + i / spikes.length) % 1, 1, 0.6 + 0.2 * pulse); u.uColor.value.copy(col); u.uEm.value = 1; }
-      s.position.z = -0.18 + (o > 0.01 && speed > 0.5 ? Math.sin(t * 60 + i) * 0.01 : 0);
+      else { u.uColor.value.set(0xd8f0ff); u.uEm.value = 0.7; }
+      s.position.z = -0.18 + (o > 0.3 ? Math.sin(t * 60 + i) * 0.01 : 0);
     });
-
-    // Flecks of colour spiralling out into the room.
     const fl = Math.max(0, (o - 0.4) / 0.6);
     flecks.forEach((k) => {
       k.m.visible = fl > 0;
       if (!fl) return;
-      k.p = (k.p + dt * 0.12 * k.s * (0.4 + speed * 0.6)) % 1;
+      k.p = (k.p + dt * 0.12 * k.s) % 1;
       const r = 0.2 + k.p * 3.2 * fl, a = k.a + k.p * 7 + swirlT * 0.6;
       k.m.position.set(MX + Math.cos(a) * r, MY + Math.sin(a) * r * 0.55, MZ + 0.2 + k.p * 3.6);
       k.m.rotation.set(t * 3 * k.s, t * 2, 0);
       col.setHSL((k.a / 6.28 + t * 0.2 + k.p) % 1, 1, 0.6); k.m.material.uniforms.uColor.value.copy(col);
     });
 
-    // Sucked in: she's dragged to the glass, spinning and shrinking.
-    if (suck >= 0 && suck < 1) {
-      suck = Math.min(1, suck + dt / 2.5);
-      princess.target = null;
-      princess.pos.lerp(V2(MX, MZ + 0.4), Math.min(1, dt * 2));
-      princess.scaleMul = 1 - suck * 0.9; princess.yOff = suck * 0.9; princess.face = Math.sin(t * 18) > 0 ? 1 : -1;
-      if (suck >= 1) { princess.scaleMul = 1; princess.yOff = 0; phase = phase === "cut" ? "cut-in" : phase; }
-    }
-    if (f.rescued || phase === "play" || phase === "wait") princess.scaleMul = 1, princess.yOff = 0;
-    // Inside the swirl: drifting round, closer once it's slowed; then hauled out.
-    const trapped = (suck >= 1 || f.princessTaken) && !f.rescued;
-    inside.visible = trapped || (pulled >= 0 && pulled < 1);
-    if (trapped) {
-      const s = f.slowed ? 0.42 : 0.2, a = swirlT * 1.2;
-      inside.scale.setScalar(s * (1 + 0.06 * pulse));
-      inside.position.x = Math.cos(a) * (f.slowed ? 0.06 : 0.18);
-      inside.position.y = MY + Math.sin(a) * (f.slowed ? 0.08 : 0.3);
-      inside.rotation.z = f.slowed ? Math.sin(t * 2) * 0.1 : a;
-    }
-    if (pulled >= 0 && pulled < 1) {
-      pulled = Math.min(1, pulled + dt / 1.2);
-      inside.scale.setScalar(0.42 + pulled * 1.4); inside.position.z = -0.12 + pulled * 1.2; inside.rotation.z = 0;
-    }
-    echo.visible = wave > 0;
-    if (wave > 0) { wave -= dt; echo.scale.setScalar(0.18); echo.rotation.z = Math.sin(t * 10) * 0.3; }
-
-    // Colour floods the room: every light cycles through the rainbow, beating with the song.
-    const k = Math.min(1, Math.max(0, (o - 0.15) / 0.7)) * (0.55 + 0.45 * Math.min(1, speed * 1.5));
-    if (k > 0) {
+    // Colour floods the room while the mirror is open, beating with the song.
+    const k = Math.min(1, Math.max(0, (o - 0.15) / 0.7));
+    if (k > 0 && !hall.visible) {
       col.setHSL((t * 0.12) % 1, 1, 0.45 + 0.15 * pulse);
       G.uAmb.value.copy(base.amb).lerp(col, k * 0.8);
       tmp.setHSL((t * 0.12 + 0.33) % 1, 1, 0.5); G.uDirCol.value.copy(base.dir).lerp(tmp, k);
@@ -58521,37 +58614,36 @@ chapterRoom("princessRoom", {
       }
       tmp.setHSL((t * 0.12 + 0.6) % 1, 0.9, 0.12 * k); G.uFogCol.value.copy(base.fog).lerp(tmp, k);
       renderer.setClearColor(G.uFogCol.value);
-    }
+    } else if (o < 0.15 && L.wasColour) applyLight(L);
+    L.wasColour = k > 0;
   };
 });
 sceneGoal("princessRoom", () => {
   const f = S.flags;
-  if (f.rescued) return "Horns on the walls! Get up there, and on to the balefire.";
-  if (f.ropeTied) return "Reach into the mirror and pull her out.";
-  if (f.slowed && f.triedReach2) return "Find something to anchor you, so the mirror can't pull you in.";
-  if (f.slowed) return "Reach in for the princess.";
-  if (f.triedReach) return "Slow the swirl down. Those crystal spikes round the frame...";
-  return "Get the princess out of the mirror.";
+  if (f.rescued) return "Follow Princess Nevira out onto the walls, toward the tower.";
+  if (f.lookedIn && has("dustSheet")) return "Cover the mirror without looking at it.";
+  if (has("dustSheet")) return "Throw the sheet back over the mirror.";
+  if (f.sheetBlown) return "Cover the mirror again before it takes her. The sheet blew onto the wardrobe.";
+  return "Find the princess.";
 });
 solvedRoom("princessRoom", () => S.flags.rescued,
-  [["", "The storeroom isn't black and white any more. The portal still turns in the mirror, and colour washes over everything."],
-    ["Princess", "It hasn't stopped. I don't think it ever will."]],
-  [["Dwarf", "Still turning."]]);
+  [["", "The storeroom is quiet. Under its dust sheet, the mirror hums to itself."],
+    ["Nevira", "I'd rather not stay long, if it's all the same to you."]],
+  [["Dwarf", "Still humming."]]);
 
-checkpoint("Ch VIII: under the walls, with the mallet", "castleWalls", {}, ["mallet"]);
-checkpoint("Ch VIII: the sentry came looking", "castleWalls", { triedGate: 1, sawHatch: 1, triedClang: 1 }, ["mallet"]);
-checkpoint("Ch VIII: sheet over the latch", "castleWalls", { got_sheet: 1, hatchMuffled: 1 }, ["mallet"]);
-checkpoint("Ch VIII: hatch open", "castleWalls", { hatchOpen: 1, hatchMuffled: 0 }, ["mallet"]);
-checkpoint("Ch VIII: inside, alone", "castleStair", { back_castleWalls: 1 }, ["mallet"]);
-checkpoint("Ch VIII: the others let in", "castleStair", { posternOpen: 1, companyIn: 1, readSlate: 1 }, ["mallet"]);
-checkpoint("Ch VIII: the servants warned", "castleStair", { warnedServants: 1, heardPrincess: 1 }, ["mallet"]);
-checkpoint("Ch VIII: the princess in the mirror", "princessRoom", { princessDoor: 1, princessTaken: 1 }, ["mallet"]);
-checkpoint("Ch VIII: the swirl slowed", "princessRoom", { triedReach: 1, slowed: 1, triedReach2: 1 }, ["mallet"]);
-checkpoint("Ch VIII: the rope tied on", "princessRoom", { got_rope: 1, ropeTied: 1 }, ["mallet"]);
-checkpoint("Ch VIII: the princess rescued", "princessRoom", { rescued: 1 }, ["mallet"]);
+checkpoint("Ch VII: under the walls, with the mallet", "castleWalls", {}, ["mallet"]);
+checkpoint("Ch VII: the sentry came looking", "castleWalls", { triedGate: 1, sawHatch: 1, triedClang: 1 }, ["mallet"]);
+checkpoint("Ch VII: sheet over the latch", "castleWalls", { got_sheet: 1, hatchMuffled: 1 }, ["mallet"]);
+checkpoint("Ch VII: hatch open", "castleWalls", { hatchOpen: 1, hatchMuffled: 0 }, ["mallet"]);
+checkpoint("Ch VII: inside, alone", "castleStair", { back_castleWalls: 1 }, ["mallet"]);
+checkpoint("Ch VII: the others let in", "castleStair", { posternOpen: 1, companyIn: 1, readSlate: 1 }, ["mallet"]);
+checkpoint("Ch VII: the servants warned", "castleStair", { warnedServants: 1, heardPrincess: 1 }, ["mallet"]);
+checkpoint("Ch VIII: the mirror has her", "princessRoom", { princessDoor: 1, sheetBlown: 1 }, ["mallet"]);
+checkpoint("Ch VIII: got the sheet back", "princessRoom", { got_dustSheet: 1, lookedIn: 1 }, ["mallet", "dustSheet"]);
+checkpoint("Ch VIII: Nevira freed", "princessRoom", { mirrorCovered: 1, rescued: 1 }, ["mallet"]);
 checkpoint("Ch VIII: back in the storeroom", "princessRoom", { back_princessRoom: 1 }, ["mallet"]);
-checkpoint("Ch VIII: back in the passage", "castleStair", { back_castleStair: 1 }, ["mallet"]);
-checkpoint("Ch VIII: back under the walls", "castleWalls", {}, ["mallet"]);
+checkpoint("Ch VII: back in the passage", "castleStair", { back_castleStair: 1 }, ["mallet"]);
+checkpoint("Ch VII: back under the walls", "castleWalls", {}, ["mallet"]);
 
 // 100-orc-rain.js: Chapter IX, Will the Orcs Attack in the Rain?
 // The orcs here are our own: mean bog orcs who carry torches and hate rain because it puts them out.

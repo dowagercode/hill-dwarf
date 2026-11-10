@@ -77,30 +77,28 @@
   await w(100); while (M.talking()) { M.advance(); await w(50); }
   check(await until(() => M.L.id === "princessRoom" && !M.busy, 10000), "went up the back stair to the storeroom");
   // The cutscene: the princess is pulled into the mirror, then the company bursts in on the music.
-  check(await until(() => M.talking(), 5000) && M.L.portal().phase === "cut" && M.L.portal().cine, "the cutscene starts, close on the mirror");
+  check(await until(() => M.talking(), 5000) && M.L.portal().phase === "cut" && M.L.portal().shot === "hall", "the cutscene starts, in the corridor");
   check(!M.L.player.root.visible, "the dwarf isn't in the cutscene");
   await drain();
-  check(M.L.portal().phase === "wait" || M.L.portal().phase === "play", "the princess is pulled in; waiting for the music");
-  check(await until(() => M.L.portal().phase === "play", 12000), "the company bursts in (on: " + M.L.burstBy + ")");
+  check(["wait", "watch", "play"].includes(M.L.portal().phase), "the cutscene is over: waiting for the music, or the party watching");
+  check(await until(() => M.L.portal().phase === "play", 70000), "the company bursts in (on: " + M.L.burstBy + ")");
   await settle();
-  check(!!f.princessTaken && M.L.portal().open > 0.5, "the princess is in the mirror, and it's open");
+  check(!!f.sheetBlown && await until(() => M.L.portal().open > 0.5, 8000), "the sheet is blown off, and the mirror is open");
+  check(await until(() => M.L.portal().pull > 0, 5000), "the princess drifts toward the glass");
 
-  // ---- the princess's chamber ----
+  // ---- the storeroom ----
   note("chamber start");
-  check(!M.L.hots.find((o) => o.userData.hot.go === "rainCamp" && shown(o.userData.hot)), "the way to the walls is shut");
-  await use("Cursed mirror"); check(!!f.triedReach && !f.rescued, "reaching in: spun round, too fast");
-  await use("Orrin");
-  await use("Cursed mirror", "mallet"); check(!!f.slowed, "the mallet slows the swirl to the music");
-  await use("Cursed mirror"); check(!!f.triedReach2 && !f.rescued, "reaching in: pulled too hard to hold");
-  await use("Open crate"); check(M.S.items.includes("rope"), "took the rope from the crate");
-  await use("Sir Wendeline", "rope"); check(!!f.ropeTied, "the rope is tied, Wendeline holds the end");
-  await use("Cursed mirror"); check(!!f.rescued, "pulled the princess out");
-  check(await until(() => M.L.portal().open > 0.97, 6000), "the portal stays open");
+  check(!M.L.hots.find((o) => o.userData.hot.go === "rainCamp" && shown(o.userData.hot)), "the way to the tower stair is shut");
+  await use("Dust sheet on the wardrobe"); check(!!f.triedSheet && !M.S.items.includes("dustSheet"), "can't reach the sheet by hand");
+  await use("Sir Wendeline"); check(M.S.items.includes("dustSheet") && !!f.got_dustSheet, "Wendeline fetches the dust sheet");
+  await use("Cursed mirror", "dustSheet"); check(!!f.lookedIn && !f.rescued, "covering it while looking: fails");
+  await use("Cursed mirror", "dustSheet", "Shut your eyes"); check(!!f.mirrorCovered && !!f.rescued, "eyes shut, covered the mirror, rescued the princess");
+  check(!M.S.items.includes("dustSheet"), "the sheet is used up");
   note("chamber done");
 
   // ---- coming back to each room ----
   if (!await leave("castleStair")) throw new Error("can't get back to the passage");
-  check(!!f.back_princessRoom, "the chamber counts as solved");
+  check(!!f.back_princessRoom, "the storeroom counts as solved");
   await use("Servants' slate", null, "Write"); check(!!f.drewOnSlate, "passage bonus: wrote on the slate");
   if (!await leave("castleWalls")) throw new Error("can't get back outside");
   check(!!f.back_castleWalls, "back outside after the hatch");
@@ -108,9 +106,9 @@
   if (!await leave("castleStair")) throw new Error("can't get back in by the side door");
   check(!!f.back_castleStair, "the passage counts as solved");
   if (!await leave("princessRoom")) throw new Error("can't get back to the chamber");
-  check(M.L.portal().open === 1, "the portal is still open on the way back");
-  await use("Cursed mirror", null, "Wave"); check(!!f.wavedPortal, "chamber bonus: waved into the portal");
-  await use("Cursed mirror", null, "Poke"); check(!!f.stripyFinger, "chamber bonus: poked a finger in");
+  check(M.L.portal().open < 0.1, "the mirror is still covered on the way back");
+  await use("Cursed mirror", null, "Peek"); check(!!f.peekedMirror, "storeroom bonus: peeked under the sheet");
+  await use("Cursed mirror", null, "Knock"); check(!!f.knockedMirror, "storeroom bonus: knocked on the glass");
   note("returns done");
   if (!await leave("rainCamp")) throw new Error("stuck in Chapter VIII");
   note("IX  start");

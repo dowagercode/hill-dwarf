@@ -62,6 +62,7 @@ CAST = {
     "Old Moss": ("en_US-joe-medium", -3, 1.1, None),
     "Ice elf": ("en_GB-alba-medium", 3, 1.3, "aecho=0.8:0.7:60:0.3"),
     "Princess": ("en_GB-southern_english_female-low", 0, 1.05, None),
+    "Nevira": ("en_GB-southern_english_female-low", 0, 1.05, None),
     "Raccoon bandit": ("en_US-joe-medium", 5, 0.9, None),
     "Turnip": ("en_GB-alba-medium", 7, 0.85, None),
     "Beetle": ("en_GB-northern_english_male-medium", -7, 1.3, None),
