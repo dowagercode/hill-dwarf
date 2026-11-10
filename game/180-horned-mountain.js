@@ -23,6 +23,10 @@ chapterRoom("hornedMountain", {
   put(L, new THREE.CircleGeometry(0.15, 6), mat({ color: 0x100808, em: 1, fog: 0.1 }), 0, 0, 0.04, 0, null, eye);
   // Boulders along the track.
   scatter(L, 12, [-7, 7, -5, -2.4], (x, z) => put(L, new THREE.DodecahedronGeometry(0.3 + rnd() * 0.6, 0).translate(0, 0.3, 0), mat({ map: T.stone, color: 0x8a8478 }), x, 0, z));
+  // Cairns marking the goat track, each one smaller, up toward the horns.
+  cairn(L, -2.8, -2.8, 1.0);
+  cairn(L, -3.8, -4.4, 0.9);
+  cairn(L, -4.4, -6.2, 0.8);
   const track = group(L, -1.4, 0, -1.8, 0, { name: "Goat track", say: [["Dwarf", "Steep, loose, and narrow. Dwarves were made for this. Short legs, low centre of gravity."]], stand: [-1.4, -1.0] });
   put(L, new THREE.DodecahedronGeometry(0.5, 0).translate(0, 0.4, 0), mat({ map: T.stone, color: 0x9a9488 }), 0, 0, 0, 0, null, track);
   L.update = (t) => eye.scale.setScalar(1 + Math.sin(t * 2) * 0.04);

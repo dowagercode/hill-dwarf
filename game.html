@@ -414,7 +414,7 @@
   </div>
   <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
 </div>
-<p class="note">Click the floor to walk. Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
+<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). Click things to look, talk, or take them. To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
 
 <script type="module">
 // engine.js: the 3D engine. Renderer, the PS1 look (shader + dither), drawing helpers, geometry,
@@ -53844,7 +53844,7 @@ function combine(a, b) {
 
 // 005-voice-lines.js: written by voice/make_voices.py. Which lines have a recorded clip in game/voice/,
 // and the voice credits (each voice with the characters that speak with it).
-const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "011633e3", "011d1220", "017f2627", "01f65498", "022ad34f", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "034479da", "03a00a47", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "076f3acf", "08dcfcd8", "0941f71c", "09de8e6d", "0a2ea654", "0a63d782", "0a78803a", "0a856385", "0b02c2e3", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0bb95bbe", "0c0f17e4", "0c57c735", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0ec16f0f", "0ecd8d38", "0f11aba8", "0f227247", "0f268863", "0f5b2625", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "10793f10", "10cccee0", "110772b7", "112a45a3", "1178cec0", "1231e63e", "126a1c5c", "1287eb16", "12ebc513", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "145d6308", "16236894", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "17154eb1", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1c266cbc", "1c5eccfa", "1c747cf0", "1d2dbd78", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1eeb68e8", "1efbf2f4", "1f0cb8f2", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "207a97b3", "20a77326", "215f6539", "216d4714", "21df884a", "221b35ba", "236b0e62", "24484afb", "2568cafe", "260e2e4c", "26409b14", "26490601", "26564541", "26db81e5", "270ff783", "273b199a", "2775231b", "28897b89", "28a49908", "28b7da2a", "298b89b6", "29ac841f", "2a8a6e08", "2a934c8f", "2a9413be", "2ac31f4b", "2b602618", "2b7415c6", "2bf37faf", "2c2067d0", "2c2cc83a", "2d847e00", "2dfd2525", "2e4b2856", "2e4ff37d", "2e8f7083", "2e9f2ce6", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068d7cd", "3095e56e", "30c42470", "318232ee", "31fa3983", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "3414108e", "34b2c251", "34f53a54", "35b05bdd", "35d0eb31", "3600f9f9", "360a2c4e", "361f3471", "36203ab3", "369e719b", "37d7dbb3", "37f6001e", "381fd6d4", "389954b1", "393e8839", "395d9367", "39bf0574", "3a0381d4", "3a0f4e99", "3a56cd84", "3aa8dc5a", "3ac4bde9", "3acc4d14", "3b05a6d3", "3b0a02eb", "3b671742", "3bcb4c96", "3bd219ff", "3bec0776", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d90eb1c", "3dccf7d6", "3f69eb2e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3fb14abf", "3fd089f3", "3ffed7bc", "40456f95", "4112d9e8", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41f22db9", "41f9db1f", "42662fea", "42ff9be4", "4396b56b", "44a08b23", "4576c9cd", "458e31a1", "45f1ebee", "46b86ad9", "46c0778b", "4797021d", "47a098f9", "48628d8a", "4871a88d", "48dc3c7c", "4a05be70", "4a067934", "4a5f2aff", "4a67ceb6", "4ad092b9", "4bfdbc5d", "4c870a8d", "4c96ec07", "4d1cb3b7", "4d6c4772", "4d85602e", "4eb0fbf8", "4f690007", "4fbd5771", "51909761", "51a4753d", "51c8b5c5", "5224f150", "53c4a467", "53c5deff", "546bc1fe", "5497112e", "54a91f25", "54f2371c", "5575d017", "55d824a5", "55e889bb", "55fe92f1", "565ef9ae", "56766710", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "58cbaed6", "58e49b30", "59241a05", "59a6f518", "5a491176", "5b1b3337", "5b5d4380", "5cd8669c", "5d005fab", "5e211d13", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "600814bc", "6046e3d5", "6116d04c", "615e5690", "62bbde75", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65379e92", "653c0006", "65640ee2", "66022b8f", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "690ec7a4", "6a6e82bb", "6abe7987", "6b93ed17", "6bb32d6c", "6bbc62bc", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d5b5521", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f12419f", "6f3add3f", "6fc491df", "6fc90bbe", "70b4bfe9", "712a7f34", "71306473", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "7344e905", "7388eeae", "73ce84e4", "73de219d", "73ea24b2", "73fe761d", "7403ccbc", "7408b3e3", "744fba9b", "748e9a10", "74bb220b", "75358211", "75463882", "755292d3", "75c42e3d", "76dd8118", "777f0e9e", "78ce3f6e", "78fb22f7", "79121f42", "791c33aa", "799bbdf3", "7a5b9f5f", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7ade9ab2", "7b85a935", "7b86bf85", "7bf64c2d", "7c046da7", "7c5477a8", "7c764c0d", "7cf96b72", "7de6b733", "7e758aee", "7efebec5", "7f129136", "7f687466", "7f6bf480", "7f79c01d", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "808ae52f", "8098cef9", "815ed64c", "81a020b7", "83636518", "83adb175", "83b1a6dc", "83fecab3", "85400909", "8548cc49", "857f1a9d", "85b1f1f2", "863c8cd3", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "87759afe", "878b1966", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "89859696", "8a3e3c12", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8cc54467", "8d1e4811", "8d59816f", "8d615237", "8dd071ab", "8edbdde4", "8ef33f93", "8fe41e15", "9083c999", "90cc0e2a", "913bdbfe", "9146f0ec", "915b075a", "929c336a", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94d184ed", "9528195c", "95760d2c", "9580f2c7", "958fd7f8", "95bf8a81", "96b6f0ea", "96bb612c", "96ca08bd", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "9812601a", "98f4a966", "993ccfb3", "9966b423", "9985fd5e", "99df0d57", "9a13bbb9", "9a65a6b4", "9ad513b1", "9af50805", "9b01a407", "9b165243", "9b2e3ec8", "9c80dc58", "9c95bae4", "9cd811d0", "9d761cc4", "9d8cc107", "9da1f6cb", "9da7a85e", "9e05d621", "9e18f7c0", "9e68cb18", "9f05325f", "9f1ab9d9", "9f59c39f", "9f764e5b", "a03f089f", "a03f9758", "a10b7e8d", "a1290bf6", "a135b664", "a1374797", "a161d022", "a2134f8f", "a242805d", "a2aeb330", "a34760d6", "a362804c", "a3c19ee4", "a47910e5", "a53c7601", "a5431740", "a601b85c", "a60da9c2", "a67509cb", "a68ff2bb", "a6b9f7e0", "a726b9f7", "a7403163", "a755f732", "a853e039", "a8aff00a", "a8e2b5ff", "a96863e0", "a96ed4ea", "a9ec2e69", "aa57d3e4", "aaa599e4", "ac018874", "ac468390", "ac99f69a", "acf2833c", "ad51a7a9", "add4663d", "adfca1cd", "adfd03d2", "afd1be5d", "afd68907", "afe1003d", "afff8ff5", "b024d44c", "b0480c83", "b04a07c6", "b0e38737", "b16bf44d", "b16dc531", "b1f6812a", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b3adf586", "b3dc0e37", "b3f78dce", "b46600f3", "b480f169", "b4abca19", "b4b21752", "b56b945a", "b64b867b", "b6689ee4", "b6c817c4", "b7fb9961", "b82ff5e0", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b9481f59", "b957b4fb", "b9c28bc9", "ba104783", "ba639e00", "bab07fbe", "baf5f038", "bbbd4e5f", "bbd60059", "bcd67186", "bcfe97dc", "bd735040", "bdb6351e", "be00f178", "be8719be", "bea83332", "bedda518", "bf1f0b67", "bf2f5be2", "bf9570e0", "bf95c692", "bff0ccb4", "bff73029", "c0610844", "c0719d1a", "c07963ec", "c1424419", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c2810edf", "c290ec48", "c2ef2235", "c319c080", "c3534b1a", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5377518", "c555b638", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c6f5d19f", "c7769037", "c7fd990e", "c81a9211", "c8a51892", "c8e1d187", "c9491e86", "c9b09187", "ca093f23", "ca4df1f1", "caa0283c", "cb695d99", "ccb59c48", "ccd8d6bc", "cd39ff50", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d0d42681", "d0e07bdb", "d15aa5a1", "d18b77fc", "d27704c8", "d27c5ef4", "d27f9069", "d3864108", "d431855f", "d443dd38", "d4f24d8e", "d5275b72", "d5bfb21f", "d60008ea", "d6420543", "d7621f7d", "d7a3d08e", "d811a26c", "d8d99ce6", "d8fa13c2", "d91910c1", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "daa3bf7b", "db4b6de0", "dbc52a0b", "dbc620be", "dc72da1d", "dd0edc5a", "dd48770c", "dd919b6e", "ddf7e424", "dee56118", "df4985b0", "dfd291bb", "e0bc3754", "e0ee41bd", "e0fe8188", "e11d013b", "e1a20c59", "e1d25a89", "e1ecc0b4", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4aec7bc", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e66bbcbb", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e85def01", "e8a464e8", "e8b51bc8", "e9336ba2", "e9475946", "e9d62978", "ea73c690", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "ebf7871d", "ec2208f3", "ec2f739d", "ec35d9c7", "eca17efa", "ed1cc593", "ed4650b4", "ee3d0e89", "ee495e30", "ef39c28a", "ef3a21c7", "ef3fdf2c", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f292a73f", "f295c5c9", "f2b4b877", "f2fb1160", "f3b017cd", "f40976e9", "f40fae8f", "f4b6f186", "f51aa1b6", "f5996f1f", "f60c1496", "f79c53e8", "f7ebe28e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f9020b96", "f90ef5bc", "f986ee36", "f9a8801f", "fa28d10c", "fa59db91", "faecc7ab", "fbcbc411", "fc8255a5", "fc84eccc", "fc93f0a9", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff86608a", "ff8d9a0f", "ffd224b9"]);
+const VOICE_LINES = new Set(["00118be3", "00625a2a", "009cc4cc", "009ce748", "00ae217d", "011633e3", "011d1220", "017f2627", "01f65498", "022ad34f", "02be4963", "02ddde76", "02f3e531", "030a7a8b", "034479da", "03a00a47", "04c8ff97", "054a4cad", "05c736d0", "05d304a1", "05e23bdf", "076f3acf", "08dcfcd8", "0941f71c", "09de8e6d", "0a2ea654", "0a63d782", "0a78803a", "0a856385", "0b02c2e3", "0b512043", "0b5888a4", "0b6283d6", "0b6d4e7a", "0b80b2d9", "0bb95bbe", "0c0f17e4", "0c57c735", "0c97720d", "0c9f0805", "0ca8daa7", "0ccdc35d", "0ceaced9", "0d0a8603", "0d7ffc19", "0e15325b", "0e556862", "0e80bbb6", "0ea02988", "0ec16f0f", "0ecd8d38", "0f11aba8", "0f227247", "0f268863", "0f5b2625", "0f7a2f60", "0f9e2590", "0fab9d69", "0ff6eee5", "1032fa55", "103698a8", "10793f10", "10cccee0", "110772b7", "112a45a3", "1178cec0", "1231e63e", "126a1c5c", "1287eb16", "12ebc513", "1322a580", "13546efb", "13a48e80", "13b058e6", "13b8ae34", "13bcd228", "1401c78d", "14322d39", "145d6308", "16236894", "163b13fa", "16610aab", "168c0c63", "16aaf56b", "17154eb1", "1844f0ad", "1879b82d", "18a135e6", "18c13ca3", "18d6a11d", "18d8e265", "18e09115", "1971c08f", "19bae051", "19be2885", "19fba6d2", "1c266cbc", "1c5eccfa", "1c747cf0", "1d2dbd78", "1e028711", "1e12b70b", "1e37e50a", "1eafc265", "1eeb68e8", "1efbf2f4", "1f0cb8f2", "1f81fdc7", "1fb8c3ae", "1fbcaad0", "2006e56e", "207a97b3", "20a77326", "215f6539", "216d4714", "21df884a", "221b35ba", "236b0e62", "24484afb", "2568cafe", "260e2e4c", "26409b14", "26490601", "26564541", "26db81e5", "270ff783", "273b199a", "2775231b", "28897b89", "28a49908", "28b7da2a", "298b89b6", "29ac841f", "2a8a6e08", "2a934c8f", "2a9413be", "2ac31f4b", "2b602618", "2b7415c6", "2bf37faf", "2c2067d0", "2c2cc83a", "2d847e00", "2dfd2525", "2e4b2856", "2e4ff37d", "2e8f7083", "2e9f2ce6", "2ff1b475", "2ff7639e", "303ba100", "30592720", "3068d7cd", "3095e56e", "30c42470", "318232ee", "31fa3983", "328b0d4b", "32947241", "329b43c5", "329e8d7c", "33378129", "3414108e", "34b2c251", "34f53a54", "35b05bdd", "35d0eb31", "3600f9f9", "360a2c4e", "360fa98d", "361f3471", "36203ab3", "369e719b", "37d7dbb3", "37f6001e", "381fd6d4", "389954b1", "393e8839", "395d9367", "39bf0574", "3a0381d4", "3a0f4e99", "3a56cd84", "3aa8dc5a", "3ac4bde9", "3acc4d14", "3b05a6d3", "3b0a02eb", "3b671742", "3bcb4c96", "3bd219ff", "3bec0776", "3c1e266f", "3c4ec807", "3c5db38a", "3c9f9bbe", "3ca980f4", "3ceaf231", "3d15071b", "3d63dde0", "3d8748f4", "3d90eb1c", "3dccf7d6", "3f69eb2e", "3f7e6de4", "3f918036", "3f93e14f", "3f944fa7", "3fb14abf", "3fd089f3", "3ffed7bc", "40456f95", "4112d9e8", "415a1b0c", "4165f416", "419f45eb", "41c594b6", "41ef8609", "41f22db9", "41f9db1f", "42662fea", "42ff9be4", "4396b56b", "44a08b23", "4576c9cd", "458e31a1", "45f1ebee", "46b86ad9", "46c0778b", "4797021d", "47a098f9", "48628d8a", "4871a88d", "48dc3c7c", "4a05be70", "4a067934", "4a5f2aff", "4a67ceb6", "4ad092b9", "4bfdbc5d", "4c870a8d", "4c96ec07", "4d1cb3b7", "4d6c4772", "4d85602e", "4eb0fbf8", "4f690007", "4fbd5771", "51909761", "51a4753d", "51c8b5c5", "5224f150", "53c4a467", "53c5deff", "546bc1fe", "5497112e", "54a91f25", "54f2371c", "5575d017", "55d824a5", "55e889bb", "55fe92f1", "565ef9ae", "56766710", "56779e78", "56782e41", "573f8e59", "574dc68d", "576fe2aa", "5798d930", "57a9aa75", "57f6c6ca", "58518d4b", "5852ccb0", "58cbaed6", "58e49b30", "59241a05", "59a6f518", "5a491176", "5b1b3337", "5b5d4380", "5cd8669c", "5d005fab", "5e211d13", "5f206b63", "5f393d68", "5f6876d7", "5fdda3cd", "600814bc", "6046e3d5", "6116d04c", "615e5690", "62bbde75", "63efaedb", "63f8f920", "6416f7aa", "641e8719", "642e3fb8", "64aaa600", "64ce2d94", "65379e92", "653c0006", "65640ee2", "66022b8f", "6623b04b", "662459a5", "662cbc85", "663fbbb7", "66488ccb", "6668fbb3", "669fd040", "66af6400", "674890ef", "678feae5", "67c18b87", "6872cf47", "6896b057", "690ec7a4", "6a6e82bb", "6abe7987", "6b93ed17", "6bb32d6c", "6bbc62bc", "6ca90f52", "6d0cefc5", "6d0ef64a", "6d5b5521", "6dbdd7da", "6e2b4e97", "6e3d7797", "6e7b4b12", "6e837c03", "6ee2495e", "6f12419f", "6f3add3f", "6fc491df", "6fc90bbe", "70b4bfe9", "712a7f34", "71306473", "7163f4b4", "7179c72a", "718ab6a1", "7223611c", "72393614", "724b5f7d", "7344e905", "7388eeae", "73ce84e4", "73de219d", "73ea24b2", "73fe761d", "7403ccbc", "7408b3e3", "744fba9b", "748e9a10", "74bb220b", "75358211", "75463882", "755292d3", "75c42e3d", "76dd8118", "777f0e9e", "78ce3f6e", "78fb22f7", "79121f42", "791c33aa", "799bbdf3", "7a5b9f5f", "7a7bda4b", "7aa7e2e5", "7aa7f627", "7ade9ab2", "7b85a935", "7b86bf85", "7bf64c2d", "7c046da7", "7c5477a8", "7c764c0d", "7cf96b72", "7de6b733", "7e758aee", "7efebec5", "7f129136", "7f687466", "7f6bf480", "7f79c01d", "7fca896e", "800c963f", "8033f0ff", "804f6fbf", "808ae52f", "8098cef9", "815ed64c", "81a020b7", "83636518", "83adb175", "83b1a6dc", "83fecab3", "85400909", "8548cc49", "857f1a9d", "85b1f1f2", "863c8cd3", "86bee627", "86cd38fd", "8706e833", "873a0fa5", "87759afe", "878b1966", "87d3a016", "87d74442", "87ea696b", "88268414", "88396b13", "88866330", "89859696", "8a3e3c12", "8b0a78fd", "8b50f836", "8b594c8b", "8bf6ff8c", "8c863035", "8c8a8008", "8cc54467", "8d1e4811", "8d59816f", "8d615237", "8dd071ab", "8edbdde4", "8ef33f93", "8fe41e15", "9083c999", "90cc0e2a", "913bdbfe", "9146f0ec", "915b075a", "929c336a", "93bc69c5", "93da4eb5", "94535208", "948fd665", "94d184ed", "9528195c", "95760d2c", "9580f2c7", "958fd7f8", "95bf8a81", "96b6f0ea", "96bb612c", "96ca08bd", "974b9879", "974c5bed", "975d6c32", "97712f08", "979f770d", "97d1f788", "9812601a", "98f4a966", "993ccfb3", "9966b423", "9985fd5e", "99df0d57", "9a13bbb9", "9a65a6b4", "9ad513b1", "9af50805", "9b01a407", "9b165243", "9b2e3ec8", "9c80dc58", "9c95bae4", "9cd811d0", "9d761cc4", "9d8cc107", "9da1f6cb", "9da7a85e", "9e05d621", "9e18f7c0", "9e68cb18", "9f05325f", "9f1ab9d9", "9f59c39f", "9f764e5b", "a03f089f", "a03f9758", "a10b7e8d", "a1290bf6", "a135b664", "a1374797", "a161d022", "a2134f8f", "a242805d", "a2aeb330", "a34760d6", "a362804c", "a3c19ee4", "a47910e5", "a53c7601", "a5431740", "a601b85c", "a60da9c2", "a67509cb", "a68ff2bb", "a6b9f7e0", "a726b9f7", "a7403163", "a755f732", "a853e039", "a8aff00a", "a8e2b5ff", "a96863e0", "a96ed4ea", "a9ec2e69", "aa57d3e4", "aaa599e4", "ac018874", "ac468390", "ac99f69a", "acf2833c", "ad51a7a9", "add4663d", "adfca1cd", "adfd03d2", "afd1be5d", "afd68907", "afe1003d", "afff8ff5", "b024d44c", "b0480c83", "b04a07c6", "b0e38737", "b16bf44d", "b16dc531", "b1f6812a", "b221b059", "b22a8a94", "b2396593", "b2a45155", "b2bdc60d", "b3adf586", "b3dc0e37", "b3f78dce", "b46600f3", "b480f169", "b4abca19", "b4b21752", "b56b945a", "b64b867b", "b6689ee4", "b6c817c4", "b7fb9961", "b82ff5e0", "b8604351", "b89d33b0", "b91092ab", "b9152b85", "b918d1ab", "b9481f59", "b957b4fb", "b9c28bc9", "ba104783", "ba639e00", "bab07fbe", "baf5f038", "bbbd4e5f", "bbd60059", "bcd67186", "bcfe97dc", "bd735040", "bdb6351e", "be00f178", "be8719be", "bea83332", "bedda518", "bf1f0b67", "bf2f5be2", "bf9570e0", "bf95c692", "bff0ccb4", "bff73029", "c0610844", "c0719d1a", "c07963ec", "c1424419", "c15f132e", "c19b6662", "c1bff861", "c1f9f927", "c2810edf", "c290ec48", "c2ef2235", "c319c080", "c3534b1a", "c3d8e5fb", "c3d95908", "c459ce3d", "c4c4effc", "c5377518", "c555b638", "c58e55dc", "c5da9458", "c61feae4", "c62ac432", "c630e306", "c6f5d19f", "c7769037", "c7fd990e", "c81a9211", "c8a51892", "c8e1d187", "c9491e86", "c9b09187", "ca093f23", "ca4df1f1", "caa0283c", "cb695d99", "ccb59c48", "ccd8d6bc", "cd39ff50", "cda5d5f2", "cdc8fb75", "cdf0e02d", "cdf159ff", "cee6087a", "cf462df1", "cf8721be", "cf9ce152", "d0098e35", "d0d42681", "d0e07bdb", "d15aa5a1", "d18b77fc", "d27704c8", "d27c5ef4", "d27f9069", "d3864108", "d431855f", "d443dd38", "d4f24d8e", "d5275b72", "d5bfb21f", "d60008ea", "d6420543", "d7621f7d", "d7a3d08e", "d811a26c", "d8d99ce6", "d8fa13c2", "d91910c1", "d9ea83ee", "da15b417", "da4706ac", "da6ccffd", "daa3bf7b", "db4b6de0", "dbc52a0b", "dbc620be", "dc72da1d", "dd0edc5a", "dd48770c", "dd919b6e", "ddf7e424", "dee56118", "df4985b0", "dfd291bb", "e0bc3754", "e0ee41bd", "e0fe8188", "e11d013b", "e1a20c59", "e1d25a89", "e1ecc0b4", "e2acc6e8", "e30dccd6", "e324ee43", "e328205a", "e36606d4", "e38ebb4e", "e3ceb8e4", "e3f551d6", "e3f6738a", "e4aec7bc", "e5d54fdf", "e5e2f9b2", "e61d6fb1", "e6472e48", "e66bbcbb", "e687e5c7", "e6906c7b", "e6afddbc", "e6c3a86b", "e711d1ee", "e71968e2", "e75958d2", "e7d38c23", "e829faac", "e85def01", "e8a464e8", "e8b51bc8", "e9336ba2", "e9475946", "e9d62978", "ea73c690", "ead42e79", "eb17328b", "eb35eb2a", "eb580e22", "ebf7871d", "ec2208f3", "ec2f739d", "ec35d9c7", "eca17efa", "ed1cc593", "ed4650b4", "ee3d0e89", "ee495e30", "ef39c28a", "ef3a21c7", "ef3fdf2c", "efb44b69", "efc2f28d", "f0b77cd1", "f10534a1", "f11bc106", "f26341ec", "f27fcea5", "f292a73f", "f295c5c9", "f2b4b877", "f2fb1160", "f3b017cd", "f40976e9", "f40fae8f", "f4b6f186", "f51aa1b6", "f5996f1f", "f60c1496", "f79c53e8", "f7ebe28e", "f7f839a2", "f8084902", "f8691636", "f88218bd", "f8a4d149", "f9020b96", "f90ef5bc", "f986ee36", "f9a8801f", "fa28d10c", "fa59db91", "faecc7ab", "fbcbc411", "fc8255a5", "fc84eccc", "fc93f0a9", "fe23f5df", "fe38b7ab", "fe90e5c8", "fe9816b8", "fee94f19", "ff0a362a", "ff86608a", "ff8d9a0f", "ffd224b9"]);
 const VOICE_CREDITS = [
  {
   "voice": "Norman",
@@ -54882,12 +54882,12 @@ function rockG(w, h, d, seed, taper = 0.6, bend = 0) {
   g.computeVertexNormals();
   return g;
 }
-// A standing stone. o: w, d, lean (tilt in radians), ry, sink, taper, bend, color, hot (makes it clickable).
+// A standing stone. o: w, d, lean (tilt in radians), ry, sink, taper, bend, color, fog (0-1, less = shows through fog), hot (makes it clickable).
 // Returns { g: the group, stone: the rock mesh }. Add carvings as children of stone so they lean with it.
 function menhir(L, x, z, h, o = {}) {
   const w = o.w ?? h * 0.4, d = o.d ?? w * 0.55, seed = stoneRnd() * 100;
   const g = group(L, x, 0, z, o.ry || 0, o.hot);
-  const stone = put(L, rockG(w, h, d, seed, o.taper ?? 0.6, o.bend ?? 0), mat({ map: rockTex(), color: o.color ?? 0xffffff, rep: [2, Math.max(1, h / 0.9)] }), 0, -(o.sink || 0), 0, 0, null, g);
+  const stone = put(L, rockG(w, h, d, seed, o.taper ?? 0.6, o.bend ?? 0), mat({ map: rockTex(), color: o.color ?? 0xffffff, fog: o.fog, rep: [2, Math.max(1, h / 0.9)] }), 0, -(o.sink || 0), 0, 0, null, g);
   stone.rotation.z = o.lean || 0;
   // Packing stones and moss around the foot.
   const moss = mat({ color: 0x4f7a34 }), small = mat({ map: rockTex(), color: 0xe0ddd0 });
@@ -56215,6 +56215,10 @@ chapterRoom("hutWood", {
     [6.6, 1.0, 1.2], [-8, -6, 2.2], [0, -8, 2.4], [8, -6, 2.2], [-11, -2, 2], [11, -1, 2]].forEach(([x, z, s]) => pine(x, z, s));
 
   // ---- the hut: leaning walls, a crooked roof, a chimney that has given up standing straight ----
+  // Old standing stones among the pines, green with moss.
+  menhir(L, -4.2, -3.8, 2.0, { lean: 0.12, color: 0xc8dcb8 });
+  fallenStone(L, -3.0, -4.6, 1.8, { ry: -0.4, color: 0xc0d0b0 });
+  menhir(L, 4.6, -4.4, 1.7, { lean: -0.2, sink: 0.2, color: 0xc8dcb8 });
   const HX = 1.6, HZ = -3.3, HS = 1.2;   // HS: the hut's size
   const hut = new THREE.Group(); hut.position.set(HX, 0, HZ); hut.scale.setScalar(HS); hut.rotation.z = 0.04; L.scene.add(hut);
   const plank = mat({ map: T.wood, color: 0x6a5040, rep: [2, 1] });
@@ -56707,6 +56711,9 @@ chapterRoom("turnipField", {
 
   // ---- cover ----
   const seen = (k, lines) => () => f["saw_" + k] ? [] : [() => { f["saw_" + k] = true; save(); }, ...lines];
+  // A boundary stone the farmers have always ploughed around, and a cairn of stones cleared from the field.
+  menhir(L, -4.4, -3.3, 1.6, { w: 0.6, lean: 0.06, color: 0xe0dcd0 });
+  cairn(L, 4.0, -3.5, 1.6);
   const crow = group(L, -1.4, 0, 0.9, 0, {
     name: "Scarecrow", stand: COVER[0],
     say: seen("scarecrow", [["", "A scarecrow in a patched coat, its sack face stitched into a frown."], ["Dwarf", "Wide enough to hide behind. Just about."]]),
@@ -57071,6 +57078,10 @@ chapterRoom("beetleRoad", {
   });
   [[-4.6, -2.6], [4.8, -2.4], [-2.8, 3.3], [3.9, 3.2]].forEach(([x, z]) =>
     put(L, new THREE.DodecahedronGeometry(0.28, 0), mat({ map: T.stone, color: 0x8a8070 }), x, 0.15, z));
+  // Older than the road: standing stones and a dolmen on the hillside west of it.
+  menhir(L, -3.6, -4.4, 1.9, { lean: -0.1 });
+  dolmen(L, -5.6, -8, 1.5, 0.5);
+  menhir(L, -9.5, -12, 2, {});
   const castle = group(L, 6.5, 0, -10);
   const dark = mat({ color: 0x1e1a22 }), lit = mat({ color: 0xffb860, em: 1 });
   put(L, boxG(4.2, 2.6, 1.2), dark, 0, 0, 0, 0, null, castle);
@@ -57535,6 +57546,14 @@ chapterRoom("fogMoor", {
     return g;
   };
   scatter(L, 10, [-9, 9, -6, -2.5], (x, z) => tree(x, z));
+  // A row of standing stones, marching off into the fog. The first one is close enough to touch.
+  menhir(L, 2.8, -2.2, 1.9, { lean: 0.08, color: 0xd8e0f0, fog: 0.45, hot: {
+    name: "Standing stone",
+    say: [["", "A standing stone, alone on the moor. Behind it, a row of them, marching off into the fog."],
+      ["Dwarf", "Going the same way I am. Good. Follow the stones."]],
+    stand: [2.5, -1.4],
+  } });
+  [[2.2, -4.2], [1.4, -6], [0.4, -7.8], [-0.6, -9.6]].forEach(([x, z], i) => menhir(L, x, z, 1.8 - i * 0.1, { lean: (i % 2 ? -1 : 1) * 0.1, color: 0xd8e0f0, fog: 0.55 + i * 0.1 }));
   tree(-2, -1.8, { name: "Dead tree", say: [["", "A dead tree, bent as if it's running too."]], stand: [-2, -1.0] });
 });
 
@@ -58170,6 +58189,10 @@ chapterRoom("hornedMountain", {
   put(L, new THREE.CircleGeometry(0.15, 6), mat({ color: 0x100808, em: 1, fog: 0.1 }), 0, 0, 0.04, 0, null, eye);
   // Boulders along the track.
   scatter(L, 12, [-7, 7, -5, -2.4], (x, z) => put(L, new THREE.DodecahedronGeometry(0.3 + rnd() * 0.6, 0).translate(0, 0.3, 0), mat({ map: T.stone, color: 0x8a8478 }), x, 0, z));
+  // Cairns marking the goat track, each one smaller, up toward the horns.
+  cairn(L, -2.8, -2.8, 1.0);
+  cairn(L, -3.8, -4.4, 0.9);
+  cairn(L, -4.4, -6.2, 0.8);
   const track = group(L, -1.4, 0, -1.8, 0, { name: "Goat track", say: [["Dwarf", "Steep, loose, and narrow. Dwarves were made for this. Short legs, low centre of gravity."]], stand: [-1.4, -1.0] });
   put(L, new THREE.DodecahedronGeometry(0.5, 0).translate(0, 0.4, 0), mat({ map: T.stone, color: 0x9a9488 }), 0, 0, 0, 0, null, track);
   L.update = (t) => eye.scale.setScalar(1 + Math.sin(t * 2) * 0.04);
@@ -58240,6 +58263,10 @@ chapterRoom("mountaintop", {
   scatter(L, 50, [-20, 20, -24, -18], (x, z) => put(L, boxG(0.1, 0.1, 0.1), star, x, 6 + rnd() * 10, z));
 
   // ---- the Eye ----
+  // What's left of a ring of stones around the summit, older than anyone's memory.
+  menhir(L, -4.4, -3.6, 1.6, { lean: 0.1 });
+  menhir(L, 4.6, -3.4, 1.4, { lean: -0.15 });
+  fallenStone(L, -5.6, -1.2, 1.3, { ry: 1.2 });
   const bloom = group(L, 0, 2.7, -2.9, 0, {
     name: "Bloominglightmatter",
     say: () => f.orrinGone ? ENDING()
@@ -58771,6 +58798,40 @@ function renderExits() {
 }
 window.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && talking()) { e.preventDefault(); advance(); } });
 
+// Arrow keys or h/j/k/l (vi keys) walk the dwarf. Hold to keep walking; two at once walks diagonally.
+// Up is away from the camera. Keys only steer the same walk target a click sets, so the walkable area,
+// room scripts and the "busy" rules all work the same. Walking into a door doesn't go through it.
+const KEY_DIRS = { arrowleft: [-1, 0], h: [-1, 0], arrowright: [1, 0], l: [1, 0], arrowup: [0, 1], k: [0, 1], arrowdown: [0, -1], j: [0, -1] };
+const heldKeys = new Set();
+let keyTarget = null;   // the last target the keys set (so we only stop walks the keys started)
+const typingIn = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const canKeyWalk = () => L && L.player && curCam && !busy && !talking() && !peekOpen && $("title").hidden && (!$("gate") || $("gate").hidden);
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (!KEY_DIRS[k] || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target)) return;
+  if (!$("title").hidden || ($("gate") && !$("gate").hidden)) return;   // title screen: leave the keys to the page
+  e.preventDefault();   // no page scrolling while playing
+  heldKeys.add(k);
+});
+window.addEventListener("keyup", (e) => heldKeys.delete(e.key.toLowerCase()));
+window.addEventListener("blur", () => heldKeys.clear());
+const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();
+function keyWalk() {
+  let dx = 0, dy = 0;
+  heldKeys.forEach((k) => { dx += KEY_DIRS[k][0]; dy += KEY_DIRS[k][1]; });
+  const p = L && L.player;
+  if ((!dx && !dy) || !canKeyWalk()) {
+    if (p && keyTarget && p.target === keyTarget) p.target = null;   // let go: stop at once
+    keyTarget = null; return;
+  }
+  // Screen directions on the ground: the camera's right, and its forward flattened.
+  kRight.setFromMatrixColumn(curCam.matrixWorld, 0); kFwd.setFromMatrixColumn(curCam.matrixWorld, 2).negate();
+  const r = new THREE.Vector2(kRight.x, kRight.z).normalize(), f = new THREE.Vector2(kFwd.x, kFwd.z).normalize();
+  const v = r.multiplyScalar(dx).add(f.multiplyScalar(dy)).normalize().multiplyScalar(0.35);   // a short step ahead
+  keyTarget = clampWalk(p.pos.x + v.x, p.pos.y + v.y);
+  walkTo(keyTarget);
+}
+
 // ---------- per-frame ----------
 const camRight = new THREE.Vector3();
 function stepChar(c, dt, t) {
@@ -58862,6 +58923,7 @@ function frame(now) {
   const cc = L.cams.find((c) => c.when(p)) || L.cams[L.cams.length - 1];
   if (cc.follow) { cc.follow(cc.c, p); cc.c.updateMatrixWorld(); }
   curCam = cc.c;
+  keyWalk();
   L.update && L.update(t, dt);
   L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
   L.chars.forEach((c) => { if (c.show) c.root.visible = !!c.show(); stepChar(c, dt, t); });

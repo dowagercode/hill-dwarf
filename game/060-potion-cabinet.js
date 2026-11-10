@@ -104,6 +104,10 @@ chapterRoom("hutWood", {
     [6.6, 1.0, 1.2], [-8, -6, 2.2], [0, -8, 2.4], [8, -6, 2.2], [-11, -2, 2], [11, -1, 2]].forEach(([x, z, s]) => pine(x, z, s));
 
   // ---- the hut: leaning walls, a crooked roof, a chimney that has given up standing straight ----
+  // Old standing stones among the pines, green with moss.
+  menhir(L, -4.2, -3.8, 2.0, { lean: 0.12, color: 0xc8dcb8 });
+  fallenStone(L, -3.0, -4.6, 1.8, { ry: -0.4, color: 0xc0d0b0 });
+  menhir(L, 4.6, -4.4, 1.7, { lean: -0.2, sink: 0.2, color: 0xc8dcb8 });
   const HX = 1.6, HZ = -3.3, HS = 1.2;   // HS: the hut's size
   const hut = new THREE.Group(); hut.position.set(HX, 0, HZ); hut.scale.setScalar(HS); hut.rotation.z = 0.04; L.scene.add(hut);
   const plank = mat({ map: T.wood, color: 0x6a5040, rep: [2, 1] });

@@ -72,6 +72,10 @@ chapterRoom("beetleRoad", {
   });
   [[-4.6, -2.6], [4.8, -2.4], [-2.8, 3.3], [3.9, 3.2]].forEach(([x, z]) =>
     put(L, new THREE.DodecahedronGeometry(0.28, 0), mat({ map: T.stone, color: 0x8a8070 }), x, 0.15, z));
+  // Older than the road: standing stones and a dolmen on the hillside west of it.
+  menhir(L, -3.6, -4.4, 1.9, { lean: -0.1 });
+  dolmen(L, -5.6, -8, 1.5, 0.5);
+  menhir(L, -9.5, -12, 2, {});
   const castle = group(L, 6.5, 0, -10);
   const dark = mat({ color: 0x1e1a22 }), lit = mat({ color: 0xffb860, em: 1 });
   put(L, boxG(4.2, 2.6, 1.2), dark, 0, 0, 0, 0, null, castle);

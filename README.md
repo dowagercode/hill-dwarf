@@ -28,7 +28,7 @@ Rooms react with `L.onBeat`, `L.onHit`, `L.onRise`, `L.onSection`, `L.cues = [[s
 
 ## Debug view
 
-Add `#debug` to the address (or press Shift+D) for the debug panel: story checkpoints, any room or chapter, add items, and a Skip section (skip title cards, skip all talk, fast walk, jump around inside the current song). Esc skips the current conversation.
+Add `#debug` to the address (or press Shift+D) for the debug panel: story checkpoints, any room or chapter, add items, and a Skip section (skip title cards, skip all talk, fast walk, jump around inside the current song). Esc skips the current conversation. Arrow keys or h/j/k/l walk the dwarf (hold two for diagonals).
 
 ## The 3D dwarf (Blender)
 
