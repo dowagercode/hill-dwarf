@@ -143,14 +143,18 @@ function next() {
     clearInterval(typing); typing = null; choosing = true;
     box.hidden = false; boxName.textContent = ""; boxMore.hidden = true; boxText.textContent = "";
     choices.forEach(([labelText, fn]) => {
-      const b = document.createElement("button"); b.className = "choice px"; b.textContent = "▸ " + labelText;
+      const b = document.createElement("button"); b.className = "choice px"; b.textContent = labelText;
+      b.setAttribute("role", "option");
       b.onclick = (e) => { e.stopPropagation(); choosing = false; say(fn() || []); };
+      b.onmouseenter = () => { const j = choiceBtns().indexOf(b); if (j >= 0) hiChoice(j, false); };
       boxText.appendChild(b);
     });
+    boxText.setAttribute("role", "listbox");
+    hiChoice(0, false);
     return;
   }
   const [n, t] = dq.shift();
-  box.hidden = false; boxName.textContent = n; fullText = t; boxText.textContent = ""; boxMore.hidden = true;
+  box.hidden = false; boxName.textContent = n; fullText = t; boxText.textContent = ""; boxMore.hidden = true; boxText.removeAttribute("role");
   if (L && n) { const who = n.toLowerCase(); L.chars.forEach((c) => { if (who === "everyone" || speakerOf(c) === who) c.hopT = 0.26; }); }
   speak(n, t);
   let i = 0; clearInterval(typing);
@@ -160,6 +164,16 @@ function finishType() { clearInterval(typing); typing = null; boxText.textConten
 // Clicking while someone is still talking cuts their voice off and moves straight on.
 function advance() { if (choosing) return; if (typing) finishType(); else { stopSpeaking(); next(); } }
 const talking = () => !box.hidden;
+// Choice highlight: one choice is selected (aria-selected + the .sel class); keys and the mouse move it.
+const choiceBtns = () => [...boxText.querySelectorAll(".choice")];
+function hiChoice(i, focus = true) {
+  const bs = choiceBtns(); if (!bs.length) return;
+  i = (i + bs.length) % bs.length;
+  bs.forEach((b, j) => { b.classList.toggle("sel", j === i); b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+  if (focus) bs[i].focus({ preventScroll: true });
+}
+const hiIndex = () => Math.max(0, choiceBtns().findIndex((b) => b.classList.contains("sel")));
+boxMore.onclick = (e) => { e.stopPropagation(); advance(); };
 let peekOpen = false;
 // Show a picture full-size over the game (for example, a note or a map). Click to close.
 function showPeek(src, cap) { $("peekImg").src = src; $("peekCap").textContent = cap; $("peek").hidden = false; peekOpen = true; }
@@ -235,7 +249,18 @@ function renderExits() {
     row.appendChild(b);
   });
 }
-window.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && talking()) { e.preventDefault(); advance(); } });
+// While talking: Space/Enter advance (or pick the highlighted choice); arrows and h/j/k/l move the choice highlight.
+const CHOICE_STEP = { arrowdown: 1, j: 1, arrowright: 1, l: 1, arrowup: -1, k: -1, arrowleft: -1, h: -1 };
+window.addEventListener("keydown", (e) => {
+  if (!talking() || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target) || !$("title").hidden) return;
+  if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    if (choosing) { const b = choiceBtns()[hiIndex()]; if (b) b.click(); } else advance();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (CHOICE_STEP[k] && !e.shiftKey) { e.preventDefault(); if (choosing) hiChoice(hiIndex() + CHOICE_STEP[k]); }
+});
 
 // Arrow keys or h/j/k/l (vi keys) walk the dwarf. Hold to keep walking; two at once walks diagonally.
 // Up is away from the camera. Keys only steer the same walk target a click sets, so the walkable area,
@@ -247,7 +272,7 @@ const typingIn = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT
 const canKeyWalk = () => L && L.player && curCam && !busy && !talking() && !peekOpen && $("title").hidden && (!$("gate") || $("gate").hidden);
 window.addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase();
-  if (!KEY_DIRS[k] || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target)) return;
+  if (!KEY_DIRS[k] || talking() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target)) return;
   if (!$("title").hidden || ($("gate") && !$("gate").hidden)) return;   // title screen: leave the keys to the page
   e.preventDefault();   // no page scrolling while playing
   heldKeys.add(k);
