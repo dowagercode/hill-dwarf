@@ -418,13 +418,12 @@ chapterRoom("castleStair", {
   const spill = put(L, floorG(1.0, 1.2), mat({ color: 0xff40ff, em: 1, alpha: 0.5 }), DOORS[2], 0.02, -d / 2 + 0.7);
 
   // ---- a beetle patrol clicks across the passage every so often ----
-  const PATROL_Z = -2.15, LAP = 16;
+  // They march across the front of the scene, between the camera and the dwarf (in front of the area
+  // he can walk in), so they pass by as big dark shapes instead of bumping into him at the doors.
+  const PATROL_Z = d / 2 - 0.2, LAP = 16;
   let patrolAt = 6;
   const patrol = [0, 1].map((i) => {
-    const c = addChar(L, "castleBeetle", -7, PATROL_Z - i * 0.3, 1.35, {
-      name: "Beetle patrol", stand: [L.player ? L.player.pos.x : 0, 0.8],
-      say: [["Dwarf", "Don't move. Don't breathe. Don't let them see you."]],
-    }, "Beetle");
+    const c = addChar(L, "castleBeetle", -7, PATROL_Z - i * 0.25, 1.35, null, "Beetle");
     c.speed = 0;
     return c;
   });
@@ -456,7 +455,7 @@ chapterRoom("castleStair", {
     const x = -6.5 + patrolAt * 1.5, step = Math.abs(Math.sin(patrolAt * Math.PI * 1.6));
     patrol.forEach((p, i) => {
       p.target = null; p.face = 1;
-      p.pos.set(x - i * 0.9, PATROL_Z - i * 0.3);
+      p.pos.set(x - i * 0.9, PATROL_Z - i * 0.25);
       p.yOff = step * 0.05;
       p.show = () => x - i * 0.9 > -6 && x - i * 0.9 < 6;
     });
