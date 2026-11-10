@@ -208,7 +208,7 @@ LV.tavern = () => {
 
   L.walk = [-3.8, 4.3, -1.6, 2.6];
   L.start = [-2.2, 2.0];
-  L.entries = { glassHall: [3.6, 1.4] };
+  L.entries = { glassHall: [3.6, 1.4], stormWood: [-3.6, -1.2] };   // stormWood: in at the tavern door
   L.light = { amb: 0x4a4038, dir: [0.3, -1, -0.4], dirCol: 0x403020,
     pts: [[[-1.6, 0.9, -2.5], 0xff8a3a, 7.5], [[-2.6, 1.6, 0.6], 0xffc070, 4.5], [[3.0, 2.4, -1.8], 0xffb060, 5]] };
   L.fog = [0x100c08, 9, 20]; L.bg = 0x100c08;
