@@ -237,6 +237,40 @@ function renderExits() {
 }
 window.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && talking()) { e.preventDefault(); advance(); } });
 
+// Arrow keys or h/j/k/l (vi keys) walk the dwarf. Hold to keep walking; two at once walks diagonally.
+// Up is away from the camera. Keys only steer the same walk target a click sets, so the walkable area,
+// room scripts and the "busy" rules all work the same. Walking into a door doesn't go through it.
+const KEY_DIRS = { arrowleft: [-1, 0], h: [-1, 0], arrowright: [1, 0], l: [1, 0], arrowup: [0, 1], k: [0, 1], arrowdown: [0, -1], j: [0, -1] };
+const heldKeys = new Set();
+let keyTarget = null;   // the last target the keys set (so we only stop walks the keys started)
+const typingIn = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const canKeyWalk = () => L && L.player && curCam && !busy && !talking() && !peekOpen && $("title").hidden && (!$("gate") || $("gate").hidden);
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (!KEY_DIRS[k] || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typingIn(e.target)) return;
+  if (!$("title").hidden || ($("gate") && !$("gate").hidden)) return;   // title screen: leave the keys to the page
+  e.preventDefault();   // no page scrolling while playing
+  heldKeys.add(k);
+});
+window.addEventListener("keyup", (e) => heldKeys.delete(e.key.toLowerCase()));
+window.addEventListener("blur", () => heldKeys.clear());
+const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();
+function keyWalk() {
+  let dx = 0, dy = 0;
+  heldKeys.forEach((k) => { dx += KEY_DIRS[k][0]; dy += KEY_DIRS[k][1]; });
+  const p = L && L.player;
+  if ((!dx && !dy) || !canKeyWalk()) {
+    if (p && keyTarget && p.target === keyTarget) p.target = null;   // let go: stop at once
+    keyTarget = null; return;
+  }
+  // Screen directions on the ground: the camera's right, and its forward flattened.
+  kRight.setFromMatrixColumn(curCam.matrixWorld, 0); kFwd.setFromMatrixColumn(curCam.matrixWorld, 2).negate();
+  const r = new THREE.Vector2(kRight.x, kRight.z).normalize(), f = new THREE.Vector2(kFwd.x, kFwd.z).normalize();
+  const v = r.multiplyScalar(dx).add(f.multiplyScalar(dy)).normalize().multiplyScalar(0.35);   // a short step ahead
+  keyTarget = clampWalk(p.pos.x + v.x, p.pos.y + v.y);
+  walkTo(keyTarget);
+}
+
 // ---------- per-frame ----------
 const camRight = new THREE.Vector3();
 function stepChar(c, dt, t) {
@@ -328,6 +362,7 @@ function frame(now) {
   const cc = L.cams.find((c) => c.when(p)) || L.cams[L.cams.length - 1];
   if (cc.follow) { cc.follow(cc.c, p); cc.c.updateMatrixWorld(); }
   curCam = cc.c;
+  keyWalk();
   L.update && L.update(t, dt);
   L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
   L.chars.forEach((c) => { if (c.show) c.root.visible = !!c.show(); stepChar(c, dt, t); });
