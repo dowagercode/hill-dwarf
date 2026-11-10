@@ -112,5 +112,17 @@
   1,
   0.95,
   "vibrato=f=6:d=0.12"
+ ],
+ "Orc": [
+  "en_US-joe-medium",
+  -6,
+  1.25,
+  "crunchy"
+ ],
+ "Big orc": [
+  "en_US-norman-medium",
+  -9,
+  1.35,
+  "crunchy"
  ]
 }

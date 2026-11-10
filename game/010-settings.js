@@ -29,6 +29,8 @@ const CAST = {
   Frog: { voices: ["Bubbles", "Junior"], pitch: 1.6, rate: 1.1, volume: 0.9 },
   Nymph: { voices: ["Samantha", "Karen", "Moira"], pitch: 1.4, rate: 0.95, volume: 0.5 },
   Satyr: { voices: ["Fred", "Albert"], pitch: 1.2, rate: 1.0, volume: 0.88 },
+  Orc: { voices: ["Fred", "Albert"], pitch: 0.55, rate: 0.8, volume: 0.9 },
+  "Big orc": { voices: ["Fred", "Albert"], pitch: 0.4, rate: 0.7, volume: 0.9 },
 };
 
 // Items: id: [emoji, name].
