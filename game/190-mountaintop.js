@@ -129,7 +129,8 @@ chapterRoom("mountaintop", {
   const knightLines = () => !f.revealed ? [["Sir Wendeline", "Every step of that road, and here we are. Go on, friend. It's waiting for you."]]
     : !f.knightFree ? [["", "Sir Wendeline stares straight through the dwarf, eyes glowing violet. She doesn't know him."], battleHint()]
     : !f.orrinGone ? [["Sir Wendeline", "I'm with you, friend. Do whatever it is you do."]]
-    : [["Sir Wendeline", "I will never trust a pointy hat again."]];
+    : [["Sir Wendeline", "I will never trust a pointy hat again."],
+      ["Sir Wendeline", "Where will you go now, friend? There was that toadstool house, in the Green King's wood. To let. No wizards."]];
   const orrinLines = () => !f.revealed ? [["Orrin", "Go on, little dwarf. All the way to the top. It's waiting just for you."]]
     : [taunt(), battleHint()];
   const { knight, wizard } = company(L, {
@@ -328,7 +329,7 @@ chapterRoom("mountaintop", {
 
 sceneGoal("mountaintop", () => {
   const f = S.flags;
-  return f.orrinGone ? "The Eye is free." : !f.revealed ? "Witness the phenomenon at the mountaintop."
+  return f.orrinGone ? "The Eye is free. (There was a toadstool house to let, back in the Green King's wood.)" : !f.revealed ? "Witness the phenomenon at the mountaintop."
     : !f.beamBack ? "Orrin is attacking! Pick a petal of memory to turn his beam back."
     : !f.knightFree ? "Wake Sir Wendeline from Orrin's spell with a memory."
     : "Stop Orrin before he tears the light out of the mountain!";

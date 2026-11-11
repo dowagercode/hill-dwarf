@@ -1,4 +1,11 @@
 Things to add:
-The mushroom house should be in the forest of the Green King, visible in the onset but only accessible after defeating Orin. Then, Hill Dwarf can access the house, and there is a mini game where he can decorate the interior as he likes, and grow a garden. There is a "medieval radio" of some sort that can select any Hill Dwarf songs requested, with a funny radio host in between, and spoof ads.
 
-Endgame: the mushroom house should have a bit of a farm sim feel (tend the garden, small daily chores), something you can keep playing for a while after the story ends.
+The toadstool house is built (game/200-mushroom-home.js): to let in the Green King's wood all through the story, the dwarf's own after Orrin is defeated; a room to furnish, a garden with a farm sim loop, the frog's cart, Sir Wendeline's errands, and the Balefire Wireless (any song, a radio host, spoof adverts).
+
+Ideas to grow it further:
+- More to decorate: curtains, a second room, things for the garden itself (a gnome, a pond, a better scarecrow).
+- More to grow: weeds, seasons, a prize vegetable show judged by the Green King.
+- Visitors who drop in after the housewarming (Nevira, Old Moss, the raccoons), each with something to say or to trade.
+- The wireless: more adverts, listener letters, a weather report that matches the garden's rain.
+- Day and night in the garden.
+- Orrin still stands in the castle rooms (Chapters VIII to X) if the dwarf walks back there after the ending.

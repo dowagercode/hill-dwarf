@@ -34,6 +34,9 @@ function company(L, o) {
     use: o.oUse || {}, stand: [o.o[0] - 0.8, o.o[1] + 0.5],
   });
   wizard.face = -1;
+  // Once Orrin is gone (the end of Chapter XVIII) he is not waiting in any room the dwarf walks back to.
+  wizard.show = () => !S.flags.orrinGone;
+  wizard.body.userData.hot.show = () => !S.flags.orrinGone;
   return { knight, wizard };
 }
 
