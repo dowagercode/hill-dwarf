@@ -202,12 +202,14 @@ LV.tavern = () => {
     say: () => S.flags.ch1done ? [["Sir Wendeline", "Not that way. The road out is the back door."]] : [["Dwarf", "Back out into the rain? Not yet."]],
     stand: [-4.2, -1.2],
   });
-  onWall(L, "right", R, doorTex("#2a2018", "#6a5038"), 1.1, 2.0, 1.4, 0, {
+  // (The way out is on the back wall, between the hearth and the bar: the side walls near the front are outside the picture.)
+  const roadDoor = onWall(L, "back", R, doorTex("#2a2018", "#8a6a48"), 1.1, 2.0, 0.75, 0, {
     name: "Road to the glass columns",
     show: () => S.flags.ch1done,
     go: "glassHall",
-    stand: [4.2, 1.4],
+    stand: [0.75, -1.45],
   });
+  put(L, planeG(0.8, 0.2), mat({ map: signTex("THE ROAD"), em: 0.5 }), 0, 2.08, 0.07, 0, null, roadDoor);
 
   // Solid furniture: the dwarf walks around it. (The benches are left walk-through: that's where everyone sits.)
   solid(L, -1.6, -RD / 2 + 0.4, 2.7, 0.85);   // hearth
@@ -217,7 +219,7 @@ LV.tavern = () => {
 
   L.walk = [-3.8, 4.3, -1.6, 2.9];   // right up to the bottom of the picture
   L.start = [-2.2, 2.0];
-  L.entries = { glassHall: [3.6, 1.4], stormWood: [-3.6, -1.2] };   // stormWood: in at the tavern door
+  L.entries = { glassHall: [0.75, -1.2], stormWood: [-3.6, -1.2] };   // stormWood: in at the tavern door
   L.light = { amb: 0x4a4038, dir: [0.3, -1, -0.4], dirCol: 0x403020,
     pts: [[[-1.6, 0.9, -2.5], 0xff8a3a, 7.5], [[-2.6, 1.6, 0.6], 0xffc070, 4.5], [[3.0, 2.4, -1.8], 0xffb060, 5]] };
   L.fog = [0x100c08, 9, 20]; L.bg = 0x100c08;
