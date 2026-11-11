@@ -60212,7 +60212,7 @@ checkpoint("Ch VII: back under the walls", "castleWalls", {}, ["mallet"]);
 //      torches sputter: the wedges shrink, and that is the time to dash. In the quiet middle of the
 //      song the rain eases and the torches burn big and bright.
 //   3. Hiding: the dark patches on the floor (behind the crates, under the tarp, in the arrow-slit
-//      alcove). Standing in one makes the dwarf (and Nevira) unseen. He darkens and crouches.
+//      alcove, in the tower doorway). Standing in one makes the dwarf (and Nevira) unseen. He darkens and crouches.
 //   4. The wicker basket (item "basket"): put it on the dwarf and he is a basket. Orcs ignore a basket
 //      that stands still. A moving basket gets a "?"; if it moves again while the orc stares, "!".
 //   5. At the far door Nevira unlocks the tower stair with her key. Sir Wendeline and Orrin are still
@@ -60347,7 +60347,7 @@ chapterRoom("rainCamp", {
   L.scene.children[0].position.y = -4;
   L.walk = [-7.3, 7.3, -2.1, 2.3];
   // A new game (or a debug jump) lands at the start of the walls; once the door is unlocked, at the tower end.
-  Object.defineProperty(L, "start", { configurable: true, get: () => (f.unlocked ? [6.9, 1.3] : START.slice()) });
+  Object.defineProperty(L, "start", { configurable: true, get: () => (f.unlocked ? [7.0, 0.7] : START.slice()) });
   L.cams.length = 0;
 
   // ---- the stonework ----
@@ -60463,6 +60463,7 @@ chapterRoom("rainCamp", {
     { x: -4.4, z: -1.3, r: 0.9, name: "behind the crates" },
     { x: TARP[0], z: -1.25, r: 1.05, name: "under the tarp" },
     { x: 4.6, z: -1.7, r: 0.8, name: "in the arrow-slit alcove" },
+    { x: 7.05, z: 0.55, r: 0.65, name: "in the tower doorway" },   // so the last dash has somewhere safe to end, and the door talk doesn't leave him in the big orc's light
   ];
   HIDE.forEach((hz) => put(L, new THREE.CircleGeometry(hz.r, 14).rotateX(-Math.PI / 2), mat({ color: 0x000000, alpha: 0.45 }), hz.x, 0.035, hz.z));
   const inHide = (x, z) => HIDE.some((hz) => Math.hypot(x - hz.x, z - hz.z) < hz.r);
@@ -60548,7 +60549,7 @@ chapterRoom("rainCamp", {
   };
   const orcA = makeOrc({ kind: "patrol", x: -1.4, z: -0.1, z0: -0.1, dir: 1, x0: -3.2, x1: 0.8, speed: 0.95, R: 3.0, ph: 0 });
   const orcB = makeOrc({ kind: "patrol", x: 2.2, z: 0.7, z0: 0.7, dir: -1, x0: 0.6, x1: 4.2, speed: 1.0, R: 3.0, ph: 2 });
-  const orcC = makeOrc({ kind: "big", x: 6.0, z: 0.1, z0: 0.1, dir: -1, R: 3.3, ph: 4 });
+  const orcC = makeOrc({ kind: "big", x: 5.6, z: 0.6, z0: 0.6, dir: -1, R: 2.8, ph: 4 });   // stands clear of the back wall, so there is room to slip by behind him; his light stops short of the rope post
   orcC.c.face = -1;
   const POSES = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];   // left, toward us, right, away: one per bar of four beats
 
