@@ -12,6 +12,8 @@
 // (DBG.skipCards) or with prefers-reduced-motion. done() fires exactly once, whatever happens.
 // A room can hold the map back during a cutscene with L.noMap = true (or a function returning true).
 // A place can be picked by its marker or by clicking its drawing (the tavern, the castle keep, ...).
+// After the ending (S.flags.roadsOpen, set when the dwarf wakes at home) every place on the road is shown and can be
+// travelled to, visited or not; and once the toadstool house is his (S.flags.homeOwned) a Home button goes straight there.
 // Debug: "Complete map" in the debug panel (DBG.fullMap) shows the finished map, every place open to
 // travel to, with or without the old map in the bag.
 
@@ -34,6 +36,8 @@
       background: #2a1808; color: #f0e0b0; border: var(--p, 3px) solid #b88a2c; line-height: 1.6; }
     #mapCap b { color: #ffe878; }
     #mapClose { position: absolute; top: 3%; right: 3%; z-index: 6; }
+    #mapHome { position: absolute; top: 3%; left: 3%; z-index: 6; }
+    #mapHome[hidden], #mapView.jny #mapHome { display: none; }
     #mapRooms { position: absolute; z-index: 7; display: flex; flex-direction: column; gap: 4px; padding: 8px; min-width: 150px; transform: translate(-50%, 0);
       background: var(--btn-lo); border: var(--p, 3px) solid var(--k0, #000); }
     #mapRooms[hidden] { display: none; }
@@ -61,7 +65,7 @@
   const ov = document.createElement("div"); ov.id = "mapView"; ov.hidden = true;
   ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Map of the journey");
   ov.innerHTML = `<div id="mapBox"><canvas id="mapCanvas" role="img" aria-label="Hand-drawn map: the road the company has walked, from the mossy tavern, with a landmark at each chapter's place"></canvas><div id="mapMarks"></div>
-    <div id="mapRooms" hidden></div><div id="mapCap"></div><button id="mapClose" type="button">Close (Esc)</button></div>`;
+    <div id="mapRooms" hidden></div><div id="mapCap"></div><button id="mapHome" type="button" hidden>Home: the toadstool house</button><button id="mapClose" type="button">Close (Esc)</button></div>`;
   $("game").appendChild(ov);
   const marks = ov.querySelector("#mapMarks"), cap = ov.querySelector("#mapCap"), roomsEl = ov.querySelector("#mapRooms");
 
@@ -72,7 +76,8 @@
   const full = () => typeof DBG !== "undefined" && !!DBG.fullMap;   // debug: the completed map
   const hasMap = () => full() || !!(S.flags && S.flags.got_map);
   const roomName = (id) => (typeof ROOM_NAMES !== "undefined" && ROOM_NAMES[id]) || (id === "tavern" ? "Mossy Tavern" : id.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()));
-  const visited = (id) => full() || (L && L.id === id) || !!(S.flags.seen && S.flags.seen[id]);
+  const roadsOpen = () => !!(S.flags && S.flags.roadsOpen);            // after the ending: the whole road
+  const visited = (id) => full() || roadsOpen() || (L && L.id === id) || !!(S.flags.seen && S.flags.seen[id]);
   // The chapters with at least one visited room, each with its visited rooms (in story-file order).
   function visitedChapters() {
     const out = [];
@@ -157,8 +162,16 @@
   function openMap() {
     if (open || jny || !canOpen()) return false;
     chs = visitedChapters(); sel = Math.max(0, chs.findIndex((c) => c.n === here())); listFor = null;
+    homeBtn.hidden = !(S.flags.homeOwned && LV.mushHome) || (L && (L.id === "mushHome" || L.id === "mushGarden"));
     paint(); open = true; ov.hidden = false; heldKeys.clear(); render(); return true;
   }
+  // Straight home to the toadstool house (it belongs to no chapter, so it has no marker on the road).
+  const homeBtn = ov.querySelector("#mapHome");
+  homeBtn.onclick = (e) => {
+    e.stopPropagation(); closeMap();
+    if (typeof HOME_SONG !== "undefined") playTrack(HOME_SONG);
+    goLevel("mushHome");
+  };
   function closeMap() { open = false; ov.hidden = true; listFor = null; }
 
   // ---- the journey: the dwarf walks the road between two chapters' places, then done() ----

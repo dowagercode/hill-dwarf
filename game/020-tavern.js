@@ -58,9 +58,12 @@ LV.tavern = () => {
     use: {
       oldKnife: () => [["Dwarf", "Too rusty. It just smears the moss around."], flag("triedMap")],
       whetstone: () => [["Dwarf", "Rubbing it with a stone won't do. I need a blade."]],
-      sharpKnife: () => [["", "The dwarf shaves the moss away, strip by strip, as gently as a barber."],
-        () => { remove("sharpKnife"); S.flags.mapClean = true; save(); },
-        ["Dwarf", "There. Roads, rivers, and... an eye, at the top of the mountain."]],
+      // The dagger is kept: it has other uses on the road (210-dagger-uses.js).
+      sharpKnife: () => S.flags.mapClean ? [["Dwarf", "It's clean. Any more and I'll shave the mountains off."]]
+        : [["", "The dwarf shaves the moss away, strip by strip, as gently as a barber."],
+        () => { S.flags.mapClean = true; save(); },
+        ["Dwarf", "There. Roads, rivers, and... an eye, at the top of the mountain."],
+        ["", "He wipes the blade on his sleeve and slides it into his belt. A good edge is worth keeping."]],
     },
     stand: [-1.6, -1.5],
   }, 0x2a2018);
@@ -137,12 +140,12 @@ LV.tavern = () => {
   });
   wizard.face = -1;
 
-  // An empty table with a knife stuck in it.
+  // An empty table with a dagger stuck in it.
   const t2 = group(L, 1.4, 0, 1.6, 0, { name: "Far table", say: [["Dwarf", "Nobody sits here. It's wobbly."]], stand: [1.4, 2.4] });
   put(L, new THREE.CylinderGeometry(0.55, 0.55, 0.07, 8), mat({ map: T.wood }), 0, 0.7, 0, 0, null, t2);
   put(L, boxG(0.1, 0.7, 0.1), mat({ color: 0x4a3420 }), 0, 0, 0, 0, null, t2);
   const knife = group(L, 1.5, 0.74, 1.6, 0.4, {
-    name: "Knife stuck in the table", show: () => !S.flags.got_oldKnife,
+    name: "Dagger stuck in the table", show: () => !S.flags.got_oldKnife,
     say: () => [["", "It takes a good tug. The blade comes free, brown with rust."], ...take("oldKnife")],
     stand: [1.4, 2.4],
   });
