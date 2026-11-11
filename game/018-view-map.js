@@ -239,7 +239,7 @@
   }
   window.showJourney = showJourney;
 
-  window.viewMap = { pos: MAP_POS, road: MAP_ROAD, stop: MAP_STOP, canvas: () => mapCanvas, painted: () => painted, landmarkRect: mapLandmarkRect, landmarkHit: mapLandmarkHit, why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
+  window.viewMap = { paint: paintMap, pos: MAP_POS, road: MAP_ROAD, stop: MAP_STOP, canvas: () => mapCanvas, painted: () => painted, landmarkRect: mapLandmarkRect, landmarkHit: mapLandmarkHit, why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
 
   btn.onclick = (e) => { e.stopPropagation(); open ? closeMap() : openMap(); };
   ov.querySelector("#mapClose").onclick = (e) => { e.stopPropagation(); closeMap(); };
