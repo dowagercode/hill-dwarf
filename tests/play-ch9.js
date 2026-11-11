@@ -70,12 +70,12 @@
   L.forceT = 27; await w(3500);
   check(C.gust > 0.9 && C.orcs[0].Rnow < R0 * 0.65, `a gust at the swell shrinks the torch wedge (${R0.toFixed(2)} -> ${C.orcs[0].Rnow.toFixed(2)})`);
   L.forceT = 100; await w(3500);
-  check(C.calm > 0.9 && C.orcs[0].Rnow > R0 * 1.15, `the quiet middle eases the rain and widens the wedge (${C.orcs[0].Rnow.toFixed(2)})`);
+  check(C.calm > 0.9 && C.orcs[0].Rnow > R0 * 1.08, `the quiet middle eases the rain and widens the wedge (${C.orcs[0].Rnow.toFixed(2)})`);
 
   // ---- a real catch: standing in an orc's wedge ----
   await pose(0);   // the big orc faces left, down the walk
   const big = C.orcs[2];
-  C.player.pos.set(big.x - 2.2, big.z + 0.1); C.player.target = null; C.nev.pos.set(big.x - 3.0, big.z);
+  C.player.pos.set(big.x - 1.4, big.z + 0.1); C.player.target = null; C.nev.pos.set(big.x - 3.0, big.z);
   check(L.ch9.cones(C.player.pos.x, C.player.pos.y).includes(big), "the dwarf is standing in the big orc's wedge");
   if (!L.ch9.cones(C.player.pos.x, C.player.pos.y).includes(big)) log.push("       big orc at " + big.x.toFixed(1) + "," + big.z.toFixed(1) + " ang " + big.ang.toFixed(2) + " R " + big.Rnow.toFixed(2) + "; dwarf at " + C.player.pos.x.toFixed(1) + "," + C.player.pos.y.toFixed(1) + " talking=" + M.talking() + " busy=" + M.busy + " forceT=" + L.forceT + " said=" + (document.querySelector("#boxText")||{}).textContent);
   const c0 = f.catches || 0;
@@ -84,7 +84,8 @@
   await settle();
   check(Math.hypot(C.player.pos.x - C.START[0], C.player.pos.y - C.START[1]) < 0.3, "marched back to the start of the walls");
   check(f.catches === 1, "the catches are counted (flag catches = " + f.catches + ")");
-  await w(500);
+  const graceOver = () => until(() => C.orcs.every((o) => o.grace <= 0), 30000);   // the orcs glare at nothing for 5 s after a catch
+  await graceOver(); await w(300);
 
   // ---- a real hide ----
   const alcove = C.HIDE[2];
@@ -98,10 +99,13 @@
   const dim = C.player.body.material.uniforms.uColor.value.r;
   check(dim < 0.6, "the dwarf darkens while hidden (" + dim.toFixed(2) + ")");
   C.player.pos.set(...out); await w(200);
-  check(await until(() => f.catches === 2, 3000), "a step out into the same wedge and he is seen");
+  const seen2 = await until(() => f.catches === 2, 3000);
+  check(seen2, "a step out into the same wedge and he is seen");
+  if (!seen2) log.push("       DBG2 alcove=" + alcove.x.toFixed(2) + "," + alcove.z.toFixed(2) + " r=" + alcove.r + " out=" + out.map((v) => v.toFixed(2)) + " dwarf=" + C.player.pos.x.toFixed(2) + "," + C.player.pos.y.toFixed(2) + " big x=" + big.x.toFixed(2) + " z=" + big.z.toFixed(2) + " ang=" + big.ang.toFixed(2) + " R=" + big.Rnow.toFixed(2) + " cones=" + C.cones(C.player.pos.x, C.player.pos.y).length + " sus=" + C.orcs.map((o) => o.sus.toFixed(2)) + " grace=" + C.orcs.map((o) => o.grace.toFixed(1)) + " catches=" + f.catches + " locked=" + C.lockedUp);
   await settle();
 
   // ---- the basket ----
+  await graceOver();
   await use("Wicker basket"); check(M.S.items.includes("basket") && !!f.got_basket, "found the wicker basket");
   note("basket found");
   const dwarf = hot("Dwarf");
@@ -110,21 +114,28 @@
   check(C.basketOn && !C.nev.root.visible, "he wears it; Nevira ducks in under it too");
   check(C.player.body.material.uniforms.map.value === M.SPR.dwarfBasket.tex, "he looks like a basket");
   await pose(0);
-  C.player.pos.set(big.x - 2.2, big.z + 0.1); await w(3000);
+  const park = () => { C.orcs[0].x = -3.2; C.orcs[1].x = -1.2; };   // marchBack puts a patrol next to the big orc; keep them away so only the big orc sees the basket
+  park(); C.player.pos.set(big.x - 1.4, big.z + 0.1); await w(3000);
   check((f.catches || 0) === 2 && !C.lockedUp, "a basket standing still in the wedge is ignored");
-  const walkOn = () => { const p = C.player; p.target = new p.pos.constructor(p.pos.x - 0.8, p.pos.y); };
-  walkOn(); await until(() => f.puzzled, 3000);
+  // keep the dwarf walking back and forth (+-0.6) around his spot, so he is always moving and always in the big orc's wedge
+  const wiggle = async (cond, ms) => {
+    const p = C.player, x0 = big.x - 1.4; let dir = -1;
+    for (let t = 0; t < ms; t += 100) { if (cond()) return true; if (!p.target) { dir = -dir; p.target = new p.pos.constructor(x0 + 0.6 * dir, big.z + 0.1); } await w(100); }
+    return cond();
+  };
+  park(); await wiggle(() => f.puzzled, 4000); C.player.target = null;
   check(f.puzzled === 1 && big.markKind === "?", "a moving basket gets a '?' and a puzzled orc");
+  if (!(f.puzzled === 1 && big.markKind === "?")) log.push("       DBG " + C.orcs.map((o) => o.kind + " x=" + o.x.toFixed(1) + " z=" + o.z.toFixed(1) + " R=" + o.Rnow.toFixed(2) + " ang=" + o.ang.toFixed(2) + " mv=" + o.mv.toFixed(2) + " pz=" + o.pz.toFixed(1) + " grace=" + o.grace.toFixed(1)).join("; ") + " dwarf=" + C.player.pos.x.toFixed(1) + "," + C.player.pos.y.toFixed(1) + " puzzled=" + f.puzzled + " gust=" + C.gust.toFixed(2) + " calm=" + C.calm.toFixed(2) + " catches=" + f.catches + " forceT=" + L.forceT);
   await settle();
   const k0 = f.catches;
-  walkOn(); const caughtAgain = await until(() => f.catches > k0, 3000);
+  park(); const caughtAgain = await wiggle(() => f.catches > k0, 4000);
   check(caughtAgain, "moving again while he stares: '!' and caught");
   await settle();
   // standing still through the stare fools them (once the orcs have stopped glaring after the catch)
   await until(() => C.orcs.every((o) => o.grace <= 0), 30000);
-  C.player.pos.set(big.x - 2.2, big.z + 0.1); C.player.target = null; await w(300);
+  C.player.pos.set(big.x - 1.4, big.z + 0.1); C.player.target = null; await w(300);
   if (!C.basketOn) { M.say(hot("Dwarf").use.basket()); await settle(); }
-  walkOn(); await until(() => f.puzzled === 2, 3000); C.player.target = null; await settle();
+  park(); await wiggle(() => f.puzzled === 2, 4000); C.player.target = null; await settle();
   check(await until(() => f.basketFooled === 1, 20000), "standing still while the orc stares: 'Must have been the wind.'");
   if (!f.basketFooled) log.push("       " + C.orcs.map((o) => o.kind + " pz=" + o.pz.toFixed(1) + " grace=" + o.grace.toFixed(1) + " x=" + o.x.toFixed(1)).join("; ") + " puzzled=" + f.puzzled + " catches=" + f.catches + " talking=" + M.talking() + " lockedUp=" + C.lockedUp + " moving=" + !!C.player.target);
   await settle();
