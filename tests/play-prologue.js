@@ -1,5 +1,5 @@
 // Plays the prologue (the stormy wood, before Chapter I) from the first frame: the opening narration,
-// the dwarf's close-up, the walk in from the trees, the goal line, the tavern door; then through the door
+// the walk in from the trees, the goal line, the tavern door; then through the door
 // into the tavern, where the Chapter I card and song must start. Also checks that the scene can't be
 // disturbed (arrow keys, action key, View map) while it plays, and that the dwarf is not left in a solid.
 // Ends with "RESULT: PASS" or "RESULT: FAIL (n)".
@@ -28,8 +28,8 @@
   let peekSeen = false, keyMoved = false;
   const t0 = Date.now();
   while (!M.S.flags.woodDone && Date.now() - t0 < 90000) {
-    if (!document.querySelector("#peek").hidden) {   // the dwarf's close-up: look, then click it shut
-      peekSeen = peekSeen || (document.querySelector("#peekImg").naturalWidth > 0 && document.querySelector("#peekCap").textContent === "The Hill Dwarf");
+    if (!document.querySelector("#peek").hidden) {   // there should be no close-up picture any more; if one shows, note it and shut it
+      peekSeen = true;
       await w(600); document.querySelector("#peek").click(); await w(300);
     } else if (M.talking()) {
       const txt = document.body.innerText;
@@ -50,7 +50,7 @@
   }
   check(!!M.S.flags.woodDone, "the scene finished by itself (flag woodDone)");
   check(said.includes("N1"), "opening narration: 'halls of stone' was said");
-  check(peekSeen, "the Hill Dwarf close-up was shown");
+  check(!peekSeen, "no close-up picture of the dwarf interrupts the scene");
   check(said.includes("N2"), "opening narration: 'letter sealed with green wax' was said");
   check(said.includes("end"), "the dwarf's line at the door was said");
   await until(() => !M.talking(), 5000); await w(1500);   // let the walk end
