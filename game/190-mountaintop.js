@@ -143,6 +143,23 @@ chapterRoom("mountaintop", {
   wizard.show = () => !f.orrinGone || orrinFade > 0;
   wizard.body.userData.hot.show = () => !f.orrinGone;
 
+  // Opened in the middle of the battle (from a save or the debug menu), the room first tells how it got here.
+  let recapDue = f.revealed && !f.orrinGone, recapWait = 0.6;
+  const RECAP = () => {
+    const how = [["", "At the top of Horned Mountain, the Eye has opened for the dwarf. Petals of light circle him, and in each one is a place from the road."],
+      ["", "And Orrin has shown himself. He was never helping. The Eye only opens for an honest heart, so he sent the dwarf the letter that started all this."],
+      ["Orrin", "Three hundred years I have waited for that light. Step aside, little dwarf."]];
+    if (!f.beamBack) return [...how,
+      ["", "Sir Wendeline went for him, and he put her under a spell. Rings of violet light hold her where she stands, and her eyes are blank."],
+      ["", "Now Orrin raises his staff, and a beam of crackling light comes straight for the dwarf."]];
+    if (!f.knightFree) return [...how,
+      ["", "The dwarf has turned Orrin's beam back at him. But Sir Wendeline is under the wizard's spell, wrapped in rings of violet light."],
+      ["", "She marches on the dwarf with her sword raised. She doesn't know him."]];
+    return [...how,
+      ["", "His beam is turned back, and Sir Wendeline is awake again and furious."],
+      ["", "So Orrin's staff burns black, and he begins to tear the light out of the mountain, roots and all."]];
+  };
+
   // ---- the lines ----
   const ENDING = () => [["", "With nothing left to hold it shut, the Eye blooms all the way open."],
     ["", "Petals of light unfold, and unfold, and keep unfolding, more than there could ever be room for."],
@@ -268,6 +285,7 @@ chapterRoom("mountaintop", {
   const baseUpdate = L.update;
   L.update = (t, dt) => {
     baseUpdate(t, dt);
+    if (recapDue && !busy && !talking() && (recapWait -= dt) <= 0) { recapDue = false; if (f.revealed && !f.orrinGone) say(RECAP()); }
     const p = phase();
     // the beam
     beam.visible = p === 1 && !!L.player;
