@@ -470,7 +470,8 @@ function songSeek(t) {
   const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
   // Where to hear the music. Only links checked to belong to Hill Dwarf.
   const LISTEN = [["Bandcamp", "https://hilldwarf.bandcamp.com"],
-                  ["Spotify", "https://open.spotify.com/album/2jnHuUIiBMOLT154OOlX7B"]];
+                  ["Spotify", "https://open.spotify.com/album/2jnHuUIiBMOLT154OOlX7B"],
+                  ["Qobuz", "https://www.qobuz.com/us-en/interpreter/hill-dwarf/25531802"]];
   const links = LISTEN.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ");
   st.textContent += ` #listen { flex: 0 0 100%; text-align: center; font: max(8px, calc(var(--u, 1px) * 4)) var(--pxf); color: #6e6480; }
     #listen a, #credits a { color: #9a8fb0; text-decoration: none; } #listen a:hover, #credits a:hover { color: #fce890; }`;
@@ -538,23 +539,28 @@ const SONG_SERVICES = [
   ["Tidal", (r) => "https://tidal.com/browse/track/" + r[3]],
   ["Deezer", (r) => "https://www.deezer.com/track/" + r[4]],
   ["Amazon Music", (r, n) => "https://music.amazon.com/albums/" + (r[5] || (n > 12 ? "B0FZ3TY99P" : "B0FT84F9JY"))],
+  // Qobuz has the album pages (checked) but no page for a single track, so every song links to its record.
+  // Subvert is left out: no Hill Dwarf page could be found there (the site is members-only for now).
+  ["Qobuz", (r, n) => n > 12 ? "https://www.qobuz.com/us-en/album/wayward-wanderings-on-the-merchants-highway-hill-dwarf/pbfg9b8m075ca"
+                            : "https://www.qobuz.com/us-en/album/hill-dwarf-hill-dwarf/vj34siaeof8pc"],
 ];
 {
   const st = document.createElement("style");
   // The bar is as tall as the gap under the dialogue box, so it never covers the words. The action
   // button moves up a little to sit above it.
   st.textContent = `#song { position: absolute; left: 0; bottom: 0; z-index: 33; max-width: 100%; }
-    #songBtn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
-      font: max(7px, calc(var(--u, 1px) * 4))/1.2 var(--pxf); color: #fce890; background: rgba(12, 8, 18, .82);
+    #songBtn { display: flex; max-width: 100%; overflow: hidden; white-space: nowrap; cursor: pointer;
+      font: max(7px, calc(var(--u, 1px) * 4))/1.1 var(--pxf); color: #fce890; background: rgba(12, 8, 18, .82);
       border: 0; border-top: calc(var(--u, 1px) * .5) solid #9a6a1c; border-right: calc(var(--u, 1px) * .5) solid #9a6a1c; box-shadow: none;
-      padding: calc(var(--u, 1px) * 1) calc(var(--u, 1px) * 3); text-shadow: calc(var(--u, 1px) * .5) calc(var(--u, 1px) * .5) 0 #000; }
+      padding: calc(var(--u, 1px) * .5) calc(var(--u, 1px) * 3); text-shadow: calc(var(--u, 1px) * .5) calc(var(--u, 1px) * .5) 0 #000; }
+    #songBtn .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; } #songBtn .l { flex: none; white-space: pre; }
     #songBtn:hover, #songBtn[aria-expanded="true"] { background: #fce890; color: #2a1808; text-shadow: none; }
     #songBtn:focus-visible { outline: calc(var(--u, 1px) * .75) solid #fff; outline-offset: calc(var(--u, 1px) * -1); }
     #songMenu { position: absolute; left: calc(var(--u, 1px) * 2); bottom: calc(100% + var(--u, 1px) * 2); min-width: calc(var(--u, 1px) * 96);
       padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 5); background: #ecd8a4; color: #2a1808; border: calc(var(--u, 1px)) solid #9a6a1c;
       box-shadow: inset calc(var(--u, 1px)) calc(var(--u, 1px)) 0 #fff4cc, inset calc(var(--u, 1px) * -1) calc(var(--u, 1px) * -1) 0 #c8a868,
         0 0 0 calc(var(--u, 1px) * .75) #0c0812, calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0 rgba(0, 0, 0, .6); }
-    #songMenu .hd { font: max(7px, calc(var(--u, 1px) * 4))/1.5 var(--pxf); color: #a02818; margin-bottom: calc(var(--u, 1px) * 2); white-space: nowrap; }
+    #songMenu .hd { font: max(7px, calc(var(--u, 1px) * 4))/1.5 var(--pxf); color: #a02818; margin-bottom: calc(var(--u, 1px) * 2); max-width: calc(var(--u, 1px) * 120); }
     #songMenu a { display: block; font: max(9px, calc(var(--u, 1px) * 5.5))/1.5 var(--pxf); color: #2a1808; text-decoration: none; white-space: nowrap;
       padding: calc(var(--u, 1px) * 1.5) calc(var(--u, 1px) * 2); margin: 0 calc(var(--u, 1px) * -2); }
     #songMenu a::before { content: "▸ "; }
@@ -573,11 +579,13 @@ const SONG_SERVICES = [
   const show = (n) => {
     shown = n; bar.hidden = !n; openMenu(false);
     if (!n) return;
-    btn.textContent = "♪ " + CHAPTERS[n - 1];
+    btn.innerHTML = `<span class="t"></span><span class="l"> · listen</span>`;
+    btn.firstChild.textContent = "♪ " + CHAPTERS[n - 1];
     btn.title = "Where to hear this song";
-    btn.setAttribute("aria-label", "Now playing: " + CHAPTERS[n - 1] + ". Where to hear this song");
-    menu.innerHTML = `<div class="hd">Hear this song on</div>` + songLinks(n).map(([name, url]) =>
+    btn.setAttribute("aria-label", CHAPTERS[n - 1] + ", listen: where to hear this song");
+    menu.innerHTML = `<div class="hd"></div>` + songLinks(n).map(([name, url]) =>
       `<a role="menuitem" href="${url}" target="_blank" rel="noopener">${name}</a>`).join("");
+    menu.firstChild.textContent = "Listen to " + CHAPTERS[n - 1] + " on:";
   };
   btn.onclick = () => { openMenu(menu.hidden); if (!menu.hidden) menu.querySelector("a").focus(); };
   // Clicks and keys on the bar are the bar's own: they never walk the dwarf or move the talk along.
@@ -591,10 +599,23 @@ const SONG_SERVICES = [
   });
   window.addEventListener("pointerdown", (e) => { if (!menu.hidden && !bar.contains(e.target)) openMenu(false); }, true);
   // Follow whichever song is playing (or about to), and stay out of the way on the title screen.
+  // Also hidden under a chapter card, the credits and the player screen, and (without a sound) while the
+  // dwarf's feet are in the strip of floor the bar sits over, so it never covers where he stands.
+  const feet = new THREE.Vector3();
   setInterval(() => {
-    const n = $("title").hidden ? (MUSIC.next || MUSIC.ch) : 0;
+    const cover = !$("card").hidden || (document.getElementById("credits") || {}).hidden === false || (document.getElementById("players") || {}).hidden === false;
+    const n = $("title").hidden && !cover ? (MUSIC.next || MUSIC.ch) : 0;
     if (n !== shown) show(SONG_LINKS[n - 1] ? n : 0);
-  }, 200);
+    let low = false;
+    try {
+      if (n && menu.hidden && typeof L !== "undefined" && L.player && L.player.body && curCam) {
+        L.player.body.getWorldPosition(feet); feet.project(curCam);
+        const sr = $("stage").getBoundingClientRect(), br = btn.getBoundingClientRect();
+        low = (1 - feet.y) / 2 * sr.height > br.top - sr.top - 2;
+      }
+    } catch (e) {}
+    bar.style.visibility = low ? "hidden" : "";
+  }, 100);
 }
 
 // ---------- debug panel placement ----------
