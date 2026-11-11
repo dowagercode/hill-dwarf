@@ -259,9 +259,9 @@ chapterRoom("rainCamp", {
 
   // ---- hiding places: a dark patch on the floor ----
   const HIDE = [
-    { x: -4.4, z: -1.3, r: 0.72, name: "behind the crates" },
-    { x: TARP[0], z: -1.25, r: 0.9, name: "under the tarp" },
-    { x: 4.6, z: -1.7, r: 0.6, name: "in the arrow-slit alcove" },
+    { x: -4.4, z: -1.3, r: 0.9, name: "behind the crates" },
+    { x: TARP[0], z: -1.25, r: 1.05, name: "under the tarp" },
+    { x: 4.6, z: -1.7, r: 0.8, name: "in the arrow-slit alcove" },
   ];
   HIDE.forEach((hz) => put(L, new THREE.CircleGeometry(hz.r, 14).rotateX(-Math.PI / 2), mat({ color: 0x000000, alpha: 0.45 }), hz.x, 0.035, hz.z));
   const inHide = (x, z) => HIDE.some((hz) => Math.hypot(x - hz.x, z - hz.z) < hz.r);
@@ -345,9 +345,9 @@ chapterRoom("rainCamp", {
     orcs.push(o);
     return o;
   };
-  const orcA = makeOrc({ kind: "patrol", x: -1.4, z: -0.1, z0: -0.1, dir: 1, x0: -3.2, x1: 0.8, speed: 0.95, R: 3.6, ph: 0 });
-  const orcB = makeOrc({ kind: "patrol", x: 2.2, z: 0.7, z0: 0.7, dir: -1, x0: 0.6, x1: 4.2, speed: 1.1, R: 3.6, ph: 2 });
-  const orcC = makeOrc({ kind: "big", x: 6.0, z: 0.1, z0: 0.1, dir: -1, R: 3.9, ph: 4 });
+  const orcA = makeOrc({ kind: "patrol", x: -1.4, z: -0.1, z0: -0.1, dir: 1, x0: -3.2, x1: 0.8, speed: 0.95, R: 3.0, ph: 0 });
+  const orcB = makeOrc({ kind: "patrol", x: 2.2, z: 0.7, z0: 0.7, dir: -1, x0: 0.6, x1: 4.2, speed: 1.0, R: 3.0, ph: 2 });
+  const orcC = makeOrc({ kind: "big", x: 6.0, z: 0.1, z0: 0.1, dir: -1, R: 3.3, ph: 4 });
   orcC.c.face = -1;
   const POSES = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];   // left, toward us, right, away: one per bar of four beats
 
@@ -398,6 +398,10 @@ chapterRoom("rainCamp", {
   });
 
   // ---- what happens when someone is seen ----
+  // How forgiving it is. SEE: seconds in the light before an orc notices. Each time they're caught the
+  // torches burn a little smaller (down to three quarters), so nobody is stuck on the walls for long.
+  const SEE = 0.8, BASKET_Q = 0.7, BASKET_SEE = 0.35;
+  const easeK = () => 1 - 0.06 * Math.min(4, f.catches || 0);
   let lockedUp = false;   // a catch is in progress
   const stealthOn = () => !dark && !f.crossed && !orcAsleep() && !lockedUp && !L.noStealth;
   const isMoving = () => !!player.target;
@@ -408,7 +412,7 @@ chapterRoom("rainCamp", {
     resetOrcs();
     // the patrols start again from the far side of their route, walking away
     orcA.x = orcA.x0 + 2.8; orcA.dir = 1; orcB.x = orcB.x1 - 0.3; orcB.dir = 1; orcB.wait = 0;
-    orcA.grace = orcB.grace = orcC.grace = 3.5;
+    orcA.grace = orcB.grace = orcC.grace = 5;
     L.camSnap = true; lockedUp = false;
   };
   const pop = (o, kind) => { o.markKind = kind; o.mark.material.uniforms.map.value = kind === "!" ? exM : qM; o.markT = 0; o.mark.visible = true; };
@@ -647,11 +651,11 @@ chapterRoom("rainCamp", {
       if (o.grace > 0 && run) o.grace -= dt;
       o.c.pos.set(o.x, o.z); o.c.target = null;
       o.c.yOff = o.kind === "patrol" && o.wait <= 0 && run ? Math.abs(Math.sin(t * 7 + o.ph)) * 0.05 : 0;
-      const sizeK = (1 - 0.5 * gustK) * (1 + 0.28 * calmK) * (0.97 + 0.03 * Math.sin(t * 13 + ci) + gustK * 0.06 * Math.sin(t * 31 + ci * 2));
-      o.Rnow = o.R * sizeK;
+      const sizeK = (1 - 0.55 * gustK) * (1 + 0.15 * calmK) * (0.97 + 0.03 * Math.sin(t * 13 + ci) + gustK * 0.06 * Math.sin(t * 31 + ci * 2));
+      o.Rnow = o.R * sizeK * easeK();
       o.cone.visible = !dark && !asleep && !f.crossed;
       o.cone.position.set(o.x, 0, o.z); o.cone.rotation.y = -o.ang; o.cone.scale.set(o.Rnow, 1, o.Rnow);
-      const s = o.sus / 0.45;
+      const s = Math.min(1, o.sus / SEE);
       o.coneM.uniforms.uColor.value.setRGB(1, 0.9 - 0.7 * s, 0.55 - 0.5 * s);
       o.coneM.uniforms.uAlpha.value = (0.38 + 0.16 * s + (o.pz > 0 ? 0.1 : 0)) * (o.grace > 0 ? 0.6 : 1);
       o.torch.position.set(o.x + o.c.face * 0.42, (o.c.yOff || 0) + (o.kind === "big" ? 0.82 : 0.7), o.z + 0.12);
@@ -727,16 +731,16 @@ chapterRoom("rainCamp", {
         if (o.grace > 0) { o.sus = 0; return; }
         if (o.pz > 0) {   // staring at the basket
           o.pz -= dt;
-          if (dwarfIn(o) && isMoving()) { o.sus2 = (o.sus2 || 0) + dt; if (o.sus2 > 0.2) return caught(o, true); }
+          if (dwarfIn(o) && isMoving()) { o.sus2 = (o.sus2 || 0) + dt; if (o.sus2 > BASKET_SEE) return caught(o, true); }
           else o.sus2 = Math.max(0, (o.sus2 || 0) - dt);
           if (o.pz <= 0 && stealthOn()) puzzleEnd(o);
           return;
         }
         if (dwarfIn(o) || nevIn(o)) {
           if (basketOn && !nevIn(o)) {
-            if (isMoving()) { o.mv += dt; if (o.mv > 0.5) puzzle(o); } else o.mv = Math.max(0, o.mv - dt);
+            if (isMoving()) { o.mv += dt; if (o.mv > BASKET_Q) puzzle(o); } else o.mv = Math.max(0, o.mv - dt);
             o.sus = 0;
-          } else { o.sus += dt; if (o.sus > 0.45) caught(o, false); }
+          } else { o.sus += dt; if (o.sus > SEE) caught(o, false); }
         } else { o.sus = Math.max(0, o.sus - dt * 1.5); o.mv = Math.max(0, o.mv - dt); }
       });
     } else if (!stealthOn()) orcs.forEach((o) => { o.sus = 0; });
