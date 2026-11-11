@@ -242,6 +242,11 @@
   #exits button { padding: 12px 14px 7px; border: 0;
     clip-path: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px,
       calc(100% - 2px) 6px, 100% 6px, 100% 100%, 0 100%, 0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px); }
+  /* The door picked with Tab: its button and its tag in the picture. Hard edges, no glow. */
+  #exits button.hi { background: #dcc48c; color: #a02818; outline: var(--p) solid #fce890; outline-offset: var(--p);
+    box-shadow: inset var(--p) var(--p) 0 #fff4cc, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #c8a868; }
+  #exits button.hi::before { content: "▶ "; }
+  .tag.hi { background: #fce890; color: #2a1808; border-color: #a02818; text-shadow: none; outline: calc(var(--u) * .5) solid #a02818; }
   #drawerWrap { position: relative; padding: 12px 14px 14px; background: var(--leather); border: var(--p) solid var(--k0);
     box-shadow: inset var(--p) var(--p) 0 var(--leather-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--leather-lo);
     outline: var(--p) dashed #c89858; outline-offset: -8px; }
@@ -378,7 +383,6 @@
   <div id="plinth" class="row">
     <button id="readBtn" aria-pressed="true">Voices: on</button>
     <button id="fullBtn">Full screen</button>
-    <button id="ps1Btn" aria-pressed="true">PS1 look: on</button>
     <button id="restartBtn">Start over</button>
   </div>
 </div>

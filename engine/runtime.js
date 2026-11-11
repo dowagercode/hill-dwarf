@@ -4,7 +4,7 @@
 // ---------- game state ----------
 const TEX = {};          // textures made from drawings in game/art/ (fill it in loadArt)
 const built = {};        // rooms are built the first time you go in, then kept
-let L = null, curCam = null, ps1 = true, busy = false;
+let L = null, curCam = null, busy = false;
 
 // Star burst when you get an item.
 function addRoomSparkles(lv) {
@@ -57,7 +57,7 @@ const fade = $("fade");
 function goLevel(id, from) {
   busy = true; fade.style.opacity = 1;
   setTimeout(() => {
-    L = getLevel(id); S.room = id; save(); renderExits();
+    L = getLevel(id); S.room = id; save(); hiDoor = null; renderExits();
     const e = (from && L.entries[from]) || (from === undefined ? L.start : null);
     if (e) {
       L.player.pos.set(...e); L.player.target = null;
@@ -240,6 +240,12 @@ function useHot(o) {
 const isExit = (h) => h.exit || h.go;
 const exitName = (h) => h.name.replace(/^Door to (the )?/, "").replace(/^(Path|Road) (back )?to (the )?/, "").replace(/^./, (c) => c.toUpperCase());
 let TAGS = [];
+let hiDoor = null;   // the door picked with Tab / Shift+Tab (a hot object), or null
+function markDoor() {   // show hiDoor on its tag and its button (hard-edged .hi class)
+  TAGS.forEach((g) => g.t.classList.toggle("hi", g.o === hiDoor));
+  [...$("exits").children].forEach((b) => { const on = b._o === hiDoor; b.classList.toggle("hi", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+}
+function setDoor(o) { hiDoor = o; markDoor(); updateActBtn(); }
 function renderExits() {
   const row = $("exits"); row.textContent = "";
   $("tags").textContent = ""; TAGS = [];
@@ -251,10 +257,12 @@ function renderExits() {
   });
   L.hots.filter((o) => isExit(o.userData.hot) && (!o.userData.hot.show || o.userData.hot.show())).forEach((o) => {
     const b = document.createElement("button");
-    b.textContent = exitName(o.userData.hot);
+    b.textContent = exitName(o.userData.hot); b._o = o;
     b.onclick = () => { if (!talking() && !busy && $("title").hidden) useHot(o); };
     row.appendChild(b);
   });
+  if (hiDoor && ![...row.children].some((b) => b._o === hiDoor)) hiDoor = null;   // that door is gone
+  markDoor();
 }
 // While talking: Space/Enter advance (or pick the highlighted choice); arrows and h/j/k/l move the choice highlight.
 const CHOICE_STEP = { arrowdown: 1, j: 1, arrowright: 1, l: 1, arrowup: -1, k: -1, arrowleft: -1, h: -1 };
@@ -300,7 +308,9 @@ function actReady() {
 // while L.ownsAction() is true, Space/Enter/e call L.onAction() instead, and no prompt shows.
 const roomOwnsAction = () => !!(L && L.ownsAction && L.ownsAction());
 function actTarget() {
-  if (!actReady() || roomOwnsAction() || L.player.target || heldKeys.size) return null;
+  if (!actReady() || roomOwnsAction()) return null;
+  if (hiDoor) return hiDoor;   // a door picked with Tab: the action key goes there, near or far
+  if (L.player.target || heldKeys.size) return null;
   const p = L.player.pos; let best = null, bs = Infinity;
   L.hots.forEach((o) => {
     const h = o.userData.hot;
@@ -314,7 +324,7 @@ function actTarget() {
   });
   return best;
 }
-function doAction() { const o = actTarget(); if (o) { $("hover").textContent = ""; useHot(o); } return !!o; }
+function doAction() { const o = actTarget(); if (o) { $("hover").textContent = ""; if (o === hiDoor) setDoor(null); useHot(o); } return !!o; }
 let actShown = "";
 function updateActBtn() {
   const o = actTarget();
@@ -331,6 +341,22 @@ window.addEventListener("keydown", (e) => {
   if (roomOwnsAction()) { if (L.onAction && L.onAction(e)) e.preventDefault(); return; }
   if (doAction()) e.preventDefault();
 });
+// Tab / Shift+Tab pick a door (the ones in the DOORS HERE row, left to right); the action key then goes through it.
+// Escape, a click on the picture, walking keys, a dialogue or a new room clear the pick. Rooms that own the action key
+// (L.ownsAction) keep Tab's normal behaviour.
+const panelOpen = () => ["players", "credits", "debug", "peek"].some((id) => $(id) && !$(id).hidden) || (window.viewMap && window.viewMap.isOpen);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && hiDoor) { setDoor(null); return; }
+  if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return;
+  if (!actReady() || panelOpen() || roomOwnsAction()) return;
+  e.preventDefault();
+  const doors = [...$("exits").children].map((b) => b._o).filter(Boolean);
+  if (!doors.length) return;
+  const i = doors.indexOf(hiDoor), n = doors.length;
+  setDoor(doors[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + n) % n]);
+});
+window.addEventListener("keydown", (e) => { if (hiDoor && KEY_DIRS[e.key.toLowerCase()] && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !typingIn(e.target)) setDoor(null); });
+stage.addEventListener("click", (e) => { if (hiDoor && e.target !== actBtn) setDoor(null); }, true);
 const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();
 function keyWalk() {
   let dx = 0, dy = 0;
@@ -501,8 +527,12 @@ function stepChar(c, dt, t) {
   let hop = 0;
   if (c.hopT > 0) { c.hopT = Math.max(0, c.hopT - dt); hop = Math.sin(Math.min(1, c.hopT / 0.3) * Math.PI) * 0.22; }
   c.body.position.y = (moving ? Math.abs(Math.sin(c.walkT * 11)) * 0.1 : 0) + (c.yOff || 0) + hop;
-  const sm = c.scaleMul ?? 1;
-  c.body.scale.set(c.face * (1 + squash * 0.6) * sm, (1 - squash) * sm, sm);
+  // A sprite with a "_l" drawing (SPR.dwarf_side_l) shows that, unmirrored, when facing left; the rest are mirrored.
+  const baseKey = c.key + (c.view || ""), lSpr = c.face < 0 && SPR[baseKey + "_l"], mapU = c.body.material.uniforms.map;
+  if (lSpr) { mapU.value = lSpr.tex; c.lTex = lSpr.tex; }
+  else if (c.lTex) { if (mapU.value === c.lTex) mapU.value = (SPR[baseKey] || SPR[c.key]).tex; c.lTex = null; }
+  const sm = c.scaleMul ?? 1, flip = lSpr ? 1 : c.face;
+  c.body.scale.set(flip * (1 + squash * 0.6) * sm, (1 - squash) * sm, sm);
   c.body.rotation.y = Math.atan2(curCam.position.x - c.pos.x, curCam.position.z - c.pos.y);
 }
 const tagV = new THREE.Vector3(), tagC = new THREE.Vector3();
@@ -544,10 +574,9 @@ function placeTags() {
 function resize() {
   const r = stage.getBoundingClientRect();
   stage.style.setProperty("--u", (r.width / 320) + "px");
-  if (ps1) {
-    const w = Math.round(r.width), h = Math.round(r.height);
-    renderer.setSize(w, h, false); rt.setSize(w, h); G.uRes.value.set(w / 2.5, h / 2.5);
-  } else { const d = Math.min(2, window.devicePixelRatio || 1); renderer.setSize(Math.round(r.width * d), Math.round(r.height * d), false); }
+  // The PS1 look is always on: a low-resolution render target, snapped vertices.
+  const w = Math.round(r.width), h = Math.round(r.height);
+  renderer.setSize(w, h, false); rt.setSize(w, h); G.uRes.value.set(w / 2.5, h / 2.5);
 }
 window.addEventListener("resize", resize);
 
@@ -569,21 +598,13 @@ function frame(now) {
   L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
   L.chars.forEach((c) => { if (c.show) c.root.visible = !!c.show(); stepChar(c, dt, t); });
   updateSparkles(dt);
+  if (hiDoor && (talking() || busy)) setDoor(null);
   placeTags(); updateActBtn();
-  if (ps1) {
-    renderer.setRenderTarget(rt); renderer.render(L.scene, curCam);
-    renderer.setRenderTarget(null); renderer.render(post, postCam);
-  } else {
-    renderer.setRenderTarget(null); renderer.render(L.scene, curCam);
-  }
+  renderer.setRenderTarget(rt); renderer.render(L.scene, curCam);
+  renderer.setRenderTarget(null); renderer.render(post, postCam);
 }
 
 // ---------- toolbar ----------
-$("ps1Btn").onclick = (e) => {
-  ps1 = !ps1; G.uSnap.value = ps1 ? 1 : 0;
-  e.currentTarget.textContent = "PS1 look: " + (ps1 ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", ps1);
-  resize();
-};
 $("readBtn").onclick = (e) => {
   voicesOn = !voicesOn; e.currentTarget.textContent = "Voices: " + (voicesOn ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", voicesOn);
   if (!voicesOn) stopSpeaking();
