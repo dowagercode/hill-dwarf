@@ -52,10 +52,13 @@ import_line = 'import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.
 assert import_line in out, "three.js import line not found"
 out = out.replace(import_line, three_inline)
 
-# Bake the pixel font into the page.
-font = base64.b64encode((ROOT / "vendor" / "press-start-2p-latin.woff2").read_bytes()).decode()
-font_css = ('<style>@font-face { font-family: "Press Start 2P"; font-style: normal; font-weight: 400; '
-            f'src: url(data:font/woff2;base64,{font}) format("woff2"); }}</style>')
+# Bake the fonts into the page: the pixel font for the interface, a blackletter for the titles.
+def face(family, file):
+    data = base64.b64encode((ROOT / "vendor" / file).read_bytes()).decode()
+    return (f'@font-face {{ font-family: "{family}"; font-style: normal; font-weight: 400; '
+            f'src: url(data:font/woff2;base64,{data}) format("woff2"); }}')
+font_css = ("<style>" + face("Press Start 2P", "press-start-2p-latin.woff2")
+            + face("Title Blackletter", "grenze-gotisch-600-latin.woff2") + "</style>")
 out = re.sub(r'<link rel="preconnect"[^>]*>\s*<link href="https://fonts.googleapis.com[^>]*>', lambda m: font_css, out)
 assert "fonts.googleapis.com" not in out and "cdn.jsdelivr.net" not in out, "something still loads from the internet"
 
