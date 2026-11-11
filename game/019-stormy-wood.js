@@ -3,7 +3,7 @@
 // the Mossy Tavern, dug into its hill, and the Hill Dwarf comes in out of the rain. Clicking the
 // tavern door takes him inside.
 // It has no chapter, but it has its own music (game/music/intro.mp3, INTRO_TRACK in 015-chapters.js),
-// under the storm, which is made with Web Audio. The Chapter I card and song start at the tavern door. The game's opening narration (once INTRO in 010-settings.js) plays here.
+// under a light storm, which is made with Web Audio. The Chapter I card and song start at the tavern door. The game's opening narration (once INTRO in 010-settings.js) plays here.
 // Click while nothing is being said to hurry the scene along.
 
 sceneGoal("stormWood", () => "Get out of the rain.");
@@ -51,9 +51,10 @@ sceneGoal("stormWood", () => "Get out of the rain.");
       const g = ac.createGain(); g.gain.value = gain;
       s.connect(fl).connect(g).connect(out); s.start();
     };
-    layer(SFX.white, "bandpass", 2400, 0.4, 0.16);
-    layer(SFX.white, "highpass", 6000, 0.7, 0.05);
-    layer(SFX.brown, "lowpass", 500, 0.7, 0.35);
+    // Light rain: it sits under the song, not over it.
+    layer(SFX.white, "bandpass", 2400, 0.4, 0.06);
+    layer(SFX.white, "highpass", 6000, 0.7, 0.02);
+    layer(SFX.brown, "lowpass", 500, 0.7, 0.13);
     SFX.watch = setInterval(() => { if (!L || L.id !== "stormWood") sfxStop(); }, 400);
   }
   function sfxStop() {
@@ -67,7 +68,7 @@ sceneGoal("stormWood", () => "Get out of the rain.");
     const t0 = ac.currentTime + delay, dur = big ? 5 : 4;
     const s = ac.createBufferSource(); s.buffer = SFX.brown;
     const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = big ? 420 : 260;
-    const g = ac.createGain(), v = big ? 1.4 : 0.8;
+    const g = ac.createGain(), v = big ? 0.8 : 0.45;
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(v, t0 + 0.06);
     g.gain.exponentialRampToValueAtTime(v * 0.35, t0 + 0.7);
@@ -78,7 +79,7 @@ sceneGoal("stormWood", () => "Get out of the rain.");
       const c = ac.createBufferSource(); c.buffer = SFX.white;
       const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = 0.6;
       const cg = ac.createGain();
-      cg.gain.setValueAtTime(0.0001, t0 - 0.05); cg.gain.exponentialRampToValueAtTime(0.5, t0); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      cg.gain.setValueAtTime(0.0001, t0 - 0.05); cg.gain.exponentialRampToValueAtTime(0.3, t0); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
       c.connect(bp).connect(cg).connect(SFX.out); c.start(t0 - 0.05); c.stop(t0 + 0.6);
     }
   }
@@ -526,14 +527,14 @@ sceneGoal("stormWood", () => "Get out of the rain.");
     const darkAt = (s) => s < 0.45 || s > 2.4 ? 1 : 1 - 0.5 * Math.sin(Math.PI * (s - 0.45) / 1.95);   // the beat of dark after
 
     // ---------- the scene's script ----------
-    // [scene time, what happens]. Gates hold the scene until nobody is talking and the close-up is shut.
+    // [scene time, what happens]. Gates hold the scene until nobody is talking.
     const parting = () => smooth((k - 8.0) / 3.2);
     const EVENTS = [
       [0.9, () => strike(false)],
       [1.7, () => say([N1])],
       [8.4, () => strike(true)],
       [11.0, () => { dwarfIn = true; P.pos.set(-4.6, -2.0); walk(-2.5, -0.9); }],
-      [12.6, () => say([() => showPeek(IMAGES["dwarf-closeup"], "The Hill Dwarf"), N2])],
+      [12.6, () => say([N2])],
       [12.9, () => walk(...END)],
       [15.0, () => say([["Dwarf", "Candlelight, and a roof of good thick moss. That'll do."],
         () => { done = true; f.woodDone = true; save(); }])],
