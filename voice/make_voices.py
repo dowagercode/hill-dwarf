@@ -68,6 +68,7 @@ CAST = {
     "Beetle": ("en_GB-northern_english_male-medium", -7, 1.3, None),
     "Lost soul": ("en_GB-cori-medium", 2, 1.2, "aecho=0.8:0.8:120|240:0.4|0.25"),
     "Villager": ("en_US-john-medium", 1, 1.0, None),
+    "Peddler": ("en_GB-northern_english_male-medium", 4, 0.8, None),   # oily and quick
     "Green King": ("en_US-norman-medium", -3, 1.1, None),
     "The bride": ("en_GB-southern_english_female-low", 2, 1.0, None),
     "Master Thistlebone": ("en_US-norman-medium", 4, 1.2, "vibrato=f=5.5:d=0.25"),   # old, thin, quavering
