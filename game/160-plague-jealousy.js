@@ -3,7 +3,7 @@
 // The puzzle: catch the peddler who sold everyone the little green charms.
 //   1. Which house? The houses differ: a weathercock, smoke from the chimney, a flower box.
 //      Each villager grudgingly lets slip one envious clue about wherever the peddler is lodging:
-//        weathercock (houses 1, 2, 4), smoke (1, 3, 4), and "not mine, I've the flower box" (so not 1, 2, 3).
+//        weathercock (houses 1, 2, 4), smoke (1, 3, 4), and "not mine, I've the flower box" (so not 1).
 //      The peddler is in house 4 (the yellow one). Knock at a wrong door and someone shouts through it.
 //   2. Tell each villager that he has a whole SACK of charms, more than all of theirs together.
 //      They stomp to his door. When all three are there they hammer on it, he bolts, the sack splits,
@@ -14,6 +14,7 @@ function villageHint() {
   const f = S.flags, heard = [f.clueW, f.clueS, f.clueF].filter(Boolean).length;
   if (f.back_village) return [["Orrin", "Pie, dwarf. Take a slice and say something kind about the baker's neighbour. It's the local custom now."]];
   if (f.villageCured) return [["Orrin", "The road on, then. They say a wedding is on in the wood. Don't eat anything green."]];
+  if (f.gone0 && f.gone1 && f.gone2) return [["Orrin", "They're all at his door, dwarf. Give it a knock and stand back."]];
   if (f.foundPeddler) return [["Orrin", "He won't come out for a dwarf. But he might for a crowd. Tell each villager what he's got in that house. Spite is a great motivator."]];
   if (heard === 0) return [["Orrin", "Envious folk notice everything their neighbours have. Ask the villagers where a peddler might lodge. They'll hate telling you."]];
   if (heard < 3) return [["Orrin", "That's only part of it. Keep asking the others, then look at the roofs and the windows. Count what each house has."]];
@@ -84,11 +85,11 @@ chapterRoom("village", {
   if (!SPR.peddlerEmpty) pixelSprite("peddlerEmpty", peddlerRows.map((r) => r.replace(/[zZ]/g, ".")), peddlerPal);
 
   // ---- the four houses ----
-  // weathercock / smoke / flower box:  1: yes yes yes   2: yes no yes   3: no yes yes   4: yes yes no
+  // weathercock / smoke / flower box:  1: yes yes yes   2: yes no no   3: no yes no   4: yes yes no
   const HOUSES = [
     { x: -4.5, roof: 0xb84a3a, name: "Red house", cock: true, smoke: true, box: true },
-    { x: -1.5, roof: 0x4a6aa8, name: "Blue house", cock: true, smoke: false, box: true },
-    { x: 1.8, roof: 0x4a9a4a, name: "Green house", cock: false, smoke: true, box: true },
+    { x: -1.5, roof: 0x4a6aa8, name: "Blue house", cock: true, smoke: false, box: false },
+    { x: 1.8, roof: 0x4a9a4a, name: "Green house", cock: false, smoke: true, box: false },
     { x: 4.6, roof: 0xd8a830, name: "Yellow house", cock: true, smoke: true, box: false },
   ];
   const HZ = -3.3;
@@ -206,7 +207,7 @@ chapterRoom("village", {
     ["Villager", "Not in MY house. Mine's the one with the flower box. Though hers are nicer. Everyone's are nicer."],
   ];
   const AGAIN = [
-    [["Villager", "A weathercock. A whole cock, on a pole. I never even got a hen."]],
+    [["Villager", "A weathercock. A brass rooster, on a pole. I never even got a hen."]],
     [["Villager", "A fire, in this weather. Some people!"]],
     [["Villager", "My flower box is fine. It's FINE. Don't look at it."]],
   ];
@@ -302,6 +303,8 @@ chapterRoom("village", {
 
   function knock(i) {
     const h = HOUSES[i];
+    // A save with all three villagers told but the scene unfinished: knocking starts it.
+    if (i === 3 && !cured() && f.gone0 && f.gone1 && f.gone2) return [["", "The dwarf knocks on the yellow door. The villagers press in behind him."], ...cureScene()];
     if (cured()) {
       if (i === 3) return [["", "The yellow door hangs open. Nobody home. On the step lies a single grey pebble."], ["Dwarf", "Luck, I suppose."]];
       return [["", "The dwarf knocks. The door opens at once."], ["Villager", ["Come in, come in! Mind the cat!", "Tea? I've got two cups. Both the same!", "Lovely day. Have a look at my turnips!"][i]]];
@@ -377,6 +380,7 @@ sceneGoal("village", () => {
   const f = S.flags;
   if (f.back_village) return "Take a slice of pie, then take the road on.";
   if (f.villageCured) return "Take the road on, toward the wedding wood.";
+  if (f.gone0 && f.gone1 && f.gone2) return "The villagers are waiting at the yellow door. Knock on it.";
   if (f.foundPeddler) return "Tell the villagers what the peddler has in that house.";
   if (f.clueW || f.clueS || f.clueF) return "Find the house the peddler is hiding in.";
   return "Find out what has turned the villagers against each other.";

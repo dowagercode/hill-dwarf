@@ -83,6 +83,14 @@
   await until(() => !pe.root.visible, 20000); check(!pe.root.visible, "the peddler has slunk off");
   await use("Villager"); await use("Sir Wendeline");
 
+  // A stuck save: all three told, scene not finished. Re-enter and knock.
+  for (const k of ["villageCured", "sackSplit"]) delete F[k];
+  M.goLevel("grotto", "village"); await until(() => M.L.id === "grotto" && !M.busy, 9000); await w(400); await settle();
+  M.goLevel("village", "grotto"); await until(() => M.L.id === "village" && !M.busy, 9000); await w(400); await settle();
+  check(!F.villageCured && /Knock/.test(M.goal()), "stuck save: the goal says to knock on the yellow door");
+  await use("Yellow house"); check(!!F.villageCured && !!F.sackSplit, "stuck save: knocking plays the scene and cures the village");
+  await until(() => !M.L.chars.find((c) => c.speaker === "Peddler").root.visible, 20000);
+
   // Leave and come back.
   M.goLevel("grotto", "village"); await until(() => M.L.id === "grotto" && !M.busy, 9000); await w(400); await settle();
   check(!!F.back_village, "leaving marks the village as solved");
