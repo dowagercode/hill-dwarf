@@ -30,6 +30,6 @@
   await use("Map above the hearth", "sharpKnife"); note("scraped");
   await use("Map above the hearth"); note("took map");
   await use("Sir Wendeline", "map"); note("gave map");
-  log.push("exit shown=" + !!hot("Road to the glass columns") + " card=" + !!document.querySelector("#card img").src);
+  log.push("exit shown=" + !!hot("Road to the glass columns") + " card=" + !!document.querySelector("#card .blt").textContent);
   return log.join("\n");
 } catch (e) { return "ERROR " + e.stack; } })()

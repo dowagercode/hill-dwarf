@@ -1,5 +1,5 @@
 // 15-chapters.js: one chapter per song. Entering a room from a new chapter shows that
-// song's title card (game/art/title-NN.png) and starts its track (game/music/NN.mp3) on loop.
+// song's title card (the chapter title in blackletter, see template.html) and starts its track (game/music/NN.mp3) on loop.
 // Each room file says which chapter it belongs to: ROOM_CHAPTER.myRoom = 3;
 
 const CHAPTERS = [
@@ -163,27 +163,20 @@ function floorView([, cy, cz], [, ly, lz], fov) {
   st.textContent = `#card { position: absolute; inset: 0; z-index: 30; background: #000; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: calc(var(--u, 1px) * 10); opacity: 0; transition: opacity .8s; cursor: pointer; }
     #card.show { opacity: 1; }
-    #card img { image-rendering: pixelated; image-rendering: crisp-edges; }
     #peek img { background: #000; }
-    #card .ttl { color: #e8e8e0; font: calc(var(--u, 1px) * 15) Georgia, "Times New Roman", serif; text-align: center; max-width: 80%; line-height: 1.25; }
+    #card .blk { max-width: 84%; text-align: center; text-wrap: balance; font-size: calc(var(--u, 1px) * 30); line-height: 1.12; }
     #card .num { color: #b8995a; font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; letter-spacing: .2em; }`;
   document.head.appendChild(st);
   const d = document.createElement("div"); d.id = "card"; d.hidden = true;
-  d.innerHTML = `<div class="num"></div><img alt=""><div class="ttl"></div>`;
+  d.innerHTML = `<div class="num"></div><div class="blk bl"><span class="blt"></span></div>`;
   $("fade").after(d);
 }
 // Shows chapter n's card, then calls done. Click to skip.
 function showCard(n, done) {
   if (DBG.skipCards) { if (done) done(); return; }
-  const d = $("card"), img = d.querySelector("img");
+  const d = $("card");
   d.querySelector(".num").textContent = "CHAPTER " + ROMAN[n];
-  // Every title is the same low-res blackletter picture (made by tools/make_titles.py), scaled up
-  // by the same amount so the pixels match from card to card. 282 = the widest title's width.
-  const card = IMAGES["title-" + nn(n)];
-  img.hidden = !card; img.alt = CHAPTERS[n - 1];
-  img.onload = () => { img.style.width = (img.naturalWidth / 282 * 80) + "%"; };
-  img.src = card || "";
-  d.querySelector(".ttl").textContent = card ? "" : CHAPTERS[n - 1];
+  d.querySelector(".blt").textContent = CHAPTERS[n - 1];
   d.hidden = false; busy = true;
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("show")));
   let over = false;
@@ -529,3 +522,4 @@ function songSeek(t) {
   try { if (localStorage.getItem(SAVE_KEY + "-debugOpen") === "1") dbg.hidden = false; } catch {}
   new MutationObserver(sync).observe(dbg, { attributes: true, attributeFilter: ["hidden"] });
 }
+if (location.hash.startsWith("#shot")) window.__showCard = showCard;   // tests: show a title card
