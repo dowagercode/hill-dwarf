@@ -470,7 +470,8 @@ function songSeek(t) {
   const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
   // Where to hear the music. Only links checked to belong to Hill Dwarf.
   const LISTEN = [["Bandcamp", "https://hilldwarf.bandcamp.com"],
-                  ["Spotify", "https://open.spotify.com/album/2jnHuUIiBMOLT154OOlX7B"]];
+                  ["Spotify", "https://open.spotify.com/album/2jnHuUIiBMOLT154OOlX7B"],
+                  ["Qobuz", "https://www.qobuz.com/us-en/interpreter/hill-dwarf/25531802"]];
   const links = LISTEN.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ");
   st.textContent += ` #listen { flex: 0 0 100%; text-align: center; font: max(8px, calc(var(--u, 1px) * 4)) var(--pxf); color: #6e6480; }
     #listen a, #credits a { color: #9a8fb0; text-decoration: none; } #listen a:hover, #credits a:hover { color: #fce890; }`;
@@ -502,6 +503,119 @@ function songSeek(t) {
   const ls = document.createElement("div"); ls.id = "listen"; ls.innerHTML = "Listen: " + links;
   ls.addEventListener("click", (e) => e.stopPropagation());
   $("playBtn").parentElement.appendChild(ls);
+}
+
+// ---------- the song's name, always at the bottom of the game window ----------
+// While a song plays, its title sits in the bottom-left corner. Click it for a small menu of places
+// to hear that song. One row per song, in chapter order (the services' own titles are in the comments;
+// three differ a little from the chapter names):
+//   [Bandcamp track, Spotify track, Apple Music album/track, Tidal track, Deezer track, Amazon Music album?track]
+// "" = no page for that one song was found on that service, so the menu links to the artist or record there.
+const SONG_LINKS = [
+  ["a-meeting-of-heroes-at-mossy-tavern", "6qxoxdyitT3FUjAGpQHUhU", "1843396483/1843396485", "463848787", "3579341741", "B0FT84F9JY?trackAsin=B0FT831NTH"],   // 1. A Meeting of Heroes at Mossy Tavern
+  ["walking-among-the-glass-columns", "3kZJ8MfaeQUlj4Gj6rdDTc", "1843396483/1843396487", "463848788", "3579341751", "B0FT84F9JY?trackAsin=B0FT84J2VS"],   // 2. Walking Among the Glass Columns
+  ["poppies-on-the-hill", "2UYM5TVtt2l5UcMgTRq90i", "1843396483/1843396489", "463848789", "3579341761", ""],   // 3. Poppies on the Hill
+  ["deep-in-the-cave-of-the-ice-elves", "4gMDDRqNzl1LmIIc2I3ecr", "1843396483/1843396490", "463848790", "3579341771", ""],   // 4. Deep in the Cave of the Ice Elves
+  ["the-potion-masters-cabinet", "3C0JJSSkCNdVwW0PFNKOzM", "1843396483/1843396491", "463848791", "3579341781", "B0FT84F9JY?trackAsin=B0FT7ZMQNN"],   // 5. The Potion Master's Cabinet
+  ["the-turnips-have-grown-appendages", "7A7SSkee0xilURat4kZWDr", "1843396483/1843396492", "463848792", "3579341791", "B0FT84F9JY?trackAsin=B0FT863G7W"],   // 6. The Turnips Have Grown Appendages
+  ["procession-of-the-beetle-shelled-army", "5wOgqMwbEflXcGJGiADeTC", "1843396483/1843396493", "463848793", "3579341801", "B0FT84F9JY?trackAsin=B0FT84NWV6"],   // 7. Procession of the Beetle-shelled Army
+  ["the-princess-found-a-cursed-mirror-2", "53LjkAncBwBucglcKmemd7", "1843396483/1843396734", "463848794", "3579341811", "B0DSM1STTV?trackAsin=B0DSM3DZXT"],   // 8. The Princess Found a Cursed Mirror
+  ["will-the-trollocs-attack-in-the-rain", "7KlZ2P6tIyi4mQpWbsXRX4", "1843396483/1843396735", "463848795", "3579341821", "B0FT84F9JY?trackAsin=B0FT837ZX6"],   // 9. Will the Trollocs Attack in the Rain?
+  ["balefire-from-the-belltower", "6kMmsoN3DrWt7f2y8zDqoy", "1843396483/1843396736", "463848796", "3579341831", "B0FT84F9JY?trackAsin=B0FT8686S2"],   // 10. Balefire from the Belltower
+  ["running-through-the-moonlit-fog", "0Q2o3G2iuQB0kZKnxSiX7U", "1843396483/1843396737", "463848797", "3579341841", ""],   // 11. Running Through the Moonlit Fog
+  ["raccoon-bandits-have-occupied-the-abandoned-keep", "5rgeNAz3yX0tjuVPkNZHpR", "1843396483/1843396738", "463848798", "3579341851", "B0FT84F9JY?trackAsin=B0FT831H4C"],   // 12. Raccoon Bandits Have Occupied the Abandoned Keep
+  ["the-spring-of-akalea", "", "1850869321/1850869322", "471084394", "3634035802", "B0FZ3TY99P?trackAsin=B0FZ3ZVS35"],   // 13. The Spring of Akalea
+  ["inhabitants-of-the-grotto-of-lost-souls", "7u8uuUOIfuAz83KDELR7Q4", "1850869321/1850869323", "471084395", "3634035812", "B0FZ3TY99P?trackAsin=B0FZ452MJW"],   // 14. Inhabitants of the Grotto of Lost Souls
+  ["a-plague-of-jealousy-on-unsuspecting-villagers", "", "1850869321/1850869324", "471084396", "3634035822", "B0FZ3TY99P?trackAsin=B0FZ435RHM"],   // 15. A Plague of Jealousy on Unsuspecting Villagers
+  ["the-green-kings-wedding", "1gCdZbfCvAQgkyooZ5blwr", "1850869321/1850869325", "471084397", "3634035832", "B0FZ3TY99P?trackAsin=B0FZ3ZM6RS"],   // 16. The Green King's Wedding
+  ["an-arduous-climb-of-horned-mountain", "", "1850869321/1850869326", "471084398", "3634035842", "B0FZ3TY99P?trackAsin=B0FZ3X5665"],   // 17. An Arduous Climb of Horned Mountain
+  ["matterlightblooming-phenomenon", "3oSCyxzk5O40KnBGHV46Ut", "1850869321/1850869327", "471084399", "3634035852", "B0FZ3TY99P?trackAsin=B0FZ3WT8B8"],   // 18. Matterlightblooming Phenomenon
+];
+// Each service: its name, and how to turn a song's row (r) and chapter number (n) into a link.
+const SONG_SERVICES = [
+  ["Bandcamp", (r) => "https://hilldwarf.bandcamp.com/track/" + r[0]],
+  ["Spotify", (r) => r[1] ? "https://open.spotify.com/track/" + r[1] : "https://open.spotify.com/artist/3XLO5nRtB2TDf95KzpHkWz"],
+  ["Apple Music", (r) => `https://geo.music.apple.com/us/album/_/${r[2].split("/")[0]}?i=${r[2].split("/")[1]}`],
+  ["Tidal", (r) => "https://tidal.com/browse/track/" + r[3]],
+  ["Deezer", (r) => "https://www.deezer.com/track/" + r[4]],
+  ["Amazon Music", (r, n) => "https://music.amazon.com/albums/" + (r[5] || (n > 12 ? "B0FZ3TY99P" : "B0FT84F9JY"))],
+  // Qobuz has the album pages (checked) but no page for a single track, so every song links to its record.
+  // Subvert is left out: no Hill Dwarf page could be found there (the site is members-only for now).
+  ["Qobuz", (r, n) => n > 12 ? "https://www.qobuz.com/us-en/album/wayward-wanderings-on-the-merchants-highway-hill-dwarf/pbfg9b8m075ca"
+                            : "https://www.qobuz.com/us-en/album/hill-dwarf-hill-dwarf/vj34siaeof8pc"],
+];
+{
+  const st = document.createElement("style");
+  // The bar is as tall as the gap under the dialogue box, so it never covers the words. The action
+  // button moves up a little to sit above it.
+  st.textContent = `#song { position: absolute; left: 0; bottom: 0; z-index: 33; max-width: 100%; }
+    #songBtn { display: flex; max-width: 100%; overflow: hidden; white-space: nowrap; cursor: pointer;
+      font: max(7px, calc(var(--u, 1px) * 4))/1.1 var(--pxf); color: #fce890; background: rgba(12, 8, 18, .82);
+      border: 0; border-top: calc(var(--u, 1px) * .5) solid #9a6a1c; border-right: calc(var(--u, 1px) * .5) solid #9a6a1c; box-shadow: none;
+      padding: calc(var(--u, 1px) * .5) calc(var(--u, 1px) * 3); text-shadow: calc(var(--u, 1px) * .5) calc(var(--u, 1px) * .5) 0 #000; }
+    #songBtn .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; } #songBtn .l { flex: none; white-space: pre; }
+    #songBtn:hover, #songBtn[aria-expanded="true"] { background: #fce890; color: #2a1808; text-shadow: none; }
+    #songBtn:focus-visible { outline: calc(var(--u, 1px) * .75) solid #fff; outline-offset: calc(var(--u, 1px) * -1); }
+    #songMenu { position: absolute; left: calc(var(--u, 1px) * 2); bottom: calc(100% + var(--u, 1px) * 2); min-width: calc(var(--u, 1px) * 96);
+      padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 5); background: #ecd8a4; color: #2a1808; border: calc(var(--u, 1px)) solid #9a6a1c;
+      box-shadow: inset calc(var(--u, 1px)) calc(var(--u, 1px)) 0 #fff4cc, inset calc(var(--u, 1px) * -1) calc(var(--u, 1px) * -1) 0 #c8a868,
+        0 0 0 calc(var(--u, 1px) * .75) #0c0812, calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0 rgba(0, 0, 0, .6); }
+    #songMenu .hd { font: max(7px, calc(var(--u, 1px) * 4))/1.5 var(--pxf); color: #a02818; margin-bottom: calc(var(--u, 1px) * 2); max-width: calc(var(--u, 1px) * 120); }
+    #songMenu a { display: block; font: max(9px, calc(var(--u, 1px) * 5.5))/1.5 var(--pxf); color: #2a1808; text-decoration: none; white-space: nowrap;
+      padding: calc(var(--u, 1px) * 1.5) calc(var(--u, 1px) * 2); margin: 0 calc(var(--u, 1px) * -2); }
+    #songMenu a::before { content: "▸ "; }
+    #songMenu a:hover, #songMenu a:focus-visible { color: #a02818; background: #dcc48c; outline: none; }
+    #actBtn { bottom: calc(var(--u) * 12); }`;
+  document.head.appendChild(st);
+  const bar = document.createElement("div"); bar.id = "song"; bar.hidden = true;
+  bar.innerHTML = `<div id="songMenu" role="menu" hidden></div>
+    <button id="songBtn" type="button" aria-haspopup="menu" aria-expanded="false"></button>`;
+  $("stage").appendChild(bar);
+  const btn = bar.querySelector("#songBtn"), menu = bar.querySelector("#songMenu");
+  let shown = 0;
+  // Chapter n's links, as [service name, address] pairs (also used by tests/song-bar.js).
+  window.songLinks = (n) => (SONG_LINKS[n - 1] ? SONG_SERVICES.map(([name, url]) => [name, url(SONG_LINKS[n - 1], n)]) : []);
+  const openMenu = (open) => { menu.hidden = !open; btn.setAttribute("aria-expanded", open); };
+  const show = (n) => {
+    shown = n; bar.hidden = !n; openMenu(false);
+    if (!n) return;
+    btn.innerHTML = `<span class="t"></span><span class="l"> · listen</span>`;
+    btn.firstChild.textContent = "♪ " + CHAPTERS[n - 1];
+    btn.title = "Where to hear this song";
+    btn.setAttribute("aria-label", CHAPTERS[n - 1] + ", listen: where to hear this song");
+    menu.innerHTML = `<div class="hd"></div>` + songLinks(n).map(([name, url]) =>
+      `<a role="menuitem" href="${url}" target="_blank" rel="noopener">${name}</a>`).join("");
+    menu.firstChild.textContent = "Listen to " + CHAPTERS[n - 1] + " on:";
+  };
+  btn.onclick = () => { openMenu(menu.hidden); if (!menu.hidden) menu.querySelector("a").focus(); };
+  // Clicks and keys on the bar are the bar's own: they never walk the dwarf or move the talk along.
+  bar.addEventListener("click", (e) => e.stopPropagation());
+  bar.addEventListener("keydown", (e) => {
+    if (menu.hidden) { if (e.key === " " || e.key === "Enter") e.stopPropagation(); return; }
+    e.stopPropagation();
+    const links = [...menu.querySelectorAll("a")], i = links.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); openMenu(false); btn.focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); links[(i + (e.key === "ArrowDown" ? 1 : links.length - 1)) % links.length].focus(); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (!menu.hidden && !bar.contains(e.target)) openMenu(false); }, true);
+  // Follow whichever song is playing (or about to), and stay out of the way on the title screen.
+  // Also hidden under a chapter card, the credits and the player screen, and (without a sound) while the
+  // dwarf's feet are in the strip of floor the bar sits over, so it never covers where he stands.
+  const feet = new THREE.Vector3();
+  setInterval(() => {
+    const cover = !$("card").hidden || (document.getElementById("credits") || {}).hidden === false || (document.getElementById("players") || {}).hidden === false;
+    const n = $("title").hidden && !cover ? (MUSIC.next || MUSIC.ch) : 0;
+    if (n !== shown) show(SONG_LINKS[n - 1] ? n : 0);
+    let low = false;
+    try {
+      if (n && menu.hidden && typeof L !== "undefined" && L.player && L.player.body && curCam) {
+        L.player.body.getWorldPosition(feet); feet.project(curCam);
+        const sr = $("stage").getBoundingClientRect(), br = btn.getBoundingClientRect();
+        low = (1 - feet.y) / 2 * sr.height > br.top - sr.top - 2;
+      }
+    } catch (e) {}
+    bar.style.visibility = low ? "hidden" : "";
+  }, 100);
 }
 
 // ---------- debug panel placement ----------
