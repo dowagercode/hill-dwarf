@@ -122,6 +122,18 @@ def clean(text):
     return re.sub(r"\(.*?\)", "", text).replace("*", "").strip()
 
 
+# Bump this when spoken() changes: lines it rewrites are then recorded again (see main()).
+TEXT_RULES = 2
+
+
+def spoken(words):
+    """What the voice is given to read. SHOUTED words are spelled out letter by letter (or mangled) by the
+    voice, so they go in as ordinary lower-case words. The clip is still filed under the line as written."""
+    out = re.sub(r"\b[A-Z][A-Z']*[A-Z]\b", lambda m: m.group(0).lower(), words)
+    out = re.sub(r"\bi\b", "I", out)                                    # I, I'm, I'll
+    return re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)   # sentence starts
+
+
 def line_id(speaker, words):
     """FNV-1a hash of 'speaker|words' (UTF-8). The game works out the same id."""
     h = 0x811C9DC5
@@ -158,12 +170,14 @@ def main():
     recipes = {s or "Narrator": list(r) for s, r in CAST.items()}
     old = json.loads(recipes_file.read_text()) if recipes_file.exists() else recipes
     changed = {s for s in CAST if old.get(s or "Narrator") != recipes[s or "Narrator"]}
+    respeak = old.get("_text", 1) != TEXT_RULES   # the reading rules changed: redo the lines they rewrite
+    recipes["_text"] = TEXT_RULES
     voices = {}
     made = 0
     with tempfile.TemporaryDirectory() as tmp:
         for speaker, words in sorted(lines):
             out = OUT / (line_id(speaker, words) + ".mp3")
-            if out.exists() and speaker not in changed:
+            if out.exists() and speaker not in changed and not (respeak and spoken(words) != words):
                 continue
             model, semis, speed, extra = CAST[speaker]
             if model not in voices:
@@ -171,7 +185,7 @@ def main():
             voice = voices[model]
             wav = Path(tmp) / "line.wav"
             with wave.open(str(wav), "wb") as w:
-                voice.synthesize_wav(words, w, syn_config=SynthesisConfig(length_scale=speed))
+                voice.synthesize_wav(spoken(words), w, syn_config=SynthesisConfig(length_scale=speed))
             rate = voice.config.sample_rate
             f = 2 ** (semis / 12)
             filters = [f"asetrate={rate * f:.0f}", f"aresample={rate}", f"atempo={1 / f:.4f}"] if semis else []
