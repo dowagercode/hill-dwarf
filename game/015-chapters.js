@@ -25,7 +25,7 @@ const CHAPTERS = [
 const ROOM_CHAPTER = {};
 const ROOM_NAMES = {};   // room id -> its name (for the map)
 // Debug settings (see the Skip section of the debug panel, at the bottom of this file).
-const DBG = { skipCards: false, skipTalk: false, fastWalk: false };
+const DBG = { skipCards: false, skipTalk: false, fastWalk: false, fullMap: false };
 try { Object.assign(DBG, JSON.parse(localStorage.getItem(SAVE_KEY + "-debug") || "{}")); } catch {}
 const nn = (n) => String(n).padStart(2, "0");
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII"];
@@ -406,6 +406,7 @@ function songSeek(t) {
       <label><input type="checkbox" data-k="skipCards"> Skip title cards</label>
       <label><input type="checkbox" data-k="skipTalk"> Skip all talk</label>
       <label><input type="checkbox" data-k="fastWalk"> Fast walk</label>
+      <label><input type="checkbox" data-k="fullMap"> Complete map (every place open)</label>
       <label><input type="checkbox" id="dbgHud"> Song readout (Shift+M)</label>
     </div>
     <div class="dbgRow"><label>Chapter <select id="dbgChapter"></select></label> <button id="dbgChGo">Go</button></div>

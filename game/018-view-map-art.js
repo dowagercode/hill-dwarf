@@ -9,13 +9,17 @@
 //  - the road is inked up to the furthest chapter reached, nothing beyond it;
 //  - a chapter's landmark is drawn only once that chapter has been visited;
 //  - hills, pines and moor only appear near the inked road (the rest is blank parchment).
-// Exports (globals): MAP_W, MAP_XY, MAP_POS, MAP_ROAD, MAP_STOP, mapRoadBetween(), mapLandmarkRect(), paintMap().
+// Chapters that happen at the same place build the same landmark, piece by piece: VIII, IX and X are one
+// castle (the keep, then its curtain wall in front, then the belltower behind), as XVII and XVIII are one
+// mountain (the massif, then the Eye on top). Their markers sit apart on the road; MAP_LM_OFFSET puts
+// each piece in its place.
+// Exports (globals): MAP_W, MAP_XY, MAP_POS, MAP_ROAD, MAP_STOP, mapRoadBetween(), mapLandmarkRect(), mapLandmarkHit(), paintMap().
 
 const MAP_W = 240;
 // Each chapter's marker, in canvas pixels [x, y]. The marker sits on the road; its landmark is drawn just above it.
 const MAP_XY = {
   1: [28, 210], 2: [74, 212], 3: [120, 208], 4: [168, 186], 5: [120, 164], 6: [70, 166],
-  7: [26, 150], 8: [60, 126], 9: [26, 100], 10: [72, 92], 11: [116, 110], 12: [150, 134],
+  7: [26, 150], 8: [36, 124], 9: [58, 124], 10: [82, 106], 11: [116, 110], 12: [150, 134],
   13: [192, 150], 14: [152, 98], 15: [112, 58], 16: [150, 56], 17: [200, 106], 18: [208, 66],
 };
 // Where the same places are, in percent of the map (what 018-view-map.js positions markers with).
@@ -24,8 +28,8 @@ for (const n in MAP_XY) MAP_POS[n] = [MAP_XY[n][0] / MAP_W * 100, MAP_XY[n][1] /
 // The bends of the road between place n and place n + 1 (index n - 1), in canvas pixels.
 const MAP_BENDS = [
   [[50, 219]], [[96, 205]], [[146, 210], [160, 200]], [[158, 172], [140, 176]], [[96, 176], [84, 160]],
-  [[48, 174], [34, 162]], [[30, 136], [46, 132]], [[40, 116], [22, 112]], [[42, 94], [56, 84]],
-  [[90, 100], [98, 114]], [[130, 108], [136, 124]], [[170, 140], [180, 154]], [[206, 140], [186, 118], [168, 108]],
+  [[48, 174], [34, 162]], [[20, 138], [26, 128]], [[47, 127]], [[72, 122], [80, 116]],
+  [[92, 100], [104, 112]], [[130, 108], [136, 124]], [[170, 140], [180, 154]], [[206, 140], [186, 118], [168, 108]],
   [[136, 88], [126, 72]], [[128, 64], [140, 64]], [[172, 66], [186, 84], [176, 96]],
   [[218, 98], [194, 90], [214, 80], [198, 74]],
 ];
@@ -139,20 +143,23 @@ const MAP_LANDMARKS = {
       R(x + 2, 2, 3, 1, col); R(x + 1, 3, 5, 1, col); R(x, 4, 7, 4, col); R(x + 3, 3, 1, 5, MP.k); P(x + 1, 4, MP.c); P(x + 5, 6, MP.G);
       P(x, 8, MP.k); P(x + 2, 8, MP.k); P(x + 4, 8, MP.k); P(x + 6, 8, MP.k); P(x + 7, 0, MP.s); R(x + 7, 1, 1, 8, MP.W); });
     R(0, 10, 24, 1, MP.u); }),
-  // VIII. The princess's castle: a keep with a flag, two red-roofed towers, the gate.
+  // VIII, IX and X are the same castle. VIII. The princess's keep: a flag, two red-roofed towers, the gate.
   8: () => mpRows([
     "........r.........", "........rr........", "..R.....kk.....R..", ".RrR...ssss...RrR.", "RrrrR..ssys..RrrrR", ".ssss.ssssss.ssss.", ".ssys.ssssss.ssys.",
     ".ssss.ssSSss.ssss.", "sssssssSkkSsssssss", "SssSssssSkkSssSssS"]),
-  // IX. The castle walls in the rain: battlements, orc torches, slanting rain.
-  9: () => mpSprite(22, 15, ({ R, P }) => {
-    for (let i = 0; i < 9; i++) { const x = 1 + (i * 5) % 20, y = (i * 3) % 5; P(x, y, MP.v); P(x - 1, y + 1, MP.v); P(x - 2, y + 2, MP.v); }
-    R(0, 7, 22, 8, MP.s); for (let x = 0; x < 22; x += 4) R(x, 5, 3, 3, MP.s);
-    R(0, 12, 22, 3, MP.S); for (let x = 1; x < 22; x += 4) { P(x, 9, MP.S); P(x + 2, 10, MP.S); }
-    R(9, 10, 4, 5, MP.k); P(4, 8, MP.o); P(4, 7, MP.h); P(17, 8, MP.o); P(17, 7, MP.h); }),
-  // X. The belltower: a round tower, the bell under the roof, the balefire burning.
+  // IX. The castle's curtain wall in the rain, in front of the keep: battlements, a turret at each end,
+  // the gate, orc torches, slanting rain off both ends (not over the keep).
+  9: () => mpSprite(40, 16, ({ R, P }) => {
+    [[3, 0], [8, 2], [1, 3], [38, 0], [36, 3]].forEach(([x, y]) => { P(x, y, MP.v); P(x - 1, y + 1, MP.v); P(x - 2, y + 2, MP.v); });
+    R(0, 9, 40, 7, MP.s); for (let x = 1; x < 40; x += 4) R(x, 7, 2, 2, MP.s);            // the wall and its merlons
+    [0, 35].forEach((x) => { R(x, 6, 5, 10, MP.s); R(x, 5, 1, 1, MP.s); R(x + 2, 5, 1, 1, MP.s); R(x + 4, 5, 1, 1, MP.s); P(x + 2, 9, MP.k); R(x + 4, 7, 1, 9, MP.S); });
+    R(0, 14, 40, 2, MP.S); for (let x = 7; x < 34; x += 5) { P(x, 11, MP.S); P(x + 2, 12, MP.S); }
+    R(17, 10, 6, 6, MP.S); R(18, 11, 4, 5, MP.k);                                         // the gate
+    [11, 28].forEach((x) => { P(x, 11, MP.o); P(x, 10, MP.h); }); }),
+  // X. The belltower, behind the wall beside the keep: a round tower, the bell under the roof, the balefire burning.
   10: () => mpRows([
-    "...o.......", "..ooo......", "..oyo......", "...o.......", "..rrrr.....", ".rrrrrr....", "..ssss.....", "..shhs.....", "..ssss.....",
-    "..ssSs.....", "..sskS.....", "..ssSs.....", "..ssssS....", ".sssssss...", ".sSsssSs..."]),
+    "...o....", "..ooo...", "..oyo...", "...o....", "..rrrr..", ".rrrrrr.", "..ssss..", "..shhs..", "..ssss..",
+    "..ssSs..", "..sskS..", "..ssSs..", "..ssSs..", "..sskS..", "..ssSs..", "..ssSs..", "..ssSs.."]),
   // XI. The moonlit moor: a crescent moon, drifting fog, heather.
   11: () => mpSprite(22, 14, ({ R, P, ell }) => {
     for (let y = 0; y < 10; y++) for (let x = 12; x < 22; x++) if (Math.hypot(x - 16.5, y - 4.5) < 4.6 && Math.hypot(x - 18.6, y - 3.4) > 3.8) P(x, y, MP.c);   // a crescent
@@ -194,7 +201,19 @@ const MAP_LANDMARKS = {
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 9 : 14; poly([[cx + Math.cos(a - 0.2) * 7, cy + Math.sin(a - 0.2) * 7], [cx + Math.cos(a) * r, cy + Math.sin(a) * r], [cx + Math.cos(a + 0.2) * 7, cy + Math.sin(a + 0.2) * 7]], i % 2 ? MP.o : MP.e); }
     ell(cx, cy, 8, 7, MP.e); ell(cx, cy, 6, 3, MP.c); ell(cx, cy, 2, 3, MP.h); P(cx, cy, MP.k); P(cx, cy - 1, MP.k); line(cx - 6, cy - 3, cx + 6, cy - 3, MP.k); }),
 };
-const MAP_LM_OFFSET = { 17: [2, 26], 18: [0, -20] };   // [bx, by]; the default is [0, -6] (just above the marker)
+// [bx, by]; the default is [0, -6] (just above the marker). The castle's three pieces share one spot: the wall
+// stands at x 31-71, y 99-116; the keep and the belltower stand behind it, their feet hidden by the wall.
+const MAP_LM_OFFSET = { 8: [10, -16], 9: [-7, -7], 10: [-19, 3], 17: [2, 26], 18: [0, -20] };
+// Painting order, back to front: the mountain under everything, and the castle wall (IX) in front of the belltower (X).
+const mapLandmarkZ = (n) => (n === 17 ? 0 : n === 9 ? 10.5 : n);
+// Is canvas pixel (x, y) on chapter n's landmark drawing (not just inside its box)?
+const MAP_LM_MASK = {};
+function mapLandmarkHit(n, x, y) {
+  const r = mapLandmarkRect(n), px = Math.floor(x - r.x), py = Math.floor(y - r.y);
+  if (px < 0 || py < 0 || px >= r.w || py >= r.h) return false;
+  const m = MAP_LM_MASK[n] || (MAP_LM_MASK[n] = mapLandmark(n).getContext("2d").getImageData(0, 0, r.w, r.h).data);
+  return m[(py * r.w + px) * 4 + 3] > 0;
+}
 const MAP_LM_CACHE = {};
 function mapLandmark(n) { return MAP_LM_CACHE[n] || (MAP_LM_CACHE[n] = MAP_LANDMARKS[n]()); }
 // Where chapter n's landmark is drawn: { x, y, w, h } in canvas pixels.
@@ -256,7 +275,7 @@ function paintMap(canvas, reached, visited) {
   canvas.width = canvas.height = MAP_W;
   const g = canvas.getContext("2d"); g.imageSmoothingEnabled = false;
   g.drawImage(mpParchment(), 0, 0);
-  const vis = [...visited].filter((n) => MAP_XY[n]).sort((a, b) => a - b);
+  const vis = [...visited].filter((n) => MAP_XY[n]).sort((a, b) => a - b), back = [...vis].sort((a, b) => mapLandmarkZ(a) - mapLandmarkZ(b));
   if (!reached || MAP_STOP[reached] === undefined) return { reached: 0, drawn: [] };
   // terrain, kept only near the inked road and the places seen (ragged edge, like unexplored ground)
   const T = document.createElement("canvas"); T.width = T.height = MAP_W; mpTerrain(T.getContext("2d"));
@@ -276,6 +295,6 @@ function paintMap(canvas, reached, visited) {
   upto.forEach(([x, y]) => { const k = x * 1000 + y; if (!seen.has(k)) { seen.add(k); R(x - 1, y - 1, 3, 3, MP.road); } });
   seen.forEach((k) => P(Math.floor(k / 1000), k % 1000, MP.roadHi));
   // landmarks of the chapters visited, over the road
-  vis.forEach((n) => { if (n !== 17) drawLm(n); });
+  back.forEach((n) => { if (n !== 17) drawLm(n); });
   return { reached, drawn: vis };
 }

@@ -2,7 +2,9 @@
 // Run: python3 build.py && CDP_PORT=$((9400 + RANDOM % 500)) python3 tests/cdp.py "file://$PWD/game.html#shot=tavern" tests/out/vm "$(cat tests/view-map.js)"
 // Step 1 ends with the map open (Chapters I-III); the second step (tests/view-map-2.js text below) is optional.
 (async () => { try {
-  const M = window.__game, VM = window.viewMap, w = (ms) => new Promise((r) => setTimeout(r, ms)), log = [];
+  const w = (ms) => new Promise((r) => setTimeout(r, ms)), log = [];
+  for (let i = 0; i < 100 && !(window.__game && window.__game.L); i++) await w(100);   // the page may still be loading
+  const M = window.__game, VM = window.viewMap;
   const ok = (c, m) => log.push((c ? "ok   " : "FAIL ") + m);
   M.setVoices(false);
   const key = (k, extra) => window.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }));
@@ -28,10 +30,11 @@
   // as if Chapters I-III were played
   M.S.flags.got_map = 1;
   M.S.flags.seen = { tavern: { k: "", n: 0 }, glassHall: { k: "", n: 0 }, poppyHill: { k: "", n: 0 } };
-  await w(150);
-  ok(!btn.disabled, "after the map is found: button enabled");
+  for (let i = 0; i < 30 && btn.disabled; i++) await w(100);   // the button follows on the next drawn frame
+  ok(!btn.disabled, "after the map is found: button enabled (blocked: " + VM.why() + ")");
   // blocked while talking
   M.say([["", "Talking."], ["", "More talking."]]); await w(100);
+  for (let i = 0; i < 30 && !btn.disabled; i++) await w(100);
   ok(M.talking() && btn.disabled, "while talking: button disabled");
   key("m"); await w(100);
   ok(!VM.isOpen, "while talking: M does not open the map");
@@ -125,6 +128,27 @@
   m5.click(); await w(100);
   key("ArrowDown"); key("Enter"); await w(300); await settle();
   ok(M.L.id === "potionShop", "picked the second room from the list (is " + M.L.id + ")");
+  // clicking a place's drawing (not its marker) travels there too; blank parchment does nothing
+  const clickAt = (cx, cy) => { const r = VM.canvas().getBoundingClientRect(); $("mapBox").dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: r.left + (cx + 0.5) / 240 * r.width, clientY: r.top + (cy + 0.5) / 240 * r.height })); };
+  const onDrawing = (n) => { const r = VM.landmarkRect(n); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (VM.landmarkHit(n, x, y)) return [x, y]; };
+  key("m"); await w(150);
+  clickAt(120, 20); await w(150);
+  ok(VM.isOpen && M.L.id === "potionShop", "a click on blank parchment does nothing");
+  clickAt(...onDrawing(3)); await w(300); await settle();
+  ok(M.L.id === "poppyHill", "clicking the poppy hill's drawing travels to poppyHill (is " + M.L.id + ")");
+  // VIII, IX and X are one castle: the three drawings stand on the same spot
+  const R8 = VM.landmarkRect(8), R9 = VM.landmarkRect(9), R10 = VM.landmarkRect(10);
+  const inWall = (r) => r.x >= R9.x && r.x + r.w <= R9.x + R9.w && r.y < R9.y + R9.h && r.y + r.h > R9.y + 6;
+  ok(inWall(R8) && inWall(R10), "the keep (VIII) and the belltower (X) stand behind the castle wall (IX)");
+  // debug: the complete map, on a fresh save without the old map
+  const flagsWere = M.S.flags; M.S.flags = {}; await w(100);
+  ok(!VM.canOpen(), "fresh save: no map");
+  $("debug").querySelector('[data-k="fullMap"]').click(); await w(100);
+  ok(VM.open() && document.querySelectorAll("#mapView .mk").length === 18 && VM.painted().reached === 18, "debug Complete map: all 18 places, road to XVIII, without the old map");
+  clickAt(R10.x + 4, R10.y + 9); await w(300); await settle();
+  ok(M.L.id === "belltower", "complete map: clicking the belltower's drawing goes to Chapter X (is " + M.L.id + ")");
+  $("debug").querySelector('[data-k="fullMap"]').click(); M.S.flags = flagsWere; await w(100);
+  M.goLevel("potionShop"); await w(300); await settle();
   // leave the map open with the room list showing, for the screenshot
   key("m"); await w(150);
   document.querySelector('#mapView .mk[data-ch="5"]').click(); await w(250);
