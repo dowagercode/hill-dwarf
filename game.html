@@ -54698,8 +54698,7 @@ function songSeek(t) {
   const LISTEN = [["Bandcamp", "https://hilldwarf.bandcamp.com"],
                   ["Spotify", "https://open.spotify.com/album/2jnHuUIiBMOLT154OOlX7B"]];
   const links = LISTEN.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ");
-  st.textContent += ` #listen { position: absolute; right: calc(var(--u, 1px) * 4); top: calc(var(--u, 1px) * 3); z-index: 2;
-      font: max(8px, calc(var(--u, 1px) * 4)) var(--pxf); color: #6e6480; background: rgba(0,0,0,.7); padding: 2px 4px; }
+  st.textContent += ` #listen { flex: 0 0 100%; text-align: center; font: max(8px, calc(var(--u, 1px) * 4)) var(--pxf); color: #6e6480; }
     #listen a, #credits a { color: #9a8fb0; text-decoration: none; } #listen a:hover, #credits a:hover { color: #fce890; }`;
   window.showCredits = function () {
     const voices = (typeof VOICE_CREDITS !== "undefined" ? VOICE_CREDITS : []).map((v) =>
@@ -54725,10 +54724,10 @@ function songSeek(t) {
   const b = document.createElement("button"); b.id = "creditsBtn"; b.textContent = "Credits";
   b.onclick = (e) => { e.stopPropagation(); showCredits(); };
   $("playBtn").parentElement.appendChild(b);
-  // Small listen links in the corner of the title screen. Clicks open a new tab and never reach the game.
+  // Small listen links on their own line under the title screen's buttons (not over the cover). Clicks open a new tab and never reach the game.
   const ls = document.createElement("div"); ls.id = "listen"; ls.innerHTML = "Listen: " + links;
   ls.addEventListener("click", (e) => e.stopPropagation());
-  $("title").appendChild(ls);
+  $("playBtn").parentElement.appendChild(ls);
 }
 
 // ---------- debug panel placement ----------
