@@ -38,8 +38,8 @@ const CAST = {
 // Items: id: [emoji, name].
 const ITEMS = {
   whetstone: ["🪨", "Whetstone"],
-  oldKnife: ["🔪", "Rusty knife"],
-  sharpKnife: ["🗡️", "Sharpened knife"],
+  oldKnife: ["🗡️", "Rusty dagger"],
+  sharpKnife: ["🗡️", "Sharp dagger"],
   map: ["🗺️", "The old map"],
   mallet: ["🔨", "Tuning mallet"],
   glassLight: ["✨", "Light in glass"],
@@ -49,7 +49,7 @@ const ITEMS = {
 // Two items clicked together: "a+b" (either order).
 const COMBOS = {
   "whetstone+oldKnife": () => {
-    remove("oldKnife"); remove("whetstone"); add("sharpKnife");
+    remove("oldKnife"); remove("whetstone"); add("sharpKnife", "got_sharpKnife");
     return [["", "Scrape, scrape. The rust flakes away and the old blade shines."],
       ["Dwarf", "Sharp enough to shave a troll."]];
   },
@@ -85,7 +85,7 @@ const CHECKPOINTS = [
   ["Ch 1: start", "tavern", {}, []],
   ["Ch 1: met the heroes", "tavern", { metHeroes: 1, triedMap: 1 }, []],
   ["Ch 1: have sharp knife", "tavern", { got_whetstone: 1, got_oldKnife: 1 }, ["sharpKnife"]],
-  ["Ch 1: chapter done", "tavern", { mapClean: 1, got_map: 1, ch1done: 1 }, []],
+  ["Ch 1: chapter done", "tavern", { mapClean: 1, got_map: 1, ch1done: 1 }, ["sharpKnife"]],
 ];
 
 async function loadArt() {

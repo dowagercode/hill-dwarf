@@ -267,6 +267,10 @@ chapterRoom("glassHall", {
   const stone = mat({ map: T.stone, color: 0x8a8a90 });
   [[0, 0, 0.6], [0.1, 0.3, 0.45], [-0.05, 0.55, 0.32], [0.05, 0.75, 0.2]].forEach(([x, y, s]) => put(L, boxG(s, 0.3, s * 0.9), stone, x, y, 0, y * 2, null, cairn));
   solidCircle(L, 1.9, 2.7, 0.35);
+  // A glint of brass between the stones while the mallet is still in there: a small twinkle, now and then.
+  const cairnGlint = put(L, planeG(0.2, 0.2).translate(0, -0.1, 0), mat({ em: 1, alpha: 0.9, color: 0xffe9a8, side: THREE.DoubleSide,
+    map: C(9, 9, (x) => { x.fillStyle = "#fff"; x.fillRect(4, 0, 1, 9); x.fillRect(0, 4, 9, 1); x.fillRect(3, 3, 3, 3); }, false) }), 0.2, 0.2, 0.33, 0, null, cairn);
+  cairnGlint.visible = false;
 
   // ---- the arch, sealed with a pane of glass ----
   const arch = group(L, 0, 0, -3.3, 0, {
@@ -372,6 +376,9 @@ chapterRoom("glassHall", {
   L.onRise = () => { pulse = 2.5; };
   L.update = (t, dt) => {
     pulse = Math.max(0, pulse - dt * 3);
+    const tw = (t % 3.6) / 0.55;   // the cairn's glint: about half a second in every three and a half
+    cairnGlint.visible = !f.got_mallet && tw < 1;
+    if (cairnGlint.visible) { cairnGlint.scale.setScalar(Math.sin(tw * Math.PI) * (0.55 + 0.45 * Math.sin(t * 0.7) ** 2)); cairnGlint.rotation.z = tw * 0.8; }
     const glow = 0.3 + SONG.energy * 0.35 + pulse * 0.22;
     glass.uniforms.uEm.value = glow;
     glint.uniforms.uAlpha.value = 0.08 + glow * 0.14;

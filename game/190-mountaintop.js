@@ -2,6 +2,8 @@
 // The end of the road. The Eye looks like it does on the EP cover: a jagged red sunburst of flame
 // around a golden eye, on a crown of grey rock, with mist circling the peak.
 // Clicking it makes it bloom: the flames fold back and unfold as petals of red-gold light.
+// After the battle the Eye stands open, and the dwarf steps into it: 195-inside-the-bloom.js, and from
+// there he wakes in the toadstool house (205-waking-at-home.js). The credits roll there.
 // The twist: Orrin was never helping. He has wanted the Eye for three hundred years, and it only
 // opens for an honest heart, so he sent the letter that brought the dwarf here. When it blooms he
 // shows himself, puts Sir Wendeline under a spell, and attacks. The battle is a memory puzzle:
@@ -69,7 +71,7 @@ chapterRoom("mountaintop", {
   fallenStone(L, -5.6, -1.2, 1.3, { ry: 1.2 });
   const bloom = group(L, 0, 2.7, -2.9, 0, {
     name: "Bloominglightmatter",
-    say: () => f.orrinGone ? ENDING()
+    say: () => f.tripped ? AGAIN() : f.orrinGone ? ENDING()
       : f.revealed ? [["", "The Eye hangs open, and Orrin wants it. The petals of memory float around the dwarf."], battleHint()]
       : REVEAL(),
     stand: [0, -0.6],
@@ -167,7 +169,13 @@ chapterRoom("mountaintop", {
     ["", "In each one, the dwarf sees a place from the road: the tavern, the glass columns, the poppies, the spring."],
     ["Dwarf", "It wasn't watching us. It was remembering us."],
     ["Sir Wendeline", "Then let it remember this part too. The part where we won."],
-    () => showCredits()];
+    ["", "The petals part down the middle, and there is a way in: as wide as a door, and as warm as a hearth."],
+    ["Sir Wendeline", "Go on, friend. It opened for you. I'll mind the mountain."],
+    () => enterBloom("mountaintop")];
+  // Coming back to the open Eye, after he has been inside once.
+  const AGAIN = () => [["", "The Eye hangs open over the mountain, slow and gold, like a flower that has decided to stay."],
+    { choices: [["Step into the light", () => [["Dwarf", "Once more, then. For luck."], () => enterBloom("mountaintop")]],
+      ["Not now", () => [["Dwarf", "It'll keep. It kept three hundred years."]]]] }];
 
   const REVEAL = () => [["", "The dwarf steps closer. The red flames fold back, like petals, and the eye beneath them opens wide."],
     () => { f.bloomOpen = true; save(); },
@@ -329,7 +337,8 @@ chapterRoom("mountaintop", {
 
 sceneGoal("mountaintop", () => {
   const f = S.flags;
-  return f.orrinGone ? "The Eye is free. (There was a toadstool house to let, back in the Green King's wood.)" : !f.revealed ? "Witness the phenomenon at the mountaintop."
+  return f.tripped ? "The Eye is open, and it will stay open. Home is the toadstool house, in the Green King's wood."
+    : f.orrinGone ? "The Eye is open. Step into the light." : !f.revealed ? "Witness the phenomenon at the mountaintop."
     : !f.beamBack ? "Orrin is attacking! Pick a petal of memory to turn his beam back."
     : !f.knightFree ? "Wake Sir Wendeline from Orrin's spell with a memory."
     : "Stop Orrin before he tears the light out of the mountain!";

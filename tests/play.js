@@ -25,7 +25,7 @@
   await settle(); note("start");
   await use("Sir Wendeline"); note("met heroes");
   await use("Map above the hearth"); note("tried map");
-  await use("Whetstone"); await use("Knife stuck in the table"); note("took both");
+  await use("Whetstone"); await use("Dagger stuck in the table"); note("took both");
   M.combine("whetstone", "oldKnife"); await settle(); note("combined");
   await use("Map above the hearth", "sharpKnife"); note("scraped");
   await use("Map above the hearth"); note("took map");
