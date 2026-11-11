@@ -57252,10 +57252,6 @@ chapterRoom("poppyHill", {
     stand: [-4.2, -1.0],
   });
   pile.top.visible = !!f.cairnStone;
-  // A small glint among the stones, now and then, until the dwarf has left his own stone on top.
-  const cairnGlint = put(L, planeG(0.28, 0.28).translate(0, -0.14, 0), mat({ em: 1, alpha: 0.9, color: 0xfff2c8, side: THREE.DoubleSide,
-    map: C(9, 9, (x) => { x.fillStyle = "#fff"; x.fillRect(4, 0, 1, 9); x.fillRect(0, 4, 9, 1); x.fillRect(3, 3, 3, 3); }, false) }), 0.1, 0.42, 0.26, 0, null, pile.g);
-  cairnGlint.visible = false;
 
   // The brook, running across the front of the hill.
   const water = mat({ color: 0x6aa0c8, em: 0.35, alpha: 0.8, scroll: [0.2, 0] });
@@ -57409,9 +57405,6 @@ chapterRoom("poppyHill", {
   ];
   L.update = (t, dt) => {
     check();
-    const tw = (t % 3.6) / 0.55;   // the cairn's glint: about half a second in every three and a half
-    cairnGlint.visible = !f.cairnStone && tw < 1;
-    if (cairnGlint.visible) { cairnGlint.scale.setScalar(Math.sin(tw * Math.PI) * (0.55 + 0.45 * Math.sin(t * 0.7) ** 2)); cairnGlint.rotation.z = tw * 0.8; }
     if (onward() !== wasOnward) { wasOnward = onward(); renderExits(); }
     // The scarf on his face: two rows of wet wizard-blue wool over his nose (not drawn from behind).
     const P = L.player;
