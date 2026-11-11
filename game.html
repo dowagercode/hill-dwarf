@@ -264,76 +264,10 @@
     .runes, .mote { animation: none; } .mote { display: none; }
   }
 
-  /* ---------- the gate: the album art in a gold pixel frame, shown in front of everything at the start ---------- */
-  #gate { --side: max(220px, min(calc(100vw - 72px), calc(100dvh - 230px), 760px));
-    position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; padding: 16px; overflow: auto; background: var(--bg0); transition: opacity .7s steps(6); }
-  #gate.out { opacity: 0; pointer-events: none; }
-  #gateFig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: gateRise .6s steps(6) both; }
-  @keyframes gateRise { from { opacity: 0; transform: translateY(8px); } }
-  /* The frame: black line, gold bevel (light top-left, dark bottom-right), black line, then the picture. */
-  #gateArt { position: relative; display: block; padding: calc(var(--p) * 6); cursor: pointer; background: var(--g2);
-    border: var(--p) solid var(--k0);
-    box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1),
-      calc(var(--p) * 3) calc(var(--p) * 3) 0 rgba(0, 0, 0, .6); }
-  #gateArt:hover, #gateArt:active { background: var(--g3); box-shadow: inset var(--p) var(--p) 0 #fff8d0,
-    inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g2), calc(var(--p) * 3) calc(var(--p) * 3) 0 rgba(0, 0, 0, .6); }
-  #gateArt:focus-visible { outline: var(--p) solid var(--g3); outline-offset: calc(var(--p) * 3); }
-  #gateView { position: relative; display: block; width: var(--side); aspect-ratio: 1; overflow: hidden; background: #000;
-    border: var(--p) solid var(--k0); }
-  #gateView img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  #gateTop { clip-path: circle(0% at var(--x, 50%) var(--y, 50%)); transition: clip-path 1.1s steps(14); }
-  #gate.flip #gateTop { clip-path: circle(145% at var(--x, 50%) var(--y, 50%)); }
-  .gc { position: absolute; width: calc(var(--p) * 6); height: calc(var(--p) * 6); background: var(--g3);
-    border: var(--p) solid var(--k0); pointer-events: none; font-size: 0; }
-  .gc.tl { top: calc(var(--p) * -4); left: calc(var(--p) * -4); } .gc.tr { top: calc(var(--p) * -4); right: calc(var(--p) * -4); }
-  .gc.bl { bottom: calc(var(--p) * -4); left: calc(var(--p) * -4); } .gc.br { bottom: calc(var(--p) * -4); right: calc(var(--p) * -4); }
-  /* A parchment plaque under the frame naming the record. */
-  #gateCap { min-width: min(100%, 300px); padding: 8px 20px 7px; text-align: center; color: var(--dark-ink);
-    background: var(--parch); border: var(--p) solid var(--k0); transition: opacity .35s steps(3);
-    box-shadow: inset var(--p) var(--p) 0 var(--parch-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--parch-lo); }
-  #gateCap.swap { opacity: 0; }
-  #gateCap b { display: block; font: 10px/1.8 var(--pxf); color: var(--red-ink); font-weight: normal; }
-  #gateCap span { display: block; font: 8px/1.8 var(--pxf); }
-  #gateHint { margin: -4px 0 0; color: var(--muted); font-size: 8px; text-align: center; }
-  #gateGo { font-size: 12px; padding: 11px 20px; color: var(--g0); background: var(--g2); border: var(--p) solid var(--k0);
-    box-shadow: inset var(--p) var(--p) 0 var(--g3), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--g1); }
-  #gateGo:hover { background: var(--g3); }
-  @media (prefers-reduced-motion: reduce) {
-    #gateFig { animation: none; }
-    #gateTop { clip-path: none; opacity: 0; transition: opacity .4s; } #gate.flip #gateTop { clip-path: none; opacity: 1; }
-  }
-
-  #tags { position: absolute; inset: 0; pointer-events: none; }
-  .tag { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; white-space: nowrap;
-    font: calc(var(--u) * 4.5) / 1.4 var(--pxf); color: #fce890; background: rgba(12, 8, 18, .8); border: calc(var(--u) * .5) solid #9a6a1c;
-    padding: calc(var(--u) * 1.5) calc(var(--u) * 2.5); text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 #000; }
-  .tag:hover { background: #fce890; color: #2a1808; border-color: #0c0812; text-shadow: none; }
-  .tag.edge { transform: translate(-50%, -50%); }
-  #debug { width: min(100%, 860px); margin: 14px auto 0; padding: 10px 12px;
-    border: var(--p) dashed var(--g1); background: var(--k1); display: grid; gap: 8px; font-size: 9px; }
-  .dbgHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  #dbgPoints { display: flex; flex-wrap: wrap; gap: 5px; }
-  #dbgPoints button, #debug .dbgRow button { padding: 6px 8px; font-size: 8px; }
-  .dbgRow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-  #debug select { font: 13px system-ui, sans-serif; padding: 3px; max-width: 220px; }
-  .dbgNote { color: var(--muted); font-size: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div id="gate" role="dialog" aria-modal="true" aria-label="Album covers" hidden>
-  <figure id="gateFig">
-    <button id="gateArt" aria-label="Turn to the other cover">
-      <span id="gateView"><img id="gateBase" alt=""><img id="gateTop" alt=""></span>
-      <i class="gc tl" aria-hidden="true">✦</i><i class="gc tr" aria-hidden="true">✦</i>
-      <i class="gc bl" aria-hidden="true">✦</i><i class="gc br" aria-hidden="true">✦</i>
-    </button>
-    <figcaption id="gateCap" aria-live="polite"></figcaption>
-  </figure>
-  <p id="gateHint">Click the cover</p>
-  <button id="gateGo">Enter</button>
-</div>
 <div id="game">
 <div id="shrine">
   <header id="lintel">
@@ -54310,7 +54244,7 @@ const CHAPTERS = [
 const ROOM_CHAPTER = {};
 const ROOM_NAMES = {};   // room id -> its name (for the map)
 // Debug settings (see the Skip section of the debug panel, at the bottom of this file).
-const DBG = { skipCards: false, skipTalk: false, fastWalk: false };
+const DBG = { skipCards: false, skipTalk: false, fastWalk: false, fullMap: false };
 try { Object.assign(DBG, JSON.parse(localStorage.getItem(SAVE_KEY + "-debug") || "{}")); } catch {}
 const nn = (n) => String(n).padStart(2, "0");
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII"];
@@ -54321,6 +54255,11 @@ const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", 
 // volume worked out from its measured loudness, and dips further while someone is speaking.
 const TRACK_LUFS = [-11.2, -9.4, -10.2, -10.6, -8.8, -9.4, -10.8, -9.6, -8.9, -9.1, -9.5, -10.1,
   -9.6, -10.2, -10.7, -9.8, -11.0, -10.7];   // measured with ffmpeg ebur128
+// The prologue (019-stormy-wood.js) has no chapter, but it has its own music: game/music/intro.mp3.
+// playTrack(INTRO_TRACK) starts it. It has no song map, so no song events fire while it plays.
+const INTRO_TRACK = "intro", INTRO_LUFS = -16.8;
+const trackFile = (ch) => "game/music/" + (ch === INTRO_TRACK ? INTRO_TRACK : nn(ch)) + ".mp3";
+const trackLufs = (ch) => (ch === INTRO_TRACK ? INTRO_LUFS : TRACK_LUFS[ch - 1] ?? -10);
 const MUSIC_LUFS = -27, MUSIC_LUFS_TALKING = -35;   // where the music sits, alone and under a voice
 const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0 };
 MUSIC.el.loop = true;
@@ -54330,7 +54269,7 @@ const LEVELS = { music: 50, voice: 80 };
 try { Object.assign(LEVELS, JSON.parse(localStorage.getItem(SAVE_KEY + "-levels") || "{}")); } catch {}
 const musicLevel = () => (LEVELS.music / 50) ** 2;
 const voiceLevel = () => LEVELS.voice / 100;
-const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 1] ?? -10)) / 20) * musicLevel());
+const musicGain = (ch, target) => Math.min(1, 10 ** ((target - trackLufs(ch)) / 20) * musicLevel());
 // Every frame: ease the volume toward where it should be (fading out first when the song changes).
 {
   let last = performance.now();
@@ -54341,7 +54280,7 @@ const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 
       a.volume = Math.max(0, a.volume - dt * 1.5);
       if (a.volume === 0 || a.paused) {
         MUSIC.ch = MUSIC.next; MUSIC.next = 0;
-        a.src = "game/music/" + nn(MUSIC.ch) + ".mp3"; a.volume = 0;
+        a.src = trackFile(MUSIC.ch); a.volume = 0;
         a.play().catch(() => {});
         songReset();
       }
@@ -54686,6 +54625,7 @@ function songSeek(t) {
       <label><input type="checkbox" data-k="skipCards"> Skip title cards</label>
       <label><input type="checkbox" data-k="skipTalk"> Skip all talk</label>
       <label><input type="checkbox" data-k="fastWalk"> Fast walk</label>
+      <label><input type="checkbox" data-k="fullMap"> Complete map (every place open)</label>
       <label><input type="checkbox" id="dbgHud"> Song readout (Shift+M)</label>
     </div>
     <div class="dbgRow"><label>Chapter <select id="dbgChapter"></select></label> <button id="dbgChGo">Go</button></div>
@@ -54718,7 +54658,7 @@ function songSeek(t) {
   const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const refresh = () => {
     if (!sel.options.length) fillChapters();
-    if (!$("debug").hidden && MUSIC.ch) {
+    if (!$("debug").hidden && MUSIC.ch && SONG_MAPS[MUSIC.ch]) {
       if (shownCh !== MUSIC.ch) {
         shownCh = MUSIC.ch;
         const row = box.querySelector("#dbgSections"); row.textContent = "";
@@ -55208,13 +55148,17 @@ function clickSpot(L, x, y, z, w, h, d, hot) {
 //  - the road is inked up to the furthest chapter reached, nothing beyond it;
 //  - a chapter's landmark is drawn only once that chapter has been visited;
 //  - hills, pines and moor only appear near the inked road (the rest is blank parchment).
-// Exports (globals): MAP_W, MAP_XY, MAP_POS, MAP_ROAD, MAP_STOP, mapRoadBetween(), mapLandmarkRect(), paintMap().
+// Chapters that happen at the same place build the same landmark, piece by piece: VIII, IX and X are one
+// castle (the keep, then its curtain wall in front, then the belltower behind), as XVII and XVIII are one
+// mountain (the massif, then the Eye on top). Their markers sit apart on the road; MAP_LM_OFFSET puts
+// each piece in its place.
+// Exports (globals): MAP_W, MAP_XY, MAP_POS, MAP_ROAD, MAP_STOP, mapRoadBetween(), mapLandmarkRect(), mapLandmarkHit(), paintMap().
 
 const MAP_W = 240;
 // Each chapter's marker, in canvas pixels [x, y]. The marker sits on the road; its landmark is drawn just above it.
 const MAP_XY = {
   1: [28, 210], 2: [74, 212], 3: [120, 208], 4: [168, 186], 5: [120, 164], 6: [70, 166],
-  7: [26, 150], 8: [60, 126], 9: [26, 100], 10: [72, 92], 11: [116, 110], 12: [150, 134],
+  7: [26, 150], 8: [36, 124], 9: [58, 124], 10: [82, 106], 11: [116, 110], 12: [150, 134],
   13: [192, 150], 14: [152, 98], 15: [112, 58], 16: [150, 56], 17: [200, 106], 18: [208, 66],
 };
 // Where the same places are, in percent of the map (what 018-view-map.js positions markers with).
@@ -55223,8 +55167,8 @@ for (const n in MAP_XY) MAP_POS[n] = [MAP_XY[n][0] / MAP_W * 100, MAP_XY[n][1] /
 // The bends of the road between place n and place n + 1 (index n - 1), in canvas pixels.
 const MAP_BENDS = [
   [[50, 219]], [[96, 205]], [[146, 210], [160, 200]], [[158, 172], [140, 176]], [[96, 176], [84, 160]],
-  [[48, 174], [34, 162]], [[30, 136], [46, 132]], [[40, 116], [22, 112]], [[42, 94], [56, 84]],
-  [[90, 100], [98, 114]], [[130, 108], [136, 124]], [[170, 140], [180, 154]], [[206, 140], [186, 118], [168, 108]],
+  [[48, 174], [34, 162]], [[20, 138], [26, 128]], [[47, 127]], [[72, 122], [80, 116]],
+  [[92, 100], [104, 112]], [[130, 108], [136, 124]], [[170, 140], [180, 154]], [[206, 140], [186, 118], [168, 108]],
   [[136, 88], [126, 72]], [[128, 64], [140, 64]], [[172, 66], [186, 84], [176, 96]],
   [[218, 98], [194, 90], [214, 80], [198, 74]],
 ];
@@ -55338,20 +55282,23 @@ const MAP_LANDMARKS = {
       R(x + 2, 2, 3, 1, col); R(x + 1, 3, 5, 1, col); R(x, 4, 7, 4, col); R(x + 3, 3, 1, 5, MP.k); P(x + 1, 4, MP.c); P(x + 5, 6, MP.G);
       P(x, 8, MP.k); P(x + 2, 8, MP.k); P(x + 4, 8, MP.k); P(x + 6, 8, MP.k); P(x + 7, 0, MP.s); R(x + 7, 1, 1, 8, MP.W); });
     R(0, 10, 24, 1, MP.u); }),
-  // VIII. The princess's castle: a keep with a flag, two red-roofed towers, the gate.
+  // VIII, IX and X are the same castle. VIII. The princess's keep: a flag, two red-roofed towers, the gate.
   8: () => mpRows([
     "........r.........", "........rr........", "..R.....kk.....R..", ".RrR...ssss...RrR.", "RrrrR..ssys..RrrrR", ".ssss.ssssss.ssss.", ".ssys.ssssss.ssys.",
     ".ssss.ssSSss.ssss.", "sssssssSkkSsssssss", "SssSssssSkkSssSssS"]),
-  // IX. The castle walls in the rain: battlements, orc torches, slanting rain.
-  9: () => mpSprite(22, 15, ({ R, P }) => {
-    for (let i = 0; i < 9; i++) { const x = 1 + (i * 5) % 20, y = (i * 3) % 5; P(x, y, MP.v); P(x - 1, y + 1, MP.v); P(x - 2, y + 2, MP.v); }
-    R(0, 7, 22, 8, MP.s); for (let x = 0; x < 22; x += 4) R(x, 5, 3, 3, MP.s);
-    R(0, 12, 22, 3, MP.S); for (let x = 1; x < 22; x += 4) { P(x, 9, MP.S); P(x + 2, 10, MP.S); }
-    R(9, 10, 4, 5, MP.k); P(4, 8, MP.o); P(4, 7, MP.h); P(17, 8, MP.o); P(17, 7, MP.h); }),
-  // X. The belltower: a round tower, the bell under the roof, the balefire burning.
+  // IX. The castle's curtain wall in the rain, in front of the keep: battlements, a turret at each end,
+  // the gate, orc torches, slanting rain off both ends (not over the keep).
+  9: () => mpSprite(40, 16, ({ R, P }) => {
+    [[3, 0], [8, 2], [1, 3], [38, 0], [36, 3]].forEach(([x, y]) => { P(x, y, MP.v); P(x - 1, y + 1, MP.v); P(x - 2, y + 2, MP.v); });
+    R(0, 9, 40, 7, MP.s); for (let x = 1; x < 40; x += 4) R(x, 7, 2, 2, MP.s);            // the wall and its merlons
+    [0, 35].forEach((x) => { R(x, 6, 5, 10, MP.s); R(x, 5, 1, 1, MP.s); R(x + 2, 5, 1, 1, MP.s); R(x + 4, 5, 1, 1, MP.s); P(x + 2, 9, MP.k); R(x + 4, 7, 1, 9, MP.S); });
+    R(0, 14, 40, 2, MP.S); for (let x = 7; x < 34; x += 5) { P(x, 11, MP.S); P(x + 2, 12, MP.S); }
+    R(17, 10, 6, 6, MP.S); R(18, 11, 4, 5, MP.k);                                         // the gate
+    [11, 28].forEach((x) => { P(x, 11, MP.o); P(x, 10, MP.h); }); }),
+  // X. The belltower, behind the wall beside the keep: a round tower, the bell under the roof, the balefire burning.
   10: () => mpRows([
-    "...o.......", "..ooo......", "..oyo......", "...o.......", "..rrrr.....", ".rrrrrr....", "..ssss.....", "..shhs.....", "..ssss.....",
-    "..ssSs.....", "..sskS.....", "..ssSs.....", "..ssssS....", ".sssssss...", ".sSsssSs..."]),
+    "...o....", "..ooo...", "..oyo...", "...o....", "..rrrr..", ".rrrrrr.", "..ssss..", "..shhs..", "..ssss..",
+    "..ssSs..", "..sskS..", "..ssSs..", "..ssSs..", "..sskS..", "..ssSs..", "..ssSs..", "..ssSs.."]),
   // XI. The moonlit moor: a crescent moon, drifting fog, heather.
   11: () => mpSprite(22, 14, ({ R, P, ell }) => {
     for (let y = 0; y < 10; y++) for (let x = 12; x < 22; x++) if (Math.hypot(x - 16.5, y - 4.5) < 4.6 && Math.hypot(x - 18.6, y - 3.4) > 3.8) P(x, y, MP.c);   // a crescent
@@ -55393,7 +55340,19 @@ const MAP_LANDMARKS = {
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 9 : 14; poly([[cx + Math.cos(a - 0.2) * 7, cy + Math.sin(a - 0.2) * 7], [cx + Math.cos(a) * r, cy + Math.sin(a) * r], [cx + Math.cos(a + 0.2) * 7, cy + Math.sin(a + 0.2) * 7]], i % 2 ? MP.o : MP.e); }
     ell(cx, cy, 8, 7, MP.e); ell(cx, cy, 6, 3, MP.c); ell(cx, cy, 2, 3, MP.h); P(cx, cy, MP.k); P(cx, cy - 1, MP.k); line(cx - 6, cy - 3, cx + 6, cy - 3, MP.k); }),
 };
-const MAP_LM_OFFSET = { 17: [2, 26], 18: [0, -20] };   // [bx, by]; the default is [0, -6] (just above the marker)
+// [bx, by]; the default is [0, -6] (just above the marker). The castle's three pieces share one spot: the wall
+// stands at x 31-71, y 99-116; the keep and the belltower stand behind it, their feet hidden by the wall.
+const MAP_LM_OFFSET = { 8: [10, -16], 9: [-7, -7], 10: [-19, 3], 17: [2, 26], 18: [0, -20] };
+// Painting order, back to front: the mountain under everything, and the castle wall (IX) in front of the belltower (X).
+const mapLandmarkZ = (n) => (n === 17 ? 0 : n === 9 ? 10.5 : n);
+// Is canvas pixel (x, y) on chapter n's landmark drawing (not just inside its box)?
+const MAP_LM_MASK = {};
+function mapLandmarkHit(n, x, y) {
+  const r = mapLandmarkRect(n), px = Math.floor(x - r.x), py = Math.floor(y - r.y);
+  if (px < 0 || py < 0 || px >= r.w || py >= r.h) return false;
+  const m = MAP_LM_MASK[n] || (MAP_LM_MASK[n] = mapLandmark(n).getContext("2d").getImageData(0, 0, r.w, r.h).data);
+  return m[(py * r.w + px) * 4 + 3] > 0;
+}
 const MAP_LM_CACHE = {};
 function mapLandmark(n) { return MAP_LM_CACHE[n] || (MAP_LM_CACHE[n] = MAP_LANDMARKS[n]()); }
 // Where chapter n's landmark is drawn: { x, y, w, h } in canvas pixels.
@@ -55455,7 +55414,7 @@ function paintMap(canvas, reached, visited) {
   canvas.width = canvas.height = MAP_W;
   const g = canvas.getContext("2d"); g.imageSmoothingEnabled = false;
   g.drawImage(mpParchment(), 0, 0);
-  const vis = [...visited].filter((n) => MAP_XY[n]).sort((a, b) => a - b);
+  const vis = [...visited].filter((n) => MAP_XY[n]).sort((a, b) => a - b), back = [...vis].sort((a, b) => mapLandmarkZ(a) - mapLandmarkZ(b));
   if (!reached || MAP_STOP[reached] === undefined) return { reached: 0, drawn: [] };
   // terrain, kept only near the inked road and the places seen (ragged edge, like unexplored ground)
   const T = document.createElement("canvas"); T.width = T.height = MAP_W; mpTerrain(T.getContext("2d"));
@@ -55475,7 +55434,7 @@ function paintMap(canvas, reached, visited) {
   upto.forEach(([x, y]) => { const k = x * 1000 + y; if (!seen.has(k)) { seen.add(k); R(x - 1, y - 1, 3, 3, MP.road); } });
   seen.forEach((k) => P(Math.floor(k / 1000), k % 1000, MP.roadHi));
   // landmarks of the chapters visited, over the road
-  vis.forEach((n) => { if (n !== 17) drawLm(n); });
+  back.forEach((n) => { if (n !== 17) drawLm(n); });
   return { reached, drawn: vis };
 }
 
@@ -55492,6 +55451,9 @@ function paintMap(canvas, reached, visited) {
 // Escape skips it. It is skipped without the map, with a missing MAP_POS, with "Skip title cards"
 // (DBG.skipCards) or with prefers-reduced-motion. done() fires exactly once, whatever happens.
 // A room can hold the map back during a cutscene with L.noMap = true (or a function returning true).
+// A place can be picked by its marker or by clicking its drawing (the tavern, the castle keep, ...).
+// Debug: "Complete map" in the debug panel (DBG.fullMap) shows the finished map, every place open to
+// travel to, with or without the old map in the bag.
 
 {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -55547,9 +55509,10 @@ function paintMap(canvas, reached, visited) {
   $("readBtn").before(btn);
 
   // ---- what can be shown ----
-  const hasMap = () => !!(S.flags && S.flags.got_map);
+  const full = () => typeof DBG !== "undefined" && !!DBG.fullMap;   // debug: the completed map
+  const hasMap = () => full() || !!(S.flags && S.flags.got_map);
   const roomName = (id) => (typeof ROOM_NAMES !== "undefined" && ROOM_NAMES[id]) || (id === "tavern" ? "Mossy Tavern" : id.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()));
-  const visited = (id) => (L && L.id === id) || !!(S.flags.seen && S.flags.seen[id]);
+  const visited = (id) => full() || (L && L.id === id) || !!(S.flags.seen && S.flags.seen[id]);
   // The chapters with at least one visited room, each with its visited rooms (in story-file order).
   function visitedChapters() {
     const out = [];
@@ -55610,6 +55573,14 @@ function paintMap(canvas, reached, visited) {
   function pickChapter(c) {
     if (c.rooms.length === 1) { travel(c.rooms[0]); return; }
     listFor = c; listSel = Math.max(0, c.rooms.indexOf(L && L.id)); render();
+  }
+  // The shown chapter whose drawing is under the pointer (the topmost one, as painted), or -1.
+  function chapterAt(e) {
+    const r = mapCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * MAP_W, y = (e.clientY - r.top) / r.height * MAP_W;
+    const order = chs.map((c, i) => i).sort((a, b) => mapLandmarkZ(chs[b].n) - mapLandmarkZ(chs[a].n));
+    const i = order.find((i) => mapLandmarkHit(chs[i].n, x, y));
+    return i === undefined ? -1 : i;
   }
   function travel(id) {
     const same = L && L.id === id;
@@ -55695,11 +55666,20 @@ function paintMap(canvas, reached, visited) {
   }
   window.showJourney = showJourney;
 
-  window.viewMap = { pos: MAP_POS, road: MAP_ROAD, stop: MAP_STOP, canvas: () => mapCanvas, painted: () => painted, landmarkRect: mapLandmarkRect, why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
+  window.viewMap = { pos: MAP_POS, road: MAP_ROAD, stop: MAP_STOP, canvas: () => mapCanvas, painted: () => painted, landmarkRect: mapLandmarkRect, landmarkHit: mapLandmarkHit, why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
 
   btn.onclick = (e) => { e.stopPropagation(); open ? closeMap() : openMap(); };
   ov.querySelector("#mapClose").onclick = (e) => { e.stopPropagation(); closeMap(); };
-  ov.addEventListener("click", (e) => { e.stopPropagation(); if (jny) jny.skip(); else if (listFor) { listFor = null; render(); } else if (e.target === ov) closeMap(); });
+  ov.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (jny) jny.skip(); else if (listFor) { listFor = null; render(); } else if (e.target === ov) closeMap();
+    else if (open) { const i = chapterAt(e); if (i >= 0) { sel = i; pickChapter(chs[i]); } }   // a click on a place's drawing
+  });
+  ov.querySelector("#mapBox").addEventListener("mousemove", (e) => {
+    const i = open && !jny && !listFor && !e.target.closest("button") ? chapterAt(e) : -1;
+    ov.querySelector("#mapBox").style.cursor = i >= 0 ? "pointer" : "";
+    if (i >= 0 && i !== sel) { sel = i; refresh(); }
+  });
   // The map can't stay open if a story moment takes over; the button follows whether the map can be used.
   const watch = () => {
     const ok = hasMap();
@@ -55751,8 +55731,8 @@ function paintMap(canvas, reached, visited) {
 // A stormy night in the wood. Rain, lightning, a waxing moon behind racing clouds. The trees part on
 // the Mossy Tavern, dug into its hill, and the Hill Dwarf comes in out of the rain. Clicking the
 // tavern door takes him inside.
-// It has no chapter (no song): only the storm, made with Web Audio. The Chapter I card and song start
-// at the tavern door. The game's opening narration (once INTRO in 010-settings.js) plays here.
+// It has no chapter, but it has its own music (game/music/intro.mp3, INTRO_TRACK in 015-chapters.js),
+// under the storm, which is made with Web Audio. The Chapter I card and song start at the tavern door. The game's opening narration (once INTRO in 010-settings.js) plays here.
 // Click while nothing is being said to hurry the scene along.
 
 sceneGoal("stormWood", () => "Get out of the rain.");
@@ -56315,7 +56295,7 @@ sceneGoal("stormWood", () => "Get out of the rain.");
     // ---------- every frame ----------
     let started = false, cover = 0;
     L.update = (t, dt) => {
-      if (!started) { if (busy) return; started = true; sfxStart(); }
+      if (!started) { if (busy) return; started = true; sfxStart(); playTrack(INTRO_TRACK); }
       tau += dt;
       // The storm's sound follows the music switch and slider.
       const lvl = sfxLevel();
@@ -65888,49 +65868,18 @@ const COVERS = IMAGES.cover && IMAGES["cover-bw"] ? [
     alt: "Painted map of the Merchants' Highway, with the Eye above the mountain" },
 ] : null;
 
-// Title screen: the two covers dissolve into each other every 30 seconds.
-let titleCover = 1;   // which cover the title shows (the engine puts the painted one in #coverImg)
+// Title screen: the two covers dissolve into each other every 15 seconds, starting on the album
+// (Chapters I–XII) and turning to the EP painting (the engine puts the painted one in #coverImg).
+let titleCover = 1;
 const showTitleCover = (i) => { titleCover = i; $("coverAlt").classList.toggle("on", i === 0); };
 if (COVERS) {
   $("coverAlt").src = COVERS[0].img; $("coverAlt").alt = COVERS[0].alt;
-  setInterval(() => { if (!$("title").hidden) showTitleCover(1 - titleCover); }, 30000);
+  $("coverImg").src = COVERS[1].img; $("coverText").hidden = true;   // in place while the game loads (the engine sets them again)
+  $("coverAlt").style.transition = "none"; showTitleCover(0);   // no dissolve for the first one
+  getComputedStyle($("coverAlt")).opacity; $("coverAlt").style.transition = "";
+  setInterval(() => { if (!$("title").hidden) showTitleCover(1 - titleCover); }, 15000);
 } else $("coverAlt").hidden = true;
-
-// The gate: before the title screen, the album cover in a gilded frame. Clicking it spreads the EP painting
-// out from where you clicked; clicking again turns it back. Tests skip it.
-if (COVERS && !location.hash.startsWith("#shot")) {
-  const gate = $("gate"), art = $("gateArt"), view = $("gateView"), top = $("gateTop"), cap = $("gateCap"), hint = $("gateHint");
-  $("gateBase").src = COVERS[0].img; $("gateBase").alt = COVERS[0].alt;
-  top.src = COVERS[1].img; top.alt = COVERS[1].alt;
-  const label = (i) => { cap.innerHTML = `<b>${COVERS[i].title}</b><span>${COVERS[i].sub}</span>${COVERS[i].credit ? `<span>${COVERS[i].credit}</span>` : ""}`; };
-  label(0);
-  let flipped = false, swapTimer;
-  art.onclick = (e) => {
-    const r = view.getBoundingClientRect();   // the reveal grows from the click (or the middle, from the keyboard)
-    const x = e.detail ? ((e.clientX - r.left) / r.width) * 100 : 50, y = e.detail ? ((e.clientY - r.top) / r.height) * 100 : 50;
-    top.style.transition = "none";   // move the centre without animating it, so only the circle's size animates
-    view.style.setProperty("--x", x + "%"); view.style.setProperty("--y", y + "%");
-    getComputedStyle(top).clipPath; top.style.transition = "";
-    flipped = !flipped;
-    gate.classList.toggle("flip", flipped);
-    hint.textContent = flipped ? "Click again to turn it back" : "Click the cover";
-    cap.classList.add("swap"); clearTimeout(swapTimer);
-    swapTimer = setTimeout(() => { label(flipped ? 1 : 0); cap.classList.remove("swap"); }, 350);
-  };
-  showTitleCover(0);   // the title screen starts on whichever cover the gate was showing
-  const close = () => {
-    if (gate.classList.contains("out")) return;
-    $("coverAlt").style.transition = "none"; showTitleCover(flipped ? 1 : 0);
-    getComputedStyle($("coverAlt")).opacity; $("coverAlt").style.transition = "";
-    gate.classList.add("out"); document.body.style.overflow = "";
-    setTimeout(() => { gate.hidden = true; }, 700);
-    $("playBtn").focus({ preventScroll: true });
-  };
-  $("gateGo").onclick = close;
-  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !gate.hidden) close(); });
-  gate.hidden = false; document.body.style.overflow = "hidden";
-  $("gateGo").focus({ preventScroll: true });
-}
+if (!location.hash.startsWith("#shot")) $("playBtn").focus({ preventScroll: true });
 </script>
 </body>
 </html>

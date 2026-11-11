@@ -62,6 +62,9 @@
   check(!M.L.noMap(), "the map/action key are allowed again once the scene is done");
   log.push("  goal now: " + M.goal());
 
+  check(MUSIC.ch === "intro" && /intro\.mp3$/.test(MUSIC.el.src), "the prologue plays its own music (" + MUSIC.ch + ", " + MUSIC.el.src.split("/").pop() + ")");
+  check(MUSIC.el.paused === false && MUSIC.el.volume > 0, "the intro music is sounding (volume " + MUSIC.el.volume.toFixed(3) + ")");
+
   // A look at the sign, to see the room is alive after the scene.
   M.act(hot("Sign")); await w(300);
   for (let i = 0; i < 30 && M.talking(); i++) { M.advance(); await w(100); }
@@ -71,9 +74,9 @@
   const sawCard = await until(() => !document.querySelector("#card").hidden, 8000);
   check(sawCard, "the Chapter I card appears at the tavern door");
   check(/CHAPTER I$/.test(document.querySelector("#card .num").textContent.trim()), "card says: " + document.querySelector("#card .num").textContent);
-  check(MUSIC.ch === 1, "Chapter I song selected (MUSIC.ch = " + MUSIC.ch + ")");
-  check(/01\.mp3/.test(MUSIC.el.src) || /01/.test(MUSIC.el.src), "song file: " + MUSIC.el.src.split("/").pop());
+  check((MUSIC.next || MUSIC.ch) === 1, "Chapter I song selected (the intro music fades out first)");
   await until(() => M.L.id === "tavern" && !M.busy, 15000);
+  check(MUSIC.ch === 1 && /01\.mp3$/.test(MUSIC.el.src), "song file: " + MUSIC.el.src.split("/").pop());
   check(M.L.id === "tavern", "arrived in the tavern (room " + M.L.id + ")");
   for (let i = 0; i < 80 && M.talking(); i++) { M.advance(); await w(100); }
   check(MUSIC.el.paused === false, "the song is playing");

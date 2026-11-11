@@ -11,6 +11,9 @@
 // Escape skips it. It is skipped without the map, with a missing MAP_POS, with "Skip title cards"
 // (DBG.skipCards) or with prefers-reduced-motion. done() fires exactly once, whatever happens.
 // A room can hold the map back during a cutscene with L.noMap = true (or a function returning true).
+// A place can be picked by its marker or by clicking its drawing (the tavern, the castle keep, ...).
+// Debug: "Complete map" in the debug panel (DBG.fullMap) shows the finished map, every place open to
+// travel to, with or without the old map in the bag.
 
 {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -66,9 +69,10 @@
   $("readBtn").before(btn);
 
   // ---- what can be shown ----
-  const hasMap = () => !!(S.flags && S.flags.got_map);
+  const full = () => typeof DBG !== "undefined" && !!DBG.fullMap;   // debug: the completed map
+  const hasMap = () => full() || !!(S.flags && S.flags.got_map);
   const roomName = (id) => (typeof ROOM_NAMES !== "undefined" && ROOM_NAMES[id]) || (id === "tavern" ? "Mossy Tavern" : id.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()));
-  const visited = (id) => (L && L.id === id) || !!(S.flags.seen && S.flags.seen[id]);
+  const visited = (id) => full() || (L && L.id === id) || !!(S.flags.seen && S.flags.seen[id]);
   // The chapters with at least one visited room, each with its visited rooms (in story-file order).
   function visitedChapters() {
     const out = [];
@@ -129,6 +133,14 @@
   function pickChapter(c) {
     if (c.rooms.length === 1) { travel(c.rooms[0]); return; }
     listFor = c; listSel = Math.max(0, c.rooms.indexOf(L && L.id)); render();
+  }
+  // The shown chapter whose drawing is under the pointer (the topmost one, as painted), or -1.
+  function chapterAt(e) {
+    const r = mapCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * MAP_W, y = (e.clientY - r.top) / r.height * MAP_W;
+    const order = chs.map((c, i) => i).sort((a, b) => mapLandmarkZ(chs[b].n) - mapLandmarkZ(chs[a].n));
+    const i = order.find((i) => mapLandmarkHit(chs[i].n, x, y));
+    return i === undefined ? -1 : i;
   }
   function travel(id) {
     const same = L && L.id === id;
@@ -214,11 +226,20 @@
   }
   window.showJourney = showJourney;
 
-  window.viewMap = { pos: MAP_POS, road: MAP_ROAD, stop: MAP_STOP, canvas: () => mapCanvas, painted: () => painted, landmarkRect: mapLandmarkRect, why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
+  window.viewMap = { pos: MAP_POS, road: MAP_ROAD, stop: MAP_STOP, canvas: () => mapCanvas, painted: () => painted, landmarkRect: mapLandmarkRect, landmarkHit: mapLandmarkHit, why, journey: showJourney, get playing() { return !!jny; }, rooms: () => Object.keys(ROOM_CHAPTER), open: openMap, close: closeMap, get isOpen() { return open; }, canOpen };
 
   btn.onclick = (e) => { e.stopPropagation(); open ? closeMap() : openMap(); };
   ov.querySelector("#mapClose").onclick = (e) => { e.stopPropagation(); closeMap(); };
-  ov.addEventListener("click", (e) => { e.stopPropagation(); if (jny) jny.skip(); else if (listFor) { listFor = null; render(); } else if (e.target === ov) closeMap(); });
+  ov.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (jny) jny.skip(); else if (listFor) { listFor = null; render(); } else if (e.target === ov) closeMap();
+    else if (open) { const i = chapterAt(e); if (i >= 0) { sel = i; pickChapter(chs[i]); } }   // a click on a place's drawing
+  });
+  ov.querySelector("#mapBox").addEventListener("mousemove", (e) => {
+    const i = open && !jny && !listFor && !e.target.closest("button") ? chapterAt(e) : -1;
+    ov.querySelector("#mapBox").style.cursor = i >= 0 ? "pointer" : "";
+    if (i >= 0 && i !== sel) { sel = i; refresh(); }
+  });
   // The map can't stay open if a story moment takes over; the button follows whether the map can be used.
   const watch = () => {
     const ok = hasMap();
