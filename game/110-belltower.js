@@ -8,8 +8,10 @@
 //      Nevira, Sir Wendeline and Orrin follow behind.
 //   2. Three broken places in the stair. Walk to the edge and jump (Space, the button, or click the gap).
 //      The last stone before each gap is loose: it shakes at times. Jump while it shakes and it
-//      crumbles and drops you back a little (nobody dies).
-//   3. Four beetle soldiers come down the stair. Duck into a niche in the wall until one has gone by,
+//      crumbles and drops you back a little (nobody dies). Once across, the dwarf walks on a few
+//      steps to make room, and the company leap after him one at a time.
+//   3. Four beetle soldiers come down the stair. Duck into a niche in the wall until one has gone by
+//      (the company crowd into the niche and the dwarf stands in front of them),
 //      or have Nevira stab it with her hairpin dagger (click her, or the button) when it's close.
 //   4. The song (Ch X is only 1:17): while climbing, the song loops 0:14 to 0:47. On reaching the top it
 //      jumps to 0:47, so the last 30 seconds play for the fire puzzle.
@@ -112,6 +114,7 @@ LV.belltower = () => {
   // ---- the shape of the tower ----
   const RT = 3.7, R_IN = 1.95, R_OUT = 3.66, RW = (R_IN + R_OUT) / 2;   // wall, stair edges, middle of the stair
   const R_DWARF = 2.9, R_ALCOVE = 3.42, R_BEETLE = 2.3;
+  const R_GUARD = 3.2, R_HIDE = 3.54;   // in a niche: the dwarf stands in front, the company huddle behind him against the wall
   const RISE = 3.4, SLOPE = RISE / (2 * Math.PI * RW), S_TOP = 76, Y_TOP = S_TOP * SLOPE;
   const TH0 = Math.PI - S_TOP / RW;                    // the top of the stair ends at the left (-x)
   const ang = (s) => TH0 + s / RW, yAt = (s) => s * SLOPE;
@@ -289,6 +292,8 @@ LV.belltower = () => {
   nev.follow = null;
   const crew = [nev, knight, wizard];
   const offs = [1.25, 2.45, 3.65];
+  const HIDE_AT = [0.36, -0.36, 0];        // where each stands in a niche, along the stair from its middle
+  const ROOM_AFTER = 0.5 + 3.65 + 0.15;    // how far past a gap the dwarf walks on after a jump, so all three have room to land
 
   // ---- the beetles ----
   const beetles = BEETLE_AT.map((b, i) => {
@@ -305,7 +310,7 @@ LV.belltower = () => {
   let mode = "climb";   // "climb" up the stair, or "top" in the belfry
   let shot = "room";    // cutscene camera: "room", "ext1", "ext2", "hills"
   const PL = { s: 3.5, r: R_DWARF, face: 1, air: null, alc: null, goal: null, goalCb: null, moving: false, cool: 0, lunge: 0, fall: 0, bob: 0 };
-  let clock = 0, camS = 3.5, started = false, dodged = 0, stabbed = 0, shoved = 0, failed = 0, towersLit = 0;
+  let clock = 0, camS = 3.5, camWide = 0, started = false, dodged = 0, stabbed = 0, shoved = 0, failed = 0, towersLit = 0;
   let toastT = 0, toastTxt = "", hurryDone = false, fire = f.beaconLit ? 0.55 : 0.06, burnTarget = 1, greenT = 0, sparkT = 0, sparked = !!f.sparked;
   let yaw = -0.7, yawNow = -0.7, shake = 0, topSeekPending = false, vt = 0;
   const quietStair = () => !!f.beaconLit;   // the second visit: no beetles, planks across the gaps
@@ -407,7 +412,7 @@ LV.belltower = () => {
       PL.s = a.s0 + (a.s1 - a.s0) * k;
       p.yOff = Math.sin(k * Math.PI) * 1.0;
       moved = 1;
-      if (k >= 1) { a.g.crossed = true; PL.air = null; p.yOff = 0; toast("Across!", 1.6); }
+      if (k >= 1) { a.g.crossed = true; PL.air = null; p.yOff = 0; toast("Across!", 1.6); PL.goal = Math.min(S_TOP - 1, a.g.hi + ROOM_AFTER); PL.goalCb = null; }   // he walks on a little, to make room for the others
     } else {
       if (PL.alc && (dir || PL.goal !== null)) PL.alc = null;
       if (!PL.alc) {
@@ -426,35 +431,70 @@ LV.belltower = () => {
       }
     }
     PL.moving = !!moved;
-    PL.r += ((PL.alc ? R_ALCOVE : R_DWARF) - PL.r) * Math.min(1, dt * 9);
-    p.scaleMul = PL.alc ? 0.82 : 1;
+    PL.r += ((PL.alc ? R_GUARD : R_DWARF) - PL.r) * Math.min(1, dt * 9);
+    p.scaleMul = 1;
     PL.cool = Math.max(0, PL.cool - dt);
     PL.lunge = Math.max(0, PL.lunge - dt);
     place(p, PL.s, PL.r);
     if (moved) { PL.bob += dt; const th = ang(PL.s); setFace(p, -Math.sin(th), Math.cos(th), moved); }
+    else if (PL.alc) {   // on guard in front of the niche: he turns to face the beetle
+      const b = beetles.find((q) => q.active && q.state === "walk");
+      if (b) { const th = ang(PL.s); setFace(p, -Math.sin(th), Math.cos(th), b.s >= PL.s ? 1 : -1); }
+    }
     if (!PL.air) p.yOff = moved ? Math.abs(Math.sin(PL.bob * 11)) * 0.08 : PL.fall > 0 ? Math.abs(Math.sin(clock * 20)) * 0.12 : 0;
     if (!f.towerHalf && PL.s >= 38) { f.towerHalf = true; save(); }
 
-    // The company, behind him. They wait at a gap until he is across, then hop it.
-    // Where a beetle is coming they flatten against the wall.
+    // The company, behind him.
+    //  - In a niche they crowd in against the wall, and the dwarf stands in front of them.
+    //    They stay there until he has moved on.
+    //  - At a gap they queue at the edge. When he is across and has walked on, they leap it one at a
+    //    time, each waiting until the one in front has landed and moved along.
+    //  - Where a beetle is coming and he has not ducked, they flatten against the wall.
     crew.forEach((c, i) => {
-      let want = Math.max(0, PL.s - offs[i]);
-      if (i === 0 && PL.lunge > 0) want = PL.s + 0.7;
-      for (const g of GAPS) if (!g.crossed && !quietStair()) { want = Math.min(want, g.lo - 0.3 - i * 0.5); break; }
-      if (c.s === undefined) c.s = want;
-      const d = want - c.s, step = Math.min(Math.abs(d), (i === 0 && PL.lunge > 0 ? 7 : 3.2) * dt);
-      c.s += Math.sign(d) * step;
-      const g = GAPS.find((q) => c.s > q.lo - 0.1 && c.s < q.hi + 0.1);
-      const crossing = g ? Math.sin(Math.min(1, Math.max(0, (c.s - g.lo + 0.1) / (g.hi - g.lo + 0.2))) * Math.PI) * 0.9 : 0;
-      const near = beetles.some((b) => b.active && b.state === "walk" && b.s > c.s - 0.4 && b.s - c.s < 3.4);
-      const wantR = near ? R_ALCOVE : R_DWARF + (i === 1 ? 0.1 : i === 2 ? -0.1 : 0);
+      const hiding = !!PL.alc, lunging = i === 0 && PL.lunge > 0;
+      const ahead = i ? crew[i - 1] : null, aheadS = ahead ? ahead.s : PL.s;
+      if (c.s === undefined) c.s = Math.max(0, PL.s - offs[i]);
+      let mv = 0;
+      if (c.air) {
+        const a = c.air; a.t += dt;
+        const k = Math.min(1, a.t / a.dur);
+        c.s = a.s0 + (a.s1 - a.s0) * k;
+        c.yOff = Math.sin(k * Math.PI) * 0.95;
+        mv = 1;
+        if (k >= 1) { c.air = null; c.yOff = 0; }
+      } else {
+        const behind = Math.max(0, PL.s - offs[i]);
+        // After he steps out they stay tucked in until he has climbed on far enough for them to file out
+        // behind him (or he comes back down, or Nevira is called on).
+        if (hiding) c.nook = PL.alc;
+        else if (c.nook && (behind >= c.s || PL.s < c.s - 0.4 || lunging)) c.nook = null;
+        let want = hiding ? PL.alc.s + HIDE_AT[i] : c.nook ? c.s : behind;
+        if (lunging) want = PL.s + 0.7;
+        const g = quietStair() ? null : GAPS.find((q) => c.s < q.lo + 0.1);
+        if (g) {
+          const queue = crew.filter((q, j) => j < i && !q.air && q.s < g.lo + 0.1).length;
+          const edge = g.lo - 0.3, land = g.hi + 0.5;
+          const clear = g.crossed && !PL.air && queue === 0 && !(ahead && ahead.air) && aheadS >= land + 1.1;
+          if (clear && want > edge && c.s >= edge - 0.05) c.air = { t: 0, s0: c.s, s1: land, dur: 0.8 };
+          want = Math.min(want, edge - queue * 0.5);
+        }
+        const d = want - c.s, step = Math.min(Math.abs(d), (lunging ? 7 : hiding ? 5 : 3.2) * dt);
+        c.s += Math.sign(d) * step;
+        mv = Math.abs(d) > 0.03 ? Math.sign(d) : 0;
+        // (walking back down over a gap they have already crossed: a small hop)
+        const over = GAPS.find((q) => c.s > q.lo - 0.1 && c.s < q.hi + 0.1);
+        const hop = over && !quietStair() ? Math.sin(Math.min(1, Math.max(0, (c.s - over.lo + 0.1) / (over.hi - over.lo + 0.2))) * Math.PI) * 0.9 : 0;
+        c.walkT += mv ? dt : 0;
+        c.yOff = hop + (mv ? Math.abs(Math.sin(c.walkT * 11)) * 0.08 : 0);
+      }
+      const tucked = !c.air && !!c.nook && Math.abs(c.s - (c.nook.s + HIDE_AT[i])) < 0.5;
+      const near = !tucked && beetles.some((b) => b.active && b.state === "walk" && b.s > c.s - 0.4 && b.s - c.s < 3.4);
+      const wantR = tucked ? R_HIDE : near ? R_ALCOVE : R_DWARF + (i === 1 ? 0.1 : i === 2 ? -0.1 : 0);
       c.r = (c.r ?? R_DWARF) + (wantR - (c.r ?? R_DWARF)) * Math.min(1, dt * 7);
+      c.scaleMul = (c.scaleMul ?? 1) + ((tucked ? 0.86 : 1) - (c.scaleMul ?? 1)) * Math.min(1, dt * 8);   // crouched down behind him
       place(c, c.s, c.r);
       c.target = null; c.follow = null;
-      const mv = Math.abs(d) > 0.03;
-      c.walkT += mv ? dt : 0;
-      c.yOff = crossing + (mv ? Math.abs(Math.sin(c.walkT * 11)) * 0.08 : 0);
-      if (mv) { const th = ang(c.s); setFace(c, -Math.sin(th), Math.cos(th), Math.sign(d)); }
+      if (mv) { const th = ang(c.s); setFace(c, -Math.sin(th), Math.cos(th), mv); }
       else c.face = p.face;
     });
 
@@ -522,7 +562,7 @@ LV.belltower = () => {
     p.pos.set(...(fromMoors ? [2.3, 0.2] : [-1.7, 0.7]));
     nev.follow = undefined;   // back to following the dwarf
     const spots = fromMoors ? [[1.7, 0.9], [-1.8, 1.0], [1.6, 1.4]] : [[-0.9, 1.1], [-2.3, -0.4], [1.8, 0.9]];
-    crew.forEach((c, i) => { c.pos.set(...spots[i]); c.target = null; c.yOff = 0; c.gy = Y_TOP; });
+    crew.forEach((c, i) => { c.pos.set(...spots[i]); c.target = null; c.yOff = 0; c.gy = Y_TOP; c.air = null; c.nook = null; c.scaleMul = 1; });
     p.gy = Y_TOP;
     if (f.shutterShut) knight.pos.set(1.6, -1.9);
     if (!f.beaconLit && !fromMoors) { vt = BELLTOWER_TOP_SEEK; hurryDone = false; topSeekPending = true; }
@@ -533,7 +573,7 @@ LV.belltower = () => {
     setTimeout(() => {
       PL.s = S_TOP - 0.4; PL.r = R_DWARF; PL.alc = null; camS = PL.s; PL.goal = null;
       const p = L.player; p.target = null; p.gy = yAt(PL.s);
-      crew.forEach((c) => { c.s = Math.max(0, PL.s - 1.5); c.r = R_DWARF; c.follow = null; c.target = null; });
+      crew.forEach((c) => { c.s = Math.max(0, PL.s - 1.5); c.r = R_DWARF; c.follow = null; c.target = null; c.air = null; c.nook = null; c.scaleMul = 1; });
       fade.style.opacity = 0; busy = false; renderExits();
     }, 420);
   }
@@ -694,7 +734,11 @@ LV.belltower = () => {
     look.set(Math.cos(th + CC.ahead) * RW, y + CC.lh, Math.sin(th + CC.ahead) * RW);
   }
   camTarget(camS, cp, cl);
-  cam(L, [cp.x, cp.y, cp.z], [cl.x, cl.y, cl.z], 58, () => true, 60, (c) => { c.position.copy(cp); c.lookAt(cl); });
+  cam(L, [cp.x, cp.y, cp.z], [cl.x, cl.y, cl.z], 58, () => true, 60, (c) => {
+    c.position.copy(cp); c.lookAt(cl);
+    const fov = 58 + 20 * camWide;
+    if (Math.abs(c.fov - fov) > 0.05) { c.fov = fov; c.updateProjectionMatrix(); }
+  });
 
   // ---- lights ----
   L.light = { amb: 0x464e5c, dir: [0.2, -1, -0.3], dirCol: 0x1c2434, pts: [[[0, 1, 0], 0xffa050, 8], [[0, 6, 0], 0x384a78, 12], [[BX, Y_TOP + 1.4, BZ], 0xff8030, 0.01]] };
@@ -737,7 +781,7 @@ LV.belltower = () => {
       PL.s = f.towerHalf ? 38 : 3.5;
       camS = PL.s;
       L.player.pos.set(...at(PL.s, R_DWARF));
-      crew.forEach((c, i) => { c.s = Math.max(0, PL.s - offs[i]); c.r = R_DWARF; c.follow = null; c.target = null; });
+      crew.forEach((c, i) => { c.s = Math.max(0, PL.s - offs[i]); c.r = R_DWARF; c.follow = null; c.target = null; c.air = null; c.nook = null; c.scaleMul = 1; });
       place(L.player, PL.s, PL.r);
       toast("Up or right: climb. Down or left: back. Click a step to walk to it. Space: act.", 5);
     }
@@ -822,7 +866,13 @@ LV.belltower = () => {
     }
 
     // camera
-    camS += (PL.s - camS) * Math.min(1, dt * 7);
+    // While the company are leaping a gap behind him, the camera hangs back and widens to keep them in the picture.
+    const hind = mode === "climb" && !quietStair() ? crew[crew.length - 1] : null;
+    const gapNow = hind && hind.s !== undefined && GAPS.find((g) => g.crossed && PL.s > g.hi && PL.s < g.hi + 7 && hind.s < g.hi + 0.45);
+    const last = gapNow && crew.find((c) => c.s < gapNow.hi + 0.45 && !crew.some((q) => q !== c && q.s < gapNow.hi + 0.45 && q.s > c.s));
+    const focus = gapNow ? Math.min(PL.s, Math.max((PL.s + last.s) / 2 - 0.3, gapNow.hi - 0.7)) : PL.s;
+    camWide += ((gapNow ? 1 : 0) - camWide) * Math.min(1, dt * 3);
+    camS += (focus - camS) * Math.min(1, dt * (gapNow || camWide > 0.05 ? 3.5 : 7));
     camTarget(camS, cp, cl);
     if (shake > 0) { cp.x += (Math.random() - 0.5) * 0.08 * shake; cp.y += (Math.random() - 0.5) * 0.08 * shake; }
 
@@ -845,7 +895,7 @@ LV.belltower = () => {
     get counts() { return { dodged, stabbed, shoved, failed }; },
     set hold(v) { hold = v; },
     jump, stab, duck, act, spawn, goTo, descend, songT, live,
-    setS(s) { PL.s = s; PL.goal = null; PL.alc = null; camS = s; crew.forEach((c, i) => { c.s = Math.max(0, s - offs[i]); }); },
+    setS(s) { PL.s = s; PL.goal = null; PL.alc = null; camS = s; crew.forEach((c, i) => { c.s = Math.max(0, s - offs[i]); c.air = null; c.nook = null; }); },
     stable: (g) => !unstable(g),
   };
   return L;
