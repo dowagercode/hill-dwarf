@@ -36,6 +36,11 @@ const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", 
 // volume worked out from its measured loudness, and dips further while someone is speaking.
 const TRACK_LUFS = [-11.2, -9.4, -10.2, -10.6, -8.8, -9.4, -10.8, -9.6, -8.9, -9.1, -9.5, -10.1,
   -9.6, -10.2, -10.7, -9.8, -11.0, -10.7];   // measured with ffmpeg ebur128
+// The prologue (019-stormy-wood.js) has no chapter, but it has its own music: game/music/intro.mp3.
+// playTrack(INTRO_TRACK) starts it. It has no song map, so no song events fire while it plays.
+const INTRO_TRACK = "intro", INTRO_LUFS = -16.8;
+const trackFile = (ch) => "game/music/" + (ch === INTRO_TRACK ? INTRO_TRACK : nn(ch)) + ".mp3";
+const trackLufs = (ch) => (ch === INTRO_TRACK ? INTRO_LUFS : TRACK_LUFS[ch - 1] ?? -10);
 const MUSIC_LUFS = -27, MUSIC_LUFS_TALKING = -35;   // where the music sits, alone and under a voice
 const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0 };
 MUSIC.el.loop = true;
@@ -45,7 +50,7 @@ const LEVELS = { music: 50, voice: 80 };
 try { Object.assign(LEVELS, JSON.parse(localStorage.getItem(SAVE_KEY + "-levels") || "{}")); } catch {}
 const musicLevel = () => (LEVELS.music / 50) ** 2;
 const voiceLevel = () => LEVELS.voice / 100;
-const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 1] ?? -10)) / 20) * musicLevel());
+const musicGain = (ch, target) => Math.min(1, 10 ** ((target - trackLufs(ch)) / 20) * musicLevel());
 // Every frame: ease the volume toward where it should be (fading out first when the song changes).
 {
   let last = performance.now();
@@ -56,7 +61,7 @@ const musicGain = (ch, target) => Math.min(1, 10 ** ((target - (TRACK_LUFS[ch - 
       a.volume = Math.max(0, a.volume - dt * 1.5);
       if (a.volume === 0 || a.paused) {
         MUSIC.ch = MUSIC.next; MUSIC.next = 0;
-        a.src = "game/music/" + nn(MUSIC.ch) + ".mp3"; a.volume = 0;
+        a.src = trackFile(MUSIC.ch); a.volume = 0;
         a.play().catch(() => {});
         songReset();
       }
@@ -433,7 +438,7 @@ function songSeek(t) {
   const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const refresh = () => {
     if (!sel.options.length) fillChapters();
-    if (!$("debug").hidden && MUSIC.ch) {
+    if (!$("debug").hidden && MUSIC.ch && SONG_MAPS[MUSIC.ch]) {
       if (shownCh !== MUSIC.ch) {
         shownCh = MUSIC.ch;
         const row = box.querySelector("#dbgSections"); row.textContent = "";

@@ -2,8 +2,8 @@
 // A stormy night in the wood. Rain, lightning, a waxing moon behind racing clouds. The trees part on
 // the Mossy Tavern, dug into its hill, and the Hill Dwarf comes in out of the rain. Clicking the
 // tavern door takes him inside.
-// It has no chapter (no song): only the storm, made with Web Audio. The Chapter I card and song start
-// at the tavern door. The game's opening narration (once INTRO in 010-settings.js) plays here.
+// It has no chapter, but it has its own music (game/music/intro.mp3, INTRO_TRACK in 015-chapters.js),
+// under the storm, which is made with Web Audio. The Chapter I card and song start at the tavern door. The game's opening narration (once INTRO in 010-settings.js) plays here.
 // Click while nothing is being said to hurry the scene along.
 
 sceneGoal("stormWood", () => "Get out of the rain.");
@@ -566,7 +566,7 @@ sceneGoal("stormWood", () => "Get out of the rain.");
     // ---------- every frame ----------
     let started = false, cover = 0;
     L.update = (t, dt) => {
-      if (!started) { if (busy) return; started = true; sfxStart(); }
+      if (!started) { if (busy) return; started = true; sfxStart(); playTrack(INTRO_TRACK); }
       tau += dt;
       // The storm's sound follows the music switch and slider.
       const lvl = sfxLevel();
