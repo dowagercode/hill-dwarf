@@ -156,6 +156,6 @@ function buildDwarfSimple() {
     try { localStorage.setItem(SAVE_KEY + "-dwarf3d", DWARF3D.on ? "1" : "0"); } catch {}
   };
   label();
-  $("ps1Btn").after(b);
+  $("fullBtn").after(b);
 }
 if (location.hash.startsWith("#shot")) window.__dwarf3d = DWARF3D;

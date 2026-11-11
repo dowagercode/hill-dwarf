@@ -4,7 +4,7 @@
 // ---------- game state ----------
 const TEX = {};          // textures made from drawings in game/art/ (fill it in loadArt)
 const built = {};        // rooms are built the first time you go in, then kept
-let L = null, curCam = null, ps1 = true, busy = false;
+let L = null, curCam = null, busy = false;
 
 // Star burst when you get an item.
 function addRoomSparkles(lv) {
@@ -544,10 +544,9 @@ function placeTags() {
 function resize() {
   const r = stage.getBoundingClientRect();
   stage.style.setProperty("--u", (r.width / 320) + "px");
-  if (ps1) {
-    const w = Math.round(r.width), h = Math.round(r.height);
-    renderer.setSize(w, h, false); rt.setSize(w, h); G.uRes.value.set(w / 2.5, h / 2.5);
-  } else { const d = Math.min(2, window.devicePixelRatio || 1); renderer.setSize(Math.round(r.width * d), Math.round(r.height * d), false); }
+  // The PS1 look is always on: a low-resolution render target, snapped vertices.
+  const w = Math.round(r.width), h = Math.round(r.height);
+  renderer.setSize(w, h, false); rt.setSize(w, h); G.uRes.value.set(w / 2.5, h / 2.5);
 }
 window.addEventListener("resize", resize);
 
@@ -570,20 +569,11 @@ function frame(now) {
   L.chars.forEach((c) => { if (c.show) c.root.visible = !!c.show(); stepChar(c, dt, t); });
   updateSparkles(dt);
   placeTags(); updateActBtn();
-  if (ps1) {
-    renderer.setRenderTarget(rt); renderer.render(L.scene, curCam);
-    renderer.setRenderTarget(null); renderer.render(post, postCam);
-  } else {
-    renderer.setRenderTarget(null); renderer.render(L.scene, curCam);
-  }
+  renderer.setRenderTarget(rt); renderer.render(L.scene, curCam);
+  renderer.setRenderTarget(null); renderer.render(post, postCam);
 }
 
 // ---------- toolbar ----------
-$("ps1Btn").onclick = (e) => {
-  ps1 = !ps1; G.uSnap.value = ps1 ? 1 : 0;
-  e.currentTarget.textContent = "PS1 look: " + (ps1 ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", ps1);
-  resize();
-};
 $("readBtn").onclick = (e) => {
   voicesOn = !voicesOn; e.currentTarget.textContent = "Voices: " + (voicesOn ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", voicesOn);
   if (!voicesOn) stopSpeaking();
