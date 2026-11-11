@@ -86,6 +86,10 @@
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .04em .08em; }
   #gameTitle { font-size: clamp(28px, 5.2vw, 60px); line-height: 1.05; white-space: nowrap; }
+  /* The band's logo instead of the text (the text stays for screen readers). */
+  #gameTitle.logo { display: block; height: clamp(36px, 6.4vw, 70px); font-size: 0; overflow: hidden;
+    -webkit-background-clip: border-box; background-clip: border-box;
+    -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
   .orn { display: flex; align-items: center; gap: 8px; }
   .orn svg { height: 16px; width: auto; fill: var(--g2); filter: drop-shadow(var(--p) var(--p) 0 var(--k0)); }
 
@@ -415,6 +419,21 @@ if (IMAGES.cameo) pixelArt(IMAGES.cameo, 32, 32, (p) => {
   }
 }).then((url) => { $("cameo").src = url; });
 else $("cameo").hidden = true;
+// The band's own logo on the lintel (game/art/crest.png, white on black): its brightness becomes the shape,
+// filled with the same gold as the titles. Without the picture, the title stays as text in the title font.
+if (IMAGES.crest) {
+  const im = new Image();
+  im.onload = () => {
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { p[i + 3] = Math.max(p[i], p[i + 1], p[i + 2]) * p[i + 3] / 255; p[i] = p[i + 1] = p[i + 2] = 255; }
+    x.putImageData(d, 0, 0);
+    const t = $("gameTitle");
+    t.style.setProperty("--logo", `url(${c.toDataURL()})`); t.style.aspectRatio = im.width + " / " + im.height; t.classList.add("logo");
+  };
+  im.src = IMAGES.crest;
+}
 
 // Both album covers, in the order the story meets them: the album (Chapters I–XII), then the EP (XIII–XVIII).
 const COVERS = IMAGES.cover && IMAGES["cover-bw"] ? [
