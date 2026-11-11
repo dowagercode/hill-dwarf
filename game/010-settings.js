@@ -22,6 +22,7 @@ const CAST = {
   Turnip: { voices: ["Bubbles", "Junior"], pitch: 1.8, rate: 1.1, volume: 1 },
   "Lost soul": { voices: ["Samantha", "Karen"], pitch: 1.3, rate: 0.75, volume: 0.45 },
   Villager: { voices: ["Fred", "Albert"], pitch: 1.0, rate: 0.95, volume: 0.88 },
+  Peddler: { voices: ["Junior", "Albert"], pitch: 1.3, rate: 1.1, volume: 0.88 },
   "Green King": { voices: ["Daniel", "Arthur"], pitch: 0.7, rate: 0.85, volume: 0.62 },
   "The bride": { voices: ["Tessa", "Moira"], pitch: 1.2, rate: 0.9, volume: 0.55 },
   Beetle: { voices: ["Trinoids", "Ralph"], pitch: 0.5, rate: 0.8, volume: 1 },
