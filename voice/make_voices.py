@@ -77,6 +77,7 @@ CAST = {
     "Satyr": ("en_US-joe-medium", 1, 0.95, "vibrato=f=6:d=0.12"),   # a little goatish bleat
     "Orc": ("en_US-joe-medium", -6, 1.25, "crunchy"),               # a bog orc: low, slow, gravelly
     "Big orc": ("en_US-norman-medium", -9, 1.35, "crunchy"),        # the big one: lower and slower still
+    "Wulfric": ("en_US-joe-medium", 2, 0.9, "radio"),                # Wulfric the Loud, on the Balefire Wireless: quick, bright, tinny
 }
 
 

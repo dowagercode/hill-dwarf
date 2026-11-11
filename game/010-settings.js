@@ -32,6 +32,7 @@ const CAST = {
   Satyr: { voices: ["Fred", "Albert"], pitch: 1.2, rate: 1.0, volume: 0.88 },
   Orc: { voices: ["Fred", "Albert"], pitch: 0.55, rate: 0.8, volume: 0.9 },
   "Big orc": { voices: ["Fred", "Albert"], pitch: 0.4, rate: 0.7, volume: 0.9 },
+  Wulfric: { voices: ["Fred", "Albert", "Daniel"], pitch: 1.0, rate: 1.1, volume: 0.88 },   // the voice on the Balefire Wireless
 };
 
 // Items: id: [emoji, name].

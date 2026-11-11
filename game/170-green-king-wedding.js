@@ -397,6 +397,11 @@ chapterRoom("weddingWood", {
     bow.rotation.z = Math.sin(t * (danceT > 0 ? 14 : 3)) * 0.35;
     if (s === 3 && danceT > 0 && bump > 0.9) frog.hopT = 0.2;
   };
+  // The toadstool house (200-mushroom-home.js): to let all through the story, the dwarf's own after it.
+  {
+    const house = mushHouseOutside(L, () => st() === 0 || st() === 3), woodUpdate = L.update;
+    L.update = (t, dt) => { woodUpdate && woodUpdate(t, dt); house.tick(t, dt); };
+  }
   if (location.hash.startsWith("#shot")) L.maze = { walk: mazeWalk, frog, strips };   // for tests
 });
 
