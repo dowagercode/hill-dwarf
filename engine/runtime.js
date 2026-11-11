@@ -501,8 +501,12 @@ function stepChar(c, dt, t) {
   let hop = 0;
   if (c.hopT > 0) { c.hopT = Math.max(0, c.hopT - dt); hop = Math.sin(Math.min(1, c.hopT / 0.3) * Math.PI) * 0.22; }
   c.body.position.y = (moving ? Math.abs(Math.sin(c.walkT * 11)) * 0.1 : 0) + (c.yOff || 0) + hop;
-  const sm = c.scaleMul ?? 1;
-  c.body.scale.set(c.face * (1 + squash * 0.6) * sm, (1 - squash) * sm, sm);
+  // A sprite with a "_l" drawing (SPR.dwarf_side_l) shows that, unmirrored, when facing left; the rest are mirrored.
+  const baseKey = c.key + (c.view || ""), lSpr = c.face < 0 && SPR[baseKey + "_l"], mapU = c.body.material.uniforms.map;
+  if (lSpr) { mapU.value = lSpr.tex; c.lTex = lSpr.tex; }
+  else if (c.lTex) { if (mapU.value === c.lTex) mapU.value = (SPR[baseKey] || SPR[c.key]).tex; c.lTex = null; }
+  const sm = c.scaleMul ?? 1, flip = lSpr ? 1 : c.face;
+  c.body.scale.set(flip * (1 + squash * 0.6) * sm, (1 - squash) * sm, sm);
   c.body.rotation.y = Math.atan2(curCam.position.x - c.pos.x, curCam.position.z - c.pos.y);
 }
 const tagV = new THREE.Vector3(), tagC = new THREE.Vector3();
