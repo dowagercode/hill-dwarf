@@ -7,3 +7,4 @@ tools/blender/renders/
 *.blend1
 voice/tries
 .DS_Store
+.claude/

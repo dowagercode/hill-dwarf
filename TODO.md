@@ -8,7 +8,6 @@ Ideas to grow it further:
 - Visitors who drop in after the housewarming (Nevira, Old Moss, the raccoons), each with something to say or to trade.
 - The wireless: more adverts, listener letters, a weather report that matches the garden's rain.
 - Day and night in the garden.
-- Orrin still stands in the castle rooms (Chapters VIII to X) if the dwarf walks back there after the ending.
 
 New parts to add:
 - A part where the company must go over giant shelf mushrooms, like a platform game: hopping from one shelf to the next up (or across) a great tree.
