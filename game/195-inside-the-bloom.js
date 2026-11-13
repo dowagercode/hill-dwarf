@@ -4,8 +4,9 @@
 // and the dwarf tumbling through it with a tail of his own echoes.
 //
 // It plays in five steps, each started by a line of the narration (stage 1 to 5), then the light goes
-// white and he wakes in a chair in the toadstool house (205-waking-at-home.js): was it the Eye, or the
-// Green King's pipe-weed? The pipe by that chair brings him back here whenever the player likes.
+// white and he wakes at the toadstool house (205-waking-at-home.js): napping on a blanket in the garden if
+// Princess Nevira came along, in the armchair by the fire if not. Was it the Eye, or the Green King's
+// pipe-weed? The pipe he wakes with brings him back here whenever the player likes.
 //
 // The picture is built from three things:
 //   - a full-screen shader behind everything (a folding, kaleidoscope tunnel that cycles through the rainbow);
@@ -54,7 +55,7 @@ function enterBloom(from) {
 LV.bloomInside = () => {
   const L = newLevel("bloomInside", "Inside the Phenomenon");
   const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.33 : 1;
-  L.walk = [-0.5, 0.5, -0.5, 0.5]; L.start = [0, 0]; L.entries = { mountaintop: [0, 0], mushHome: [0, 0] };
+  L.walk = [-0.5, 0.5, -0.5, 0.5]; L.start = [0, 0]; L.entries = { mountaintop: [0, 0], mushHome: [0, 0], mushGarden: [0, 0] };
   L.light = { amb: 0xffffff, dir: [0, -1, 0], dirCol: 0x000000, pts: [] };
   L.fog = [0x000000, 300, 600]; L.bg = 0x000000;
   L.noMap = true;                                   // a cutscene: no map, no action key
@@ -180,12 +181,13 @@ LV.bloomInside = () => {
   const wakeUp = () => {
     if (leaving) return; leaving = true;
     const f = S.flags;
-    f.tripped = (f.tripped || 0) + 1; f.dozing = true; f.homeOwned = true; f.roadsOpen = true; save();
+    f.tripped = (f.tripped || 0) + 1; f.dozing = true; f.homeOwned = true; f.roadsOpen = true;
+    f.wakeIn = wakeRoom(); save();   // the garden if the princess came along, the armchair if not (205-waking-at-home.js)
     canvas.style.filter = "";
     fade.style.background = "#fffaf0";                      // out through white, like opening his eyes
     setTimeout(() => { fade.style.background = ""; }, 1600);
     playTrack(typeof HOME_SONG !== "undefined" ? HOME_SONG : 16);
-    busy = false; goLevel("mushHome", "bloomInside");
+    busy = false; goLevel(f.wakeIn, "bloomInside");
   };
   L.onBeat = () => { pulse = 1; };
 
