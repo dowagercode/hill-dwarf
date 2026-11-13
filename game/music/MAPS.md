@@ -4,7 +4,7 @@ Written by `tools/song_maps.py`. Times are minutes:seconds into each song. Rooms
 
 ## 1. A Meeting of Heroes at Mossy Tavern
 
-3:52 long, about 118 bpm.
+3:45 long, about 118 bpm.
 
 | Section | From | To | Mood |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Written by `tools/song_maps.py`. Times are minutes:seconds into each song. Rooms
 | 4 | 1:08 | 1:16 | loud |
 | 5 | 1:16 | 3:28 | loud |
 | 6 | 3:28 | 3:40 | quiet |
-| 7 | 3:40 | 3:52 | quiet |
+| 7 | 3:40 | 3:45 | quiet |
 
 Rises (swells): 0:03
 
