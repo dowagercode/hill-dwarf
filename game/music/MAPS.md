@@ -22,7 +22,7 @@ Biggest hits: 0:00, 0:01, 0:03, 0:05, 0:07, 0:08, 0:10, 0:11, 0:14, 0:14, 0:16, 
 
 ## 2. Walking Among the Glass Columns
 
-2:43 long, about 123 bpm.
+2:42 long, about 123 bpm.
 
 | Section | From | To | Mood |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Biggest hits: 0:00, 0:01, 0:03, 0:05, 0:07, 0:08, 0:10, 0:11, 0:14, 0:14, 0:16, 
 | 2 | 0:21 | 0:36 | loud |
 | 3 | 0:36 | 1:48 | loud |
 | 4 | 1:48 | 2:37 | loud |
-| 5 | 2:37 | 2:43 | quiet |
+| 5 | 2:37 | 2:42 | quiet |
 
 Rises (swells): 0:03
 
@@ -53,7 +53,7 @@ Biggest hits: 0:00, 0:02, 0:04, 0:06, 0:08, 0:10, 0:12, 0:14, 0:16, 0:17, 0:18, 
 
 ## 4. Deep in the Cave of the Ice Elves
 
-3:50 long, about 123 bpm.
+3:46 long, about 123 bpm.
 
 | Section | From | To | Mood |
 |---|---|---|---|
@@ -62,8 +62,7 @@ Biggest hits: 0:00, 0:02, 0:04, 0:06, 0:08, 0:10, 0:12, 0:14, 0:16, 0:17, 0:18, 
 | 3 | 1:34 | 2:13 | loud |
 | 4 | 2:13 | 2:44 | loud |
 | 5 | 2:44 | 3:39 | loud |
-| 6 | 3:39 | 3:48 | quiet |
-| 7 | 3:48 | 3:50 | quiet |
+| 6 | 3:39 | 3:46 | quiet |
 
 Rises (swells): 0:03
 
@@ -275,7 +274,7 @@ Biggest hits: 0:00, 0:01, 0:02, 0:03, 0:04, 0:05, 0:06, 0:14, 0:19, 0:21, 0:22, 
 
 ## 18. Bloominglightmatter Phenomenon at Mountaintop
 
-5:11 long, about 112 bpm.
+5:04 long, about 112 bpm.
 
 | Section | From | To | Mood |
 |---|---|---|---|
@@ -287,7 +286,6 @@ Biggest hits: 0:00, 0:01, 0:02, 0:03, 0:04, 0:05, 0:06, 0:14, 0:19, 0:21, 0:22, 
 | 6 | 2:10 | 3:39 | loud |
 | 7 | 3:39 | 4:29 | loud |
 | 8 | 4:29 | 5:04 | loud |
-| 9 | 5:04 | 5:11 | quiet |
 
 Rises (swells): 0:03, 0:45, 1:01
 
