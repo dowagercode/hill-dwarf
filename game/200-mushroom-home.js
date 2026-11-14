@@ -710,8 +710,21 @@ chapterRoom("mushGarden", {
     const per = 5, n = Math.ceil(items.length / per);
     return [{ choices: [...items.slice(k * per, k * per + per), ...(n > 1 ? [["More", pages(items, (k + 1) % n)]] : []), ["Nothing else", () => []]] }];
   };
+  // His purse: a tag on the top edge of the talk window that shows how many acorns he has, all the while he is at the cart.
+  let purse = document.getElementById("homePurse"), purseT = 0;
+  if (!purse) {
+    const css = document.createElement("style");
+    css.textContent = `#homePurse { position: absolute; right: calc(var(--u) * 10); top: 0; transform: translateY(-100%); padding: calc(var(--u) * 2) calc(var(--u) * 5);
+      font-size: calc(var(--u) * 6.5); line-height: 1.5; white-space: nowrap; color: #2a1808; background: #ecd8a4; border: calc(var(--u) * 1.5) solid #9a6a1c; border-bottom: 0;
+      box-shadow: inset calc(var(--u)) calc(var(--u)) 0 #fff4cc, 0 0 0 calc(var(--u)) #0c0812; cursor: default; }`;
+    document.head.appendChild(css);
+    purse = document.createElement("div"); purse.id = "homePurse"; purse.setAttribute("role", "status");
+    document.getElementById("box").appendChild(purse);
+  }
+  purse.hidden = true;
   const shop = () => {
     const s = h();
+    purseT = performance.now(); purse.hidden = false;
     const harvest = HOME_CROP_IDS.reduce((sum, c) => sum + (s.crops[c] || 0) * HOME_CROPS[c].sell, 0);
     const seeds = HOME_CROP_IDS.filter((c) => !s.seeds[c]).map((c) => [priced(HOME_CROPS[c].name[0].toUpperCase() + HOME_CROPS[c].name.slice(1) + " seed", HOME_CROPS[c].seed),
       buy(HOME_CROPS[c].seed, (q) => { q.seeds[c] = 1; q.seed = c; }, ["Frog", "Good seed, that. It's in your box. Plant it and stand back."])]);
@@ -732,6 +745,10 @@ chapterRoom("mushGarden", {
   L.update = (t, dt) => {
     const s = h();
     homeGrow(dt); radioTick();
+    if (!purse.hidden) { // (the half second is for the moment between asking the frog and the window opening)
+      if (!talking() && performance.now() - purseT > 500) purse.hidden = true;
+      else { const text = "🌰 " + s.acorns + " acorn" + (s.acorns === 1 ? "" : "s"); if (purse.textContent !== text) purse.textContent = text; }
+    }
     beds.forEach((b, i) => {
       const p = s.plots[i], st = stateOf(i), key = p ? p.c + p.s : "";
       if (key !== b.key) { b.key = key; drawPlant(b.plant, p && p.c, p ? p.s : 0); }

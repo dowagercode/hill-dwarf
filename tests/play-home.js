@@ -85,7 +85,16 @@
   // ---- the frog's cart ----
   await menu("The frog's cart", "Sell the harvest");
   check(H().acorns === 8 && !H().crops.turnip, "sold four turnips for 8 acorns");
-  await menu("The frog's cart", "Seeds and tools", "Poppies seed");
+  { // his purse shows on the talk window while he is at the cart, and goes down as he buys
+    const purse = document.getElementById("homePurse");
+    M.act(hot("The frog's cart")); await until(() => !!document.querySelector(".choice"), 5000); await w(200);
+    check(!purse.hidden && /\b8 acorns/.test(purse.textContent), "at the cart the purse shows 8 acorns: " + purse.textContent);
+    [...document.querySelectorAll(".choice")].find((c) => c.textContent.includes("Seeds and tools")).click(); await w(200);
+    [...document.querySelectorAll(".choice")].find((c) => c.textContent.includes("Poppies seed")).click(); await w(300);
+    check(!purse.hidden && /\b2 acorns/.test(purse.textContent), "after buying poppy seed for 6 it shows 2 acorns: " + purse.textContent);
+    await settle(); await w(700);
+    check(purse.hidden, "the purse is put away when the talk is over");
+  }
   check(H().seeds.poppy === 1 && H().acorns === 2 && H().seed === "poppy", "bought poppy seed for 6");
   await menu("The frog's cart", "Seeds and tools", "Pumpkins seed");
   check(!H().seeds.pumpkin && H().acorns === 2, "not enough acorns for pumpkin seed: no sale");
