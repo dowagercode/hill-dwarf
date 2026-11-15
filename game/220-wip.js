@@ -15,7 +15,6 @@ const WIP_ROOMS = {
   // the toadstool house and garden, and the fog moor screens (they're the Chapter XI chase).
   caveMouth: "",     // Ch IV: walk into the cave
   hutWood: "",       // Ch V: knock on the potion master's door
-  grottoMouth: "",   // Ch XIV: walk under the arch
   greenHall: "",     // Ch XVI: the wedding feast, nothing to solve yet
 };
 
