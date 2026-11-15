@@ -55,7 +55,9 @@ const NEVIRA_TALK = {
     return [["Nevira", "Small hands, quick eyes, no manners. I admire them enormously."]];
   },
 
-  // ---- Chapter XIII: the spring ----
+  // ---- Chapter XIII: the highway, and the spring ----
+  highway: () => S.flags.foundSpring ? [["Nevira", "A gate made of brambles, and coins for a signpost. Merchants are cleverer than courtiers. Don't tell the court."]]
+    : [["Nevira", "Father taxes this road. He has never once walked on it. I find I like it better than he would."]],
   akalea: () => {
     const f = S.flags;
     if (f.back_akalea) return [["Nevira", "Dusk, and fireflies, and a satyr asleep on a stump. If I were a better liar I'd say I planned it."]];

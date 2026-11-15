@@ -95,7 +95,7 @@ approachScene("keepGate", {
 chapterRoom("keep", {
   ch: 12, name: "The Abandoned Keep", w: 11, d: 7, h: 3.6,
   wall: "stone", floor: "stone", ceil: 0x0a0a0c,
-  back: ["keepGate", "keep gate"], next: ["akalea", "merchants' highway"],
+  back: ["keepGate", "keep gate"], next: ["highway", "merchants' highway"],
   nextOpen: () => !!S.flags.rested,
   nextLocked: [["Dwarf", "Out there again? Not tonight. Not before I've sat down."]],
   light: { amb: 0x585460, dir: [0.3, -1, -0.3], dirCol: 0x403c48, pts: [[[1.4, 1.2, -1.6], 0xffa050, 5], [[-1.8, 2.5, -0.4], 0x9ab0e0, 3]] },
