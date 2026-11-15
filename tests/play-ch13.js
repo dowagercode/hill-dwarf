@@ -32,7 +32,7 @@
   M.S.items.push("mallet");
   const F = M.S.flags;
   note("start");
-  check(!hot("Path to the grotto")?.go, "the way on is shut");
+  check(!hot("Path to the gorge")?.go, "the way on is shut");
   await use("The spring"); check(!!F.triedDrink && !F.drankAkalea, "the still spring tastes of nothing");
   await use("Nymph of the spring"); check(!!F.metNaiad, "the nymph explains");
   await use("Orrin"); await use("Dancing nymph"); await use("Ring of mushrooms");
@@ -48,7 +48,7 @@
   let hops = 0; for (let i = 0; i < 30; i++) { if (k.hopT > 0) hops++; await w(100); }
   check(hops > 0, "the nymphs dance on the beat");
   await use("The spring"); check(!!F.drankAkalea && M.S.items.includes("springWater"), "drank, and got a flask of the water");
-  check(!!hot("Path to the grotto")?.go, "the way on is open");
+  check(hot("Path to the gorge")?.go === "bracketTree", "the way on is open, to the bracket tree");
   note("drank");
 
   M.goLevel("keep", "akalea"); await until(() => M.L.id === "keep" && !M.busy, 9000); await w(400); await settle();

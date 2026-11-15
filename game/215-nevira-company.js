@@ -66,6 +66,13 @@ const NEVIRA_TALK = {
     return [["Nevira", "A spring that won't sing, and a satyr who can't play. It's the most sensible thing I've heard all week."]];
   },
 
+  bracketTree: () => {
+    const f = S.flags;
+    if (f.back_bracketTree) return [["Nevira", "A rope tied for Sir Wendeline, and a squirrel snoring on its fortune. This tree has better manners than Court."]];
+    if (f.squirrelAsked && !f.squirrelPaid) return [["Nevira", "Small, loud, and sure everything is his. He'd do very well at Court."]];
+    return [["Nevira", "A staircase made of mushrooms. Father would have it pruned. I'd have it painted."]];
+  },
+
   // ---- Chapter XIV: the grotto ----
   grottoMouth: () => [["Nevira", "Pale lights, going in and out of the dark as if they were hunting for a lost key. Keep hold of your names."]],
   grotto: () => {

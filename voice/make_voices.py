@@ -78,6 +78,7 @@ CAST = {
     "Orc": ("en_US-joe-medium", -6, 1.25, "crunchy"),               # a bog orc: low, slow, gravelly
     "Big orc": ("en_US-norman-medium", -9, 1.35, "crunchy"),        # the big one: lower and slower still
     "Wulfric": ("en_US-joe-medium", 2, 0.9, "radio"),                # Wulfric the Loud, on the Balefire Wireless: quick, bright, tinny
+    "Squirrel": ("en_GB-alba-medium", 6, 0.8, None),                 # the red squirrel on the bracket tree: small, quick, cross
 }
 
 
