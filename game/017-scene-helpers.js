@@ -221,3 +221,21 @@ function clickSpot(L, x, y, z, w, h, d, hot) {
   g.add(new THREE.Mesh(boxG(w, h, d), mat({ alpha: 0 })));
   return g;
 }
+
+// A ring of wavy flame spikes, like the painted sun on the EP cover: the Eye (190-mountaintop.js),
+// and the cursed mirror as it entrances the princess (090-cursed-mirror.js). Draw it white to tint it.
+function flameRingTex(seed, spikes, fill, edge) {
+  return C(96, 96, (x) => {
+    let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    x.beginPath();
+    for (let i = 0; i <= spikes * 2; i++) {
+      const a = (i / (spikes * 2)) * Math.PI * 2, out = i % 2 === 0;
+      const rad = out ? 38 + r() * 9 : 24 + r() * 3;
+      const px = 48 + Math.cos(a) * rad, py = 48 + Math.sin(a) * rad;
+      if (i === 0) x.moveTo(px, py);
+      else { const ca = a - Math.PI / (spikes * 2) * (out ? 0.6 : 1.4), cr = out ? rad * 0.82 : 30;
+        x.quadraticCurveTo(48 + Math.cos(ca) * cr, 48 + Math.sin(ca) * cr, px, py); }
+    }
+    x.closePath(); x.fillStyle = fill; x.fill(); x.lineWidth = 2; x.strokeStyle = edge; x.stroke();
+  }, false);
+}
