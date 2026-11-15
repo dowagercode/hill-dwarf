@@ -29,20 +29,8 @@ chapterRoom("mountaintop", {
   const f = S.flags;
 
   // ---- pictures for the Eye, drawn small for the PS1 look ----
-  // A ring of wavy flame spikes, like the painted sun on the cover.
-  const flameTex = (seed, spikes, fill, edge) => C(96, 96, (x) => {
-    let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    x.beginPath();
-    for (let i = 0; i <= spikes * 2; i++) {
-      const a = (i / (spikes * 2)) * Math.PI * 2, out = i % 2 === 0;
-      const rad = out ? 38 + r() * 9 : 24 + r() * 3;
-      const px = 48 + Math.cos(a) * rad, py = 48 + Math.sin(a) * rad;
-      if (i === 0) x.moveTo(px, py);
-      else { const ca = a - Math.PI / (spikes * 2) * (out ? 0.6 : 1.4), cr = out ? rad * 0.82 : 30;
-        x.quadraticCurveTo(48 + Math.cos(ca) * cr, 48 + Math.sin(ca) * cr, px, py); }
-    }
-    x.closePath(); x.fillStyle = fill; x.fill(); x.lineWidth = 2; x.strokeStyle = edge; x.stroke();
-  }, false);
+  // A ring of wavy flame spikes, like the painted sun on the cover (flameRingTex, 017-scene-helpers.js).
+  const flameTex = flameRingTex;
   // The eye itself: pale gold almond, ochre iris, blue-grey pupil, dark lids.
   const eyeTex = C(64, 40, (x) => {
     x.fillStyle = "#3a0e08"; x.beginPath(); x.ellipse(32, 20, 31, 19, 0, 0, Math.PI * 2); x.fill();
