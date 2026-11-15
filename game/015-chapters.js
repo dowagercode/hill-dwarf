@@ -190,7 +190,7 @@ function floorView([, cy, cz], [, ly, lz], fov) {
 // gets hard to read). Each drawing pixel is a whole number of screen pixels, as near the card's old size
 // as that allows. The blackletter is drawn with hard edges (no smoothing), then the gold gradient goes
 // on each line and a one-pixel shadow behind.
-const CARD_LETTER = 16;
+const CARD_LETTER = 32;   // was 16: the pixels are half as big, so the capitals read
 function drawCardTitle(text) {
   const cv = $("card").querySelector("canvas"), box = $("card").getBoundingClientRect();
   const u = parseFloat(getComputedStyle($("card")).getPropertyValue("--u")) || 2;
