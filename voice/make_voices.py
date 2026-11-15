@@ -159,7 +159,8 @@ SAY = [
     (r"Hm{3,}", "[[ hˈəmː ]]"),               # a long hum
     (r"Hmph", "Humph"),
     (r"Hs{2,}", "Hiss"),
-    (r"Mm+", "[[ ˈəmː ]]"),
+    (r"Mm+", "[[ mmmmmmmm ]]"),               # a closed-mouth hum. With a vowel in front it sounds like the letter M;
+                                              # length marks (mː) come out as a vowel too, so the m is repeated
     (r"Mm+f", "[[ ˈəmf ]]"),
     (r"Br{2,}", "[[ bɹːɹ ]]"),
     (r"Shh+|Ssh", "[[ ʃːʃ ]]"),
