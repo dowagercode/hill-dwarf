@@ -54841,12 +54841,22 @@ function songSeek(t) {
   $("fade").after(d);
   const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
   // Where to hear the music. Only links checked to belong to Hill Dwarf.
+  // Artist pages where there is one. Amazon Music has no artist page to link, so it opens the first record.
   const LISTEN = [["Bandcamp", "https://hilldwarf.bandcamp.com"],
-                  ["Spotify", "https://open.spotify.com/album/2jnHuUIiBMOLT154OOlX7B"],
+                  ["Subvert", "https://www.subvert.fm/hill-dwarf"],
+                  ["Spotify", "https://open.spotify.com/artist/3XLO5nRtB2TDf95KzpHkWz"],
+                  ["Apple Music", "https://music.apple.com/us/artist/hill-dwarf/1789614048"],
+                  ["YouTube Music", "https://music.youtube.com/channel/UCRRHoN7vIVEfCKL681eRILA"],
+                  ["Tidal", "https://tidal.com/browse/artist/53165390"],
+                  ["Deezer", "https://www.deezer.com/artist/297474981"],
+                  ["Amazon Music", "https://music.amazon.com/albums/B0FT84F9JY"],
                   ["Qobuz", "https://www.qobuz.com/us-en/interpreter/hill-dwarf/25531802"]];
+  window.LISTEN = LISTEN;   // for tests/listen-menu.js
   const links = LISTEN.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ");
-  st.textContent += ` #listen { flex: 0 0 100%; text-align: center; font: max(8px, calc(var(--u, 1px) * 4)) var(--pxf); color: #6e6480; }
-    #listen a, #credits a { color: #9a8fb0; text-decoration: none; } #listen a:hover, #credits a:hover { color: #fce890; }`;
+  // On the title screen they sit in a menu under a Listen button (styled like the song bar's menu, below).
+  st.textContent += ` #credits a { color: #9a8fb0; text-decoration: none; } #credits a:hover { color: #fce890; }
+    #listenWrap { position: relative; display: inline-block; }
+    #title #listenMenu { left: 50%; transform: translateX(-50%); bottom: calc(100% + var(--u, 1px) * 2); z-index: 3; }`;
   window.showCredits = function () {
     const voices = (typeof VOICE_CREDITS !== "undefined" ? VOICE_CREDITS : []).map((v) =>
       `<p><span class="who">${v.characters.map(esc).join(", ")}</span><br>voice: ${esc(v.voice)}<br>
@@ -54871,10 +54881,25 @@ function songSeek(t) {
   const b = document.createElement("button"); b.id = "creditsBtn"; b.textContent = "Credits";
   b.onclick = (e) => { e.stopPropagation(); showCredits(); };
   $("playBtn").parentElement.appendChild(b);
-  // Small listen links on their own line under the title screen's buttons (not over the cover). Clicks open a new tab and never reach the game.
-  const ls = document.createElement("div"); ls.id = "listen"; ls.innerHTML = "Listen: " + links;
-  ls.addEventListener("click", (e) => e.stopPropagation());
-  $("playBtn").parentElement.appendChild(ls);
+  // A Listen button beside them opens a menu of places to hear the music. Links open a new tab, and
+  // clicks and keys in it never reach the game. Escape, or a click anywhere else, closes it.
+  const lw = document.createElement("span"); lw.id = "listenWrap";
+  lw.innerHTML = `<div id="listenMenu" role="menu" hidden><div class="hd">Listen to Hill Dwarf on:</div>` +
+    LISTEN.map(([n, u]) => `<a role="menuitem" href="${u}" target="_blank" rel="noopener">${n}</a>`).join("") +
+    `</div><button id="listenBtn" type="button" aria-haspopup="menu" aria-expanded="false">Listen</button>`;
+  $("playBtn").parentElement.appendChild(lw);
+  const lb = lw.querySelector("#listenBtn"), lm = lw.querySelector("#listenMenu");
+  const openListen = (open) => { lm.hidden = !open; lb.setAttribute("aria-expanded", open); };
+  lb.onclick = () => { openListen(lm.hidden); if (!lm.hidden) lm.querySelector("a").focus(); };
+  lw.addEventListener("click", (e) => e.stopPropagation());
+  lw.addEventListener("keydown", (e) => {
+    if (lm.hidden) { if (e.key === " " || e.key === "Enter") e.stopPropagation(); return; }
+    e.stopPropagation();
+    const as = [...lm.querySelectorAll("a")], i = as.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); openListen(false); lb.focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); as[(i + (e.key === "ArrowDown" ? 1 : as.length - 1)) % as.length].focus(); }
+  });
+  window.addEventListener("pointerdown", (e) => { if (!lm.hidden && !lw.contains(e.target)) openListen(false); }, true);
 }
 
 // ---------- the song's name, always at the bottom of the game window ----------
@@ -54928,15 +54953,15 @@ const SONG_SERVICES = [
     #songBtn .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; } #songBtn .l { flex: none; white-space: pre; }
     #songBtn:hover, #songBtn[aria-expanded="true"] { background: #fce890; color: #2a1808; text-shadow: none; }
     #songBtn:focus-visible { outline: calc(var(--u, 1px) * .75) solid #fff; outline-offset: calc(var(--u, 1px) * -1); }
-    #songMenu { position: absolute; left: calc(var(--u, 1px) * 2); bottom: calc(100% + var(--u, 1px) * 2); min-width: calc(var(--u, 1px) * 96);
+    #songMenu, #listenMenu { position: absolute; left: calc(var(--u, 1px) * 2); bottom: calc(100% + var(--u, 1px) * 2); min-width: calc(var(--u, 1px) * 96);
       padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 5); background: #ecd8a4; color: #2a1808; border: calc(var(--u, 1px)) solid #9a6a1c;
       box-shadow: inset calc(var(--u, 1px)) calc(var(--u, 1px)) 0 #fff4cc, inset calc(var(--u, 1px) * -1) calc(var(--u, 1px) * -1) 0 #c8a868,
         0 0 0 calc(var(--u, 1px) * .75) #0c0812, calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0 rgba(0, 0, 0, .6); }
-    #songMenu .hd { font: max(7px, calc(var(--u, 1px) * 4))/1.5 var(--pxf); color: #a02818; margin-bottom: calc(var(--u, 1px) * 2); max-width: calc(var(--u, 1px) * 120); }
-    #songMenu a { display: block; font: max(9px, calc(var(--u, 1px) * 5.5))/1.5 var(--pxf); color: #2a1808; text-decoration: none; white-space: nowrap;
+    #songMenu .hd, #listenMenu .hd { font: max(7px, calc(var(--u, 1px) * 4))/1.5 var(--pxf); color: #a02818; margin-bottom: calc(var(--u, 1px) * 2); max-width: calc(var(--u, 1px) * 120); }
+    #songMenu a, #listenMenu a { display: block; font: max(9px, calc(var(--u, 1px) * 5.5))/1.5 var(--pxf); color: #2a1808; text-decoration: none; white-space: nowrap;
       padding: calc(var(--u, 1px) * 1.5) calc(var(--u, 1px) * 2); margin: 0 calc(var(--u, 1px) * -2); }
-    #songMenu a::before { content: "▸ "; }
-    #songMenu a:hover, #songMenu a:focus-visible { color: #a02818; background: #dcc48c; outline: none; }
+    #songMenu a::before, #listenMenu a::before { content: "▸ "; }
+    #songMenu a:hover, #songMenu a:focus-visible, #listenMenu a:hover, #listenMenu a:focus-visible { color: #a02818; background: #dcc48c; outline: none; }
     #actBtn { bottom: calc(var(--u) * 12); }`;
   document.head.appendChild(st);
   const bar = document.createElement("div"); bar.id = "song"; bar.hidden = true;
