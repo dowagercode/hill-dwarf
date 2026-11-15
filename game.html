@@ -57642,9 +57642,19 @@ approachScene("caveMouth", {
   const f = S.flags;
   iceElfSprite();
   // The cliff, and the dark mouth in it.
-  const rock = mat({ map: T.stone, color: 0x8a8a90, rep: [6, 2] });
-  put(L, boxG(24, 4.5, 1.5), rock, 0, 0, -4.2);
-  [[-4.5, 1.2], [4.8, 1.5], [-8, 2], [8.5, 1.8]].forEach(([x, s]) => put(L, boxG(2.4 * s, 3.2 * s, 1.6), rock, x, 0, -3.6, rnd()));
+  // Rough grey rock with lichen, no courses of stone: a flat face behind, and lumps and
+  // buttresses standing out of it so the cliff has an uneven foot and skyline.
+  const rockM = (c, rx = 2, ry = 2) => mat({ map: rockTex(), color: c, rep: [rx, ry] });
+  put(L, boxG(24, 4.5, 1.5), rockM(0x7c7e86, 14, 3), 0, 0, -4.2);
+  [[-4.5, 1.2], [4.8, 1.5], [-8, 2], [8.5, 1.8]].forEach(([x, s], i) => put(L, rockG(2.8 * s, 3.2 * s, 2.0, 5 + i * 2.3, 0.55), rockM(0x8a8c92, 3, 3), x, 0, -3.7, rnd()));
+  const lump = (i) => { const v = Math.sin(i * 57.3 + 1.7) * 43758.5; return v - Math.floor(v); };
+  for (let i = 0; i < 12; i++) {   // the skyline, along the top of the cliff
+    const x = -11 + i * 2 + (lump(i) - 0.5) * 0.8;
+    put(L, rockG(2.6 + lump(i + 10) * 1.2, 1.0 + lump(i + 20) * 1.6, 1.6, i * 1.9, 0.5), rockM(i % 2 ? 0x84868e : 0x76787f, 3, 2), x, 4.0, -4.3, lump(i + 30) * 3);
+  }
+  [[-2.6, 2.3, 1.5], [-1.9, 1.2, 1.0], [3.0, 2.6, 1.6], [2.5, 1.0, 0.9], [-6.3, 1.4, 1.8], [6.6, 1.2, 1.7], [-10.3, 2.4, 2.2], [10.6, 2.0, 2.2]]   // the foot, and either side of the mouth
+    .forEach(([x, h, w], i) => put(L, rockG(w, h, 1.2, 40 + i * 3.1, 0.6), rockM(i % 2 ? 0x8e9096 : 0x7a7c84), x, 0, -3.55, lump(i + 50) * 3));
+  put(L, rockG(4.6, 1.5, 1.3, 71, 0.75), rockM(0x80828a, 4, 2), 0.6, 1.9, -4.0, 0.4);   // the brow over the mouth
   put(L, new THREE.CircleGeometry(1.5, 10, 0, Math.PI), mat({ color: 0x0a1420 }), 0.6, 0, -3.44);
   const ice = mat({ color: 0xc8ecff, em: 0.5 });
   for (let k = 0; k <= 8; k++) {
