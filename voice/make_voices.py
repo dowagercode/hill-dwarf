@@ -123,15 +123,15 @@ def clean(text):
 
 
 # Bump this when spoken() or SAY changes: lines they rewrite are then recorded again (see main()).
-TEXT_RULES = 4
+TEXT_RULES = 5
 
 # Words the voice gets wrong, and what it is given instead. Left: a pattern for the word as written
 # (any capitals). Right: another spelling, or the exact sounds in [[ ]] (IPA, as Piper reads them).
 # The voice spells out anything with no vowels ("Hm" comes out as "aitch em"), so those are all here.
 # To check a word: voice/.venv/bin/python -c "import sys; sys.path.insert(0,'voice'); import make_voices as m; print(m.spoken('Hm. Akalea.'))"
 SAY = [
-    (r"Akalea's", "[[ ɑːkɑːlˈɛɑːz ]]"),      # ah-ka-LE-a, plain vowels (not "a-KAY-lee-a")
-    (r"Akalea", "[[ ɑːkɑːlˈɛɑː ]]"),
+    (r"Akalea's", "[[ ɑːkɑːlˈeɪəz ]]"),      # ah-kah-LAY-uh (not "a-KAY-lee-a")
+    (r"Akalea", "[[ ɑːkɑːlˈeɪə ]]"),
     (r"Hm", "Hmm"),                           # "Hmm" is read as a hum; "Hm" is spelled out
     (r"Hm{3,}", "[[ hˈəmː ]]"),               # a long hum
     (r"Hmph", "Humph"),
