@@ -127,11 +127,34 @@ TEXT_RULES = 5
 
 # Words the voice gets wrong, and what it is given instead. Left: a pattern for the word as written
 # (any capitals). Right: another spelling, or the exact sounds in [[ ]] (IPA, as Piper reads them).
+# A third part, if there, names the voices (or speakers) the rule is for; put it above the rule for
+# everyone else. Each voice has its own quirks, found by ear:
+#   Norman  turns a last "uh" into "er" and blurs "ah-kah", so Akalea ends in an open "a" and starts "ock".
+#   Alba    says Akalea best with Norman's sounds too.
+#   Joe     is the only voice that reads "drawer" right unaided; it runs "sateer" together better than "sahteer".
+#   The rest say "draw" for "drawer" (unless a vowel follows). Norman wants "draw-er", John "draw-uh", and
+#           the British voices "droor". They all say Akalea well from the plain sounds.
 # The voice spells out anything with no vowels ("Hm" comes out as "aitch em"), so those are all here.
-# To check a word: voice/.venv/bin/python -c "import sys; sys.path.insert(0,'voice'); import make_voices as m; print(m.spoken('Hm. Akalea.'))"
+# To check a word: voice/.venv/bin/python -c "import sys; sys.path.insert(0,'voice'); import make_voices as m; print(m.spoken('Hm. Akalea.', 'Nymph'))"
+NORMAN, ALBA, JOE, JOHN = "en_US-norman-medium", "en_GB-alba-medium", "en_US-joe-medium", "en_US-john-medium"
 SAY = [
-    (r"Akalea's", "[[ ɑːkɑːlˈeɪəz ]]"),      # ah-kah-LAY-uh (not "a-KAY-lee-a")
+    (r"Akalea's", "[[ ˌɒkəlˈeɪjʌz ]]", {NORMAN, ALBA}),   # ah-kah-LAY-uh (not "a-KAY-lee-a")
+    (r"Akalea", "[[ ˌɒkəlˈeɪa ]]", {NORMAN, ALBA}),
+    (r"Akalea's", "[[ ɑːkɑːlˈeɪəz ]]"),
     (r"Akalea", "[[ ɑːkɑːlˈeɪə ]]"),
+    (r"Satyr", "sateer", {JOE}),              # sah-TEER (not "SAT-er")
+    (r"Satyrs", "sateers", {JOE}),
+    (r"Satyr's", "sateer's", {JOE}),
+    (r"Satyr", "sahteer"),
+    (r"Satyrs", "sahteers"),
+    (r"Satyr's", "sahteer's"),
+    (r"drawers?", None, {JOE}),               # None: leave the word as written
+    (r"drawer", "draw-er", {NORMAN}),
+    (r"drawers", "draw-ers", {NORMAN}),
+    (r"drawer", "[[ dɹˈɔːə ]]", {JOHN}),      # "draw-uh"
+    (r"drawers", "[[ dɹˈɔːəz ]]", {JOHN}),
+    (r"drawer", "[[ dɹˈɔːɹ ]]"),              # the British voices: "droor"
+    (r"drawers", "[[ dɹˈɔːɹz ]]"),
     (r"Hm", "Hmm"),                           # "Hmm" is read as a hum; "Hm" is spelled out
     (r"Hm{3,}", "[[ hˈəmː ]]"),               # a long hum
     (r"Hmph", "Humph"),
@@ -146,14 +169,23 @@ SAY = [
 ]
 
 
-def spoken(words):
+def spoken(words, speaker=None):
     """What the voice is given to read. SHOUTED words are spelled out letter by letter (or mangled) by the
     voice, so they go in as ordinary lower-case words; words in SAY are swapped for a spelling or sounds
     it reads properly. The clip is still filed under the line as written."""
     out = re.sub(r"\b[A-Z][A-Z']*[A-Z]\b", lambda m: m.group(0).lower(), words)
     out = re.sub(r"\bi\b", "I", out)                                    # I, I'm, I'll
     out = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)   # sentence starts
-    for word, say in SAY:
+    voice = CAST[speaker][0] if speaker in CAST else None
+    done = []                                 # words a rule has already dealt with: later rules leave them be
+    for word, say, *who in SAY:
+        if who and speaker not in who[0] and voice not in who[0]:
+            continue
+        if say is None:
+            done.append(word)
+            continue
+        if any(re.fullmatch(d, re.sub(r"\\|\?", "", word), re.I) for d in done):
+            continue
         out = re.sub(r"(?<![\w'\[])(?:" + word + r")(?![\w'])", say, out, flags=re.I)
     # A mark straight after exact sounds goes inside the brackets. Left outside, the voice says "!" as the
     # word "exclamation" and drops any other mark, so the pause is lost.
@@ -182,10 +214,20 @@ def find_lines():
             speaker, text = js_string(m.group(1)), js_string(m.group(2))
             if speaker in CAST and re.search(r"[A-Za-z]", clean(text)):  # "..." stays silent
                 lines.add((speaker, clean(text)))
-        # Picking something up: take("id") says "<item name>! It goes in your item drawer."
-        if f.name.endswith("settings.js"):
-            for name in re.findall(r'^\s*\w+: \["[^"]*", "([^"]+)"\],', src, re.M):
+        # Coming back to a room: the game says "Back in the <room name>." (engine/runtime.js), so every
+        # room's name is recorded too. Otherwise the browser's own voice reads it, much more quietly.
+        names = re.findall(r'\bnewLevel\(\s*"\w+"\s*,\s*"([^"]+)"', src)
+        names += re.findall(r'^(?:chapterRoom|approachScene)\("\w+",\s*\{\s*(?:ch: \d+,\s*)?name: "([^"]+)"', src, re.M)
+        names += re.findall(r'^fogScreen\(\d+,\s*"\w+",\s*"([^"]+)"', src, re.M)
+        for name in names:
+            lines.add(("", "Back in the " + re.sub(r"^The ", "", name) + "."))
+        # Items: ITEMS = {...} in the settings, and Object.assign(ITEMS, {...}) in the chapters. Picking one
+        # up, take("id") says "<item name>! It goes in your item drawer."; using it on the wrong thing says
+        # "The <item name> doesn't work there."
+        for block in re.findall(r'\bITEMS(?: = |, )\{(.*?)\}', src, re.S):
+            for name in re.findall(r'\w+: \["[^"]*", "([^"]+)"\]', block):
                 lines.add(("", name + "! It goes in your item drawer."))
+                lines.add(("", "The " + name.lower() + " doesn't work there."))
     return lines
 
 
@@ -204,7 +246,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         for speaker, words in sorted(lines):
             out = OUT / (line_id(speaker, words) + ".mp3")
-            if out.exists() and speaker not in changed and not (respeak and spoken(words) != words):
+            if out.exists() and speaker not in changed and not (respeak and spoken(words, speaker) != words):
                 continue
             model, semis, speed, extra = CAST[speaker]
             if model not in voices:
@@ -212,7 +254,7 @@ def main():
             voice = voices[model]
             wav = Path(tmp) / "line.wav"
             with wave.open(str(wav), "wb") as w:
-                voice.synthesize_wav(spoken(words), w, syn_config=SynthesisConfig(length_scale=speed))
+                voice.synthesize_wav(spoken(words, speaker), w, syn_config=SynthesisConfig(length_scale=speed))
             rate = voice.config.sample_rate
             f = 2 ** (semis / 12)
             filters = [f"asetrate={rate * f:.0f}", f"aresample={rate}", f"atempo={1 / f:.4f}"] if semis else []
