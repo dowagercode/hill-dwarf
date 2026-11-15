@@ -555,6 +555,7 @@ chapterRoom("princessRoom", {
     spikes.push(put(L, new THREE.ConeGeometry(0.05, 0.28, 4).rotateZ(a - Math.PI / 2), mat({ color: 0xd8f0ff, em: 0.7 }), x, y, -0.18, 0, null, mirror));
   }
   const cover = put(L, boxG(1.5, 2.3, 0.75), dust, 0, 0, 0.02, 0, null, mirror);
+  cover.visible = !f.sheetBlown || !!f.mirrorCovered || !!f.rescued;   // loaded with the mirror open: no sheet on it
   solid(L, MX, MZ, 1.5, 0.75);
 
   // ---- the portal: a swirl in the glass, and a bloom of colour on the wall behind ----
@@ -592,6 +593,21 @@ chapterRoom("princessRoom", {
     const m = put(L, boxG(0.07, 0.07, 0.07), mat({ color: 0xffffff, em: 1 }), MX, MY, MZ);
     flecks.push({ m, p: i / 48, a: rnd() * 6.28, s: 0.6 + rnd() * 0.8 });
   }
+  // While it entrances her, the mirror flares like the Eye on the mountain: two rings of flame spikes
+  // behind the frame, turning opposite ways and swelling with the song, and motes of light rising
+  // round the princess. Drawn white, tinted the mirror's colours each frame.
+  const flame = (seed, n, size) => {
+    const m = put(L, planeG(size, size).translate(0, -size / 2, 0), mat({ map: flameRingTex(seed, n, "#ffffff", "#c8c8d8"), em: 1, alpha: 0.9, side: THREE.DoubleSide }), MX, MY, MZ - 0.45);
+    m.visible = false; return m;
+  };
+  const flameOut = flame(7, 13, 3.0), flameIn = flame(31, 11, 2.2);
+  flameIn.position.z += 0.04;
+  const motes = [];
+  for (let i = 0; i < 30; i++) {
+    const m = put(L, boxG(0.05, 0.05, 0.05), mat({ color: 0xffffff, em: 1 }), 0, 0, 0);
+    m.visible = false; motes.push({ m, y: rnd() * 2.2, a: rnd() * 6.28, r: 0.2 + rnd() * 0.5, s: 0.7 + rnd() * 0.6 });
+  }
+  let ent = 0;   // how entranced she is: 0 not at all, 1 deep in it
 
   // ---- the corridor, for the cutscene: built off to the side, out of sight of the storeroom ----
   const CX = 40, hall = new THREE.Group(); L.scene.add(hall);
@@ -646,7 +662,7 @@ chapterRoom("princessRoom", {
   let open = f.sheetBlown && !f.rescued ? 1 : 0, target = open, swirlT = 0;
   // How far the mirror has pulled her: 0 on her feet, 1 at the glass. Wendeline grabs her at 1.
   let pull = 0, pullDur = 75, saves = 0;
-  L.portal = () => ({ open, target, phase, pull, shot });   // for tests
+  L.portal = () => ({ open, target, phase, pull, shot, ent });   // for tests
 
   // ---- the cutscene ----
   L.onEnter = () => f.rescued ? [["", "The storeroom. The mirror stands under its sheet, humming to itself."]]
@@ -864,6 +880,29 @@ chapterRoom("princessRoom", {
       k.m.position.set(MX + Math.cos(a) * r, MY + Math.sin(a) * r * 0.55, MZ + 0.2 + k.p * 3.6);
       k.m.rotation.set(t * 3 * k.s, t * 2, 0);
       col.setHSL((k.a / 6.28 + t * 0.2 + k.p) % 1, 1, 0.6); k.m.material.uniforms.uColor.value.copy(col);
+    });
+
+    // The Eye's flames, while she's held by the glass. They grow as she's drawn in, and go when it's covered.
+    const gazing = !cover.visible && !f.rescued && !f.mirrorCovered;
+    ent += ((gazing ? Math.min(1, 0.35 + Math.max(o, pull) * 0.65) : 0) - ent) * Math.min(1, dt * (gazing ? 0.8 : 3));
+    const swell = 0.92 + (on ? SONG.energy : 0.5) * 0.16 + Math.sin(t * 1.3) * 0.02 + pulse * 0.05;
+    [[flameOut, 0.08, 0], [flameIn, -0.12, 0.5]].forEach(([m, spin, dh], i) => {
+      m.visible = ent > 0.02;
+      if (!m.visible) return;
+      m.rotation.z = swirlT * spin * (1 + ent);
+      m.scale.setScalar(swell * (0.65 + ent * 0.35) * (1 + i * 0.05 * Math.sin(t * 2)));
+      col.setHSL((swirlT * 0.12 + dh) % 1, 0.85, 0.55 + 0.15 * pulse);
+      m.material.uniforms.uColor.value.copy(col); m.material.uniforms.uAlpha.value = Math.min(0.95, ent * 1.1);
+    });
+    const pz = princess.pos;
+    motes.forEach((k, i) => {
+      k.m.visible = ent > 0.05 && shot !== "hall";
+      if (!k.m.visible) return;
+      k.y += dt * k.s * (0.3 + ent * 0.5 + pull * 1.2);
+      if (k.y > 2.2) { k.y = 0; k.a = rnd() * 6.28; }
+      const a = k.a + k.y * 1.5;
+      k.m.position.set(pz.x + Math.cos(a) * k.r, k.y, pz.y + Math.sin(a) * k.r * 0.6);
+      col.setHSL((swirlT * 0.2 + i / motes.length) % 1, 1, 0.7); k.m.material.uniforms.uColor.value.copy(col);
     });
 
     // Colour floods the room while the mirror is open, beating with the song.

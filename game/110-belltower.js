@@ -13,8 +13,7 @@
 //   3. Four beetle soldiers come down the stair. Duck into a niche in the wall until one has gone by
 //      (the company crowd into the niche and the dwarf stands in front of them),
 //      or have Nevira stab it with her hairpin dagger (click her, or the button) when it's close.
-//   4. The song (Ch X is only 1:17): while climbing, the song loops 0:14 to 0:47. On reaching the top it
-//      jumps to 0:47, so the last 30 seconds play for the fire puzzle.
+//   4. The song (Ch X is only 1:17) plays right through and starts again, like every other chapter's.
 //   5. The fire. The pitch is wet because rain blows in through an open louvre: Wendeline props her shield
 //      over it, Nevira lends her hairpin (steel to strike the flint on), and Orrin helps the fire along
 //      ("Allow me", and it flares green for a moment).
@@ -24,14 +23,6 @@
 // or count the fires.
 
 Object.assign(ITEMS, { hairpin: ["📌", "Hairpin dagger"] });
-
-// ---- the song ----
-// TODO: a proper seamless loop of the climbing stretch will replace this plain seek. Until then, the song
-// is just sent back to LOOP_FROM when it reaches LOOP_TO (both are moved onto the nearest bar line).
-const BELLTOWER_LOOP_FROM = 14;      // seconds: where the climbing loop starts (section 2 begins here)
-const BELLTOWER_LOOP_TO = 47;        // seconds: where it jumps back to LOOP_FROM
-const BELLTOWER_TOP_SEEK = 47;       // seconds: on reaching the top the song jumps here (1:17 minus 30 s)
-const BELLTOWER_END_LOOP = 75;       // at the top, if the song gets here before the fire is lit, it goes back to TOP_SEEK
 
 // Which way the dwarf came in: goLevel is wrapped (like solvedRoom does) and the room reads this.
 const TOWER_IN = { from: null, fresh: false };
@@ -312,7 +303,7 @@ LV.belltower = () => {
   const PL = { s: 3.5, r: R_DWARF, face: 1, air: null, alc: null, goal: null, goalCb: null, moving: false, cool: 0, lunge: 0, fall: 0, bob: 0 };
   let clock = 0, camS = 3.5, camWide = 0, started = false, dodged = 0, stabbed = 0, shoved = 0, failed = 0, towersLit = 0;
   let toastT = 0, toastTxt = "", hurryDone = false, fire = f.beaconLit ? 0.55 : 0.06, burnTarget = 1, greenT = 0, sparkT = 0, sparked = !!f.sparked;
-  let yaw = -0.7, yawNow = -0.7, shake = 0, topSeekPending = false, vt = 0;
+  let yaw = -0.7, yawNow = -0.7, shake = 0, vt = 0;
   const quietStair = () => !!f.beaconLit;   // the second visit: no beetles, planks across the gaps
   let hold = false;   // (tests: freeze the room for a screenshot)
   const talkingNow = () => busy || talking() || hold;
@@ -326,9 +317,7 @@ LV.belltower = () => {
 
   // ---- song ----
   const live = () => !!(SONG_MAPS[10] && MUSIC.ch === 10 && !MUSIC.next && !MUSIC.el.paused && MUSIC.el.currentTime > 0);
-  const barNear = (t) => { const b = SONG_MAPS[10].beats; let k = 0; for (let i = 0; i < b.length; i++) if (Math.abs(b[i] - t) < Math.abs(b[k] - t)) k = i; return b[Math.round(k / 4) * 4] ?? t; };
   const songT = () => live() ? MUSIC.el.currentTime : vt;     // (music off or not playing: a stand-in clock)
-  const songTo = (t) => { vt = t; if (live()) songSeek(t); };
 
   // ---- the climb ----
   const goTo = (s, cb) => { if (mode !== "climb") return; PL.goal = s; PL.goalCb = cb || null; };
@@ -565,7 +554,7 @@ LV.belltower = () => {
     crew.forEach((c, i) => { c.pos.set(...spots[i]); c.target = null; c.yOff = 0; c.gy = Y_TOP; c.air = null; c.nook = null; c.scaleMul = 1; });
     p.gy = Y_TOP;
     if (f.shutterShut) knight.pos.set(1.6, -1.9);
-    if (!f.beaconLit && !fromMoors) { vt = BELLTOWER_TOP_SEEK; hurryDone = false; topSeekPending = true; }
+    if (!f.beaconLit && !fromMoors) hurryDone = false;
     renderExits();
   }
   function descend() {
@@ -800,16 +789,14 @@ LV.belltower = () => {
     if (mode === "climb") climbStep(gdt);
     platform.visible = mode === "top" || PL.s > S_TOP - 0.3;
 
-    // the song: loop the climbing stretch; at the top, play the last 30 seconds
+    // the song plays right through and loops (the engine does that); it stops once the balefire is lit
     const map = SONG_MAPS[10], lv = live();
-    if (!lv) vt += dt;
-    if (f.beaconLit) { if (!MUSIC.el.paused) MUSIC.el.pause(); }
+    if (!lv) vt = (vt + dt) % (MUSIC.el.duration || 77);
+    // (only its own song: on the way out to the moors the next chapter's song has already started)
+    if (f.beaconLit) { if (MUSIC.ch === 10 && !MUSIC.next && !MUSIC.el.paused) MUSIC.el.pause(); }
     else if (map) {
       const cur = songT();
-      if (mode === "climb" && cur >= barNear(BELLTOWER_LOOP_TO)) songTo(barNear(BELLTOWER_LOOP_FROM));
       if (mode === "top") {
-        if (topSeekPending && lv) { topSeekPending = false; songSeek(barNear(BELLTOWER_TOP_SEEK)); }
-        else if (!topSeekPending && cur >= BELLTOWER_END_LOOP) { songTo(barNear(BELLTOWER_TOP_SEEK)); hurryDone = false; }
         if (!hurryDone && cur > 68 && !frozen) { hurryDone = true; say([["Orrin", "Quickly, dwarf. Whatever you're going to do, do it now."]]); }
       }
     }
