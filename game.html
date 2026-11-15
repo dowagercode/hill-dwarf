@@ -68348,8 +68348,7 @@ AUTO.room("belltower", async (bot) => {
     await bot.until(() => f.cutDone || f.beaconLit, 60000, "the balefire");
     await bot.idle();
   }
-  if (!f.neviraAlong && bot.once("askNevira")) await bot.click("Princess Nevira", { pick: "Come with us" });   // ask her along (once)
-  await bot.exit("fogMoor");
+  await bot.exit("fogMoor", { pick: "Come with us" });   // the door asks about Nevira first: she comes along
 });
 
 // XI. The moors in the fog: follow the standing stones (ahead, then left, then right) to the keep gate.
@@ -68367,6 +68366,15 @@ AUTO.room("keep", async (bot) => {
     await bot.use("brightShield", "Moonlight");
   }
   if (!f.rested) await bot.click("The fire", { pick: "Do you miss home" });
+  await bot.exit(LV.highway ? "highway" : "akalea");
+});
+
+// The Merchants' Highway: follow the glints (each shows once the one before is found) to the path into the wood.
+AUTO.room("highway", async (bot) => {
+  const f = bot.f;
+  if (!f.hwCoin1) await bot.click("Something shiny in the road");
+  if (!f.hwCoin2) await bot.click("Another glint, off the road");
+  if (!f.foundSpring) await bot.click("A glint under the brambles");
   await bot.exit("akalea");
 });
 
