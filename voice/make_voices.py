@@ -182,6 +182,13 @@ def find_lines():
             speaker, text = js_string(m.group(1)), js_string(m.group(2))
             if speaker in CAST and re.search(r"[A-Za-z]", clean(text)):  # "..." stays silent
                 lines.add((speaker, clean(text)))
+        # Coming back to a room: the game says "Back in the <room name>." (engine/runtime.js), so every
+        # room's name is recorded too. Otherwise the browser's own voice reads it, much more quietly.
+        names = re.findall(r'\bnewLevel\(\s*"\w+"\s*,\s*"([^"]+)"', src)
+        names += re.findall(r'^(?:chapterRoom|approachScene)\("\w+",\s*\{\s*(?:ch: \d+,\s*)?name: "([^"]+)"', src, re.M)
+        names += re.findall(r'^fogScreen\(\d+,\s*"\w+",\s*"([^"]+)"', src, re.M)
+        for name in names:
+            lines.add(("", "Back in the " + re.sub(r"^The ", "", name) + "."))
         # Picking something up: take("id") says "<item name>! It goes in your item drawer."
         if f.name.endswith("settings.js"):
             for name in re.findall(r'^\s*\w+: \["[^"]*", "([^"]+)"\],', src, re.M):
