@@ -792,7 +792,8 @@ LV.belltower = () => {
     // the song plays right through and loops (the engine does that); it stops once the balefire is lit
     const map = SONG_MAPS[10], lv = live();
     if (!lv) vt = (vt + dt) % (MUSIC.el.duration || 77);
-    if (f.beaconLit) { if (!MUSIC.el.paused) MUSIC.el.pause(); }
+    // (only its own song: on the way out to the moors the next chapter's song has already started)
+    if (f.beaconLit) { if (MUSIC.ch === 10 && !MUSIC.next && !MUSIC.el.paused) MUSIC.el.pause(); }
     else if (map) {
       const cur = songT();
       if (mode === "top") {
