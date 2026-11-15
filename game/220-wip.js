@@ -4,7 +4,7 @@
 // The value is a short note for the sign's second line ("" gives the plain "work in progress").
 // Room ids are the names used in ROOM_NAMES (tavern, glassHall, poppyHill, caveMouth, iceCave, hutWood,
 // potionShop, turnipField, beetleRoad, castleWalls, castleStair, princessRoom, rainCamp, belltower,
-// fogMoor, fogMoor2, fogMoor3, keepGate, keep, akalea, grottoMouth, grotto, village, weddingWood,
+// fogMoor, fogMoor2, fogMoor3, keepGate, keep, highway, akalea, grottoMouth, grotto, village, weddingWood,
 // greenHall, hornedMountain, mountaintop, bloomInside, mushHome, mushGarden, stormWood).
 //
 // The sign only hangs in the corner of the picture: it never blocks a click and changes nothing in the story.
