@@ -101,7 +101,8 @@ function highwayAir(ac, out) {
 }
 const AIR = { ac: null, out: null, lvl: -1, watch: 0 };
 const onRoad = () => !!L && L.id === "highway";   // the room on screen is the road (not one still being walked out of)
-const airLevel = () => (MUSIC.on ? Math.min(1.6, musicLevel()) * (typeof speaking !== "undefined" && speaking ? 0.5 : 1) : 0);
+const AIR_VOL = 0.5;   // how loud the birds and wind are, all together: quiet, well under where a song would sit
+const airLevel = () => (MUSIC.on ? Math.min(1.6, musicLevel()) * AIR_VOL * (typeof speaking !== "undefined" && speaking ? 0.5 : 1) : 0);
 function airStart() {
   if (AIR.ac) { AIR.ac.resume?.(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;

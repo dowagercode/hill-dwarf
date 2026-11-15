@@ -29,7 +29,7 @@
   const MU = window.__song.MUSIC, AIR = window.__air.AIR;
   check(MU.ch === 13 || MU.next === 13, "the highway is Chapter XIII");
   check(MU.quiet && await until(() => MU.held && MU.el.paused, 6000), "but no song plays on the road");
-  check(await until(() => AIR.ac && AIR.out.gain.value > 0.2, 6000), "birds and wind instead: " + (AIR.ac ? AIR.ac.state + ", gain " + AIR.out.gain.value.toFixed(2) : "none"));
+  check(await until(() => AIR.ac && AIR.out.gain.value > 0.1, 6000), "birds and wind instead: " + (AIR.ac ? AIR.ac.state + ", gain " + AIR.out.gain.value.toFixed(2) : "none"));
   check(/Find the way/.test(M.goal()), "goal: " + M.goal());
   check(!hots().some((h) => h.go === "akalea"), "no way to the spring is shown yet");
   check(!!hot("Something shiny in the road") && !hot("Another glint, off the road") && !hot("A glint under the brambles"), "only the first coin shows");
