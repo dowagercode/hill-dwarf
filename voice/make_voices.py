@@ -122,16 +122,40 @@ def clean(text):
     return re.sub(r"\(.*?\)", "", text).replace("*", "").strip()
 
 
-# Bump this when spoken() changes: lines it rewrites are then recorded again (see main()).
-TEXT_RULES = 2
+# Bump this when spoken() or SAY changes: lines they rewrite are then recorded again (see main()).
+TEXT_RULES = 3
+
+# Words the voice gets wrong, and what it is given instead. Left: a pattern for the word as written
+# (any capitals). Right: another spelling, or the exact sounds in [[ ]] (IPA, as Piper reads them).
+# The voice spells out anything with no vowels ("Hm" comes out as "aitch em"), so those are all here.
+# To check a word: voice/.venv/bin/python -c "import sys; sys.path.insert(0,'voice'); import make_voices as m; print(m.spoken('Hm. Akalea.'))"
+SAY = [
+    (r"Akalea's", "[[ ɑːkɑːlˈɛɑːz ]]"),      # ah-ka-LE-a, plain vowels (not "a-KAY-lee-a")
+    (r"Akalea", "[[ ɑːkɑːlˈɛɑː ]]"),
+    (r"Hm", "Hmm"),                           # "Hmm" is read as a hum; "Hm" is spelled out
+    (r"Hm{3,}", "[[ hˈəmː ]]"),               # a long hum
+    (r"Hmph", "Humph"),
+    (r"Hs{2,}", "Hiss"),
+    (r"Mm+", "[[ ˈəmː ]]"),
+    (r"Mm+f", "[[ ˈəmf ]]"),
+    (r"Br{2,}", "[[ bɹːɹ ]]"),
+    (r"Shh+|Ssh", "[[ ʃːʃ ]]"),
+    (r"Rr+ip", "Rip"),
+    (r"Fwee+", "[[ fwˈiː ]]"),
+    (r"sc(?=\.\.\.)", "[[ sk ]]"),            # "a spare sc..." (scarf, cut short)
+]
 
 
 def spoken(words):
     """What the voice is given to read. SHOUTED words are spelled out letter by letter (or mangled) by the
-    voice, so they go in as ordinary lower-case words. The clip is still filed under the line as written."""
+    voice, so they go in as ordinary lower-case words; words in SAY are swapped for a spelling or sounds
+    it reads properly. The clip is still filed under the line as written."""
     out = re.sub(r"\b[A-Z][A-Z']*[A-Z]\b", lambda m: m.group(0).lower(), words)
     out = re.sub(r"\bi\b", "I", out)                                    # I, I'm, I'll
-    return re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)   # sentence starts
+    out = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)   # sentence starts
+    for word, say in SAY:
+        out = re.sub(r"(?<![\w'\[])(?:" + word + r")(?![\w'])", say, out, flags=re.I)
+    return out
 
 
 def line_id(speaker, words):
