@@ -2,8 +2,8 @@
 //
 // This file comes last on purpose, like 210-dagger-uses.js, and edits no chapter. It hooks in from outside:
 //   - The invitation. At the top of the belltower (Chapter X), once the balefire is lit, clicking Nevira
-//     offers a choice: ask her along (S.flags.neviraAlong) or say goodbye. A player who never asks
-//     sees the game exactly as before.
+//     offers a choice: ask her along (S.flags.neviraAlong) or say goodbye. If he makes for the door to the
+//     moors without having answered her, she stops him and the same choice comes up there, once.
 //   - Rooms. Every room, when it is built, gets a Nevira of her own that is only shown while
 //     S.flags.neviraAlong is set (rooms that already have one, the castle ones and the belltower, are left alone).
 //     She follows the dwarf, like the knight does in the fog. In three rooms that would not suit her:
@@ -167,12 +167,27 @@ const NEVIRA_ASK = [
   ["Nevira", "Dreadful is fine. I've had a lifetime of nice. Lead on."],
   ["Sir Wendeline", "A princess in the company! I shall have to mind my language."],
   ["Nevira", "Don't, on my account. I've sat through Council."],
-  () => { S.flags.neviraAlong = true; S.flags.neviraSentHome = false; save(); },
+  () => { S.flags.neviraAlong = true; S.flags.neviraSentHome = false; S.flags.neviraDecided = true; save(); },
   ["", "Princess Nevira falls in beside the dwarf. She is coming too."]];
 const NEVIRA_BYE = [
   ["Dwarf", "Goodbye, Nevira. Thank you for the key. And the pin."],
-  ["Nevira", "Thank you for the fire. Go safely, dwarf. Make the road interesting."]];
+  ["Nevira", "Thank you for the fire. Go safely, dwarf. Make the road interesting."],
+  () => { S.flags.neviraDecided = true; save(); }];
+// Leaving by the door to the moors without a word to her: she speaks up, once, so the choice can't be missed.
+// (S.flags.neviraDecided: he has answered her, one way or the other.)
+const NEVIRA_AT_DOOR = [
+  ["Nevira", "Off already, dwarf? Without a word to the princess who lent you her hairpin?"]];
 function belltowerNevira(lv, hot, plainRun, doorHot) {
+  if (doorHot && doorHot.go) {
+    const through = () => goLevel(doorHot.go, lv.id);
+    doorHot.run = () => {
+      if (nevAlong() || S.flags.neviraDecided || S.flags.neviraSentHome) return through();
+      say([...NEVIRA_AT_DOOR, { choices: [
+        ["Come with us, Princess", () => [...NEVIRA_ASK, through]],
+        ["Say goodbye", () => [...NEVIRA_BYE, through]],
+      ] }]);
+    };
+  }
   hot.run = () => {
     if (!S.flags.beaconLit || !doorHot || !doorHot.show()) return plainRun();   // still climbing, or the fire not yet lit
     if (nevAlong()) {
