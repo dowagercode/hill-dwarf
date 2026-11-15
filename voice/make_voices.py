@@ -123,7 +123,7 @@ def clean(text):
 
 
 # Bump this when spoken() or SAY changes: lines they rewrite are then recorded again (see main()).
-TEXT_RULES = 3
+TEXT_RULES = 4
 
 # Words the voice gets wrong, and what it is given instead. Left: a pattern for the word as written
 # (any capitals). Right: another spelling, or the exact sounds in [[ ]] (IPA, as Piper reads them).
@@ -155,6 +155,9 @@ def spoken(words):
     out = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)   # sentence starts
     for word, say in SAY:
         out = re.sub(r"(?<![\w'\[])(?:" + word + r")(?![\w'])", say, out, flags=re.I)
+    # A mark straight after exact sounds goes inside the brackets. Left outside, the voice says "!" as the
+    # word "exclamation" and drops any other mark, so the pause is lost.
+    out = re.sub(r"\s*\]\]([.,!?;:]+)", r"\1 ]]", out)
     return out
 
 
