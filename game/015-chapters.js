@@ -165,11 +165,60 @@ function floorView([, cy, cz], [, ly, lz], fov) {
     #card.show { opacity: 1; }
     #peek img { background: #000; }
     #card .blk { max-width: 84%; text-align: center; text-wrap: balance; font-size: calc(var(--u, 1px) * 30); line-height: 1.12; }
-    #card .num { color: #b8995a; font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; letter-spacing: .2em; }`;
+    #card .num { color: #b8995a; font: calc(var(--u, 1px) * 7) "Press Start 2P", monospace; letter-spacing: .2em; }
+    #card canvas { display: block; image-rendering: pixelated; }`;
   document.head.appendChild(st);
   const d = document.createElement("div"); d.id = "card"; d.hidden = true;
-  d.innerHTML = `<div class="num"></div><div class="blk bl"><span class="blt"></span></div>`;
+  d.innerHTML = `<div class="num"></div><div class="blk"><span class="blt sr"></span><canvas aria-hidden="true"></canvas></div>`;
   $("fade").after(d);
+}
+
+// The chapter name, drawn small and blown up, so it comes out in big square pixels like the rooms.
+// CARD_LETTER: how tall the letters are in the drawing, in its pixels (smaller is blockier; much under 14
+// gets hard to read). Each drawing pixel is a whole number of screen pixels, as near the card's old size
+// as that allows. The blackletter is drawn with hard edges (no smoothing), then the gold gradient goes
+// on each line and a one-pixel shadow behind.
+const CARD_LETTER = 16;
+function drawCardTitle(text) {
+  const cv = $("card").querySelector("canvas"), box = $("card").getBoundingClientRect();
+  const u = parseFloat(getComputedStyle($("card")).getPropertyValue("--u")) || 2;
+  const PX = Math.max(1, Math.round(u * 30 / CARD_LETTER)), size = Math.round(u * 30 / PX), lh = Math.round(size * 1.12);
+  const maxW = Math.floor(box.width * 0.84 / PX) || 200;
+  const x = cv.getContext("2d"), font = `400 ${size}px "Title Blackletter", Georgia, serif`;
+  x.font = font;
+  // Fewest lines that fit, split so the lines come out about the same length (like text-wrap: balance).
+  const words = text.split(" "), wid = (ws) => x.measureText(ws.join(" ")).width;
+  let lines = [text];
+  for (let n = 1; n <= words.length; n++) {
+    let best = null;
+    const split = (from, left, acc) => {
+      if (left === 1) { const all = [...acc, words.slice(from)]; const m = Math.max(...all.map(wid)); if (!best || m < best.m) best = { m, all }; return; }
+      for (let k = from + 1; k <= words.length - left + 1; k++) split(k, left - 1, [...acc, words.slice(from, k)]);
+    };
+    split(0, n, []);
+    if (best && (best.m <= maxW || n === words.length)) { lines = best.all.map((ws) => ws.join(" ")); break; }
+  }
+  const w = Math.ceil(Math.max(...lines.map((l) => x.measureText(l).width))) + 4, h = lh * lines.length + Math.ceil(size * 0.3) + 2;
+  cv.width = w; cv.height = h; cv.style.width = w * PX + "px"; cv.style.height = h * PX + "px";
+  // 1. the letters, white, with every pixel either solid or empty
+  x.font = font; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff";
+  lines.forEach((l, i) => x.fillText(l, w / 2, Math.round(i * lh + size * 0.92)));
+  const img = x.getImageData(0, 0, w, h), a = img.data;
+  for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 96 ? 255 : 0;
+  x.putImageData(img, 0, 0);
+  // 2. gold, light at the top of each line to dark at the bottom
+  x.globalCompositeOperation = "source-atop";   // not source-in: that would wipe the other lines
+  const css = getComputedStyle(document.documentElement), top = css.getPropertyValue("--title-top").trim() || "#fff4c8",
+    bot = css.getPropertyValue("--title-bot").trim() || "#c8963e", shadow = css.getPropertyValue("--title-shadow").trim() || "#0c0812";
+  lines.forEach((_, i) => {
+    const y0 = i * lh, g = x.createLinearGradient(0, y0, 0, y0 + size);
+    g.addColorStop(0.25, top); g.addColorStop(0.85, bot); x.fillStyle = g; x.fillRect(0, y0, w, i === lines.length - 1 ? h - y0 : lh);
+  });
+  // 3. the hard shadow, one pixel down and right, behind
+  const letters = document.createElement("canvas"); letters.width = w; letters.height = h; letters.getContext("2d").drawImage(cv, 0, 0);
+  x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w, h);
+  x.drawImage(letters, 1, 1); x.globalCompositeOperation = "source-in"; x.fillStyle = shadow; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = "source-over"; x.drawImage(letters, 0, 0);
 }
 // Shows chapter n's card, then calls done. Click to skip.
 function showCard(n, done) {
@@ -178,6 +227,9 @@ function showCard(n, done) {
   d.querySelector(".num").textContent = "CHAPTER " + ROMAN[n];
   d.querySelector(".blt").textContent = CHAPTERS[n - 1];
   d.hidden = false; busy = true;
+  drawCardTitle(CHAPTERS[n - 1]);
+  if (document.fonts && !document.fonts.check('20px "Title Blackletter"'))
+    document.fonts.load('20px "Title Blackletter"').then(() => { if (!d.hidden) drawCardTitle(CHAPTERS[n - 1]); });
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("show")));
   let over = false;
   const end = () => {
