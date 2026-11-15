@@ -1,5 +1,5 @@
 // Plays Chapter X (the belltower) from its first room: the real keys for walking, a real alcove dodge, a real
-// jump (a failed one too), a real stab, the climb, the song seek on arrival, the fire puzzle, the cutscene,
+// jump (a failed one too), a real stab, the climb, the fire puzzle, the cutscene,
 // the way out to the moors, then the return visit and its bonuses.
 // Ends with "RESULT: PASS" or "RESULT: FAIL (n)".
 // Run (always on a random port, other sessions may be testing):
@@ -133,8 +133,8 @@
   await settle(); await w(500);
   note("top");
   if (T().live()) {
-    check(song.currentTime >= 46 && song.currentTime < 70, "the song jumped to the last 30 seconds on arrival (now " + song.currentTime.toFixed(1) + " s)");
-  } else log.push("  --   music not live in this browser (song seek not checked); song clock " + T().songT().toFixed(1));
+    check(song.loop && !song.paused, "the song is left to play right through and loop (now " + song.currentTime.toFixed(1) + " s)");
+  } else log.push("  --   music not live in this browser; song clock " + T().songT().toFixed(1));
   check(!!f.towerTop, "the top is saved");
 
   // ---- the fire ----
