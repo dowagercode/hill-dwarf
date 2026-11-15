@@ -26,7 +26,10 @@
   M.debugJump(cp.room, cp.flags, cp.items); await until(() => M.L.id === "keep" && !M.busy, 15000); await drain();
   check(!hots().some((h) => h.go === "akalea"), "the keep no longer leads straight to the spring");
   check(await walkTo("highway", hots().find((h) => h.go === "highway")), "the keep's way on leads to the highway");
-  check(window.__song.MUSIC.ch === 13 || window.__song.MUSIC.next === 13, "the highway starts Chapter XIII's song");
+  const MU = window.__song.MUSIC, AIR = window.__air.AIR;
+  check(MU.ch === 13 || MU.next === 13, "the highway is Chapter XIII");
+  check(MU.quiet && await until(() => MU.held && MU.el.paused, 6000), "but no song plays on the road");
+  check(await until(() => AIR.ac && AIR.out.gain.value > 0.2, 6000), "birds and wind instead: " + (AIR.ac ? AIR.ac.state + ", gain " + AIR.out.gain.value.toFixed(2) : "none"));
   check(/Find the way/.test(M.goal()), "goal: " + M.goal());
   check(!hots().some((h) => h.go === "akalea"), "no way to the spring is shown yet");
   check(!!hot("Something shiny in the road") && !hot("Another glint, off the road") && !hot("A glint under the brambles"), "only the first coin shows");
@@ -40,8 +43,12 @@
   check(/Take the path/.test(M.goal()), "goal: " + M.goal());
   check(hots().filter((h) => h.name === "Luck coin").length === 3, "the three coins stay where they are");
   check(await walkTo("akalea", hots().find((h) => h.go === "akalea")), "down the path to the spring");
+  check(!MU.quiet && await until(() => !MU.held && !MU.el.paused && MU.el.volume > 0, 6000) && MU.ch === 13, "the spring's song starts at the spring");
+  check(await until(() => !AIR.ac, 3000), "and the road's birds stop");
   check(await walkTo("highway", hots().find((h) => h.go === "highway")), "and back up to the highway");
   check(!!f().back_highway, "coming back: the room counts as solved");
+  check(MU.quiet && await until(() => MU.held && MU.el.paused, 6000), "the song fades out again");
+  check(await until(() => !!AIR.ac, 3000), "and the birds are back");
   M.act(hots().filter((h) => h.name === "Luck coin")[2]); await until(() => M.talking(), 8000); await drain();
   check(!!f().hwButton, "the dwarf leaves a button with the coins");
   check(M.DEBUG_POINTS.filter((c) => c.room === "highway").length >= 3, "checkpoints for the highway");
