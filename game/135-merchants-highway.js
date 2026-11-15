@@ -251,7 +251,7 @@ chapterRoom("highway", {
   L.entries.akalea = [GAP[0], -1.3];
 
   company(L, {
-    w: [-1.6, 2.3], o: [2.6, 2.1],
+    w: [3.8, 2.5], o: [2.4, 2.1],   // both to the right of the road, clear of the coins (the knight used to stand in front of the first one)
     wSay: () => f.foundSpring ? [["Sir Wendeline", "After you, friend. You found it. I only found thorns."]]
       : [["Sir Wendeline", "I could cut a way through. It would take a week, and my sword would sulk."]],
     oSay: highwayHint,
