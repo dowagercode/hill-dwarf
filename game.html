@@ -54931,13 +54931,15 @@ const SONG_LINKS = [
 // Each service: its name, and how to turn a song's row (r) and chapter number (n) into a link.
 const SONG_SERVICES = [
   ["Bandcamp", (r) => "https://hilldwarf.bandcamp.com/track/" + r[0]],
+  // Subvert and YouTube Music have no page for each song that could be checked, so they open the artist page.
+  ["Subvert", () => "https://www.subvert.fm/hill-dwarf"],
   ["Spotify", (r) => r[1] ? "https://open.spotify.com/track/" + r[1] : "https://open.spotify.com/artist/3XLO5nRtB2TDf95KzpHkWz"],
   ["Apple Music", (r) => `https://geo.music.apple.com/us/album/_/${r[2].split("/")[0]}?i=${r[2].split("/")[1]}`],
+  ["YouTube Music", () => "https://music.youtube.com/channel/UCRRHoN7vIVEfCKL681eRILA"],
   ["Tidal", (r) => "https://tidal.com/browse/track/" + r[3]],
   ["Deezer", (r) => "https://www.deezer.com/track/" + r[4]],
   ["Amazon Music", (r, n) => "https://music.amazon.com/albums/" + (r[5] || (n > 12 ? "B0FZ3TY99P" : "B0FT84F9JY"))],
   // Qobuz has the album pages (checked) but no page for a single track, so every song links to its record.
-  // Subvert is left out: no Hill Dwarf page could be found there (the site is members-only for now).
   ["Qobuz", (r, n) => n > 12 ? "https://www.qobuz.com/us-en/album/wayward-wanderings-on-the-merchants-highway-hill-dwarf/pbfg9b8m075ca"
                             : "https://www.qobuz.com/us-en/album/hill-dwarf-hill-dwarf/vj34siaeof8pc"],
 ];

@@ -9,9 +9,10 @@
   log.push("bar: " + (bar.hidden ? "HIDDEN" : btn.textContent) + " | wording ok=" + /^♪ .+ · listen$/.test(btn.textContent));
   log.push("services: " + songLinks(1).map((x) => x[0]).join(", "));
   // Every song has a full row of links, and each service gives a link for it.
+  const link = (n, name) => (songLinks(n).find((x) => x[0] === name) || [])[1];
   const bad = [];
-  for (let n = 1; n <= 18; n++) { const l = songLinks(n); if (l.length !== 7) bad.push("chapter " + n); l.forEach(([name, url]) => { if (!/^https:\/\/[^ ]+[^/]$/.test(url)) bad.push(name + " " + n); }); }
-  log.push("bad links=" + (bad.join(",") || "none") + " | ch 13 Spotify " + songLinks(13)[1][1] + " | ch 3 Amazon " + songLinks(3)[5][1] + " | ch 13 Qobuz " + songLinks(13)[6][1]);
+  for (let n = 1; n <= 18; n++) { const l = songLinks(n); if (l.length !== 9) bad.push("chapter " + n); l.forEach(([name, url]) => { if (!/^https:\/\/[^ ]+[^/]$/.test(url)) bad.push(name + " " + n); }); }
+  log.push("bad links=" + (bad.join(",") || "none") + " | ch 13 Spotify " + link(13, "Spotify") + " | ch 3 Amazon " + link(3, "Amazon Music") + " | ch 13 Qobuz " + link(13, "Qobuz") + " | ch 5 Subvert " + link(5, "Subvert") + " | ch 5 YouTube " + link(5, "YouTube Music"));
   // Start a talk, then click the bar: the talk must stay on the same line and the menu must open.
   const h = M.L.hots.find((o) => o.userData.hot.name === "Sir Wendeline").userData.hot;
   M.act(h); await w(2500);   // let the line finish typing
