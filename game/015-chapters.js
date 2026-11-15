@@ -23,6 +23,7 @@ const CHAPTERS = [
   "Bloominglightmatter Phenomenon at Mountaintop",
 ];
 const ROOM_CHAPTER = {};
+const QUIET_ROOMS = {};   // room id -> true: no song plays here (chapterRoom's quiet: true). The room makes its own sound.
 const ROOM_NAMES = {};   // room id -> its name (for the map)
 // Debug settings (see the Skip section of the debug panel, at the bottom of this file).
 const DBG = { skipCards: false, skipTalk: false, fastWalk: false, fullMap: false };
@@ -42,7 +43,8 @@ const INTRO_TRACK = "intro", INTRO_LUFS = -16.8;
 const trackFile = (ch) => "game/music/" + (ch === INTRO_TRACK ? INTRO_TRACK : nn(ch)) + ".mp3";
 const trackLufs = (ch) => (ch === INTRO_TRACK ? INTRO_LUFS : TRACK_LUFS[ch - 1] ?? -10);
 const MUSIC_LUFS = -27, MUSIC_LUFS_TALKING = -35;   // where the music sits, alone and under a voice
-const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0 };
+// quiet: the room being walked into has no song. held: the song is loaded but stopped, waiting for a room that has one.
+const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0, quiet: false, held: false };
 MUSIC.el.loop = true;
 try { MUSIC.on = localStorage.getItem(SAVE_KEY + "-music") !== "off"; } catch {}
 // The volume sliders (0-100, 50 = the normal mix). Music can go up to 4x louder; voices up to full.
@@ -62,10 +64,20 @@ const musicGain = (ch, target) => Math.min(1, 10 ** ((target - trackLufs(ch)) / 
       if (a.volume === 0 || a.paused) {
         MUSIC.ch = MUSIC.next; MUSIC.next = 0;
         a.src = trackFile(MUSIC.ch); a.volume = 0;
+        if (MUSIC.quiet) MUSIC.held = true; else { MUSIC.held = false; a.play().catch(() => {}); }
+        songReset();
+      }
+    } else if (MUSIC.ch && MUSIC.quiet) {
+      // A quiet room: the song fades away and stops. It starts again from the top in the next room that has one.
+      a.volume = Math.max(0, a.volume - dt * 0.8);
+      if (a.volume === 0 && !MUSIC.held) { MUSIC.held = true; a.pause(); }
+    } else if (MUSIC.ch) {
+      if (MUSIC.held) {
+        MUSIC.held = false;
+        try { a.currentTime = 0; } catch {}
         a.play().catch(() => {});
         songReset();
       }
-    } else if (MUSIC.ch) {
       const want = !MUSIC.on ? 0 : musicGain(MUSIC.ch, typeof speaking !== "undefined" && speaking ? MUSIC_LUFS_TALKING : MUSIC_LUFS);
       a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * (want < a.volume ? 6 : 1.5))));
       songTick(a.currentTime);
@@ -124,7 +136,7 @@ function setMusic(on) {
   try { localStorage.setItem(SAVE_KEY + "-music", on ? "on" : "off"); } catch {}
   const b = $("musicBtn"); if (b) { b.textContent = "Music: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", on); }
   // Off just mutes the song (the tick fades it to 0), so the scene's song events keep their timing.
-  if (MUSIC.ch && MUSIC.el.paused) MUSIC.el.play().catch(() => {});
+  if (MUSIC.ch && MUSIC.el.paused && !MUSIC.held) MUSIC.el.play().catch(() => {});
 }
 {
   const b = document.createElement("button"); b.id = "musicBtn";
@@ -249,6 +261,7 @@ function showCard(n, done) {
 const goLevelPlain = goLevel;
 goLevel = function (id, from) {
   const ch = ROOM_CHAPTER[id];
+  MUSIC.quiet = !!QUIET_ROOMS[id];
   if (!ch || ch === MUSIC.ch) return goLevelPlain(id, from);
   const was = L ? ROOM_CHAPTER[L.id] : MUSIC.ch;
   playTrack(ch);
@@ -310,7 +323,7 @@ async function drawnSprite(name, src, pw = 36, paper = 200, outline = "#1a1612",
 }
 
 // ---------- a plain chapter room ----------
-// chapterRoom("id", { ch, name, w, d, h, wall, floor, ceil, outdoor, back: ["roomId", "place"],
+// chapterRoom("id", { ch, name, w, d, h, wall, floor, ceil, outdoor, quiet, back: ["roomId", "place"],
 //   next: ["roomId", "place"], floorColor, doorCols, light, fog, goal, onEnter }
 // wall and floor are texture names: "stone" means T.stone., (L, R) => { ...things in the room... })
 // Indoors: walls and doors on the left (back) and right (on). Outdoors: open ground fading into fog, with signposts.
@@ -324,6 +337,7 @@ function exitPost(L, x, z, hot, label) {
 function chapterRoom(id, o, build) {
   ROOM_CHAPTER[id] = o.ch;
   ROOM_NAMES[id] = o.name;
+  if (o.quiet) QUIET_ROOMS[id] = true;   // no song in this room (the chapter card still shows)
   if (o.goal) ROOM_GOALS[id] = o.goal;
   // After Chapter VII the dwarf carries the mallet and the beetle shell.
   CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, o.ch > 7 ? ["mallet", "husk"] : []]);
@@ -656,7 +670,7 @@ const SONG_SERVICES = [
   const feet = new THREE.Vector3();
   setInterval(() => {
     const cover = !$("card").hidden || (document.getElementById("credits") || {}).hidden === false || (document.getElementById("players") || {}).hidden === false;
-    const n = $("title").hidden && !cover ? (MUSIC.next || MUSIC.ch) : 0;
+    const n = $("title").hidden && !cover && !MUSIC.quiet ? (MUSIC.next || MUSIC.ch) : 0;
     if (n !== shown) show(SONG_LINKS[n - 1] ? n : 0);
     let low = false;
     try {

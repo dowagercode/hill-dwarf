@@ -1,5 +1,7 @@
 // 135-merchants-highway.js: the road between the raccoons' keep (Chapter XII) and the Spring of Akalea.
-// It opens Chapter XIII: the title card and the spring's song come first, then the road.
+// It opens Chapter XIII with the title card, but not the song: the road is quiet (quiet: true). The keep's
+// song fades out, and there are only birds and a little wind (highwayAir, below) until the dwarf goes down
+// the path. The spring's song starts at the spring. Coming back up, it fades away into the birds again.
 // The spring is not signposted. It has to be discovered:
 //   1. Something shiny in the road: a coin, pressed into the dirt face up. Not dropped. Put there.
 //   2. Then a second one shows, a few steps off the road. Then a third, at the foot of the brambles.
@@ -8,6 +10,123 @@
 // The milestone and the cart ruts are hints. Orrin hints too.
 // Coming back: the gate in the brambles stands open, and yellow butterflies have found it. The dwarf
 // can leave something of his own in the row of coins (a button: dwarves are thrifty).
+
+// ---------- the road's sound: birds, and a little wind ----------
+// All made here, no recordings. It follows the music switch and volume slider, sits back while someone
+// speaks, and stops by itself once the dwarf has left the road.
+// highwayAir(ac, out) builds it in any audio context and returns sing(until), which writes the birds'
+// calls into the time up to `until` (in the context's seconds). tests/highway-air.js renders it to check it.
+function highwayAir(ac, out) {
+  const R = Math.random, between = (a, b) => a + R() * (b - a);
+  const noiseBuf = (secs, brown) => {
+    const n = ac.sampleRate * secs, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const w = R() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+    }
+    return b;
+  };
+  // Wind: a low breath that comes and goes in slow gusts, and the leaves hissing a little with each one.
+  const layer = (buf, type, f, q, gain) => {
+    const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
+    const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const g = ac.createGain(); g.gain.value = gain;
+    s.connect(fl).connect(g).connect(out); s.start();
+    return { fl, g };
+  };
+  const sway = (hz, depth, param) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = hz; g.gain.value = depth; o.connect(g).connect(param); o.start();
+  };
+  const breath = layer(noiseBuf(7, true), "bandpass", 480, 0.6, 0.18);
+  sway(0.061, 0.1, breath.g.gain); sway(0.173, 0.055, breath.g.gain); sway(0.043, 170, breath.fl.frequency);
+  const leaves = layer(noiseBuf(3, false), "highpass", 3600, 0.5, 0.011);
+  sway(0.061, 0.006, leaves.g.gain); sway(0.29, 0.003, leaves.g.gain);
+
+  // Birds: each has its own place in the hedge, its own pitch and its own kind of call.
+  const note = (bird, t, f0, f1, dur) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(1, t + Math.min(0.012, dur * 0.3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(bird.node); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const CALLS = {
+    // chip chip chip: short falling notes
+    chirp(b, t) {
+      const n = 2 + (R() * 4 | 0), step = between(0.11, 0.16);
+      for (let i = 0; i < n; i++) { const f = b.f * between(0.95, 1.06); note(b, t + i * step, f * 1.25, f * 0.8, between(0.045, 0.075)); }
+      return n * step;
+    },
+    // a quick rattle of rising notes
+    trill(b, t) {
+      const n = 8 + (R() * 7 | 0), step = between(0.055, 0.07), f = b.f * between(0.97, 1.04);
+      for (let i = 0; i < n; i++) note(b, t + i * step, f, f * 1.14, 0.036);
+      return n * step;
+    },
+    // two or three long notes, the last one lower
+    whistle(b, t) {
+      const n = 2 + (R() * 2 | 0), step = between(0.26, 0.34);
+      for (let i = 0; i < n; i++) { const f = b.f * (i === n - 1 ? 0.8 : 1) * between(0.99, 1.01); note(b, t + i * step, f, f * 0.97, between(0.17, 0.24)); }
+      return n * step;
+    },
+    // a run of notes up and down, never the same twice
+    warble(b, t) {
+      const n = 4 + (R() * 4 | 0), steps = [1, 1.19, 1.33, 0.89, 1.5];
+      let at = t;
+      for (let i = 0; i < n; i++) {
+        const f = b.f * steps[R() * steps.length | 0], dur = between(0.07, 0.12);
+        note(b, at, f, f * between(0.9, 1.12), dur); at += dur + between(0.01, 0.05);
+      }
+      return at - t;
+    },
+  };
+  const birds = [
+    { call: "chirp", f: 4200, pan: -0.7, vol: 0.14, rest: [1.5, 4.5] },
+    { call: "warble", f: 3100, pan: 0.5, vol: 0.11, rest: [3, 7] },
+    { call: "trill", f: 5200, pan: 0.85, vol: 0.055, rest: [5, 11] },
+    { call: "whistle", f: 2500, pan: -0.25, vol: 0.085, rest: [4, 9] },
+    { call: "chirp", f: 5600, pan: 0.2, vol: 0.05, rest: [2.5, 7] },   // further off
+  ];
+  birds.forEach((b) => {
+    b.node = ac.createGain(); b.node.gain.value = b.vol;
+    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = b.pan; b.node.connect(p).connect(out); } else b.node.connect(out);
+    b.next = ac.currentTime + between(0.2, b.rest[0] + 1);
+  });
+  return (until) => birds.forEach((b) => {
+    while (b.next < until) { const t = Math.max(b.next, ac.currentTime + 0.02); b.next = t + CALLS[b.call](b, t) + between(...b.rest); }
+  });
+}
+const AIR = { ac: null, out: null, lvl: -1, watch: 0 };
+const onRoad = () => !!L && L.id === "highway";   // the room on screen is the road (not one still being walked out of)
+const AIR_VOL = 0.5;   // how loud the birds and wind are, all together: quiet, well under where a song would sit
+const airLevel = () => (MUSIC.on ? Math.min(1.6, musicLevel()) * AIR_VOL * (typeof speaking !== "undefined" && speaking ? 0.5 : 1) : 0);
+function airStart() {
+  if (AIR.ac) { AIR.ac.resume?.(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  let ac; try { ac = new AC(); } catch { return; }
+  AIR.ac = ac; AIR.lvl = -1;
+  const out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); AIR.out = out;
+  const sing = highwayAir(ac, out);
+  AIR.watch = setInterval(() => {
+    if (!onRoad()) return airStop();
+    sing(ac.currentTime + 2.5);
+    const lvl = airLevel();
+    if (lvl !== AIR.lvl) { AIR.lvl = lvl; out.gain.setTargetAtTime(lvl, ac.currentTime, 0.5); }
+  }, 300);
+}
+function airStop() {
+  const ac = AIR.ac; if (!ac) return;
+  clearInterval(AIR.watch); AIR.ac = null;
+  AIR.out.gain.setTargetAtTime(0, ac.currentTime, 0.4);
+  setTimeout(() => ac.close().catch(() => {}), 2500);
+}
+// A browser may hold the sound back until the first click.
+window.addEventListener("pointerdown", () => { if (AIR.ac && AIR.ac.state === "suspended") AIR.ac.resume().catch(() => {}); }, true);
+if (location.hash.startsWith("#shot")) window.__air = { AIR, highwayAir };   // for tests
 
 function highwayHint() {
   const f = S.flags;
@@ -18,7 +137,7 @@ function highwayHint() {
 }
 
 chapterRoom("highway", {
-  ch: 13, name: "The Merchants' Highway", outdoor: true, w: 12, d: 8,
+  ch: 13, name: "The Merchants' Highway", outdoor: true, quiet: true, w: 12, d: 8,
   floor: "grass", floorColor: 0xa8c070,
   back: ["keep", "keep"],
   light: { amb: 0xa8a890, dir: [0.5, -1, -0.4], dirCol: 0xd8c890, pts: [] },
@@ -132,7 +251,7 @@ chapterRoom("highway", {
   L.entries.akalea = [GAP[0], -1.3];
 
   company(L, {
-    w: [-1.6, 2.3], o: [2.6, 2.1],
+    w: [3.8, 2.5], o: [2.4, 2.1],   // both to the right of the road, clear of the coins (the knight used to stand in front of the first one)
     wSay: () => f.foundSpring ? [["Sir Wendeline", "After you, friend. You found it. I only found thorns."]]
       : [["Sir Wendeline", "I could cut a way through. It would take a week, and my sword would sulk."]],
     oSay: highwayHint,
@@ -142,6 +261,7 @@ chapterRoom("highway", {
   const flies = [0, 1, 2, 3, 4].map((i) => put(L, boxG(0.08, 0.06, 0.01), mat({ color: 0xf0d040, em: 0.6 }), GAP[0], 1, -2));
   let swing = f.foundSpring ? 1 : 0;
   L.update = (t, dt) => {
+    if (!AIR.ac && !busy && onRoad()) airStart();   // every visit: the sound stops whenever the dwarf leaves
     swing += ((f.foundSpring ? 1 : 0) - swing) * Math.min(1, dt * 2.5);
     gate[0].position.x = GAP[0] - 0.55 - swing * 0.85; gate[0].position.z = -2.5 - swing * 0.5; gate[0].rotation.y = swing * 0.9;
     gate[1].position.x = GAP[0] + 0.55 + swing * 0.85; gate[1].position.z = -2.55 - swing * 0.5; gate[1].rotation.y = -swing * 0.9;
