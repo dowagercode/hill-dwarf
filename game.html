@@ -66283,13 +66283,24 @@ chapterRoom("mushGarden", {
   const stateOf = (i) => { const p = h().plots[i]; return !p ? "empty" : p.s >= 3 ? "ripe" : p.wet ? "growing" : "thirsty"; };
   // Doing one bed. With the right tool, the same job is done on every bed that needs it.
   const each = (i, state, tool, fn) => { (h().tools[tool] ? h().plots.map((_, j) => j) : [i]).forEach((j) => { if (j === i || stateOf(j) === state) fn(j); }); };
-  function plotAct(i) {
+  // The seed kinds he owns, the one he planted last first.
+  const owned = () => { const s = h(); return [s.seed, ...HOME_CROP_IDS.filter((c) => s.seeds[c] && c !== s.seed)]; };
+  const cap = (t) => t[0].toUpperCase() + t.slice(1);
+  function sow(i, c) {
+    const s = h(); s.seed = c;
+    each(i, "empty", "drill", (j) => { s.plots[j] = { c, s: 0, wet: false, t: 0 }; });
+    save(); renderExits();
+    return [...homeOnce("sow", [["Dwarf", "In you go. Grow legs and I'll be cross."], ["", "Water it, wait, and water it again. Three drinks and it's ready to pick."]]),
+      ...(c === "turnip" ? [] : homeOnce("sow_" + c, [HOME_CROPS[c].sow]))];
+  }
+  // crop: plant this without asking (tests). Otherwise, with more than one kind of seed, he's asked which.
+  function plotAct(i, crop) {
     const s = h(), st = stateOf(i);
     L.player.hopT = 0.3;
     if (st === "empty") {
-      each(i, "empty", "drill", (j) => { s.plots[j] = { c: s.seed, s: 0, wet: false, t: 0 }; });
-      save(); renderExits();
-      return homeTell(homeOnce("sow", [["Dwarf", "In you go. Grow legs and I'll be cross."], ["", "Water it, wait, and water it again. Three drinks and it's ready to pick."]]));
+      const kinds = owned();
+      if (crop || kinds.length < 2) return homeTell(sow(i, crop || kinds[0]));
+      return say([{ choices: [...kinds.map((c) => [cap(HOME_CROPS[c].name), () => sow(i, c)]), ["Leave it empty", () => []]] }]);
     }
     if (st === "thirsty") { each(i, "thirsty", "can", (j) => { s.plots[j].wet = true; }); save(); return; }
     if (st === "growing") return homeTell(homeOnce("wait", [["Dwarf", "It's had its drink. Now it wants leaving alone. Don't we all."]]));
@@ -66312,7 +66323,7 @@ chapterRoom("mushGarden", {
     const g = group(L, x, 0, z, 0, {
       get name() {
         const p = h().plots[i], st = stateOf(i), c = p && HOME_CROPS[p.c].name;
-        return st === "empty" ? "Empty bed: plant " + HOME_CROPS[h().seed].name : st === "ripe" ? "Ripe " + c + ": pick them"
+        return st === "empty" ? (owned().length > 1 ? "Empty bed: choose what to plant" : "Empty bed: plant " + HOME_CROPS[h().seed].name) : st === "ripe" ? "Ripe " + c + ": pick them"
           : st === "thirsty" ? c[0].toUpperCase() + c.slice(1) + ": thirsty, water them" : c[0].toUpperCase() + c.slice(1) + ": growing";
       },
       run: () => plotAct(i), stand: [x, z + 0.72],

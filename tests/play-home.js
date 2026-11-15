@@ -103,7 +103,24 @@
   await menu("The frog's cart", "Seeds and tools", "watering can");
   await menu("The frog's cart", "Seeds and tools", "Wheelbarrow");
   check(H().tools.drill && H().tools.can && H().tools.barrow && H().acorns === 125, "bought the three tools");
-  G().plotAct(0); await settle();
+  { // with two kinds of seed, an empty bed asks which to plant
+    const bedHot = () => M.L.hots.find((o) => /bed/.test(o.userData.hot.name)).userData.hot;
+    check(/choose what to plant/.test(bedHot().name), "with two seeds the bed's label says choose: " + bedHot().name);
+    const pick = async (p) => {
+      G().plotAct(0); await until(() => !!document.querySelector(".choice"), 5000); await w(150);
+      const opts = [...document.querySelectorAll(".choice")].map((c) => c.textContent);
+      const b = [...document.querySelectorAll(".choice")].find((c) => c.textContent.includes(p));
+      check(!!b, `the bed offers "${p}" (${opts.join(" / ")})`); b && b.click(); await settle();
+      return opts;
+    };
+    const opts = await pick("Leave it empty");
+    check(/Poppies/.test(opts[0]) && opts.some((o) => /Turnips/.test(o)), "poppies (bought last) first, turnips too: " + opts.join(" / "));
+    check(G().stateOf(0) === "empty", "leave it empty: nothing planted");
+    await pick("Turnips");
+  }
+  check([0, 1, 2, 3, 4, 5, 6, 7].every((i) => G().stateOf(i) === "thirsty" && H().plots[i].c === "turnip") && H().seed === "turnip", "chose turnips: the seed drill plants every empty bed with them");
+  H().plots = H().plots.map(() => null);
+  G().plotAct(0, "poppy"); await settle();
   check([0, 1, 2, 3, 4, 5, 6, 7].every((i) => G().stateOf(i) === "thirsty" && H().plots[i].c === "poppy"), "the seed drill plants every empty bed (poppies)");
   G().plotAct(3);
   check([0, 1, 2, 3, 4, 5, 6, 7].every((i) => G().stateOf(i) === "growing"), "the long can waters every bed");
