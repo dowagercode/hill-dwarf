@@ -26,7 +26,7 @@ const AUTO_SPEEDS = {
 };
 
 {
-  const A = { on: false, speed: "medium", run: 0, msg: "", pick: null, room: "", why: "", saved: null, lineAt: 0, lineText: "", chAt: 0, cardAt: 0, jnyAt: 0, peekAt: 0 };
+  const A = { on: false, speed: "medium", run: 0, msg: "", pick: null, room: "", why: "", saved: null, done: new Set(), lineAt: 0, lineText: "", chAt: 0, cardAt: 0, jnyAt: 0, peekAt: 0 };
   const SP = () => AUTO_SPEEDS[A.speed];
   class Stop extends Error {}
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -91,7 +91,7 @@ const AUTO_SPEEDS = {
   function startAuto(sp) {
     if (!AUTO_SPEEDS[sp]) return;
     setSpeed(sp); A.msg = "";
-    if (!A.on) { A.on = true; A.run++; loop(A.run); }
+    if (!A.on) { A.on = true; A.run++; A.done = new Set(); loop(A.run); }
     showTag(); syncRow();
   }
   function stopAuto(msg) {
@@ -234,6 +234,8 @@ const AUTO_SPEEDS = {
       say: async (lines) => { say(lines); await bot.idle(); },
       pick: (...p) => { A.pick = p; },
       held: heldBot,
+      // True the first time it's asked for each key (while auto play stays on): for steps that change no flag.
+      once: (k) => !A.done.has(k) && !!A.done.add(k),
     };
     return bot;
   };
@@ -535,6 +537,7 @@ AUTO.room("belltower", async (bot) => {
     await bot.until(() => f.cutDone || f.beaconLit, 60000, "the balefire");
     await bot.idle();
   }
+  if (!f.neviraAlong && bot.once("askNevira")) await bot.click("Princess Nevira", { pick: "Come with us" });   // ask her along (once)
   await bot.exit("fogMoor");
 });
 
