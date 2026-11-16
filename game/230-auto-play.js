@@ -579,7 +579,42 @@ AUTO.room("akalea", async (bot) => {
     }
     if (f.springSings) await bot.click("The spring");
   }
-  await bot.exit("grottoMouth");
+  await bot.exit("bracketTree");
+});
+
+// XIII. The bracket tree: down the spiral of shelf mushrooms. Grey shelves at the forks (Sir Wendeline can't
+// stand on the pale ones), the hazelnut from the bark, hops just after the puffballs burst, the nut to the squirrel.
+AUTO.room("bracketTree", async (bot) => {
+  const f = bot.f, T = bot.L.tree, PL = T.PL;
+  if (!f.treeDown) {
+    let nutAsked = false;
+    await bot.until(() => {
+      if (f.treeDown) return true;
+      if (busy || talking()) return false;
+      let want = "on";
+      const k = PL.k;
+      if (PL.air || PL.fall > 0) want = "";
+      else if (k === T.NUT_K && !f.got_hazelnut) {   // the nut in the bark, on the way past
+        want = "";
+        if (!nutAsked) { nutAsked = true; T.goTo(T.NUT_S, () => { const h = bot.find("Something in the bark"); if (h) act(h.userData.hot); }); }
+      } else if (k === T.SQ_K && !f.squirrelPaid) {
+        want = "";
+        if (bot.has("hazelnut")) { const h = bot.find("Red squirrel"); if (h) say(h.userData.hot.use.hazelnut()); }
+      } else if (T.atEdge() && PL.s >= T.SH[k].b - 0.3) {
+        want = "";
+        const nx = k + 1;
+        if (T.safe()) T.jump(T.isFork(nx) ? T.woodyPick(nx) : 0);
+      }
+      for (const [key, on] of [["ArrowDown", want === "on"]]) {
+        if (on && !bot.held.has(key)) bot.down(key);
+        if (!on && bot.held.has(key)) bot.up(key);
+      }
+      return false;
+    }, 600000, "the foot of the tree");
+    bot.up("ArrowDown");
+    await bot.idle();
+  }
+  await bot.exit("grottoMouth", { name: "The merchants' road" });
 });
 
 // XIV. The grotto: meet the souls, fetch the things left at the mouth, give each its own, then a drop of spring water.

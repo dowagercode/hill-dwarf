@@ -11,7 +11,7 @@
 //   3. Give the right reed to the satyr. He plays, the spring wakes and sings, the statue's jar
 //      pours, and the nymphs (and Sir Wendeline) dance on the beat of the song.
 //   4. Drink. The nymph gives the dwarf a flask of the water: "where you go next, folk forget
-//      themselves" (for the Grotto of Lost Souls). The path on opens.
+//      themselves" (for the Grotto of Lost Souls). The path on opens, to the gorge (145-bracket-tree.js).
 // Coming back: dusk, fireflies, the satyr asleep on his stump, and the faerie ring of mushrooms
 // lit up. Step into it to dance with the nymphs (an optional bonus).
 
@@ -33,7 +33,7 @@ function akaleaHint() {
 chapterRoom("akalea", {
   ch: 13, name: "The Spring of Akalea", outdoor: true, w: 12, d: 8,
   floor: "grass", floorColor: 0x98c878,
-  back: ["highway", "highway"], next: ["grottoMouth", "grotto"],
+  back: ["highway", "highway"], next: ["bracketTree", "gorge"],
   nextOpen: () => !!S.flags.drankAkalea,
   nextLocked: [["Sir Wendeline", "Leave without a drink? After all that road? Not likely."]],
   light: { amb: 0x98a890, dir: [0.4, -1, -0.5], dirCol: 0xc8b880, pts: [[[0, 0.8, -1.5], 0x80a8b0, 3]] },
@@ -387,7 +387,7 @@ chapterRoom("akalea", {
 
 sceneGoal("akalea", () => {
   const f = S.flags;
-  if (f.drankAkalea || f.back_akalea) return "Take the path on, toward the grotto.";
+  if (f.drankAkalea || f.back_akalea) return "Take the path on, to the gorge and the bracket tree.";
   if (f.springSings) return "Drink from the Spring of Akalea.";
   if (has("reed")) return "Give the reed to the satyr.";
   if (f.satyrAsked) return "Find the reed that hums like a sleepy bumblebee.";

@@ -81,14 +81,15 @@ function dwarfSelfHot(L) {
 }
 
 // ---- outside first: the Grotto Mouth (same song as the grotto, so it runs on inside) ----
+// The way back goes up the bracket tree (145-bracket-tree.js), to the spring.
 approachScene("grottoMouth", {
   ch: 14, name: "The Grotto Mouth", floor: "dirt", floorColor: 0x8a8a7a,
-  back: ["akalea", "spring"],
+  back: ["bracketTree", "bracket tree"],
   inside: ["grotto", "Under the arch"], door: [0.4, -3.0],
   light: { amb: 0x707870, dir: [0.3, -1, -0.4], dirCol: 0x606858, pts: [[[0.4, 1.0, -2.6], 0x9ab0ff, 4]] },
   fog: [0x5a6458, 6, 24],
   goal: ["Go into the grotto.", "Go through the grotto."],
-  onEnter: [["", "The merchants' road dips into a hollow, and runs straight into the hill, through a dark arch."],
+  onEnter: [["", "At the foot of the tree, the merchants' road comes back out of the trees and dips into a hollow, and runs straight into the hill, through a dark arch."],
     ["", "Pale lights drift out of the dark, look about, and drift back in."],
     ["Orrin", "The Grotto of Lost Souls. The road goes through it. There's no way round."],
     ["Sir Wendeline", "Then we go through. Holding hands, if anyone asks. Nobody ask."]],
