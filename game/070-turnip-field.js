@@ -284,11 +284,12 @@ chapterRoom("turnipField", {
       turnips.forEach(({ c }) => { c.target = null; c.hopT = 0.3; });
       if (now === "hunt" && !f.saw_turn) {
         f.saw_turn = true; save();
-        say([["", "The candles in the turnips gutter... and flare up green."],
+        // A gross-up of one turnip, right on the turn in the song (017-gross-up.js), then the lines.
+        grossUp("grossup-turnip", () => say([["", "The candles in the turnips gutter... and flare up green."],
           ["Dwarf", "...Why have they stopped waving?"],
           ["", "Every carved face turns, all at once, toward the company. Then they come."],
           ["Sir Wendeline", "Behind the fence! Now!"],
-          ["Orrin", "Turnips can't climb. Can they? Tell me they can't climb."]]);
+          ["Orrin", "Turnips can't climb. Can they? Tell me they can't climb."]]));
       }
       if (now === "freeze") { f.saw_freeze = true; save(); }
       renderHud(); renderExits();

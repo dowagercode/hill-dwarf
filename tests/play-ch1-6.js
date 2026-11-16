@@ -114,6 +114,7 @@
   if (check(!!MUSIC && !MUSIC.el.paused, "the turnip song is playing")) {
     MUSIC.el.currentTime = 60;
     check(await until(() => M.L.phase === "hunt", 12000), "at 1:04 the turnips turn and the hunt starts");
+    check(await until(() => window.__grossUp === "grossup-turnip", 3000), "the turn cuts to a gross-up of a turnip");
     await settle(); note("VI  hunt");
     // The quiet at 2:00: the turnips freeze. Rather than script the cover-to-cover dash, put the
     // dwarf at the gate side while they're frozen, which is a legal way through.
