@@ -54,8 +54,10 @@
     const s0 = PL().s;
     await holdTill("ArrowDown", () => PL().s > s0 + 0.3); check(PL().s > s0 + 0.3, "ArrowDown goes on (" + s0.toFixed(2) + " to " + PL().s.toFixed(2) + ")");
     const s1 = PL().s; await holdTill("ArrowUp", () => PL().s < s1 - 0.2); check(PL().s < s1 - 0.2, "ArrowUp goes back");
-    const s2 = PL().s; await holdTill("l", () => PL().s > s2 + 0.2); check(PL().s > s2 + 0.2, "l goes on");
+    const s2 = PL().s; await holdTill("h", () => PL().s > s2 + 0.2); check(PL().s > s2 + 0.2, "h goes on");
     const s3 = PL().s; await holdTill("k", () => PL().s < s3 - 0.2); check(PL().s < s3 - 0.2, "k goes back");
+    const s4 = PL().s; await holdTill("ArrowLeft", () => PL().s > s4 + 0.2); check(PL().s > s4 + 0.2, "ArrowLeft goes on");
+    const s5 = PL().s; await holdTill("ArrowRight", () => PL().s < s5 - 0.2); check(PL().s < s5 - 0.2, "ArrowRight goes back");
     await toEdge();
     check(!!btn("bJump"), "at the edge, a Hop button shows");
     key("keydown", " "); key("keyup", " ");

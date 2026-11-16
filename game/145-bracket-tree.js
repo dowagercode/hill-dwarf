@@ -4,8 +4,9 @@
 // mushrooms spiralling round its trunk. Same deep green, sun-shafted wood as Akalea, and Akalea's song.
 //
 // It plays like the belltower stair (110-belltower.js), but going DOWN, and hopping: the dwarf moves
-// along the spiral of shelves (one number, s = metres along the path). Down/right or j/l go on, up/left
-// or k/h go back, or click a shelf. Every shelf ends in a gap: Space, the button, or a click on the gap
+// along the spiral of shelves (one number, s = metres along the path). Down/left or j/h go on, up/right
+// or k/l go back (round the trunk, left is the way down as the camera sees it), or click a shelf.
+// Every shelf ends in a gap: Space, the button, or a click on the gap
 // (or the next shelf) hops down to the next one. Going back up is a scramble, done for you.
 // Nevira (if she came along), Sir Wendeline and Orrin follow, and hop after him one at a time.
 // Nobody gets hurt: a slip puts you back up the tree a shelf or two.
@@ -529,7 +530,7 @@ LV.bracketTree = () => {
     let dir = 0;
     if (!talkingNow()) {
       let on = 0, back = 0;
-      heldKeys.forEach((k) => { if (!KEY_DIRS[k]) return; if (k === "arrowdown" || k === "j" || k === "arrowright" || k === "l") on = 1; else back = 1; });
+      heldKeys.forEach((k) => { if (!KEY_DIRS[k]) return; if (k === "arrowdown" || k === "j" || k === "arrowleft" || k === "h") on = 1; else back = 1; });
       dir = on - back;
     }
     const speed = quiet() ? 3.4 : 2.4;
@@ -759,8 +760,8 @@ LV.bracketTree = () => {
     [nev, knight, wizard].forEach((c) => { c.air = null; c.sag = null; c.refused = null; c.follow = null; c.target = null; c.yOff = 0; c.pick = { ...PL.pick }; });
     placeCrew(s0);
     sqRun = 0;
-    if (quiet()) toast("Down or right: go on. Up or left: back. Everyone hops by themselves now, with the rope.", 4);
-    else if (!f.treeDown) toast("Down or right: go on. Up or left: back. Space: hop to the next shelf. Click a shelf to go to it.", 5);
+    if (quiet()) toast("Down or left: go on. Up or right: back. Everyone hops by themselves now, with the rope.", 4);
+    else if (!f.treeDown) toast("Down or left: go on. Up or right: back. Space: hop to the next shelf. Click a shelf to go to it.", 5);
     renderExits();
   }
 
