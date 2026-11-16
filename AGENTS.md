@@ -27,6 +27,10 @@ A point-and-click adventure for the dungeon synth album *Hill Dwarf* and its EP 
 
    Always give each test run its own random `CDP_PORT`, as above. Another session may be testing at the same time, and on the shared default port the two runs drive the same browser: you get the other session's chapter, odd errors, or empty results. (`cdp.py` already gives each run its own throwaway browser profile, so the port is the only thing you need to vary.)
 
+5. If dialogue changed and it's on `main`: update the Google Doc of all dialogue (the author edits the
+   script there). Edit the same doc in place, and bring in the author's own edits from it first. How:
+   `tools/dialogue_doc/README.md`.
+
 ## Working alongside another assistant
 
 Claude Code and Gemini both work in this project, sometimes at the same time.
