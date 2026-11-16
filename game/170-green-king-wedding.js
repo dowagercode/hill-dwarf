@@ -431,18 +431,164 @@ chapterRoom("greenHall", {
   light: { amb: 0x506040, dir: [0.2, -1, -0.3], dirCol: 0x405030, pts: [[[0, 2.4, -1.5], 0xd0ff90, 7], [[-3, 1.4, 0], 0xffd080, 4]] },
   fog: [0x081006, 8, 20],
   goal: "Attend the Green King's wedding.",
-  onEnter: [["", "A hall grown, not built: living branches for rafters, moss for carpet. A wedding feast is laid."],
+  onEnter: [["", "A hall grown, not built: living branches for rafters, moss for carpet. A wedding feast is laid, and half the forest has come."],
     ["Green King", "A dwarf! At my wedding! Sit, eat. Today, every traveller on the highway is my guest."]],
 }, (L) => {
   // Garlands strung across the hall.
   for (let k = 0; k < 4; k++) scatter(L, 12, [-5, 5, -2.8 + k * 1.2, -2.8 + k * 1.2], (x, z) => put(L, new THREE.SphereGeometry(0.09, 5, 4), mat({ color: [0xe0e070, 0xf0a0c0, 0xffffff][(rnd() * 3) | 0], em: 0.5 }), x, 3.0 - Math.abs(x) * 0.05, z));
-  // The feast table.
-  const table = group(L, 0, 0, 0.2, 0, { name: "Wedding feast", say: [["Dwarf", "Roast boar, honey cakes, and a cheese the size of a cartwheel. I could weep."]], stand: [0, 1.3] });
-  put(L, boxG(3.6, 0.08, 0.9), mat({ map: T.wood }), 0, 0.72, 0, 0, null, table);
-  solid(L, 0, 0.2, 3.6, 0.9);
-  put(L, boxG(3.6, 0.01, 0.9), mat({ color: 0x4a7a32 }), 0, 0.8, 0, 0, null, table);
-  [[-1.5, -0.35], [1.5, -0.35], [-1.5, 0.35], [1.5, 0.35]].forEach(([x, z]) => put(L, boxG(0.1, 0.72, 0.1), mat({ color: 0x3a2a1a }), x, 0, z, 0, null, table));
-  put(L, new THREE.CylinderGeometry(0.35, 0.35, 0.2, 9), mat({ color: 0xe8c860 }), 0.6, 0.8, 0, 0, null, table);
+  // The feast table: long, with the whole forest along it.
+  const TZ = -0.9, TOP = 0.8;
+  const table = group(L, 0, 0, TZ, 0, { name: "Wedding feast", say: [["Dwarf", "Roast boar, honey cakes, and a cheese the size of a cartwheel. I could weep."]], stand: [0, 0.1] });
+  put(L, boxG(7.0, 0.08, 1.0), mat({ map: T.wood }), 0, 0.72, 0, 0, null, table);
+  put(L, boxG(7.0, 0.01, 1.0), mat({ color: 0x4a7a32 }), 0, TOP, 0, 0, null, table);
+  [-3.3, 0, 3.3].forEach((x) => [-0.4, 0.4].forEach((z) => put(L, boxG(0.1, 0.72, 0.1), mat({ color: 0x3a2a1a }), x, 0, z, 0, null, table)));
+  solid(L, 0, TZ, 7.0, 1.0);
+  solid(L, 0, -1.7, 7.4, 0.7);                 // the guests' side of the table
+  // On the table, in table space (x along it, z across: -0.5 is the far edge).
+  const on = (geo, m, x, z, y = 0) => put(L, geo, m, x, TOP + y, z, 0, null, table);
+  const ball = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 9, 6); g.scale(sx, sy, sz); return g; };
+  const cyl = (r, h, r2 = r, n = 10) => { const g = new THREE.CylinderGeometry(r, r2, h, n); g.translate(0, h / 2, 0); return g; };
+  // The wedding cake, in front of the couple.
+  [[0.3, 0.16, 0xf4ece0], [0.22, 0.14, 0xf8f0e8], [0.14, 0.12, 0xf4ece0]].reduce((y, [r, h, c]) => (on(cyl(r, h), mat({ color: c, em: 0.2 }), 0, -0.1, y), y + h), 0);
+  scatter(L, 7, [-0.25, 0.25, -0.3, 0.1], (x, z) => on(ball(0.035), mat({ color: 0xf0a0c0, em: 0.4 }), x, z, 0.17));
+  // Roast boar on a platter, with an apple.
+  on(cyl(0.38, 0.02, 0.38, 14), mat({ color: 0xc8c0a8 }), -1.2, 0);
+  on(ball(0.3, 1.3, 0.7, 0.8), mat({ color: 0x8a4a22 }), -1.2, 0, 0.16);
+  on(ball(0.07), mat({ color: 0xd02a1a }), -0.82, 0, 0.17);
+  // The cheese the size of a cartwheel.
+  on(cyl(0.35, 0.2, 0.35, 12), mat({ color: 0xe8c860 }), 1.2, 0);
+  // Honey cakes, stacked.
+  for (let k = 0; k < 4; k++) on(cyl(0.12 - k * 0.015, 0.06), mat({ color: [0xd09a3a, 0xe0b050][k % 2] }), -2.1, 0.05, k * 0.06);
+  // Loaves of bread.
+  [[2.0, 0.1], [-2.85, -0.05], [3.0, 0.15]].forEach(([x, z]) => on(ball(0.16, 1.5, 0.6, 0.8), mat({ color: 0xb87a3a }), x, z, 0.06));
+  // Bowls of fruit, and a heap of mushrooms.
+  [[2.55, -0.05], [-1.75, -0.15], [0.7, 0.2]].forEach(([x, z]) => {
+    on(cyl(0.16, 0.08, 0.09), mat({ color: 0x6a4a2a }), x, z);
+    for (let k = 0; k < 6; k++) on(ball(0.055), mat({ color: [0xd02a1a, 0x7ab030, 0x7a3a9a, 0xe8a020][(rnd() * 4) | 0] }), x + (rnd() - 0.5) * 0.18, z + (rnd() - 0.5) * 0.18, 0.09 + rnd() * 0.05);
+  });
+  for (let k = 0; k < 7; k++) {
+    const x = -0.7 + (rnd() - 0.5) * 0.3, z = 0.15 + (rnd() - 0.5) * 0.2;
+    on(cyl(0.012, 0.05), mat({ color: 0xe8e0d0 }), x, z);
+    on(ball(0.04, 1, 0.5, 1), mat({ color: 0xc8402a }), x, z, 0.05);
+  }
+  // Plates and cups at every place, and candles down the middle.
+  [-3.1, -2.3, -1.4, 1.4, 2.3, 3.1].forEach((x) => {
+    on(cyl(0.12, 0.015, 0.12, 12), mat({ color: 0xe8e0d0 }), x, -0.3);
+    on(cyl(0.04, 0.12, 0.03, 8), mat({ color: 0xc8a040, em: 0.2 }), x + 0.17, -0.32);
+  });
+  [-2.5, -0.7, 0.7, 2.5].forEach((x) => {
+    on(cyl(0.03, 0.22), mat({ color: 0xf0ead8 }), x, -0.05);
+    on(ball(0.035, 1, 1.6, 1), mat({ color: 0xffd080, em: 1 }), x, -0.05, 0.26);
+  });
+  // Two leafy thrones behind the couple.
+  [-0.45, 0.45].forEach((x) => {
+    put(L, boxG(0.75, 1.9, 0.12), mat({ color: 0x2e5a22 }), x, 0, -2.15);
+    scatter(L, 6, [x - 0.35, x + 0.35, -2.08, -2.08], (bx) => put(L, ball(0.1), mat({ color: [0xe0e070, 0xf0a0c0, 0xffffff][(rnd() * 3) | 0], em: 0.5 }), bx, 1.6 + rnd() * 0.3, -2.07));
+  });
+
+  // The company, at the near corners of the table. (Nevira, if she's along, comes in with the dwarf.)
+  company(L, {
+    w: [-3.0, 0.05], o: [3.0, 0.05],
+    wSay: [["Sir Wendeline", "A whole forest at one table, and not one sword drawn. I could get used to this."]],
+    oSay: [["Orrin", "Eat up, friend. Horned Mountain won't feed us."]],
+  });
+
+  // The guests.
+  if (!SPR.foxGuest) pixelSprite("foxGuest", [
+    "..o.....o...",
+    "..oo...oo...",
+    "..ooooooo...",
+    ".ookoooko...",
+    ".ooowwwooo..",
+    "..owwkwwo...",
+    "...wwwww....",
+    "..ggggggg...",
+    ".oggyggggo..",
+    ".ogggygggo..",
+    "..ggggggg...",
+    "..ooooooo..o",
+    "..ooooooo.oo",
+    "..oo...oo.ow",
+  ], { o: "#d0702a", w: "#f0e8d8", k: "#1a1a1a", g: "#3a6a2a", y: "#e8c840" });
+  if (!SPR.badgerGuest) pixelSprite("badgerGuest", [
+    "..gg....gg..",
+    ".gkkwwwwkkg.",
+    ".gkekwwkekg.",
+    ".gkkwwwwkkg.",
+    "..gkwwwwkg..",
+    "...gwkkwg...",
+    "....gggg....",
+    "..pppppppp..",
+    ".gppppppppg.",
+    ".gppwppwppg.",
+    "..pppppppp..",
+    "..gggggggg..",
+    "..gg....gg..",
+  ], { g: "#6a6a68", w: "#f0f0e8", k: "#1a1a1a", e: "#e0e0d0", p: "#7a4a8a" });
+  if (!SPR.rabbitGuest) pixelSprite("rabbitGuest", [
+    "..b...b...",
+    ".bpb.bpb..",
+    ".bpb.bpb..",
+    ".bpb.bpb..",
+    ".bbbbbbb..",
+    "bbkbbbkbb.",
+    "bbbbpbbbb.",
+    ".bwwwwwb..",
+    "..pwwwp...",
+    ".bbbbbbb..",
+    ".bwwwwwb..",
+    ".bbbbbbb..",
+    "..bb.bb...",
+  ], { b: "#b09070", p: "#f0a0b0", k: "#1a1a1a", w: "#f0e8d8" });
+  if (!SPR.owlGuest) pixelSprite("owlGuest", [
+    ".b......b.",
+    ".bbbbbbbb.",
+    "bwwbbbbwwb",
+    "wykwbbwykw",
+    "bwwboobwwb",
+    ".bbbbbbbb.",
+    "bllllllllb",
+    "bllbllbllb",
+    "bllllllllb",
+    ".bllllllb.",
+    "..bbbbbb..",
+    "..o....o..",
+  ], { b: "#8a6a40", w: "#f0e8d0", y: "#e8c020", k: "#1a1a1a", o: "#e09030", l: "#c8b080" });
+  if (!SPR.stagGuest) pixelSprite("stagGuest", [
+    "a..a..a..a..",
+    ".aa....aa...",
+    "..a....a....",
+    ".dddddddd...",
+    "dd.dkddkd.dd",
+    "...dddddd...",
+    "...ddwwdd...",
+    "....dkkd....",
+    "....dddd....",
+    "...dddddd...",
+    "..dwwwwwwd..",
+    "..dddddddd..",
+    "..dddddddd..",
+    "..dd....dd..",
+    "..d......d..",
+  ], { a: "#6a4a2a", d: "#b07a48", k: "#1a1a1a", w: "#f0e8d8" });
+  const GUESTS = {
+    foxGuest: ["Fox", [["", "A fox in a green waistcoat. He has eaten four honey cakes, and he's hiding a fifth."]]],
+    badgerGuest: ["Badger", [["", "A badger in her best shawl, crying happily into a napkin."]]],
+    rabbitGuest: ["Rabbit", [["", "A rabbit with her eye on the carrots. Nobody has asked her to share yet."]]],
+    owlGuest: ["Owl", [["", "An owl, here to write the wedding down in a very small book."]]],
+    stagGuest: ["Stag", [["", "A stag, too tall for the benches. He eats standing up, and very politely."]]],
+  };
+  const guest = (key, x, z, h) => addChar(L, key, x, z, h, { name: GUESTS[key][0], say: GUESTS[key][1], stand: [x, 0.3] }, "");
+  guest("foxGuest", -3.1, -1.6, 1.3);
+  guest("owlGuest", -2.3, -1.6, 1.2);
+  guest("badgerGuest", -1.4, -1.6, 1.25);
+  guest("rabbitGuest", 1.4, -1.6, 1.35);
+  guest("foxGuest", 2.3, -1.6, 1.3).face = -1;
+  guest("owlGuest", 3.1, -1.6, 1.2).face = -1;
+  guest("rabbitGuest", -3.95, -0.9, 1.15);
+  guest("stagGuest", 3.95, -0.9, 1.55).face = -1;
+  solidCircle(L, -3.95, -0.9, 0.3);
+  solidCircle(L, 3.95, -0.9, 0.3);
 
   if (!SPR.greenKing) pixelSprite("greenKing", [
     "...y.y.y.y....",
@@ -473,10 +619,10 @@ chapterRoom("greenHall", {
     ".wwwwwwwwww...",
     "wwwwwwwwwwww..",
   ], { f: "#f0a0c0", w: "#f0f0e8", h: "#c89048", s: "#f0d8c0", k: "#2a2018" });
-  addChar(L, "greenKing", -0.9, -1.8, 1.45, {
+  addChar(L, "greenKing", -0.45, -1.75, 1.45, {
     name: "Green King",
     say: [["Green King", "Merchants come and go on my highway. I take my toll in songs, not coin."], ["Green King", "You go to Horned Mountain? Then may the Eye not see you."]],
   }, "Green King");
-  const bride = addChar(L, "bride", 0.5, -1.8, 1.2, { name: "The bride", say: [["The bride", "He's lovely, really. A bit mossy. You get used to it."]] }, "The bride");
+  const bride = addChar(L, "bride", 0.45, -1.75, 1.2, { name: "The bride", say: [["The bride", "He's lovely, really. A bit mossy. You get used to it."]] }, "The bride");
   bride.face = -1;
 });

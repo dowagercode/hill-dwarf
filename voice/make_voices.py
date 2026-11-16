@@ -123,7 +123,7 @@ def clean(text):
 
 
 # Bump this when spoken() or SAY changes: lines they rewrite are then recorded again (see main()).
-TEXT_RULES = 5
+TEXT_RULES = 6
 
 # Words the voice gets wrong, and what it is given instead. Left: a pattern for the word as written
 # (any capitals). Right: another spelling, or the exact sounds in [[ ]] (IPA, as Piper reads them).
@@ -155,6 +155,7 @@ SAY = [
     (r"drawers", "[[ dɹˈɔːəz ]]", {JOHN}),
     (r"drawer", "[[ dɹˈɔːɹ ]]"),              # the British voices: "droor"
     (r"drawers", "[[ dɹˈɔːɹz ]]"),
+    (r"winds", "whinds"),                    # the path winds, like a clock (not the breeze); "wind" is always the breeze
     (r"Hm", "Hmm"),                           # "Hmm" is read as a hum; "Hm" is spelled out
     (r"Hm{3,}", "[[ hˈəmː ]]"),               # a long hum
     (r"Hmph", "Humph"),
