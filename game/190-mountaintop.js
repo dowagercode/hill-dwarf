@@ -19,7 +19,7 @@
 
 chapterRoom("mountaintop", {
   ch: 18, name: "The Mountaintop", outdoor: true, w: 10, d: 7,
-  floor: "stone", floorColor: 0x6a6070,
+  floor: "mtnEarth", floorColor: 0x8e8e9c,
   back: ["hornedMountain", "horned mountain"],
   light: { amb: 0x504868, dir: [0, -1, -0.2], dirCol: 0x302840, pts: [[[0, 2.4, -1.8], 0xff8a40, 9]] },
   fog: [0x0e0a10, 8, 26],
@@ -48,7 +48,7 @@ chapterRoom("mountaintop", {
   }, false);
 
   // ---- the crown of rock and the two horns ----
-  const rock = mat({ map: T.stone, color: 0x9aa0b0 }), rockDark = mat({ map: T.stone, color: 0x6a7080 });
+  const rock = mat({ map: T.mtnRock, color: 0xa4aab8, rep: [1, 2] }), rockDark = mat({ map: T.mtnRock, color: 0x747a8a, rep: [1, 2] });
   [[-0.9, 1.6, 0.4], [-0.3, 2.1, 0.45], [0.4, 1.9, 0.42], [1.0, 1.5, 0.38], [-1.5, 1.1, 0.35], [1.6, 1.2, 0.36], [0.05, 1.3, 0.5]].forEach(([x, h, r], i) =>
     put(L, new THREE.ConeGeometry(r, h, 4).translate(0, h / 2, 0), i % 2 ? rockDark : rock, x, 0, -2.9 - (i % 3) * 0.2, i * 0.7));
   [[-4.2, 4.6], [4.4, 5.2]].forEach(([x, h]) => put(L, new THREE.ConeGeometry(0.9, h, 5).translate(0, h / 2, 0).rotateZ(x < 0 ? 0.18 : -0.18), rockDark, x, 0, -4.5));

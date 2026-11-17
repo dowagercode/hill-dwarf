@@ -55167,6 +55167,70 @@ function solvedRoom(id, solved, firstBack, later) {
   };
 }
 
+// ---- natural rock textures, with no courses of brick ----
+// caveTex("name", size, base, lumps, cracks, glint, seed, o) makes T.name: a tiling square of rough rock,
+// lumps of lighter and darker colour (wider than tall, like bedding), wandering cracks and a few glints.
+// It is painted the first time a room asks for it (T isn't ready while this file loads), with its own
+// random numbers, so it doesn't shift the layout of anything else. Used by the grotto (150) and the
+// mountain (180, 190). o (optional, each part left out unless asked for):
+//   strata: [colours]  thin wavy bands across it, broken up, like layers in a crag (bands: how many)
+//   spots: [[colours, count, radius], ...]  clusters of flecks: lichen, moss, dirt
+//   pebbles: [colours], pebbleN, pebbleLit  little stones, each with a lit top and a dark underside
+//   lumpN: how many lumps (default size * 0.45); glints: how many glints (default size / 3)
+function caveTex(key, size, base, lumps, cracks, glint, seed, o = {}) {
+  Object.defineProperty(T, key, { configurable: true, get() {
+    let s = seed;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const tex = C(size, size, (x) => {
+      const px = (i, j) => x.fillRect(((i | 0) % size + size) % size, ((j | 0) % size + size) % size, 1, 1);   // wraps, so it tiles
+      x.fillStyle = base; x.fillRect(0, 0, size, size);
+      // Lumps of lighter and darker rock, wider than they are tall, like bedding.
+      for (let b = 0; b < (o.lumpN ?? size * 0.45); b++) {
+        x.fillStyle = lumps[b % lumps.length];
+        const cx = r() * size, cy = r() * size, rx = 2 + r() * size * 0.12, ry = 1.5 + r() * size * 0.06;
+        for (let n = 0; n < rx * ry * 2.4; n++) { const a = r() * 6.283, q = Math.sqrt(r()); px(cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q); }
+      }
+      // Strata: bands that wave gently (a whole number of waves across, so they still tile) and break off.
+      if (o.strata) for (let k = 0; k < (o.bands ?? 5); k++) {
+        x.fillStyle = o.strata[k % o.strata.length];
+        const y0 = r() * size, amp = 1 + r() * 2.5, waves = 1 + (r() * 2 | 0), ph = r() * 6.283, th = 1 + (r() < 0.4 ? 1 : 0);
+        for (let i = 0; i < size; i++) {
+          if (r() < 0.3) continue;   // gaps, so it reads as worn rock, not a painted line
+          const j = y0 + Math.sin(i / size * 6.283 * waves + ph) * amp;
+          for (let t = 0; t < th; t++) px(i, j + t);
+        }
+      }
+      for (let n = 0; n < size * 5; n++) { x.fillStyle = lumps[n % lumps.length]; px(r() * size, r() * size); }
+      // Cracks that wander, never straight.
+      x.fillStyle = cracks;
+      for (let k = 0; k < size / 10; k++) {
+        let cx = r() * size, cy = r() * size; const dx = r() < 0.5 ? -1 : 1;
+        for (let i = 0; i < size * 0.3; i++) { px(cx, cy); cx += dx * (r() < 0.7 ? 1 : 0); cy += r() < 0.45 ? 1 : r() < 0.2 ? -1 : 0; }
+      }
+      // Clusters of flecks: lichen on rock, moss and darker soil on the ground.
+      (o.spots || []).forEach(([cols, n, rad]) => {
+        for (let k = 0; k < n; k++) {
+          const cx = r() * size, cy = r() * size;
+          for (let m = 0; m < rad * rad * 2; m++) { x.fillStyle = cols[m % cols.length]; px(cx + (r() - 0.5) * rad * 2, cy + (r() - 0.5) * rad * 1.6); }
+        }
+      });
+      // Pebbles and grit.
+      if (o.pebbles) for (let k = 0; k < (o.pebbleN ?? size); k++) {
+        const cx = r() * size, cy = r() * size, w = 1 + (r() * 3 | 0), h = 1 + (r() * 2 | 0);
+        x.fillStyle = cracks; for (let i = 0; i < w; i++) px(cx + i, cy + h);   // its shadow
+        x.fillStyle = o.pebbles[k % o.pebbles.length];
+        for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) px(cx + i, cy + j);
+        if (o.pebbleLit && w > 1) { x.fillStyle = o.pebbleLit; px(cx, cy); }
+      }
+      // A few glints.
+      x.fillStyle = glint;
+      for (let n = 0; n < (o.glints ?? size / 3); n++) px(r() * size, r() * size);
+    });
+    Object.defineProperty(T, key, { value: tex, writable: true, configurable: true });
+    return tex;
+  } });
+}
+
 // ---- old stonework: standing stones, cairns, dolmens ----
 // Rough rock shapes for outdoor rooms. They use their own random numbers, so adding one
 // doesn't shift the layout of anything built after it.
@@ -64512,37 +64576,7 @@ approachScene("grottoMouth", {
   };
 });
 
-// ---- cave rock for the inside: rough and damp, with no courses of brick ----
-// Each texture is painted the first time a room asks for it (T isn't ready while this file loads),
-// with its own random numbers, so it doesn't shift the layout of anything else.
-function caveTex(key, size, base, lumps, cracks, glint, seed) {
-  Object.defineProperty(T, key, { configurable: true, get() {
-    let s = seed;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const tex = C(size, size, (x) => {
-      const px = (i, j) => x.fillRect(((i | 0) % size + size) % size, ((j | 0) % size + size) % size, 1, 1);   // wraps, so it tiles
-      x.fillStyle = base; x.fillRect(0, 0, size, size);
-      // Lumps of lighter and darker rock, wider than they are tall, like bedding.
-      for (let b = 0; b < size * 0.45; b++) {
-        x.fillStyle = lumps[b % lumps.length];
-        const cx = r() * size, cy = r() * size, rx = 2 + r() * size * 0.12, ry = 1.5 + r() * size * 0.06;
-        for (let n = 0; n < rx * ry * 2.4; n++) { const a = r() * 6.283, q = Math.sqrt(r()); px(cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q); }
-      }
-      for (let n = 0; n < size * 5; n++) { x.fillStyle = lumps[n % lumps.length]; px(r() * size, r() * size); }
-      // Cracks that wander, never straight.
-      x.fillStyle = cracks;
-      for (let k = 0; k < size / 10; k++) {
-        let cx = r() * size, cy = r() * size; const dx = r() < 0.5 ? -1 : 1;
-        for (let i = 0; i < size * 0.3; i++) { px(cx, cy); cx += dx * (r() < 0.7 ? 1 : 0); cy += r() < 0.45 ? 1 : r() < 0.2 ? -1 : 0; }
-      }
-      // A few wet glints.
-      x.fillStyle = glint;
-      for (let n = 0; n < size / 3; n++) px(r() * size, r() * size);
-    });
-    Object.defineProperty(T, key, { value: tex, writable: true, configurable: true });
-    return tex;
-  } });
-}
+// ---- cave rock for the inside: rough and damp, with no courses of brick (caveTex, 017-scene-helpers.js) ----
 caveTex("caveRock", 64, "#7c8090", ["#6a6e7e", "#8c90a0", "#5c6070", "#747a8c", "#9498a6"], "#3e4250", "#b8c4d8", 77);
 caveTex("caveFloor", 32, "#70747e", ["#62666e", "#7e828c", "#565a64", "#6a7078"], "#40434c", "#a4b0c0", 131);
 
@@ -66385,9 +66419,23 @@ function climbHint() {
     ["Orrin", "Mountains are honest, if you know how to listen. Unlike people."]];
 }
 
+// ---- the mountain's own rock and earth (caveTex, 017-scene-helpers.js); the mountaintop (190) uses them too ----
+// mtnRock: weathered grey crag, with layers, cracks and a few flecks of lichen. For the face, the horns, boulders.
+caveTex("mtnRock", 128, "#86888e", ["#7a7c82", "#94969a", "#6e7076", "#8e8a86", "#a0a0a2"], "#44454c", "#b8b8bc", 2203,
+  { strata: ["#6a6c72", "#9e9ea0", "#78756e"], bands: 9, glints: 14,
+    spots: [[["#a6ae74", "#bab27a", "#949c66"], 7, 2], [["#b4864a", "#9c7842"], 4, 1.5]] });
+// mtnFresh: pale, clean rock where a piece has just broken off: no lichen, sharp cracks. For the crumbling holds.
+caveTex("mtnFresh", 64, "#c4beb4", ["#b8b2a8", "#d0cac0", "#aca69c", "#ccc4b6"], "#5a554e", "#ece6dc", 389, { glints: 10 });
+// mtnWet: rock running with rain, dark and glinting. For pitch 2's wet holds.
+caveTex("mtnWet", 64, "#5c606c", ["#50545e", "#686c78", "#464a54", "#5a5e6c"], "#262830", "#c4d4e8", 1471, { glints: 40 });
+// mtnEarth: stony ground: dirt, scree and pebbles, a little moss. For the floor, the ledges' tops, grit.
+caveTex("mtnEarth", 64, "#7a6a58", ["#6e5e4c", "#86745e", "#5e5042", "#8a7a66"], "#3e342a", "#a89a86", 577,
+  { glints: 6, pebbles: ["#8e8c88", "#9c988e", "#7c7a74", "#a69e90"], pebbleLit: "#c8c4ba", pebbleN: 50,
+    spots: [[["#5a6a34", "#4a5a2c", "#6a7a3a"], 4, 2.5], [["#54463a", "#4a3e32"], 6, 3]] });
+
 chapterRoom("hornedMountain", {
   ch: 17, name: "Horned Mountain", outdoor: true, w: 12, d: 8,
-  floor: "stone", floorColor: 0x7a7468,
+  floor: "mtnEarth", floorColor: 0xb8b0a8,
   light: { amb: 0x8a7a80, dir: [0.5, -0.8, -0.4], dirCol: 0xb08060, pts: [] },
   fog: [0x6a5a6a, 12, 46],
   onEnter: [["", "The merchants' highway ends at the foot of Horned Mountain. There is no path. Only the cliff."],
@@ -66507,15 +66555,22 @@ chapterRoom("hornedMountain", {
   }, false);
 
   // ---- the cliff face ----
-  const rockM = mat({ map: T.stone, color: 0x8a8a96, rep: [13, 8] });
+  const rockM = mat({ map: T.mtnRock, color: 0x9a9aa2, rep: [6.5, 3.9] });
   const faceG = planeG(26, 15.6 * Math.hypot(1, 1 / K)); faceG.rotateX(TILT);
   put(L, faceG, rockM, 0, 0, Z0);
-  const stone = (c, em) => mat({ map: T.stone, color: c, em: em || 0 });
+  const stone = (c, em, tex) => mat({ map: tex || T.mtnRock, color: c, em: em || 0 });   // crag rock
+  const fresh = (c, em) => stone(c, em, T.mtnFresh), wet = (c, em) => stone(c, em, T.mtnWet), earth = (c, em) => stone(c, em, T.mtnEarth);
   const darkRock = stone(0x5a5a68), midRock = stone(0x7a7a88);
-  // Strata: thin dark seams across the face.
+  // Strata: thin dark seams across the face, broken into uneven runs that tilt and step, as bedding does.
+  const seamM = mat({ color: 0x3a3a46 });
+  let seamS = 97; const sr = () => (seamS = (seamS * 16807) % 2147483647) / 2147483647;   // own random numbers, so nothing else moves
   [1.0, 2.2, 3.5, 5.3, 6.6, 8.0, 10.2, 11.5, 12.8].forEach((v, i) => {
-    const seam = put(L, boxG(26, 0.06, 0.05), mat({ color: 0x3a3a46 }), 0, v, faceZ(v) + 0.02);
-    seam.rotation.z = (i % 3 - 1) * 0.03;
+    for (let u = -13 + sr() * 2; u < 13;) {
+      const len = 1.2 + sr() * 3.4, y = v + (sr() - 0.5) * 0.16;
+      const seam = put(L, boxG(len, 0.04 + sr() * 0.04, 0.05), seamM, u + len / 2, y, faceZ(y) + 0.02);
+      seam.rotation.z = (i % 3 - 1) * 0.03 + (sr() - 0.5) * 0.08;
+      u += len + 0.3 + sr() * 1.4;
+    }
   });
   // Buttresses either side of the climbing line, so it reads as a gully up a great crag.
   for (let v = 0; v < 14; v += 1.1) [-1, 1].forEach((s) => {
@@ -66524,7 +66579,7 @@ chapterRoom("hornedMountain", {
   });
   // The summit: a plateau with a crown of jagged rock, and the two horns.
   const TOPV = LEDGES.top.v, topZ = faceZ(TOPV);
-  put(L, boxG(26, 0.6, 7), midRock, 0, TOPV - 0.6, topZ - 3.5);
+  put(L, boxG(26, 0.6, 7), earth(0xb0a8a0), 0, TOPV - 0.6, topZ - 3.5);
   [[-2.4, 1.4], [-1.5, 2.0], [-0.4, 1.2], [0.8, 1.8], [1.7, 1.1], [3.4, 1.6], [-3.6, 1.3]].forEach(([x, h], i) =>
     put(L, new THREE.ConeGeometry(0.45, h, 4).translate(0, h / 2, 0), i % 2 ? darkRock : midRock, x, TOPV, topZ - 1.6 - (i % 3) * 0.4, i));
   [-1, 1].forEach((s) => {
@@ -66581,13 +66636,13 @@ chapterRoom("hornedMountain", {
   // ---- the holds ----
   const holdGroups = {};
   const crackM = mat({ color: 0x1a1a22 });
-  function knob(g, color, em, r = 0.26) { return put(L, new THREE.DodecahedronGeometry(r, 0), stone(color, em), 0, 0.05, 0, 0, null, g); }
+  function knob(g, color, em, r = 0.26, tex) { return put(L, new THREE.DodecahedronGeometry(r, 0), stone(color, em, tex), 0, 0.05, 0, 0, null, g); }
   function bush(g, cols, n, spread) {
     const b = new THREE.Group(); g.add(b);
     for (let i = 0; i < n; i++) put(L, new THREE.ConeGeometry(0.1, 0.42, 4).translate(0, 0.21, 0).rotateZ((i / (n - 1) - 0.5) * spread), mat({ color: cols[i % cols.length] }), 0, 0, 0.08, 0, null, b);
     return b;
   }
-  function grit(g) { for (let i = 0; i < 6; i++) put(L, boxG(0.07, 0.06, 0.07), stone(0x9a8e7a), (i - 2.5) * 0.08, -0.06, 0.12 + (i % 2) * 0.04, i, null, g); }
+  function grit(g) { for (let i = 0; i < 6; i++) put(L, boxG(0.07, 0.06, 0.07), earth(0xd0c8b8), (i - 2.5) * 0.08, -0.06, 0.12 + (i % 2) * 0.04, i, null, g); }
   function lichen(g, y = 0.05) {
     [[-0.09, 0.12, 0xd8a030], [0.08, 0.02, 0xc8c040], [-0.02, -0.08, 0xe0b848], [0.11, 0.14, 0xd89030]].forEach(([x, yy, c]) =>
       put(L, boxG(0.08, 0.08, 0.03), mat({ color: c, em: 0.35 }), x, y + yy, 0.24, 0, null, g));
@@ -66603,12 +66658,12 @@ chapterRoom("hornedMountain", {
     holdGroups[id] = g;
     if (h.look === "lichen") { knob(g, 0x9a9aa4); lichen(g); }
     else if (h.look === "pale") {
-      knob(g, 0xe8d4b4, 0.15);
+      knob(g, 0xf0e0c4, 0.15, 0.26, T.mtnFresh);
       const c1 = put(L, boxG(0.03, 0.34, 0.03), crackM, 0.02, -0.12, 0.25, 0, null, g); c1.rotation.z = 0.5;
       const c2 = put(L, boxG(0.03, 0.22, 0.03), crackM, -0.06, -0.04, 0.25, 0, null, g); c2.rotation.z = -0.7;
-      put(L, boxG(0.06, 0.05, 0.06), stone(0xe8d4b4), 0.12, -0.24, 0.2, 0, null, g);
+      put(L, boxG(0.06, 0.05, 0.06), fresh(0xf0e0c4), 0.12, -0.24, 0.2, 0, null, g);
     } else if (h.look === "wet") {
-      knob(g, 0x3a3e4c, 0.12);
+      knob(g, 0x6a6e80, 0.12, 0.26, T.mtnWet);
       put(L, boxG(0.03, 0.18, 0.03), mat({ color: 0x8aa0c0, em: 0.5 }), 0.06, -0.3, 0.2, 0, null, g);   // a drip
       g.userData.scuff = put(L, boxG(0.22, 0.05, 0.04), mat({ color: 0xe8e0d0, em: 0.5 }), 0, 0.27, 0.12, 0, null, g);
     } else if (h.look === "gorse") {
@@ -66616,9 +66671,9 @@ chapterRoom("hornedMountain", {
       [[-0.12, 0.3], [0.1, 0.36], [0.02, 0.22], [0.16, 0.18]].forEach(([x, y]) => put(L, boxG(0.06, 0.06, 0.06), mat({ color: 0xf0c020, em: 0.6 }), x, y, 0.16, 0, null, g.userData.bush));
       grit(g);
       const crack = new THREE.Group(); g.add(crack); g.userData.crack = crack;
-      put(L, boxG(0.34, 0.9, 0.03), stone(0xc8bea8, 0.25), 0, -0.2, 0.05, 0, null, crack);   // pale broken rim, so the dark slot stands out
+      put(L, boxG(0.34, 0.9, 0.03), fresh(0xd8d0c0, 0.25), 0, -0.2, 0.05, 0, null, crack);   // pale broken rim, so the dark slot stands out
       put(L, boxG(0.2, 0.8, 0.05), mat({ color: 0x07070c }), 0, -0.2, 0.08, 0, null, crack);
-      put(L, boxG(0.42, 0.09, 0.12), stone(0xb0a890, 0.2), 0, -0.2, 0.13, 0, null, crack);
+      put(L, boxG(0.42, 0.09, 0.12), fresh(0xc0b8a4, 0.2), 0, -0.2, 0.13, 0, null, crack);
       lichen(crack, 0.0);
     } else if (h.look === "juniper") {
       [[-0.14, 0.1], [0.12, 0.14], [0, 0.28]].forEach(([x, y]) => put(L, new THREE.DodecahedronGeometry(0.18, 0), mat({ color: 0x2a4a30 }), x, y, 0.1, 0, null, g));
@@ -66629,7 +66684,7 @@ chapterRoom("hornedMountain", {
       grit(g);
     } else if (h.look === "ice") {
       put(L, boxG(1.4, 1.0, 0.06), mat({ color: 0xb8e0f4, em: 0.45, alpha: 0.75 }), 0, -0.3, 0.02, 0, null, g);
-      knob(g, 0x6a8aa0, 0.3, 0.2);
+      knob(g, 0x9ab8d0, 0.3, 0.2, T.mtnWet);
     }
   });
   // The ledges.
@@ -66638,8 +66693,8 @@ chapterRoom("hornedMountain", {
     const g = group(L, mid, l.v, faceZ(l.v), 0, {
       name: l.name, get stand() { return [P.pos.x, P.pos.y]; }, run: () => tryLedge(id),
     });
-    put(L, boxG(w, 0.34, 0.6), stone(0x8e8a9c), 0, -0.2, 0.2, 0, null, g);   // a lighter slab than the face, so it stands out
-    put(L, boxG(w - 0.2, 0.05, 0.7), stone(0xb4aec0, 0.2), 0, -0.09, 0.22, 0, null, g);   // a pale lit lip, so the ledge reads as somewhere to stand
+    put(L, boxG(w, 0.34, 0.6), stone(0xa4a2ac), 0, -0.2, 0.2, 0, null, g);   // a lighter slab than the face, so it stands out
+    put(L, boxG(w - 0.2, 0.05, 0.7), earth(0xf0e8e0, 0.2), 0, -0.09, 0.22, 0, null, g);   // a pale lit lip of earth and grit, so the ledge reads as somewhere to stand
     put(L, boxG(w - 0.3, 0.06, 0.08), mat({ color: 0x2a2a32 }), 0, -0.3, 0.5, 0, null, g);
   });
   // The gully to the summit: a dark cleft with chockstones jammed in it.
@@ -67206,7 +67261,7 @@ checkpoint("Ch XVII: back, storm cleared", "hornedMountain", { back_hornedMounta
 
 chapterRoom("mountaintop", {
   ch: 18, name: "The Mountaintop", outdoor: true, w: 10, d: 7,
-  floor: "stone", floorColor: 0x6a6070,
+  floor: "mtnEarth", floorColor: 0x8e8e9c,
   back: ["hornedMountain", "horned mountain"],
   light: { amb: 0x504868, dir: [0, -1, -0.2], dirCol: 0x302840, pts: [[[0, 2.4, -1.8], 0xff8a40, 9]] },
   fog: [0x0e0a10, 8, 26],
@@ -67235,7 +67290,7 @@ chapterRoom("mountaintop", {
   }, false);
 
   // ---- the crown of rock and the two horns ----
-  const rock = mat({ map: T.stone, color: 0x9aa0b0 }), rockDark = mat({ map: T.stone, color: 0x6a7080 });
+  const rock = mat({ map: T.mtnRock, color: 0xa4aab8, rep: [1, 2] }), rockDark = mat({ map: T.mtnRock, color: 0x747a8a, rep: [1, 2] });
   [[-0.9, 1.6, 0.4], [-0.3, 2.1, 0.45], [0.4, 1.9, 0.42], [1.0, 1.5, 0.38], [-1.5, 1.1, 0.35], [1.6, 1.2, 0.36], [0.05, 1.3, 0.5]].forEach(([x, h, r], i) =>
     put(L, new THREE.ConeGeometry(r, h, 4).translate(0, h / 2, 0), i % 2 ? rockDark : rock, x, 0, -2.9 - (i % 3) * 0.2, i * 0.7));
   [[-4.2, 4.6], [4.4, 5.2]].forEach(([x, h]) => put(L, new THREE.ConeGeometry(0.9, h, 5).translate(0, h / 2, 0).rotateZ(x < 0 ? 0.18 : -0.18), rockDark, x, 0, -4.5));
