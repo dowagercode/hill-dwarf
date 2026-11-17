@@ -665,7 +665,11 @@ AUTO.room("weddingWood", async (bot) => {
   } else await bot.exit("greenHall");
   await bot.idle();
 });
-AUTO.room("greenHall", async (bot) => { await bot.exit("hornedMountain"); });
+// The hall: sing the Green King the story-song, each verse the true way, for the Greenwood eye.
+AUTO.room("greenHall", async (bot) => {
+  if (!bot.f.songDone) { await bot.click("Green King"); await bot.until(() => bot.f.songDone, 60000, "the song to be sung"); }
+  await bot.exit("hornedMountain");
+}, { pick: GREEN_SONG.map((v) => v.true[0]) });
 
 // XVII. Horned Mountain: the lichen holds, the gorse (it rips out, keep it), the crack behind it; the goat's
 // scuffed holds and the juniper; the gorse for the ram; up the gully.
