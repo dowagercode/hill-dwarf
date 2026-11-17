@@ -4,8 +4,8 @@ Written by `voice/make_voices.py`. Dialogue is spoken by [Piper](https://github.
 
 | Characters | Voice | From | License |
 |---|---|---|---|
-| Narrator, Green King, Master Thistlebone, Big orc | Norman (`en_US-norman-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
-| Dwarf, Beetle, Peddler | Northern English Male (`en_GB-northern_english_male-medium`) | Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83) | CC BY-SA 4.0 |
+| Green King, Master Thistlebone, Big orc | Norman (`en_US-norman-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
+| Narrator, Dwarf, Beetle, Peddler | Northern English Male (`en_GB-northern_english_male-medium`) | Crowdsourced UK and Ireland English Dialect speech data set (Google, OpenSLR 83) | CC BY-SA 4.0 |
 | Sir Wendeline, Lost soul | Cori (`en_GB-cori-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
 | Orrin, Villager, Frog | John (`en_US-john-medium`) | Bryce Beattie, from public-domain LibriVox recordings | Public domain |
 | Old Moss, Raccoon bandit, Satyr, Orc, Wulfric | Joe (`en_US-joe-medium`) | OHF-Voice voice datasets | CC0 |

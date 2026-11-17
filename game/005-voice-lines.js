@@ -6,7 +6,6 @@ const VOICE_CREDITS = [
   "voice": "Norman",
   "model": "en_US-norman-medium",
   "characters": [
-   "Narrator",
    "Green King",
    "Master Thistlebone",
    "Big orc"
@@ -18,6 +17,7 @@ const VOICE_CREDITS = [
   "voice": "Northern English Male",
   "model": "en_GB-northern_english_male-medium",
   "characters": [
+   "Narrator",
    "Dwarf",
    "Beetle",
    "Peddler"
