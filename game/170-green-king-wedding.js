@@ -623,7 +623,7 @@ chapterRoom("greenHall", {
     lanterns.push(put(L, boxG(0.22, 0.28, 0.22), lanternM, x, 2.3, z));
   }));
   // Moss for carpet, up the middle to the high table, and in patches about the floor.
-  put(L, floorG(w, d), mat({ map: T.wood, color: 0x8a7656, rep: [w, d] }), 0, 0.01, 0);   // the floor, dark with age
+  L.scene.children.find((o) => o.isMesh).material.uniforms.uColor.value.setHex(0x9a8462);   // the floor (the room's first mesh), dark with age
   put(L, floorG(3.2, 9.4), moss, 0, 0.03, 0.6);
   put(L, floorG(8.2, 1.6), moss, 0, 0.034, -3.4);
   scatter(L, 16, [-7.8, 7.8, -5.4, 5.4], (x, z) => { if (Math.abs(x) > 3.6 && Math.abs(x) < 6.2) return; put(L, new THREE.CircleGeometry(0.3 + rnd() * 0.4, 7).rotateX(-Math.PI / 2), mat({ color: 0x4a7a32 }), x, 0.02, z); });
