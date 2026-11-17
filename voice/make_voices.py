@@ -55,7 +55,7 @@ def effect_filter(extra):
 # Speaker name in the dialogue -> (Piper voice, pitch shift in semitones, speed: >1 is slower, effect from EFFECTS or an ffmpeg filter)
 # Changing a speaker's recipe here re-records all of that speaker's lines next run.
 CAST = {
-    "": ("en_US-norman-medium", 0, 1.05, None),                       # the narrator
+    "": ("en_GB-northern_english_male-medium", -1, 1.05, None),       # the narrator: the dwarf's voice, 1 up (Norman stuttered)
     "Dwarf": ("en_GB-northern_english_male-medium", -2, 1.05, None),
     "Sir Wendeline": ("en_GB-cori-medium", 0, 1.0, None),
     "Orrin": ("en_US-john-medium", -1, 1.15, None),
@@ -146,6 +146,9 @@ SAY = [
     (r"Satyr", "sateer", {JOE}),              # sah-TEER (not "SAT-er")
     (r"Satyrs", "sateers", {JOE}),
     (r"Satyr's", "sateer's", {JOE}),
+    (r"Satyr", "[[ sætˈɪə ]]", {""}),        # the narrator (Northern English Male, 1 up): sa-TEER
+    (r"Satyrs", "[[ sætˈɪəz ]]", {""}),
+    (r"Satyr's", "[[ sætˈɪəz ]]", {""}),
     (r"Satyr", "sahteer"),
     (r"Satyrs", "sahteers"),
     (r"Satyr's", "sahteer's"),
@@ -156,7 +159,10 @@ SAY = [
     (r"drawers", "[[ dɹˈɔːəz ]]", {JOHN}),
     (r"drawer", "[[ dɹˈɔːɹ ]]"),              # the British voices: "droor"
     (r"drawers", "[[ dɹˈɔːɹz ]]"),
-    (r"winds", "whinds"),                    # the path winds, like a clock (not the breeze); "wind" is always the breeze
+    (r"stalagmite", "stuhlagmite", {NORMAN}),       # stuh-LAG-mite (Norman says STAL-ag-mite; hyphens make him stutter)
+    (r"stalagmites", "stuhlagmites", {NORMAN}),
+    (r"Tink", "Ring", {NORMAN}),                    # "Tink." makes Norman stutter on the next words
+    (r"winds", "whinds"),                   # the path winds, like a clock (not the breeze); "wind" is always the breeze
     (r"Hm", "Hmm"),                           # "Hmm" is read as a hum; "Hm" is spelled out
     (r"Hm{3,}", "[[ hˈəmː ]]"),               # a long hum
     (r"Hmph", "Humph"),

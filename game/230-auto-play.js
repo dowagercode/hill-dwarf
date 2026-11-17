@@ -617,14 +617,8 @@ AUTO.room("bracketTree", async (bot) => {
   await bot.exit("grottoMouth", { name: "The merchants' road" });
 });
 
-// XIV. The grotto: meet the souls, fetch the things left at the mouth, give each its own, then a drop of spring water.
+// XIV. The grotto: meet the souls, find the things hidden behind the stalagmites, give each its own, then a drop of spring water.
 AUTO.room("grottoMouth", async (bot) => {
-  const f = bot.f;
-  if (f.metSouls) {
-    for (const [k, name] of [["boot", "boot"], ["hat", "pointed blue hat"], ["doll", "faceless doll"]]) {
-      if (!f["got_" + k]) await bot.click("Things left behind", { pick: "Take the " + name });
-    }
-  }
   await bot.exit("grotto", { name: "Under the arch" });
 });
 AUTO.room("grotto", async (bot) => {
@@ -634,6 +628,7 @@ AUTO.room("grotto", async (bot) => {
     if (!f.metSouls) await bot.click(soul(0));
     for (const [i, s] of GROTTO_SOULS.entries()) {
       if (f["thing_" + s.id]) continue;
+      if (!bot.has(s.item) && !f["got_" + s.item]) await bot.click((h) => h.thing === s.item);
       if (!bot.has(s.item)) { await bot.exit("grottoMouth"); return; }
       await bot.use(s.item, soul(i));
     }

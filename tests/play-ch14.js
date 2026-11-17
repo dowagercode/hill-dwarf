@@ -39,8 +39,7 @@
   M.S.items.push("mallet", "husk", "springWater");
   note("start");
 
-  // The pile, before the souls are met: just a look.
-  await use("Things left behind"); check(!F.metSouls && !M.S.items.includes("boot"), "before the souls, the pile is only looked at");
+  check(!M.L.hots.some((o) => o.userData.hot.thing), "nothing left behind at the mouth any more");
   check(!hot("Milestone") || /scratched/.test(flat(hot("Milestone").say())), "the milestone shows scratched names");
   await use("Under the arch"); await until(() => M.L.id === "grotto" && !M.busy, 9000); await w(600); await settle();
   check(M.L.id === "grotto", "went into the grotto");
@@ -49,20 +48,29 @@
   check(!!shut && !shut.userData.hot.go, "the way on is shut and dark");
   await run(shut.userData.hot);
 
+  // The three things are hidden behind stalagmites. Before the souls are met, they're only noticed.
+  const thing = (k) => M.L.hots.find((o) => o.userData.hot.thing === k && shown(o.userData.hot))?.userData.hot;
+  check(["boot", "hat", "doll"].every((k) => thing(k) && thing(k).name === "Something behind the stalagmites"), "three things hidden behind the stalagmites");
+  const spots = ["boot", "hat", "doll"].map((k) => thing(k).stand);
+  check(spots.every((a, i) => spots.every((b, j) => i === j || Math.hypot(a[0] - b[0], a[1] - b[1]) > 5)), "each hidden in a different part of the cave: " + JSON.stringify(spots));
+  check(spots.every(([x, z]) => M.navCheck(x, z).ok), "each can be walked to");
+  await run(thing("hat")); check(!F.metSouls && !M.S.items.includes("hat") && !F.got_hat, "before the souls, the hat is only noticed");
+  check(thing("hat") && thing("hat").name === "Pointed blue hat", "once seen, it shows its name: " + (thing("hat") || {}).name);
+
   // Meet the souls; the water runs through before they have their things.
   await run(soul(0)); check(!!F.metSouls, "talking to a soul sets metSouls");
   await run(soul(1)); await run(soul(2));
   await run(soul(0), "springWater"); check(!F.named_pell && !F.thing_pell, "water before the thing: nothing to hold on to");
+  const oh = flat(hot("Orrin").say()); check(/stalagmites/.test(oh), "Orrin points at the stalagmites: " + oh);
   await use("Orrin"); note("met");
-  await go("grottoMouth", "grotto");
+  check(/stalagmites/.test(M.goal()), "the goal says where to look: " + M.goal());
 
-  // Pick up the three things.
-  await use("Things left behind", null, "Take the boot"); check(M.S.items.includes("boot") && !!F.got_boot, "took the boot");
-  await use("Things left behind", null, "Take the pointed blue hat"); check(M.S.items.includes("hat"), "took the hat");
-  await use("Things left behind", null, "Take the faceless doll"); check(M.S.items.includes("doll"), "took the doll");
-  check(!hot("Things left behind"), "the pile is gone");
+  // Find the three things.
+  await run(thing("boot")); check(M.S.items.includes("boot") && !!F.got_boot, "took the boot");
+  await run(thing("hat")); check(M.S.items.includes("hat") && !!F.got_hat, "took the hat");
+  await run(thing("doll")); check(M.S.items.includes("doll") && !!F.got_doll, "took the doll");
+  check(!thing("boot") && !thing("hat") && !thing("doll"), "all three found: the hiding places are empty");
   note("things");
-  await go("grotto", "grottoMouth");
 
   // Wrong gives: the company forgets.
   await run(soul(0), "boot"); check(M.S.items.includes("boot") && F.forgot === 1 && !F.thing_pell, "wrong give: kept, forgot=1");

@@ -62,12 +62,12 @@
       [4.6, -1.4, "barrow", "Wheelbarrow", [["", "A wheelbarrow, piled with earth. Someone was digging, and stopped."], ["Dwarf", "Little hand prints all along the handles."]]],
     ],
     grottoMouth: [
-      [-4.2, -2.5, "pool", "Drip pool", [["", "Water drips from the arch into a still little pool. Plink. Plink."], ["Dwarf", "It's kept time like that for a thousand years. Better than a drummer."]]],
-      [4.6, -1.9, "sticks", "Walking sticks", [["", "A bundle of walking sticks leans on the rock, left by people who went in."], ["Dwarf", "They didn't need them coming back out. Or they didn't come back out."]]],
+      [-2.4, -4.4, "pool", "Drip pool", [["", "Water drips from the arch into a still little pool. Plink. Plink."], ["Dwarf", "It's kept time like that for a thousand years. Better than a drummer."]]],
+      [2.8, -4.5, "sticks", "Walking sticks", [["", "A bundle of walking sticks leans on the rock, left by people who went in."], ["Dwarf", "They didn't need them coming back out. Or they didn't come back out."]]],
     ],
     grotto: [
-      [-3.9, -2.0, "pool", "Black puddle", [["", "A puddle so still it looks like a hole in the floor. The dwarf's face looks up out of it."], ["Dwarf", "Beard's looking well, at least."]]],
-      [3.9, -2.6, "fossil", "Shell in the stone", [["", "A curled shell, set in the rock like a brooch. This was all sea, once."], ["Dwarf", "Long before the souls came. Long before anyone."]]],
+      [2.6, 1.0, "pool", "Black puddle", [["", "A puddle so still it looks like a hole in the floor. The dwarf's face looks up out of it."], ["Dwarf", "Beard's looking well, at least."]]],
+      [-3.2, -5.25, "fossil", "Shell in the stone", [["", "A curled shell, set in the rock like a brooch. This was all sea, once."], ["Dwarf", "Long before the souls came. Long before anyone."]]],
     ],
     village: [
       [-3.5, -2.0, "coop", "Hen house", [["", "A hen house. One hen stands outside it, glaring at the pies."], ["Dwarf", "She knows what's in them. Don't tell her."]]],
