@@ -211,8 +211,8 @@ function daggerModel(L, parent, s = 1) {
 const DAGGER_ROOMS = {
   // The dagger standing in the dwarf's own table, once he has left it there. Click it to take it back.
   mushHome(lv) {
-    const stuck = group(lv, -0.42, 0.73, -0.05, 0, {
-      name: "Dagger in the table", show: () => !!S.flags.daggerInTable, stand: [-0.7, 0.55],
+    const stuck = group(lv, 0.3, 0.74, 0.55, 0, {
+      name: "Dagger in the table", show: () => !!S.flags.daggerInTable, stand: [0.35, 1.3],
       say: () => [["", "A good tug, and it's back in his belt."], () => { S.flags.daggerInTable = false; add(DAGGER); }, ["Dwarf", "Come on, then. One more walk."]],
     });
     daggerModel(lv, stuck, 0.9);

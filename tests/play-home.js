@@ -55,13 +55,25 @@
   await use("Toadstool house");
   check(!M.S.flags.homeOwned && M.L.id === "weddingWood" && !!M.S.flags.sawToLet, "it is to let, and locked");
   check(said.some((t) => /NO WIZARDS/.test(t)), "the sign says no wizards");
+  check(!hot("Your toadstool house") && !M.L.hots.some((o) => o.userData.hot.go === "mushGarden" && shown(o.userData.hot)), "during the story there's no way to the house: it's only seen far off");
 
   // ---- after the end: the door opens ----
   await jump("Home: the door opens (after the end)");
   check(!M.L.chars.some((c) => c.key === "wizard" && c.root.visible), "Orrin is no longer waiting in the wood");
   await use("Toadstool house");
+  await until(() => M.L.id === "mushGarden" && !M.busy, 8000); await settle();
+  check(M.L.id === "mushGarden" && !!M.S.flags.homeGiven && !M.S.flags.homeOwned, "the Green King's note: he walks off up the path to the house");
+  { // the walk up: thick fog at the way in, lifting as he nears the house
+    const near = () => { const p = M.L.player.pos; return Math.hypot(p.x + 4.8, p.y - 0.65); };
+    await w(400); const far = M.L.fog[2];
+    check(far < 14 && near() > 3, "at the way in the fog is thick (fog ends at " + far.toFixed(1) + ")");
+    M.L.player.target = M.L.player.pos.clone().set(-4.8, 1.0); await until(() => !M.L.player.target, 8000); await w(400);
+    check(M.L.fog[2] > 40, "by the door it has lifted (fog ends at " + M.L.fog[2].toFixed(1) + ")");
+    check(/try the door/.test(M.goal()), "the goal says to try the door: " + M.goal());
+  }
+  await use("Front door");
   await until(() => M.L.id === "mushHome" && !M.busy, 8000); await settle();
-  check(M.L.id === "mushHome" && !!M.S.flags.homeOwned, "the Green King's note: the house is his, and he walks in");
+  check(M.L.id === "mushHome" && !!M.S.flags.homeOwned, "the snail knocker clicks, the door opens: the house is his, and he walks in");
   check(/Day 1 at the toadstool house/.test(M.goal()), "the goal line shows the day, acorns and basket: " + M.goal());
   check(M.DEBUG_POINTS.filter((c) => /^Home:/.test(c.name)).length >= 5, "checkpoints for the house");
 
@@ -69,6 +81,8 @@
   await use("Back door to the garden");
   await until(() => M.L.id === "mushGarden" && !M.busy, 8000); await settle();
   check(M.L.id === "mushGarden", "out of the back door into the garden");
+  check(said.some((t) => /Eight beds of dark earth/.test(t)), "now the garden tells its own story (the frog and his cart)");
+  check(Math.hypot(M.L.player.pos.x - 1.33, M.L.player.pos.y + 2.53) < 0.6, "he comes out by the back door, beside the beds");
   const G = () => M.L.garden;
   check([0, 1, 2, 3, 4, 5, 6, 7].every((i) => G().stateOf(i) === "empty"), "eight empty beds");
   check(/Empty bed: plant turnips/.test(M.L.hots.find((o) => /bed/.test(o.userData.hot.name)).userData.hot.name), "a bed's label says what a click will do");
@@ -192,8 +206,12 @@
 
   // ---- stepping outside: no title card, back in the wood ----
   await menu("Balefire Wireless", "Turn it off");
-  M.act(hot("Door to the Tangled Wood"));
-  check(await until(() => M.L.id === "weddingWood" && !M.busy, 8000), "the front door leads back to the wood");
+  M.act(hot("Front door"));
+  check(await until(() => M.L.id === "mushGarden" && !M.busy, 8000), "the front door leads out in front of the house");
+  await settle();
+  check(Math.hypot(M.L.player.pos.x + 4.8, M.L.player.pos.y - 0.95) < 0.6, "he comes out by the front door");
+  M.act(hot("Path to the Tangled Wood"));
+  check(await until(() => M.L.id === "weddingWood" && !M.busy, 8000), "the path leads back to the wood");
   check(document.getElementById("card").hidden !== false, "no title card for stepping outside");
   check(!!hot("Your toadstool house"), "and the house is there to walk back into");
 

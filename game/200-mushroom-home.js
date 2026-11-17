@@ -1,13 +1,16 @@
 // 200-mushroom-home.js: after the story, a home of his own.
-// A toadstool house stands at the edge of the Tangled Wood (170-green-king-wedding.js draws it with
-// mushHouseOutside). It is TO LET all through the story, and the Green King gives it to the dwarf
-// once Orrin is gone (S.flags.orrinGone). Then there are two rooms, and no more plot:
+// A toadstool house stands beyond the Tangled Wood (170-green-king-wedding.js shows it, far off in the fog,
+// with mushHouseOutside). It is TO LET all through the story, with no way to it, and the Green King gives it
+// to the dwarf once Orrin is gone (S.flags.orrinGone). Then a path leads to it, and there are two rooms, and
+// no more plot:
 //
-//   mushHome    one round room. Things to choose: rug, walls, quilt, table, picture, lantern, mantel.
-//               The bed sleeps till morning. Sir Wendeline asks for vegetables and pays in acorns.
-//               The Balefire Wireless plays any song, with Wulfric the Loud and his adverts in between.
-//   mushGarden  eight beds. Plant, water three times, pick. The frog's cart buys the harvest and
-//               sells seeds, tools and furnishings.
+//   mushHome    one round room (10.4 across) inside the stalk, under the gills of the cap. Things to choose:
+//               rug, walls, quilt, table, picture, lantern, mantel. The bed sleeps till morning. Sir
+//               Wendeline asks for vegetables and pays in acorns. The Balefire Wireless plays any song,
+//               with Wulfric the Loud and his adverts in between.
+//   mushGarden  the clearing round the house (16 by 11): the walk up from the wood, the fog lifting as he
+//               nears the door, and round the side eight beds. Plant, water three times, pick. The frog's
+//               cart buys the harvest and sells seeds, tools and furnishings.
 //
 // Everything is kept in S.flags.home (see homeState). These rooms belong to no chapter, so walking
 // into them never shows a title card or changes the song: the wireless does that.
@@ -235,7 +238,14 @@ function radioMenu() {
 // ---------- pictures ----------
 function homeTextures() {
   if (T.homePlaster) return;
-  T.homePlaster = C(32, 32, (x) => { x.fillStyle = "#d8ccb0"; x.fillRect(0, 0, 32, 32); noise(x, 32, 32, ["#cfc2a4", "#e2d8be", "#c4b698"], 220); });
+  // The flesh of the stalk: pale cream, with fine fibres running up it. Plain plaster inside is a thin wash over it.
+  const fibres = (x, base, cols, n) => { x.fillStyle = base; x.fillRect(0, 0, 32, 32);
+    for (let i = 0; i < n; i++) { x.fillStyle = cols[i % cols.length]; x.fillRect(rnd() * 32 | 0, rnd() * 32 | 0, 1, 3 + (rnd() * 9 | 0)); } };
+  T.homeStalk = C(32, 32, (x) => fibres(x, "#e6dcc2", ["#d6caac", "#f0e8d2", "#cbbd9c"], 90));
+  T.homePlaster = C(32, 32, (x) => { fibres(x, "#e4d9bf", ["#d8ccb0", "#ece4cc", "#d2c4a6"], 50); noise(x, 32, 32, ["#ddd1b5", "#e9e0c6"], 120); });
+  // The gills under the cap: thin cream plates with shadow between, drawn up and down (they fan out from the middle).
+  T.homeGills = C(8, 32, (x) => { x.fillStyle = "#efe6d0"; x.fillRect(0, 0, 8, 32); x.fillStyle = "#c8b896"; x.fillRect(3, 0, 2, 32);
+    x.fillStyle = "#a89874"; x.fillRect(4, 0, 1, 32); x.fillStyle = "#f8f2e2"; x.fillRect(0, 0, 1, 32); noise(x, 8, 32, ["#e2d6bc", "#d8caa8"], 30); });
   T.homeSpots = C(32, 32, (x) => { x.fillStyle = "#e8dcc0"; x.fillRect(0, 0, 32, 32); noise(x, 32, 32, ["#dfd2b4", "#efe6cc"], 120);
     x.fillStyle = "#b03a2e"; [[6, 6, 3], [22, 10, 4], [12, 22, 3], [27, 26, 2], [3, 28, 2]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }); });
   T.homeStripes = C(32, 32, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#3e6a34" : "#5a8a44"; x.fillRect(i * 4, 0, 4, 32); }
@@ -275,71 +285,145 @@ function frogSprite() {
 }
 
 // ---------- the toadstool itself ----------
-// A big toadstool with a round door. Returns its group. fog: how much the wood's fog hides it (0-1).
-function toadstoolHouse(L, x, z, s, ry, fog, hot) {
-  const g = group(L, x, 0, z, ry, hot); g.scale.setScalar(s);
-  const stalk = mat({ color: 0xd8ceb2, em: 0.12, fog }), cap = mat({ color: 0xa83a30, em: 0.14, fog }), spot = mat({ color: 0xe8e0c8, em: 0.2, fog });
-  put(L, new THREE.CylinderGeometry(0.42, 0.52, 0.9, 10).translate(0, 0.45, 0), stalk, 0, 0, 0, 0, null, g);
-  put(L, new THREE.SphereGeometry(1.0, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.6, 1), cap, 0, 0.86, 0, 0, null, g);
-  put(L, new THREE.CircleGeometry(1.0, 12).rotateX(Math.PI / 2), mat({ color: 0x6a5a48, fog }), 0, 0.86, 0, 0, null, g);
-  [[0.1, 0.35, 0.26], [0.5, -0.2, 0.17], [-0.55, 0.2, 0.2], [-0.15, -0.55, 0.14], [0.65, 0.3, 0.12], [-0.4, 0.62, 0.13], [0.2, 0.78, 0.1], [-0.75, -0.2, 0.1]].forEach(([px, pz, r]) => {
-    const rr = Math.min(0.98, Math.hypot(px, pz)), y = 0.86 + Math.sqrt(1 - rr * rr) * 0.6;
-    put(L, new THREE.SphereGeometry(r, 6, 4).scale(1, 0.35, 1), spot, px, y - 0.02, pz, 0, null, g);
+// A squat toadstool, big enough to hold the round room inside (mushHome is 10.4 across): a stalk 11.2 across
+// and 3.4 high, flaring a little at the foot, under a red cap 16 across. Its front (+z) has the round green
+// door, with round windows either side. The back door is round the side (HOUSE.back radians toward +x),
+// facing the garden. fog: how much the fog hides it (0-1; set it below the trees', and it shows as a great
+// pale shape in the fog). Returns { g, wins (the window glass, to light up), smoke (the chimney top, in g) }.
+const HOUSE = { r: 5.6, foot: 6.0, high: 3.4, cap: 8.2, capH: 3.3, back: 1.08 };
+function toadstoolHouse(L, x, z, ry, fog, hot) {
+  homeTextures();
+  const { r, foot, high, cap: A, capH: B } = HOUSE, y0 = high - 0.2, g = group(L, x, 0, z, ry, hot);
+  const tilt = Math.atan((foot - r) / high);
+  put(L, new THREE.CylinderGeometry(r, foot, high, 28, 2, true).translate(0, high / 2, 0),
+    mat({ map: T.homeStalk, color: 0xfff6e4, em: 0.08, fog, rep: [16, 2] }), 0, 0, 0, 0, null, g);
+  // The cap, its pale spots, and the gills under the rim.
+  put(L, new THREE.SphereGeometry(A, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, B / A, 1), mat({ color: 0xb03a2e, em: 0.12, fog }), 0, y0, 0, 0, null, g);
+  put(L, new THREE.ConeGeometry(A, 1.2, 40, 1, true).translate(0, 0.6, 0),
+    mat({ map: T.homeGills, color: 0xf0e4c8, em: 0.08, fog, rep: [40, 1], side: THREE.DoubleSide }), 0, y0 - 0.01, 0, 0, null, g);
+  const spotM = mat({ color: 0xf2ead4, em: 0.2, fog }), up = new THREE.Vector3(0, 1, 0);
+  [[0, 0, 1.3], [3.2, 2.0, 0.9], [-3.6, 1.4, 1.0], [1.2, -3.8, 0.8], [-1.6, 4.4, 0.9], [5.4, -1.6, 0.7], [-5.6, -2.4, 0.75], [4.0, 5.2, 0.65],
+    [-4.4, 5.6, 0.6], [6.4, 3.2, 0.55], [-6.8, 1.6, 0.55], [1.8, 6.6, 0.55], [-2.2, -6.0, 0.6], [2.6, -6.2, 0.55], [0.4, 3.1, 0.7], [-0.9, -1.8, 0.8], [6.6, -4.2, 0.5], [-6.2, -4.8, 0.5]]
+    .forEach(([px, pz, s]) => {
+      const k = Math.min(0.97, Math.hypot(px, pz) / A), py = y0 + B * Math.sqrt(1 - k * k);
+      const m = put(L, new THREE.SphereGeometry(s, 7, 4).scale(1, 0.3, 1), spotM, px, py - 0.04, pz, 0, null, g);
+      m.quaternion.setFromUnitVectors(up, new THREE.Vector3(px / (A * A), (py - y0) / (B * B), pz / (A * A)).normalize());
+    });
+  // Something set into the stalk at angle a (0 = the front, + toward +x): a group at its foot, facing out and
+  // leaning back with the stalk, so whatever is put in it at height y sits on the stalk's face.
+  const onStalk = (a) => {
+    const d = new THREE.Group(), rr = foot + 0.1;
+    d.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); d.rotation.order = "YXZ"; d.rotation.y = a; d.rotation.x = -tilt;
+    g.add(d); return d;
+  };
+  const frameM = mat({ color: 0x4a3420, fog }), knobM = mat({ color: 0xd8b040, em: 0.5, fog });
+  const door = (a, rad, col) => {
+    const d = onStalk(a), cy = rad + 0.02;
+    put(L, new THREE.CircleGeometry(rad, 16), mat({ color: col, em: 0.15, fog }), 0, cy, 0.02, 0, null, d);
+    for (let k = -2; k <= 2; k++) { const hh = Math.sqrt(1 - (k * 0.36) ** 2) * rad; put(L, boxG(0.04, hh * 1.9, 0.02), frameM, k * rad * 0.36, cy - hh * 0.95, 0.03, 0, null, d); }
+    put(L, new THREE.TorusGeometry(rad + 0.06, 0.1, 4, 18), frameM, 0, cy, 0.03, 0, null, d);
+    put(L, new THREE.SphereGeometry(0.09, 6, 4), knobM, rad * 0.5, cy, 0.08, 0, null, d);
+    put(L, new THREE.CircleGeometry(rad * 0.9, 10, 0, Math.PI).rotateX(-Math.PI / 2), mat({ map: T.stone, color: 0xa09888, fog }), 0, 0.02, 0.1, 0, null, d);   // the doorstep
+    return d;
+  };
+  { // the front door, and its snail knocker
+    const d = door(0, 1.0, 0x2e5a2a);
+    [[0, 0.13], [0.11, 0.09], [0.19, 0.05]].forEach(([dx, s]) => put(L, new THREE.SphereGeometry(s, 6, 4), knobM, -0.3 + dx, 1.4 + dx * 0.4, 0.1, 0, null, d));
+  }
+  door(HOUSE.back, 0.9, 0x6a4a2a);               // the back door, out to the garden
+  const wins = [];
+  [[-0.5, 1.7, 0.5], [0.42, 1.7, 0.45], [-1.2, 1.6, 0.42], [2.2, 1.7, 0.42], [-2.4, 1.7, 0.45], [3.1, 1.6, 0.4]].forEach(([a, y, rad]) => {
+    const d = onStalk(a), m = mat({ color: 0x1a1612, em: 0.9, fog });
+    put(L, new THREE.CircleGeometry(rad, 14), m, 0, y, 0.02, 0, null, d);
+    put(L, new THREE.TorusGeometry(rad, 0.07, 4, 16), frameM, 0, y, 0.04, 0, null, d);
+    put(L, boxG(0.05, rad * 2, 0.03), frameM, 0, y - rad, 0.05, 0, null, d); put(L, boxG(rad * 2, 0.05, 0.03), frameM, 0, y - 0.025, 0.05, 0, null, d);
+    wins.push(m);
   });
-  // The round green door, its snail knocker, and a little window.
-  put(L, new THREE.CircleGeometry(0.27, 10), mat({ color: 0x2e5a2a, em: 0.2, fog }), 0, 0.3, 0.5, 0, null, g);
-  put(L, new THREE.TorusGeometry(0.27, 0.035, 4, 12), mat({ color: 0x3a2a1a, fog }), 0, 0.3, 0.5, 0, null, g);
-  put(L, new THREE.SphereGeometry(0.04, 5, 4), mat({ color: 0xd8b040, em: 0.5, fog }), 0.12, 0.3, 0.52, 0, null, g);
-  const win = put(L, new THREE.CircleGeometry(0.11, 8), mat({ color: 0x1a1612, em: 0.9, fog }), -0.3, 0.6, 0.42, -0.5, null, g);
-  put(L, new THREE.CylinderGeometry(0.07, 0.09, 0.4, 6).translate(0, 0.2, 0), mat({ color: 0x5a4a3a, fog }), 0.45, 1.25, -0.2, 0, null, g);
-  return { g, win };
+  // The chimney, over the hearth inside, poking out of the cap.
+  const cx = -3.4, cz = -2.6, k = Math.hypot(cx, cz) / A, cyy = y0 + B * Math.sqrt(1 - k * k);
+  put(L, new THREE.CylinderGeometry(0.42, 0.5, 1.9, 8).translate(0, 0.95, 0), mat({ map: T.stone, color: 0x8a8278, fog }), cx, cyy - 0.6, cz, 0, null, g);
+  return { g, wins, smoke: new THREE.Vector3(cx, cyy + 1.4, cz) };
 }
 
-// The house as it stands in the Tangled Wood. show(): only at the first fork and in the cleared wood.
-// Returns { g, tick }: call tick(t, dt) from the room's L.update.
+// The house as the Tangled Wood (170-green-king-wedding.js) sees it: far off beyond the trees, a great shape
+// in the fog. All through the story it is TO LET, and there's no way to it: a sign by the path says so.
+// Once the Green King gives it to the dwarf (at the end), a path leads off to it: into its clearing, the
+// garden room (mushGarden), where the fog lifts as he walks up to the door.
+// show(): only at the first fork and in the cleared wood. Returns { g, tick }: call tick(t, dt) from L.update.
 function mushHouseOutside(L, show) {
-  const f = S.flags, X = -5.15, Z = -2.25;
+  const f = S.flags, given = () => !!(f.homeOwned || f.homeGiven);
+  const X = -6.6, Z = -17.5, SX = -4.95, SZ = -1.8, stand = [-4.45, -1.15];
   const lines = () => {
-    if (f.homeOwned) return [];
     if (f.orrinGone) return [["", "The toadstool house, at the edge of the Green King's wood. The TO LET sign has been turned round."],
       ["", "On the back, in green ink: FOR THE DWARF WHO OPENED THE EYE. IT'S YOURS. MIND THE DAMP. G.K."],
       ["Dwarf", "Mine?"],
       ["Sir Wendeline", "The Green King pays his debts, friend. Go on. Try the door."],
-      ["", "The snail knocker gives a small, polite click. The door swings open."],
-      () => { f.homeOwned = true; save(); renderExits(); setTimeout(() => goLevel("mushHome", L.id), 0); }];
+      () => { f.homeGiven = true; save(); renderExits(); setTimeout(() => goLevel("mushGarden", L.id), 0); }];
     if (f.sawToLet) return f.mazeDone ? [["", "The toadstool house. Still to let. Still no wizards."], ["Dwarf", "One day, maybe. When the road's done with me."]]
-      : [["Dwarf", "Locked. And I've a feast to get to."]];
-    return [["", "A toadstool the size of a cottage, with a round green door and a brass knocker shaped like a snail."],
+      : [["Dwarf", "Not now. I've a feast to get to."]];
+    return [["", "Far off through the fog, beyond the trees, stands a toadstool the size of a house."],
       ["Dwarf", "Somebody lives in a mushroom."],
       ["Sir Wendeline", "Nobody lives in it, friend. Look at the sign."],
-      ["", "A little sign hangs on the door: TO LET. HONEST HEARTS ONLY. NO WIZARDS."],
+      ["", "A little sign by the path points at it: TO LET. HONEST HEARTS ONLY. NO WIZARDS."],
       ["Orrin", "Hmph. Rude."],
       () => { f.sawToLet = true; save(); }];
   };
-  const stand = [X + 0.75, Z + 1.15];
-  const { g, win } = toadstoolHouse(L, X, Z, 1.55, 0.35, 0.4, { name: "Toadstool house", show: () => show() && !f.homeOwned, say: lines, stand });
-  const door = clickSpot(L, X, 0, Z, 1.7, 2.3, 1.7, { name: "Your toadstool house", go: "mushHome", show: () => show() && !!f.homeOwned, stand });
-  solidCircle(L, X, Z, 0.85, show);
-  L.entries.mushHome = [stand[0], stand[1] + 0.2];
-  // The sign on the door, and smoke from the chimney once somebody lives there.
-  const sign = put(L, planeG(0.34, 0.2), mat({ map: label(["TO LET"], 40, 14, "#e8dcc0", "#2a2018", "#5a4630"), fog: 0.4, em: 0.3 }), 0, 0.62, 0.56, 0, null, g);
-  const smoke = riser(L, "smoke", 2.6, 0.12, [0xd8d8d0, 0xb8b8b0]);
+  const { g, wins, smoke: top } = toadstoolHouse(L, X, Z, 0.3, 0.62, { name: "Toadstool house", show: () => show() && !given(), say: lines, stand });
+  clickSpot(L, X, 0, Z + 3, 13, 7, 8, { name: "Your toadstool house", go: "mushGarden", show: () => show() && given(), stand });
+  L.entries.mushGarden = [stand[0] + 0.3, stand[1] + 0.3];
+  // The sign by the path, pointing off at it (turned round, with the Green King's note, at the end).
+  const toLet = label(["TO LET", "NO WIZARDS"], 64, 26, "#e8dcc0", "#2a2018", "#5a4630"), note = label(["FOR THE", "DWARF. G.K."], 64, 26, "#e8dcc0", "#2e7a2a", "#5a4630");
+  const sign = group(L, SX, 0, SZ, 0.5), signM = mat({ map: toLet, em: 0.25, fog: 0.5 });
+  put(L, boxG(0.09, 1.3, 0.09), mat({ map: T.wood, fog: 0.5 }), 0, 0, 0, 0, null, sign);
+  put(L, planeG(0.74, 0.3), signM, 0.12, 0.95, 0.06, 0, null, sign);
+  put(L, new THREE.ConeGeometry(0.12, 0.2, 3).rotateZ(Math.PI / 2), mat({ color: 0x5a4630, fog: 0.5 }), -0.34, 1.1, 0.06, 0, null, sign);
+  solidCircle(L, SX, SZ, 0.12, show);
+  // Once it is his to take (the end of the story): a path off through the trees toward it.
+  const path = group(L, SX - 1.4, 0.03, SZ - 2.6, Math.atan2(X - SX, Z - SZ));
+  put(L, floorG(1.3, 9), mat({ map: T.dirt, color: 0xe0c8a0, rep: [1, 4], fog: 0.7 }), 0, 0, 2.5, 0, null, path);
+  const smoke = riser(L, "smoke", 4, 0.7, [0xd8d8d0, 0xb8b8b0]);
+  const at = new THREE.Vector3();
   let puffT = 0;
   const tick = (t, dt) => {
     const on = show();
-    door.visible = g.visible = on; sign.visible = !f.homeOwned;
-    win.material.uniforms.uColor.value.setHex(f.homeOwned ? 0xffc860 : 0x1a1612);
-    if (on && f.homeOwned && (puffT -= dt) < 0) { puffT = 0.7; smoke.spawn(X + 0.55, 2.55, Z - 0.1); }
+    g.visible = sign.visible = on; path.visible = on && (given() || !!f.orrinGone);
+    signM.uniforms.map.value = f.orrinGone ? note : toLet;
+    wins.forEach((m) => m.uniforms.uColor.value.setHex(f.homeOwned ? 0xffc860 : 0x1a1612));
+    if (on && f.homeOwned && (puffT -= dt) < 0) { puffT = 0.8; g.localToWorld(at.copy(top)); smoke.spawn(at.x, at.y, at.z); }
     smoke.tick(dt, t);
   };
   return { g, tick };
 }
 
 // ---------- inside ----------
+// One round room, inside the stalk: a curved wall all round (stalk-coloured, or whatever the walls are
+// painted), and over it a dome, the underside of the cap, its gills fanning out from the stalk's core,
+// which runs up the middle of the room. chapterRoom builds a box, so its box is taken away and the round
+// room built in its place. The front third of the circle is cut away, like a doll's house, so the fixed
+// camera sees in: you look into the room through the cut, and the cut edge shows the cap's red skin.
+// Walking is kept inside the circle (L.walkSide). Angles round the room are in degrees, 0 at the back,
+// minus to the left, plus to the right (homeAt). Two round doors: the front door (to the garden clearing,
+// in front of the house) on the left, and the back door (to the garden beds) on the right.
+const HOME_R = 5.2, HOME_H = 2.6, HOME_DOME = 1.9, HOME_CUT = 120;   // radius, wall height, dome rise, walls run -CUT..CUT degrees
+const homeAt = (deg, r) => [Math.sin(deg * Math.PI / 180) * r, -Math.cos(deg * Math.PI / 180) * r];
+const homeTurn = (deg) => -deg * Math.PI / 180;   // a group turned this way faces the middle of the room
+// Which door the dwarf last went through (the house and the garden each have two doors to the other room).
+let HOME_DOOR = "front";
+// Turns a geometry inside out, so it's seen (and lit) from inside.
+function turnIn(g) {
+  const ix = g.index.array, n = g.attributes.normal.array;
+  for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+  for (let i = 0; i < n.length; i++) n[i] = -n[i];
+  return g;
+}
+// A piece of the round wall, from angle d0 to d1, between heights y0 and y1 (seen from inside).
+const homeWallG = (d0, d1, y0, y1, r = HOME_R) => turnIn(new THREE.CylinderGeometry(r, r, y1 - y0, Math.max(2, Math.round((d1 - d0) / 6)), 1, true,
+  Math.PI - d1 * Math.PI / 180, (d1 - d0) * Math.PI / 180).translate(0, (y0 + y1) / 2, 0));
+
 chapterRoom("mushHome", {
-  ch: 0, name: "The Toadstool House", w: 8, d: 6, h: 3.0, wall: "plaster", floor: "wood", ceil: 0x8a3a30,
-  light: { amb: 0x6a6258, dir: [0.2, -1, -0.3], dirCol: 0x4a4438, pts: [[[-2.5, 0.9, -2.0], 0xff9040, 6], [[0.2, 2.3, 0.3], 0xffd890, 7]] },
-  fog: [0x1a1410, 12, 30],
+  ch: 0, name: "The Toadstool House", w: 2 * HOME_R, d: 2 * HOME_R, h: HOME_H, wall: "plaster", floor: "wood",
+  light: { amb: 0x6a6258, dir: [0.2, -1, -0.3], dirCol: 0x4a4438, pts: [[[-2.9, 0.9, -2.9], 0xff9040, 6.5], [[0, 2.2, 0.55], 0xffd890, 8]] },
+  fog: [0x1c140e, 14, 32],
   onEnter: [["", "Inside, the toadstool is one round room. A hearth, a bed, a table, and a great deal of nothing else."],
     ["Dwarf", "Bare as a beetle's shell."],
     ["Sir Wendeline", "Then fill it, friend. There's a garden out the back, and a frog with a cart who'll sell you anything."],
@@ -348,9 +432,50 @@ chapterRoom("mushHome", {
 }, (L, R) => {
   homeTextures();
   const h = homeState;
-  L.walk[2] = -1.9;   // the furniture along the back wall is shallow
-  const walls = L.scene.children.slice(1, 4).map((m) => m.material);   // back, left, right (made by room())
+  while (L.scene.children.length) L.scene.remove(L.scene.children[0]);   // (chapterRoom's box)
   const WALL_TEX = { plaster: T.homePlaster, spots: T.homeSpots, stripes: T.homeStripes, night: T.homeNight };
+  const walls = [];   // every piece of wall that gets painted
+  const wallM = (len, hh) => { const m = mat({ map: T.homePlaster, rep: [Math.max(1, Math.round(len / 1.4)), Math.max(1, Math.round(hh / 1.3))] }); walls.push(m); return m; };
+  const arcLen = (d0, d1, r = HOME_R) => (d1 - d0) * Math.PI / 180 * r;
+
+  // ---- the room: floor, wall, dome, the stalk's core ----
+  const BED = 52, NICHE = 14.4;   // the bed's alcove, and how many degrees of wall either side of it are open
+  put(L, new THREE.CircleGeometry(HOME_R, 40).rotateX(-Math.PI / 2), mat({ map: T.wood, color: 0xc8a888, rep: [7, 7] }));
+  [[-HOME_CUT, BED - NICHE], [BED + NICHE, HOME_CUT]].forEach(([a, b]) => put(L, homeWallG(a, b, 0, HOME_H), wallM(arcLen(a, b), HOME_H)));
+  put(L, homeWallG(BED - NICHE, BED + NICHE, 2.05, HOME_H), wallM(arcLen(BED - NICHE, BED + NICHE), 0.55));   // over the alcove
+  put(L, homeWallG(-HOME_CUT, HOME_CUT, 0, 0.16, HOME_R - 0.02), mat({ map: T.wood, color: 0x5a3a22, rep: [24, 1] }));   // skirting
+  // The dome: the underside of the cap. Gill lines in its texture, and thin gill plates hanging from it.
+  const phi = (d) => 1.5 * Math.PI - d * Math.PI / 180;
+  const gillM = mat({ map: T.homeGills, color: 0xfff8ec, em: 0.12, rep: [40, 1] });
+  put(L, turnIn(new THREE.SphereGeometry(HOME_R, 40, 10, phi(HOME_CUT), 2 * HOME_CUT * Math.PI / 180, 0, Math.PI / 2).scale(1, HOME_DOME / HOME_R, 1)), gillM, 0, HOME_H, 0);
+  const domeY = (r) => HOME_H + HOME_DOME * Math.sqrt(Math.max(0, 1 - (r / HOME_R) ** 2));
+  const plateM = mat({ color: 0xe8dcc0, em: 0.3, side: THREE.DoubleSide });
+  for (let d = -HOME_CUT + 3; d < HOME_CUT; d += 6) {
+    const s = new THREE.Shape(), r0 = 0.45, r1 = HOME_R - 0.04, n = 10;
+    for (let i = 0; i <= n; i++) { const r = r0 + (r1 - r0) * i / n; s[i ? "lineTo" : "moveTo"](r, domeY(r) + 0.02); }
+    for (let i = n; i >= 0; i--) { const r = r0 + (r1 - r0) * i / n; s.lineTo(r, domeY(r) - 0.04 - 0.24 * Math.sin(Math.PI * i / n)); }
+    put(L, new THREE.ShapeGeometry(s), plateM, 0, 0, 0, Math.PI / 2 - d * Math.PI / 180);
+  }
+  // The core of the stalk, up the middle, flaring where it meets the cap.
+  const coreM = mat({ map: T.homeStalk, color: 0xf4ecda, rep: [2, 3] });
+  put(L, new THREE.CylinderGeometry(0.2, 0.3, domeY(0) - 0.6, 10).translate(0, (domeY(0) - 0.6) / 2, 0), coreM);
+  put(L, new THREE.CylinderGeometry(1.0, 0.2, 0.7, 12, 1, true).translate(0, domeY(0) - 0.25, 0), mat({ map: T.homeStalk, color: 0xf4ecda, side: THREE.DoubleSide, rep: [4, 1] }));
+  put(L, new THREE.CylinderGeometry(0.42, 0.3, 0.14, 10).translate(0, 0.07, 0), coreM);
+  // The cut: the cap's red skin and the stalk's flesh, where the front of the house is taken away.
+  const skin = mat({ color: 0xb03a2e, em: 0.15 }), flesh = mat({ map: T.homeStalk, color: 0xd8ccb0 });
+  [-HOME_CUT, HOME_CUT].forEach((d) => {
+    const [x, z] = homeAt(d, HOME_R + 0.15);
+    put(L, boxG(0.32, HOME_H, 0.08), flesh, x, 0, z, homeTurn(d) + Math.PI / 2);
+    const pts = []; for (let i = 0; i <= 12; i++) { const r = HOME_R * Math.cos(i / 12 * Math.PI / 2) + 0.12; const [px, pz] = homeAt(d, r); pts.push(new THREE.Vector3(px, domeY(Math.max(0, r - 0.12)) + 0.18, pz)); }
+    put(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.16, 5), skin);
+  });
+  put(L, new THREE.RingGeometry(HOME_R, HOME_R + 0.3, 24, 1, Math.PI / 2 - (360 - HOME_CUT) * Math.PI / 180, (360 - 2 * HOME_CUT) * Math.PI / 180).rotateX(-Math.PI / 2), flesh, 0, 0.015, 0);
+
+  // ---- the walk: inside the circle, as far forward as the camera sees ----
+  const camAt = [0, 3.15, 9.3], camLook = [0, 1.55, -0.7], camFov = 52, view = floorView(camAt, camLook, camFov), RW = HOME_R - 0.65;
+  L.cams.length = 0; cam(L, camAt, camLook, camFov);
+  L.walk = [-RW, RW, -RW, Math.min(3.6, view.front - 0.3)];
+  L.walkSide = (z) => Math.max(0.3, Math.min(Math.sqrt(Math.max(0, RW * RW - z * z)), view.half(z) - 0.45));
 
   // Choosing among what he owns for one slot.
   const choose = (slot) => {
@@ -358,18 +483,32 @@ chapterRoom("mushHome", {
     if (mine.length < 2) return [["Dwarf", "Nothing to swap it for yet. The frog's cart in the garden will have something."]];
     return [{ choices: mine.map((o) => [o[1], () => [() => { h().set[slot] = o[0]; save(); if (slot === "table" && o[0] === "chime") try { ringGlass(1047); } catch {} }, o[3]]]) }];
   };
+  // Something standing against the wall at angle deg, r from the middle, facing in.
+  const byWall = (deg, r, y, hot) => { const [x, z] = homeAt(deg, r); return group(L, x, y, z, homeTurn(deg), hot); };
+  const P = (deg, r) => homeAt(deg, r);
 
-  // ---- the doors ----
-  onWall(L, "left", R, doorTex("#2a3a1e", "#3e6a34"), 1.1, 1.9, 1.0, 0, {
-    name: "Door to the Tangled Wood", exit: true, stand: [-2.9, 0.8],
-    run: () => { h().radio.on = false; playTrack(HOME_SONG); goLevelPlain("weddingWood", L.id); },   // (no title card for stepping outside)
-  });
-  onWall(L, "back", R, doorTex("#3a2a1a", "#6a4a2a"), 1.0, 1.9, 2.0, 0, { name: "Back door to the garden", go: "mushGarden", stand: [2.0, -1.25] });
-  L.entries.weddingWood = [-2.4, 0.8]; L.entries.mushGarden = [2.0, -1.1]; L.start = [-2.4, 0.8];
+  // ---- the doors: both round ----
+  const roundDoor = (deg, rad, edge, fill, hot) => {
+    const g = byWall(deg, HOME_R - 0.06, 0, hot), cy = rad + 0.04;
+    put(L, new THREE.CircleGeometry(rad + 0.12, 18), mat({ color: 0x3a2a1a }), 0, cy, -0.01, 0, null, g);
+    put(L, new THREE.CircleGeometry(rad, 18), mat({ color: fill, em: 0.12 }), 0, cy, 0.01, 0, null, g);
+    for (let k = -2; k <= 2; k++) { const hh = Math.sqrt(1 - (k * 0.36) ** 2) * rad; put(L, boxG(0.035, hh * 1.9, 0.02), mat({ color: edge }), k * rad * 0.36, cy - hh * 0.95, 0.02, 0, null, g); }
+    put(L, new THREE.TorusGeometry(rad + 0.06, 0.07, 4, 18), mat({ color: 0x2a1c10 }), 0, cy, 0.03, 0, null, g);
+    put(L, new THREE.SphereGeometry(0.07, 6, 4), mat({ color: 0xd8b040, em: 0.5 }), -rad * 0.55, cy, 0.07, 0, null, g);
+    return g;
+  };
+  const FRONT = -100, BACK = 100;
+  roundDoor(FRONT, 0.95, "#1e2e16", 0x2e5a2a, { name: "Front door", exit: true, stand: P(FRONT, 3.9),
+    run: () => { HOME_DOOR = "front"; goLevel("mushGarden", L.id); } });
+  roundDoor(BACK, 0.88, "#3a2a1a", 0x6a4a2a, { name: "Back door to the garden", exit: true, stand: P(BACK, 3.9),
+    run: () => { HOME_DOOR = "back"; goLevel("mushGarden", L.id); } });
+  Object.defineProperty(L.entries, "mushGarden", { enumerable: true, get: () => P(HOME_DOOR === "back" ? BACK : FRONT, 3.55) });
+  L.start = P(FRONT, 3.55);
 
-  // ---- the hearth, and the mantel over it ----
-  const HX = -2.5, hearth = group(L, HX, 0, -2.75, 0, {
-    name: "Hearth", stand: [-2.0, -1.2],
+  // ---- the hearth against the wall, and the mantel over it ----
+  const HD = -44, [HX, HZ] = P(HD, 4.8);
+  const hearth = byWall(HD, 4.8, 0, {
+    name: "Hearth", stand: P(HD, 3.6),
     say: () => h().crops.turnip > 0 ? [{ choices: [
       ["Roast a turnip", () => [() => { h().crops.turnip--; save(); },
         ["", "The dwarf roasts a turnip on a stick. It tastes of smoke, and of not having to walk anywhere tomorrow."]]],
@@ -380,11 +519,12 @@ chapterRoom("mushHome", {
   put(L, boxG(1.5, 1.25, 0.5), stone, 0, 0, 0, 0, null, hearth);
   put(L, boxG(0.8, 0.7, 0.1), mat({ color: 0x0c0806 }), 0, 0.05, 0.22, 0, null, hearth);
   put(L, boxG(1.7, 0.08, 0.6), mat({ map: T.wood, color: 0x8a6a48 }), 0, 1.25, 0, 0, null, hearth);
-  put(L, boxG(0.7, 1.8, 0.4), stone, 0, 1.3, -0.02, 0, null, hearth);
+  put(L, boxG(0.7, domeY(4.9) - 1.25, 0.4), stone, 0, 1.3, -0.08, 0, null, hearth);   // the flue, up into the cap
   const flames = [0, 1, 2].map((k) => put(L, new THREE.ConeGeometry(0.13 - k * 0.02, 0.4 - k * 0.06, 5).translate(0, 0.2, 0), mat({ color: [0xffb040, 0xff8030, 0xffe080][k], em: 1 }), (k - 1) * 0.16, 0.08, 0.3, 0, null, hearth));
   [0, 1].forEach((k) => put(L, boxG(0.6, 0.08, 0.08), mat({ map: T.wood, color: 0x3a2a1a }), 0, 0.05 + k * 0.03, 0.3, k * 0.6 - 0.3, null, hearth));
-  solid(L, HX, -2.75, 1.5, 0.6);
-  const mantel = group(L, HX, 1.33, -2.7, 0, { name: "Mantel", stand: [-2.0, -1.2], say: () => choose("mantel") });
+  solidCircle(L, ...P(HD, 4.85), 0.8);
+  const mantel = group(L, 0, 1.33, 0.05, 0, { name: "Mantel", stand: P(HD, 3.6), say: () => choose("mantel") });
+  hearth.add(mantel);
   put(L, boxG(1.6, 0.5, 0.3), mat({ alpha: 0 }), 0, 0, 0, 0, null, mantel);
   const hat = group(L, 0.58, 0, 0.12, 0, null); mantel.add(hat);
   put(L, new THREE.CylinderGeometry(0.2, 0.2, 0.03, 8), mat({ color: 0x32325e }), 0, 0.015, 0, 0, null, hat);
@@ -393,21 +533,23 @@ chapterRoom("mushHome", {
   const horn = group(L, -0.68, 0, 0.12, 0, null); mantel.add(horn);
   [0, 1, 2, 3].forEach((k) => put(L, boxG(0.11 - k * 0.02, 0.12, 0.11 - k * 0.02), mat({ color: 0xd8c090 }), k * 0.09, 0.02 + k * k * 0.035, 0, 0, null, horn).rotation.z = -k * 0.3);
 
-  // ---- the picture, the window ----
+  // ---- the picture, the round windows ----
   const PIC_TEX = { map: T.homePicMap, gerald: T.homePicGerald, eye: T.homePicEye };
-  const pic = group(L, -1.0, 1.35, -2.97, 0, { name: "Picture nail", stand: [-1.0, -1.25], say: () => choose("picture") });
+  const pic = byWall(-14, HOME_R - 0.05, 1.45, { name: "Picture nail", stand: P(-14, 3.9), say: () => choose("picture") });
   put(L, boxG(0.03, 0.03, 0.05), mat({ color: 0x2a2a2a }), 0, 0.72, 0, 0, null, pic);
   put(L, boxG(0.9, 0.9, 0.06), mat({ alpha: 0 }), 0, -0.05, 0, 0, null, pic);
   const frame = put(L, boxG(0.86, 0.7, 0.04), mat({ color: 0x5a4020 }), 0, 0, 0, 0, null, pic);
   const picMat = mat({ map: T.homePicMap });
   const canvas = put(L, planeG(0.74, 0.58), picMat, 0, 0.06, 0.045, 0, null, pic);
-  const windowG = group(L, 0.45, 1.25, -2.97, 0, { name: "Round window", stand: [0.45, -1.25],
-    say: [["", "Through the round window: the garden, the fence, and the frog pretending not to look in."]] });
-  put(L, new THREE.CircleGeometry(0.42, 12), mat({ map: T.homeWindow, em: 0.7 }), 0, 0.42, 0.03, 0, null, windowG);
-  put(L, new THREE.TorusGeometry(0.42, 0.05, 4, 14), mat({ color: 0x5a4630 }), 0, 0.42, 0.03, 0, null, windowG);
+  const windowSay = [["", "Through the round window: the garden, the fence, and the frog pretending not to look in."]];
+  [[8, 0.55], [80, 0.42]].forEach(([deg, rad], i) => {
+    const w = byWall(deg, HOME_R - 0.06, 1.15, { name: "Round window", stand: P(deg, 3.9), say: windowSay });
+    put(L, new THREE.CircleGeometry(rad, 14), mat({ map: T.homeWindow, em: 0.7 }), 0, rad, 0.03, 0, null, w);
+    put(L, new THREE.TorusGeometry(rad, 0.06, 4, 16), mat({ color: 0x5a4630 }), 0, rad, 0.04, 0, null, w);
+    put(L, new THREE.CylinderGeometry(0.06, 0.06, rad * 1.6, 6).rotateZ(Math.PI / 2), mat({ map: T.wood, color: 0x8a6a48 }), 0, -0.02, 0.08, 0, null, w);   // the sill
+  });
 
-  // ---- the bed ----
-  const BX = 3.3, BZ = 1.0;
+  // ---- the bed, in its alcove ----
   const sleep = () => {
     busy = true; fade.style.opacity = 1;
     setTimeout(() => {
@@ -416,27 +558,37 @@ chapterRoom("mushHome", {
       say(rain ? HOME_RAIN : HOME_MORNINGS[h().day % HOME_MORNINGS.length]);
     }, 900);
   };
-  const bed = group(L, BX, 0, BZ, 0, {
-    name: "Bed", stand: [2.45, 1.0],
+  { // the alcove: a little round recess in the wall, with a curtain either side
+    const [cx, cz] = P(BED, HOME_R - 0.15), nook = group(L, cx, 0, cz, homeTurn(BED)), sx = 1.36, sz = 1.35;
+    const back = wallM(5, 2.05);
+    put(L, turnIn(new THREE.CylinderGeometry(1, 1, 2.05, 12, 1, true, Math.PI / 2, Math.PI).translate(0, 1.025, 0)).scale(sx, 1, sz), back, 0, 0, 0, 0, null, nook);
+    put(L, new THREE.CircleGeometry(1, 12, Math.PI, Math.PI).rotateX(Math.PI / 2).scale(sx, 1, sz), mat({ map: T.homeStalk, color: 0xd8ccb0 }), 0, 2.05, 0, 0, null, nook);
+    put(L, new THREE.CircleGeometry(1, 12, 0, Math.PI).rotateX(-Math.PI / 2).scale(sx, 1, sz), mat({ map: T.wood, color: 0xc8a888, rep: [2, 2] }), 0, 0.01, 0, 0, null, nook);
+    const cloth = mat({ color: 0x8a3a2a, side: THREE.DoubleSide });
+    [-1, 1].forEach((s) => put(L, planeG(0.42, 2.0), cloth, s * 1.2, 0.02, 0.1, s * 0.5, null, nook));
+    put(L, boxG(2.7, 0.05, 0.05), mat({ color: 0x3a2a1a }), 0, 2.0, 0.12, 0, null, nook);
+  }
+  const bed = byWall(BED, HOME_R + 0.15, 0, {
+    name: "Bed", stand: P(BED, 4.1),
     say: () => [...homeOnce("bed", [["Dwarf", "A bed. My own bed. It doesn't even have a knight snoring next to it."]]),
       { choices: [["Sleep till morning", () => [() => sleep()]], ["Change the quilt", () => choose("quilt")], ["Not yet", () => []]] }],
   });
-  put(L, boxG(1.0, 0.35, 2.0), mat({ map: T.wood, color: 0x7a5a3a }), 0, 0, 0, 0, null, bed);
-  put(L, boxG(1.0, 0.75, 0.1), mat({ map: T.wood, color: 0x6a4a2a }), 0, 0, -0.98, 0, null, bed);
-  put(L, boxG(0.7, 0.1, 0.4), mat({ color: 0xe8e0d0 }), 0, 0.37, -0.68, 0, null, bed);
+  const bedIn = group(L, 0, 0, 0, Math.PI / 2); bed.add(bedIn);   // lengthways along the wall
+  put(L, boxG(1.0, 0.35, 2.0), mat({ map: T.wood, color: 0x7a5a3a }), 0, 0, 0, 0, null, bedIn);
+  put(L, boxG(1.0, 0.75, 0.1), mat({ map: T.wood, color: 0x6a4a2a }), 0, 0, -0.98, 0, null, bedIn);
+  put(L, boxG(0.7, 0.1, 0.4), mat({ color: 0xe8e0d0 }), 0, 0.37, -0.68, 0, null, bedIn);
   const quiltMat = mat({ color: 0x6a4a32 });
-  put(L, boxG(1.04, 0.1, 1.4), quiltMat, 0, 0.36, 0.26, 0, null, bed);
-  solid(L, BX, BZ, 1.0, 2.0);
+  put(L, boxG(1.04, 0.1, 1.4), quiltMat, 0, 0.36, 0.26, 0, null, bedIn);
+  solidCircle(L, ...P(BED, HOME_R + 0.1), 0.85);
 
-  // ---- the table and its stool ----
-  const TX = -0.7, TZ = -0.25;
-  const table = group(L, TX, 0, TZ, 0, { name: "Table", stand: [-0.7, 0.55], say: () => choose("table") });
-  put(L, new THREE.CylinderGeometry(0.5, 0.5, 0.07, 10).translate(0, 0.035, 0), mat({ map: T.wood }), 0, 0.66, 0, 0, null, table);
-  put(L, new THREE.CylinderGeometry(0.09, 0.14, 0.66, 6).translate(0, 0.33, 0), mat({ color: 0x4a3420 }), 0, 0, 0, 0, null, table);
-  solidCircle(L, TX, TZ, 0.5);
-  put(L, new THREE.CylinderGeometry(0.2, 0.2, 0.4, 7).translate(0, 0.2, 0), mat({ color: 0xc8b8a0 }), TX + 0.85, 0, TZ + 0.1);
-  put(L, new THREE.SphereGeometry(0.24, 7, 4, 0, 6.3, 0, 1.6).scale(1, 0.45, 1), mat({ color: 0xa83a30 }), TX + 0.85, 0.38, TZ + 0.1);
-  const onTable = { candle: group(L, 0, 0.73, 0), poppies: group(L, 0, 0.73, 0), chime: group(L, 0, 0.73, 0) };
+  // ---- the table, round the stalk's core, and its stool ----
+  const table = group(L, 0, 0, 0, 0, { name: "Table", stand: [0, 1.3], say: () => choose("table") });
+  put(L, new THREE.CylinderGeometry(0.85, 0.85, 0.08, 16).translate(0, 0.04, 0), mat({ map: T.wood, color: 0xc89a6a }), 0, 0.66, 0, 0, null, table);
+  [0.5, 2.6, 4.7].forEach((a) => put(L, boxG(0.07, 0.66, 0.07), mat({ color: 0x4a3420 }), Math.sin(a) * 0.65, 0, Math.cos(a) * 0.65, 0, null, table));
+  solidCircle(L, 0, 0, 0.85);
+  put(L, new THREE.CylinderGeometry(0.2, 0.2, 0.4, 7).translate(0, 0.2, 0), mat({ color: 0xc8b8a0 }), 1.2, 0, 0.45);
+  put(L, new THREE.SphereGeometry(0.24, 7, 4, 0, 6.3, 0, 1.6).scale(1, 0.45, 1), mat({ color: 0xa83a30 }), 1.2, 0.38, 0.45);
+  const onTable = { candle: group(L, -0.25, 0.74, 0.5), poppies: group(L, -0.25, 0.74, 0.5), chime: group(L, -0.25, 0.74, 0.5) };
   Object.values(onTable).forEach((g) => table.add(g));
   put(L, boxG(0.07, 0.12, 0.07), mat({ color: 0xe8e0c8 }), 0, 0, 0, 0, null, onTable.candle);
   const candleFlame = put(L, new THREE.ConeGeometry(0.03, 0.09, 4).translate(0, 0.045, 0), mat({ color: 0xffd060, em: 1 }), 0, 0.12, 0, 0, null, onTable.candle);
@@ -447,20 +599,21 @@ chapterRoom("mushHome", {
   });
   const chime = put(L, new THREE.CylinderGeometry(0.06, 0.07, 0.34, 6).translate(0, 0.17, 0), mat({ color: 0xb0e0f0, em: 0.5, alpha: 0.7 }), 0, 0, 0, 0, null, onTable.chime);
 
-  // ---- the rug (or the bare boards where one would go) ----
+  // ---- the rug (or the bare boards where one would go): round, under the table ----
   const RUG_TEX = { moss: T.homeRugMoss, poppy: T.homeRugPoppy, beetle: T.homeRugBeetle };
   const rugMat = mat({ map: T.homeRugMoss });
-  const rug = put(L, floorG(2.4, 1.5), rugMat, 1.1, 0.02, 1.1);
-  const chest = group(L, -3.55, 0, -0.4, Math.PI / 2, { name: "Rug chest", stand: [-2.85, -0.4], say: () => choose("rug") });
+  const rug = put(L, new THREE.CircleGeometry(1.75, 20).rotateX(-Math.PI / 2), rugMat, 0, 0.05, 0.2);
+  const chest = byWall(-80, 4.75, 0, { name: "Rug chest", stand: P(-80, 3.85), say: () => choose("rug") });
   put(L, boxG(0.8, 0.4, 0.45), mat({ map: T.wood, color: 0x7a5232 }), 0, 0, 0, 0, null, chest);
   put(L, boxG(0.84, 0.08, 0.49), mat({ map: T.wood, color: 0x5a3a22 }), 0, 0.4, 0, 0, null, chest);
   put(L, boxG(0.08, 0.1, 0.03), mat({ color: 0xd8b040 }), 0, 0.33, 0.24, 0, null, chest);
-  solid(L, -3.55, -0.4, 0.5, 0.85);
+  solidCircle(L, ...P(-80, 4.75), 0.45);
 
-  // ---- the lantern ----
+  // ---- the lantern, hung from the stalk's core over the table ----
   const LANTERN_COL = { plain: 0xffd890, green: 0x80ff70, glow: 0x60c8ff };
-  const lantern = group(L, 0.2, 2.15, 0.3, 0, { name: "Lantern", stand: [0.2, 1.3], say: () => choose("lantern") });
-  put(L, boxG(0.02, 0.6, 0.02), mat({ color: 0x2a2a2a }), 0, 0.25, 0, 0, null, lantern);
+  put(L, boxG(0.04, 0.04, 0.6), mat({ color: 0x2a2a2a }), 0, 2.62, 0.25);   // its bracket
+  const lantern = group(L, 0, 2.2, 0.55, 0, { name: "Lantern", stand: [0.7, 1.35], say: () => choose("lantern") });
+  put(L, boxG(0.02, 0.26, 0.02), mat({ color: 0x2a2a2a }), 0, 0.25, 0, 0, null, lantern);
   put(L, boxG(0.5, 0.9, 0.5), mat({ alpha: 0 }), 0, -0.2, 0, 0, null, lantern);
   const lampMat = mat({ color: 0xffd890, em: 1 });
   put(L, boxG(0.2, 0.26, 0.2), lampMat, 0, 0, 0, 0, null, lantern);
@@ -468,24 +621,24 @@ chapterRoom("mushHome", {
   put(L, boxG(0.26, 0.03, 0.26), mat({ color: 0x2a2a2a }), 0, -0.03, 0, 0, null, lantern);
 
   // ---- pots of paint, for the walls ----
-  const paint = group(L, -3.4, 0, -1.6, 0, { name: "Pots of paint", stand: [-2.8, -1.1],
+  const paint = byWall(-66, 4.7, 0, { name: "Pots of paint", stand: P(-66, 3.85),
     say: () => [...homeOnce("paint", [["", "Pots of paint and a stiff old brush, for the walls."]]), ...choose("walls")] });
   [[0, 0, 0xd8ccb0], [0.24, 0.08, 0xb03a2e], [0.1, 0.26, 0x3e6a34]].forEach(([px, pz, col]) => {
-    put(L, new THREE.CylinderGeometry(0.1, 0.1, 0.2, 7).translate(0, 0.1, 0), mat({ color: 0x8a8a90 }), px, 0, pz, 0, null, paint);
-    put(L, new THREE.CircleGeometry(0.085, 7).rotateX(-Math.PI / 2), mat({ color: col }), px, 0.205, pz, 0, null, paint);
+    put(L, new THREE.CylinderGeometry(0.1, 0.1, 0.2, 7).translate(0, 0.1, 0), mat({ color: 0x8a8a90 }), px - 0.12, 0, pz - 0.12, 0, null, paint);
+    put(L, new THREE.CircleGeometry(0.085, 7).rotateX(-Math.PI / 2), mat({ color: col }), px - 0.12, 0.205, pz - 0.12, 0, null, paint);
   });
-  solidCircle(L, -3.35, -1.5, 0.3);
+  solidCircle(L, ...P(-66, 4.7), 0.3);
 
   // ---- the Balefire Wireless ----
-  const RX = 3.5, RZ = -2.2;
-  const radio = group(L, RX, 0, RZ, -0.5, { name: "Balefire Wireless", stand: [2.9, -1.25], say: radioMenu });
+  const [RX, RZ] = P(24, 4.65);
+  const radio = byWall(24, 4.65, 0, { name: "Balefire Wireless", stand: P(24, 3.7), say: radioMenu });
   put(L, boxG(0.7, 0.75, 0.5), mat({ map: T.wood, color: 0x6a4a2a }), 0, 0, 0, 0, null, radio);
   put(L, boxG(0.46, 0.3, 0.3), mat({ map: T.wood, color: 0x9a6a3a }), 0, 0.75, 0, 0, null, radio);
   const hornG = put(L, new THREE.ConeGeometry(0.2, 0.36, 8, 1, true).translate(0, 0.18, 0), mat({ color: 0xd8b040, em: 0.3, side: THREE.DoubleSide }), 0.12, 1.2, 0.05, 0, null, radio);
   hornG.rotation.z = Math.PI - 0.5;
   const crystal = put(L, new THREE.OctahedronGeometry(0.07, 0), mat({ color: 0x1a1a1a, em: 1 }), -0.12, 0.88, 0.16, 0, null, radio);
   put(L, boxG(0.05, 0.05, 0.03), mat({ color: 0x2a2018 }), 0.1, 0.85, 0.16, 0, null, radio);
-  solid(L, RX, RZ, 0.8, 0.6);
+  solidCircle(L, RX, RZ, 0.45);
   const noteTex = C(8, 10, (x) => { x.fillStyle = "#ffe890"; x.fillRect(5, 0, 1, 8); x.fillRect(2, 6, 4, 3); x.fillRect(5, 0, 3, 2); }, false);
   const notes = [0, 1, 2].map(() => put(L, planeG(0.2, 0.25), mat({ map: noteTex, em: 1, alpha: 0.9, side: THREE.DoubleSide }), RX, 1.4, RZ));
 
@@ -508,10 +661,13 @@ chapterRoom("mushHome", {
     if ((s.crops[o[0]] || 0) >= o[1]) return [() => { s.crops[o[0]] -= o[1]; s.acorns += o[2]; s.order++; save(); }, o[4]];
     return s.asked === s.order ? [o[3], ["Sir Wendeline", "No hurry. Things grow when they grow."]] : [() => { s.asked = s.order; save(); }, o[3]];
   };
-  const knight = addChar(L, "knight", -1.75, -1.55, 1.2, { name: "Sir Wendeline", say: errand, stand: [-1.9, -0.45] });
-  // Bunting, after the housewarming.
-  const bunting = group(L, 0, 2.55, -2.9);
-  for (let k = 0; k < 14; k++) put(L, new THREE.ConeGeometry(0.1, 0.2, 3).rotateX(Math.PI), mat({ color: [0xb03a2e, 0xd8a040, 0x4a7a34, 0x3a5a8a][k % 4], em: 0.3 }), -3.4 + k * 0.52, -Math.sin(k / 13 * Math.PI) * 0.25, 0, 0, null, bunting);
+  const knight = addChar(L, "knight", ...P(-60, 3.35), 1.2, { name: "Sir Wendeline", say: errand, stand: P(-56, 2.5) });
+  // Bunting round the wall, after the housewarming.
+  const bunting = group(L, 0, 0, 0);
+  for (let d = -100; d <= 100; d += 10) {
+    const [x, z] = P(d, HOME_R - 0.3), sag = Math.abs(Math.sin((d + 100) / 20 * Math.PI)) * 0.22;
+    put(L, new THREE.ConeGeometry(0.1, 0.2, 3).rotateX(Math.PI), mat({ color: [0xb03a2e, 0xd8a040, 0x4a7a34, 0x3a5a8a][((d + 100) / 10) % 4], em: 0.3 }), x, HOME_H - 0.12 - sag, z, homeTurn(d), null, bunting);
+  }
 
   L.update = (t, dt) => {
     const s = h(), set = (slot) => homeSet(slot);
@@ -550,34 +706,72 @@ sceneGoal("mushHome", homeGoal);
 RETURNS.mushHome = () => [];
 
 // ---------- the garden ----------
+// The clearing round the house: the front door faces the path in from the Tangled Wood, and the garden
+// (eight beds, the frog's cart) is round the side, by the back door. Coming in from the wood the fog is as
+// thick as the wood's: the house is a great shape in it, and the garden can't be seen. The fog lifts as the
+// dwarf walks in toward the house, and comes down again as he walks back out to the path.
+// The first time (at the end of the story, the Green King's gift: S.flags.homeGiven) he walks up and
+// knocks, and the house is his (S.flags.homeOwned). The garden's own story waits till then.
+const GARDEN_INTRO = [["", "Behind the house, a patch of garden. Eight beds of dark earth, a water butt, and a scarecrow with nothing to scare."],
+  ["", "By the fence stands a cart. Behind the cart sits the frog from the wedding, in a new and even smaller hat."],
+  ["Frog", "Morning! Seeds, sundries, soft furnishings. I buy vegetables. I sell everything else."],
+  ["Frog", "Turnip seed's in the box by the bench. First lot's free. After that you're a farmer, and I'm sorry."]];
 chapterRoom("mushGarden", {
-  ch: 0, name: "The Toadstool Garden", outdoor: true, w: 11, d: 7, floor: "grass", floorColor: 0x7f946a,
+  ch: 0, name: "The Toadstool Garden", outdoor: true, w: 16, d: 11, floor: "grass", floorColor: 0x7f946a,
   light: { amb: 0xa8a890, dir: [0.4, -1, -0.3], dirCol: 0x807860, pts: [] },
   fog: [0xa8c8e0, 16, 44],
-  onEnter: [["", "Behind the house, a patch of garden. Eight beds of dark earth, a water butt, and a scarecrow with nothing to scare."],
-    ["", "By the fence stands a cart. Behind the cart sits the frog from the wedding, in a new and even smaller hat."],
-    ["Frog", "Morning! Seeds, sundries, soft furnishings. I buy vegetables. I sell everything else."],
-    ["Frog", "Turnip seed's in the box by the bench. First lot's free. After that you're a farmer, and I'm sorry."]],
+  onEnter: () => (S.flags.homeOwned ? [() => { S.flags.gardenHeard = true; save(); }, ...GARDEN_INTRO] : [() => { S.flags.walkedUp = true; save(); }]),
 }, (L) => {
-  frogSprite();
-  const h = homeState;
-  // A small garden: the camera comes in closer than chapterRoom's, and the walking area follows what it sees.
-  const camAt = [0, 3.5, 6.3], camLook = [0, 0.45, -1.0], view = floorView(camAt, camLook, 50);
-  L.cams.length = 0; cam(L, camAt, camLook, 50);
-  L.walk = [-4.0, 4.0, -1.9, Math.min(2.1, view.front - 0.3)];
-  L.walkSide = (z) => Math.max(1, view.half(z) - 0.45);
+  frogSprite(); homeTextures();
+  const h = homeState, f = S.flags;
+  L.walk = [-7.3, 7.3, -4.9, 4.8]; L.walkSide = null;
+  followCam(L, 3.2, 7.6, 3.6, [-3.6, 3.6]);
 
-  // The back of the house, the fence, the wood beyond.
-  toadstoolHouse(L, -3.9, -3.6, 2.2, 0.25, 1, null);
-  clickSpot(L, -3.7, 0, -2.7, 1.4, 1.9, 0.6, { name: "Back door of the house", go: "mushHome", stand: [-3.4, -1.75] });
-  L.entries.mushHome = [-3.4, -1.6]; L.start = [-3.4, -1.6];
+  // ---- the house, its two doors, the way back to the wood ----
+  const HX = -4.8, HZ = -5.8, doorAt = (a, r) => [HX + Math.sin(a) * r, HZ + Math.cos(a) * r];
+  const house = toadstoolHouse(L, HX, HZ, 0, 0.55, null);
+  solidCircle(L, HX, HZ, HOUSE.foot + 0.05);
+  const frontStand = doorAt(0, 6.45), backStand = doorAt(HOUSE.back, 6.65);
+  const goIn = (door) => { HOME_DOOR = door; goLevel("mushHome", L.id); };
+  const [fx, fz] = doorAt(0, 6.0), [bx, bz] = doorAt(HOUSE.back, 6.0);
+  clickSpot(L, fx, 0, fz, 2.2, 2.2, 0.6, { name: "Front door", show: () => !f.homeOwned, stand: frontStand,
+    say: () => [["", "The snail knocker gives a small, polite click. The door swings open."],
+      () => { f.homeOwned = true; save(); renderExits(); setTimeout(() => goIn("front"), 0); }] });
+  clickSpot(L, fx, 0, fz, 2.2, 2.2, 0.6, { name: "Front door", exit: true, show: () => !!f.homeOwned, stand: frontStand, run: () => goIn("front") });
+  clickSpot(L, bx, 0, bz, 2.0, 2.0, 1.2, { name: "Back door of the house", exit: true, show: () => !!f.homeOwned, stand: backStand, run: () => goIn("back") });
+  Object.defineProperty(L.entries, "mushHome", { enumerable: true, get: () => (HOME_DOOR === "back" ? doorAt(HOUSE.back, 6.95) : doorAt(0, 6.75)) });
+  const ENTRY = [-6.3, 4.3];
+  L.entries.weddingWood = ENTRY.slice(); L.start = doorAt(0, 6.75);
+  exitPost(L, -7.4, 3.6, { name: "Path to the Tangled Wood", exit: true, stand: [-6.7, 4.0],
+    run: () => { h().radio.on = false; playTrack(HOME_SONG); goLevelPlain("weddingWood", L.id); } }, "TANGLED WOOD");   // (no title card for stepping out)
+  const dirt = mat({ map: T.dirt, color: 0xe0c8a0, rep: [1, 3] });
+  const strip = (x0, z0, x1, z1, wd) => put(L, floorG(wd, Math.hypot(x1 - x0, z1 - z0)), dirt, (x0 + x1) / 2, 0.03, (z0 + z1) / 2, Math.atan2(x1 - x0, z1 - z0));
+  strip(-7.2, 6.4, ...frontStand, 1.3);
+  strip(frontStand[0], frontStand[1] + 0.2, 1.6, -0.2, 0.9);   // round to the garden
+  // The fence round the garden, and the wood beyond.
   const wood = mat({ map: T.wood, color: 0x9a7a52 });
-  for (let x = -2.2; x <= 5.4; x += 0.55) put(L, boxG(0.1, 0.8 + ((x * 7) % 1) * 0.08, 0.06), wood, x, 0, -3.1);
-  [0.3, 0.6].forEach((y) => put(L, boxG(7.8, 0.07, 0.04), wood, 1.6, y, -3.14));
-  [[5.6, -2.2], [5.6, -0.6], [5.6, 1.0], [5.6, 2.6]].forEach(([x, z]) => put(L, boxG(0.06, 0.8, 0.1), wood, x, 0, z));
+  for (let x = 1.6; x <= 7.6; x += 0.55) put(L, boxG(0.1, 0.8 + ((x * 7) % 1) * 0.08, 0.06), wood, x, 0, -5.2);
+  [0.3, 0.6].forEach((y) => put(L, boxG(6.1, 0.07, 0.04), wood, 4.6, y, -5.24));
+  [[7.8, -4.2], [7.8, -2.4], [7.8, -0.6], [7.8, 1.2], [7.8, 3.0]].forEach(([x, z]) => put(L, boxG(0.08, 0.85, 0.1), wood, x, 0, z));
+  [0.35, 0.65].forEach((y) => put(L, boxG(0.04, 0.07, 7.2), wood, 7.8, y, -0.6));
   const bark = mat({ color: 0x3a3428 }), leaf = mat({ color: 0x3e6a34 }), leafDark = mat({ color: 0x2e5028 });
-  [[-1.5, -5.2], [0.8, -6.0], [3.0, -5.0], [5.2, -5.8], [7.2, -3.6], [7.6, 0.2], [-7.4, -1.0], [-7.0, 2.4], [-2.6, -7.5], [2.0, -8.5], [6.5, -8]]
-    .forEach(([x, z], i) => crookedTree(L, x, z, 3.2 + (i % 3) * 0.7, { bark, leaf: i % 2 ? leaf : leafDark }));
+  [[2.6, -7.4], [5.2, -8.0], [7.6, -6.6], [9.8, -3.4], [10.0, 0.6], [9.6, 4.2], [-11.6, -2.0], [-11.0, 2.6], [-10.2, 6.0], [0.6, -12.5], [4.2, -11.2],
+    [8.4, -10.2], [-12.4, -8.4], [-6.4, -14.6], [-1.6, -13.4], [12.2, -6.8], [-8.8, 8.6]]
+    .forEach(([x, z], i) => crookedTree(L, x, z, 3.2 + (i % 3) * 0.8, { bark, leaf: i % 2 ? leaf : leafDark }));
+  // The fog: as thick as the wood's at the way in, lifting as he walks in.
+  const THICK = [0xb0bca4, 1.5, 11], CLEAR = [0xa8c8e0, 16, 44], cT = new THREE.Color(THICK[0]), cC = new THREE.Color(CLEAR[0]), fc = new THREE.Color();
+  let lift = -1, puffT = 0;
+  const smoke = riser(L, "smoke", 4, 0.5, [0xd8d8d0, 0xb8b8b0]), puffAt = new THREE.Vector3();
+  const outside = (t, dt) => {
+    const p = L.player.pos, k0 = Math.min(1, Math.max(0, (Math.hypot(p.x - ENTRY[0], p.y - ENTRY[1]) - 0.8) / 3.4)), k = k0 * k0 * (3 - 2 * k0);
+    if (Math.abs(k - lift) > 0.003) {
+      lift = k; fc.copy(cT).lerp(cC, k);
+      L.fog = [fc.getHex(), THICK[1] + (CLEAR[1] - THICK[1]) * k, THICK[2] + (CLEAR[2] - THICK[2]) * k]; L.bg = L.fog[0]; applyLight(L);
+    }
+    house.wins.forEach((m) => m.uniforms.uColor.value.setHex(f.homeOwned ? 0xffc860 : 0x1a1612));
+    if (f.homeOwned && (puffT -= dt) < 0) { puffT = 0.8; house.g.localToWorld(puffAt.copy(house.smoke)); smoke.spawn(puffAt.x, puffAt.y, puffAt.z); }
+    smoke.tick(dt, t);
+  };
 
   // ---- the beds ----
   const soilDry = mat({ map: T.dirt, color: 0xb89a78 }), soilWet = mat({ map: T.dirt, color: 0x6a5038 });
@@ -648,7 +842,7 @@ chapterRoom("mushGarden", {
   }
   const beds = [];
   for (let i = 0; i < 8; i++) {
-    const x = -1.95 + (i % 4) * 1.3, z = i < 4 ? -1.2 : 0.4;
+    const x = 2.4 + (i % 4) * 1.35, z = i < 4 ? -3.1 : -1.4;
     const g = group(L, x, 0, z, 0, {
       get name() {
         const p = h().plots[i], st = stateOf(i), c = p && HOME_CROPS[p.c].name;
@@ -665,8 +859,8 @@ chapterRoom("mushGarden", {
   }
 
   // ---- the seed box on its bench ----
-  const bench = group(L, -3.5, 0, 0.3, 1.25, {
-    name: "Seed box", stand: [-2.8, 0.5],
+  const bench = group(L, 0.6, 0, 0.2, 0, {
+    name: "Seed box", stand: [0.6, 0.85],
     say: () => {
       const s = h(), mine = HOME_CROP_IDS.filter((c) => s.seeds[c]);
       if (mine.length < 2) return [["", "A box of turnip seed. The frog sells other sorts, when there are acorns to spare."]];
@@ -679,18 +873,18 @@ chapterRoom("mushGarden", {
   solidOf(L, bench);
 
   // ---- the water butt, the scarecrow, the tools ----
-  const butt = group(L, -2.3, 0, -2.6, 0, { name: "Water butt", stand: [-2.3, -1.85],
+  const butt = group(L, 2.0, 0, -4.5, 0, { name: "Water butt", stand: [2.0, -3.85],
     say: [["", "A barrel of rainwater with a frog-sized ladder inside. The frog says it's for emergencies."]] });
   put(L, new THREE.CylinderGeometry(0.34, 0.3, 0.8, 9).translate(0, 0.4, 0), mat({ map: T.wood, color: 0x8a6a4a }), 0, 0, 0, 0, null, butt);
   put(L, new THREE.CircleGeometry(0.31, 9).rotateX(-Math.PI / 2), mat({ color: 0x3a6a9a, em: 0.3 }), 0, 0.76, 0, 0, null, butt);
-  const crow = group(L, 0.3, 0, -2.55, 0, { name: "Scarecrow", stand: [0.3, -1.85],
+  const crow = group(L, 5.0, 0, -4.45, 0, { name: "Scarecrow", stand: [5.0, -3.8],
     say: () => [[["", "A scarecrow in a long purple scarf. The crows sit on it. It doesn't seem to mind."]],
       [["Dwarf", "You're wearing his scarf. It suits you better."]]][h().day % 2] });
   put(L, boxG(0.07, 1.5, 0.07), wood, 0, 0, 0, 0, null, crow); put(L, boxG(1.0, 0.07, 0.07), wood, 0, 1.05, 0, 0, null, crow);
   put(L, new THREE.SphereGeometry(0.17, 7, 5), mat({ color: 0xd8c890 }), 0, 1.5, 0, 0, null, crow);
   put(L, boxG(0.3, 0.1, 0.22), mat({ color: 0x5a3a8a }), 0, 1.25, 0, 0, null, crow);
   const scarf = put(L, planeG(0.12, 0.5).translate(0, -0.5, 0), mat({ color: 0x5a3a8a, side: THREE.DoubleSide }), 0.12, 1.28, 0.1, 0, null, crow);
-  const toolG = { can: group(L, -1.7, 0, -2.5), barrow: group(L, 1.7, 0, -2.5, 0.4), drill: group(L, -3.1, 0, 1.5, 0.6) };
+  const toolG = { can: group(L, 2.8, 0, -4.5), barrow: group(L, 6.6, 0, -4.3, 0.4), drill: group(L, 1.5, 0, 1.3, 0.6) };
   put(L, new THREE.CylinderGeometry(0.13, 0.13, 0.26, 7).translate(0, 0.13, 0), mat({ color: 0x8a9aa8 }), 0, 0, 0, 0, null, toolG.can);
   put(L, boxG(0.5, 0.03, 0.03), mat({ color: 0x8a9aa8 }), 0.25, 0.16, 0, 0, null, toolG.can).rotation.z = 0.4;
   put(L, boxG(0.7, 0.25, 0.45), wood, 0, 0.2, 0, 0, null, toolG.barrow);
@@ -699,14 +893,14 @@ chapterRoom("mushGarden", {
   [-0.2, 0.2].forEach((z) => put(L, new THREE.CylinderGeometry(0.14, 0.14, 0.04, 8).rotateX(Math.PI / 2).translate(0, 0.14, 0), mat({ color: 0x3a2a1a }), 0, 0, z, 0, null, toolG.drill));
 
   // ---- the frog and his cart ----
-  const cart = group(L, 3.7, 0, -2.1, -0.25);
+  const cart = group(L, 5.9, 0, 1.4, -0.25);
   put(L, boxG(1.3, 0.35, 0.8), wood, 0, 0.3, 0, 0, null, cart);
   [-0.42, 0.42].forEach((z) => put(L, new THREE.CylinderGeometry(0.3, 0.3, 0.06, 9).rotateX(Math.PI / 2).translate(0, 0.3, 0), mat({ color: 0x4a3420 }), 0.3, 0, z, 0, null, cart));
   [[-0.6, -0.36], [0.6, -0.36], [-0.6, 0.36], [0.6, 0.36]].forEach(([x, z]) => put(L, boxG(0.05, 1.0, 0.05), wood, x, 0.65, z, 0, null, cart));
   put(L, boxG(1.45, 0.05, 0.95), mat({ color: 0xb03a2e }), 0, 1.62, 0, 0, null, cart);
   put(L, boxG(1.45, 0.05, 0.3), mat({ color: 0xe8dcc0 }), 0, 1.63, 0, 0, null, cart);
   [[-0.35, 0xd82a20], [0, 0xe07a20], [0.35, 0x60d8ff]].forEach(([x, c]) => put(L, new THREE.SphereGeometry(0.09, 6, 4), mat({ color: c, em: 0.3 }), x, 0.72, 0.15, 0, null, cart));
-  solid(L, 3.7, -2.1, 1.5, 1.0);
+  solid(L, 5.9, 1.4, 1.5, 1.0);
   const NO_ACORNS = ["Frog", "Not enough acorns, and I don't do credit. Not since the newt."];
   const SOLD = [["Frog", "Sold. I'll have it hopped up to the house."], ["Frog", "A fine choice. Mind the corners."], ["Frog", "Sold, to the dwarf with the beard."]];
   const buy = (price, done, line) => () => {
@@ -750,12 +944,12 @@ chapterRoom("mushGarden", {
       ["Nothing today", () => [["Frog", "Suit yourself. I'll be here. I'm always here. It's the legs."]]],
     ] }];
   };
-  const frog = addChar(L, "frog", 3.1, -1.3, 0.6, { name: "The frog's cart", say: shop, stand: [2.9, -0.45] }, "Frog");
+  const frog = addChar(L, "frog", 5.1, 2.2, 0.6, { name: "The frog's cart", say: shop, stand: [4.9, 3.05] }, "Frog");
   frog.face = -1;
 
   L.update = (t, dt) => {
     const s = h();
-    homeGrow(dt); radioTick();
+    homeGrow(dt); radioTick(); outside(t, dt);
     if (!purse.hidden) { // (the half second is for the moment between asking the frog and the window opening)
       if (!talking() && performance.now() - purseT > 500) purse.hidden = true;
       else { const text = "🌰 " + s.acorns + " acorn" + (s.acorns === 1 ? "" : "s"); if (purse.textContent !== text) purse.textContent = text; }
@@ -776,10 +970,12 @@ chapterRoom("mushGarden", {
 });
 delete ROOM_CHAPTER.mushGarden; CHECKPOINTS.pop();
 sceneGoal("mushGarden", () => {
+  if (!S.flags.homeOwned) return "Walk up to the toadstool house, and try the door.";
   const h = homeState();
   return h.plots.every((p) => !p) && !h.acorns && homeBasket() === "empty" ? "Plant something. Click an empty bed, then water it." : homeGoal();
 });
-RETURNS.mushGarden = () => [];
+// (the garden's own story, if the first time here was the walk up to the door, before the house was his)
+RETURNS.mushGarden = () => (S.flags.homeOwned && S.flags.walkedUp && !S.flags.gardenHeard ? [() => { S.flags.gardenHeard = true; save(); }, ...GARDEN_INTRO] : []);
 
 if (location.hash.startsWith("#shot")) { window.__homeGrow = homeGrow; window.__radioDue = () => { RADIO.due = true; }; }   // for tests
 

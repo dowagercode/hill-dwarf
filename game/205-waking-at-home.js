@@ -66,9 +66,9 @@ function wakeLines() {
   LV.mushHome = () => {
     const L = make(), f = S.flags;
     // ---- the armchair by the hearth, and the pipe on its arm ----
-    const CX = -3.35, CZ = -1.75;
-    const chair = group(L, CX, 0, CZ, 0.5, {
-      name: "Armchair and pipe", stand: [-2.6, -1.55],
+    const [CX, CZ] = homeAt(-26, 3.75), seat = homeAt(-22, 2.95);   // by the hearth, round the curve of the wall
+    const chair = group(L, CX, 0, CZ, 0.45, {
+      name: "Armchair and pipe", stand: seat,
       say: () => [f.got_pipe ? ["", "The armchair by the fire. On its arm, the crooked pipe from the road, and a pouch of the Green King's pipe-weed."]
           : ["", "The armchair by the fire. On its arm, a long clay pipe, and a pouch of the Green King's pipe-weed."],
         { choices: [
@@ -90,7 +90,7 @@ function wakeLines() {
     put(L, boxG(0.02, 0.02, 0.26), pipeM, 0.34, 0.55, 0.0, 0, null, chair);
     put(L, boxG(0.1, 0.05, 0.08), mat({ color: 0x3e6a34 }), -0.34, 0.54, 0.1, 0, null, chair);   // the pouch
     solid(L, CX, CZ, 0.62, 0.6);
-    L.entries.bloomInside = [-2.6, -1.55];
+    L.entries.bloomInside = seat.slice();
     const smoke = riser(L, "smoke", 2.2, 0.05, [0xe8e8e0, 0xc8c8d8]);
     const plainUpdate = L.update;
     let puff = 0, afterglow = 0, wakeWait = 0;
@@ -160,7 +160,7 @@ function gardenWakeLines(intro) {
   LV.mushGarden = () => {
     const L = make(), f = S.flags;
     // ---- the blanket in the clover, beside the beds, and the pipe on it ----
-    const BX = 3.5, BZ = 0.1;
+    const BX = 3.6, BZ = 0.55;
     const nap = group(L, BX, 0, BZ, 0.12, {
       name: "Blanket and pipe", stand: [BX - 1.0, BZ + 0.35],
       show: () => !!f.gardenNap && !f.dozing,
@@ -230,7 +230,7 @@ function gardenWakeLines(intro) {
         // so the next ordinary visit doesn't take the waking talk for a new first visit and replay the frog
         () => { (f.seen || (f.seen = {})).mushGarden = { k: lines.filter(Array.isArray).map((l) => l[1]).join("|"), n: 1 }; save(); }];
     };
-    L.onEnter = () => { if (!dozingIn("mushGarden")) return firstVisit; freshGarden = !(f.seen && f.seen.mushGarden); return []; };
+    L.onEnter = () => { if (!dozingIn("mushGarden")) return intro(); freshGarden = !(f.seen && f.seen.mushGarden); return []; };
     return L;
   };
   const plainReturns = RETURNS.mushGarden;

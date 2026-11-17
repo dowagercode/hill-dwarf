@@ -115,7 +115,8 @@ chapterRoom("weddingWood", {
   for (let i = 0; i < 46; i++) {
     const x = (woodRnd() - 0.5) * 22, z = -3.6 - woodRnd() * 9;
     if (z > -6.5 && gaps.some((g) => Math.abs(x - g) < 1.0)) continue;   // keep the path mouths clear
-    crookedTree(L, x, z, 2.6 + woodRnd() * 2.6, { bark: woodRnd() < 0.5 ? bark : barkDark, leaf: woodRnd() < 0.5 ? leaf : leafDark });
+    const tree = crookedTree(L, x, z, 2.6 + woodRnd() * 2.6, { bark: woodRnd() < 0.5 ? bark : barkDark, leaf: woodRnd() < 0.5 ? leaf : leafDark });
+    if (x < -1.6 && z < -6.5) tree.visible = false;   // a gap, where the far-off toadstool house shows through (200-mushroom-home.js)
   }
   [[-6.6, -2.4], [-7.2, 0.4], [-6.4, 2.8], [6.6, -2.2], [7.0, 0.6], [6.5, 3.0], [-5.6, 4.4], [5.2, 4.8], [-8.5, -1], [8.6, -0.6]]
     .forEach(([x, z]) => crookedTree(L, x, z, 3 + woodRnd() * 1.6, { bark: barkDark, leaf: leafDark }));
