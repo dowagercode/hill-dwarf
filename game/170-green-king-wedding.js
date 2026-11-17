@@ -622,11 +622,11 @@ chapterRoom("greenHall", {
     put(L, boxG(0.02, y - 2.5, 0.02), barkDark, x, 2.5, z);
     lanterns.push(put(L, boxG(0.22, 0.28, 0.22), lanternM, x, 2.3, z));
   }));
-  // Moss for carpet, up the middle to the high table, and in patches about the floor.
+  // Moss for carpet, up the middle to the high table.
   L.scene.children.find((o) => o.isMesh).material.uniforms.uColor.value.setHex(0x9a8462);   // the floor (the room's first mesh), dark with age
-  put(L, floorG(3.2, 9.4), moss, 0, 0.03, 0.6);
-  put(L, floorG(8.2, 1.6), moss, 0, 0.034, -3.4);
-  scatter(L, 16, [-7.8, 7.8, -5.4, 5.4], (x, z) => { if (Math.abs(x) > 3.6 && Math.abs(x) < 6.2) return; put(L, new THREE.CircleGeometry(0.3 + rnd() * 0.4, 7).rotateX(-Math.PI / 2), mat({ color: 0x4a7a32 }), x, 0.02, z); });
+  // (The pieces don't overlap: flat layers this close together flicker through each other.)
+  put(L, floorG(3.2, 9.4), moss, 0, 0.04, 0.6);
+  [-1, 1].forEach((s) => put(L, floorG(2.5, 1.6), moss, s * 2.85, 0.04, -3.4));   // the strip before the high table, either side of it
 
   // ---- the tables ----
   // table(x, z, len, ry, hot): a long table (len along its own x), its cloth and legs; returns it, with
