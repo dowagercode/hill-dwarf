@@ -1,9 +1,9 @@
 // 017-gross-up.js: gross-ups. A hard cut from the scene to a full-frame drawing, much more detailed than
-// the voxel world (a ghastly turnip, Thistlebone's teeth...), held for a moment with a slow push-in and a
-// sting, then a hard cut back. Like the peek close-up (engine), but timed, and no caption.
+// the voxel world (a ghastly turnip, Thistlebone's teeth...), held for a moment with a slow push-in, then a
+// hard cut back. Like the peek close-up (engine), but timed, and no caption. Silent by default: the song carries it.
 //
 //   grossUp("grossup-turnip", () => say([...]))           the picture is game/art/grossup-turnip.png
-//   grossUp("grossup-turnip", done, { hold: 2600, sting: false, zoom: 1.12, at: "50% 40%" })
+//   grossUp("grossup-turnip", done, { hold: 2600, sting: true, zoom: 1.12, at: "50% 40%" })
 //
 // Draw them at 320x240 (the game picture is 4:3) and export a 1x PNG. They're shown pixelated, cropped to fill.
 // A click (or any key) cuts back early. The game is busy while it's up, so nothing walks or talks over it.
@@ -55,7 +55,7 @@ function grossUp(name, done, opt = {}) {
   d.className = ""; d.hidden = false; busy = true;
   window.__grossUp = name;   // for tests: the last one shown
   requestAnimationFrame(() => requestAnimationFrame(() => (d.className = "go shake")));
-  if (opt.sting !== false) grossSting(hold);
+  if (opt.sting) grossSting(hold);
   let over = false;
   const end = () => {
     if (over) return; over = true; clearTimeout(timer);
