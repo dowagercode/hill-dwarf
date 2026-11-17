@@ -8,6 +8,10 @@
 // opens for an honest heart, so he sent the letter that brought the dwarf here. When it blooms he
 // shows himself, puts Sir Wendeline under a spell, and attacks. The battle is a memory puzzle:
 // petals from the road float around the dwarf, and each of Orrin's three attacks has one answer.
+// The Greenwood eye (the Green King's boon, 170-green-king-wedding.js): when Orrin bewitches Sir Wendeline his
+// spell reaches for the dwarf too, and the eye opens and turns it away (it glows green on him through the battle).
+// That's why only Wendeline falls. A save from before the eye existed has no eye, and the battle plays as it
+// always did: the spell is only ever cast at her.
 //   1. A beam of light   -> the ice cave's mirror turns it back ("light only goes straight...").
 //   2. Wendeline, bewitched, marches on the dwarf -> the glass columns ring her awake (as on Poppy Hill).
 //   3. Orrin tears at the mountain -> poppies; he gave his spare scarf to the dwarf. Wendeline breaks
@@ -142,6 +146,7 @@ chapterRoom("mountaintop", {
       ["Orrin", "Three hundred years I have waited for that light. Step aside, little dwarf."]];
     if (!f.beamBack) return [...how,
       ["", "Sir Wendeline went for him, and he put her under a spell. Rings of violet light hold her where she stands, and her eyes are blank."],
+      ...(hasEye() ? [["", "The spell reached for the dwarf too, but the Greenwood eye opened on its cord, and the spell slid off him."]] : []),
       ["", "Now Orrin raises his staff, and a beam of crackling light comes straight for the dwarf."]];
     if (!f.knightFree) return [...how,
       ["", "The dwarf has turned Orrin's beam back at him. But Sir Wendeline is under the wizard's spell, wrapped in rings of violet light."],
@@ -165,6 +170,15 @@ chapterRoom("mountaintop", {
     { choices: [["Step into the light", () => [["Dwarf", "Once more, then. For luck."], () => enterBloom("mountaintop")]],
       ["Not now", () => [["Dwarf", "It'll keep. It kept three hundred years."]]]] }];
 
+  // The Greenwood eye turns Orrin's spell away from the dwarf (only if he has it: older saves don't).
+  const hasEye = () => has("greenEye") || !!f.got_greenEye;
+  const EYE_BEAT = () => [["", "The violet light reaches for the dwarf too. It coils round his boots, and climbs."],
+    () => { f.eyeOpened = true; save(); eyeT = 1; },
+    ["", "Under his beard, the Greenwood eye opens, bright green. The spell slides off him like rain off a leaf."],
+    ["Orrin", "The king's green trinket? Those never work!"],
+    ["Dwarf", "This one does. It sees what is hidden. It sees you."],
+    ["Orrin", "No matter. A spell is not the only trick I know."]];
+
   const REVEAL = () => [["", "The dwarf steps closer. The red flames fold back, like petals, and the eye beneath them opens wide."],
     () => { f.bloomOpen = true; save(); },
     ["", "Petals of light drift loose and circle the dwarf. In each one, a place from the road."],
@@ -181,6 +195,7 @@ chapterRoom("mountaintop", {
     () => { f.revealed = true; save(); renderExits(); },
     ["Orrin", "Sit, sir knight. Stay. Good knight."],
     ["", "Violet light coils around Sir Wendeline. Her sword arm drops. Her eyes go blank."],
+    ...(hasEye() ? EYE_BEAT() : []),
     ["Orrin", "And you, dwarf. Thank you for every step. Thank you for every hint I ever gave you."],
     ["Orrin", "Here is one last one. Stand very still."],
     ["", "Orrin raises his staff, and a beam of crackling light comes straight for the dwarf."],
@@ -279,6 +294,9 @@ chapterRoom("mountaintop", {
   // Grey dust when he crumbles
   const dust = []; for (let k = 0; k < 40; k++) dust.push(put(L, boxG(0.05, 0.05, 0.05), mat({ color: 0x9a9490, em: 0.4 }), 0, -5, 0));
 
+  // The Greenwood eye, glowing green on the dwarf's chest: a flare as it opens, then a steady glow while the battle lasts.
+  let eyeT = 0, eyeGlow = null;
+  if (location.hash.startsWith("#shot")) L.eyeGlow = () => eyeGlow;   // for tests
   const baseUpdate = L.update;
   L.update = (t, dt) => {
     baseUpdate(t, dt);
@@ -292,6 +310,19 @@ chapterRoom("mountaintop", {
       beam.position.copy(a3).add(b3).multiplyScalar(0.5);
       beam.quaternion.setFromUnitVectors(up, b3.clone().sub(a3).normalize());
       const w = 1 + Math.sin(t * 40) * 0.35; beam.scale.set(w, len, w);
+    }
+    // the Greenwood eye
+    if (L.player && !eyeGlow) {
+      const ph = L.player.h || 1.3;
+      eyeGlow = new THREE.Group(); eyeGlow.position.set(0, ph * 0.45, 0.03); L.player.body.add(eyeGlow);
+      eyeGlow.halo = put(L, new THREE.CircleGeometry(0.22, 12), mat({ color: 0x60ff50, em: 1, alpha: 0.4, side: THREE.DoubleSide }), 0, 0, 0, 0, null, eyeGlow);
+      eyeGlow.eye = put(L, new THREE.CircleGeometry(0.06, 8).scale(1.4, 0.8, 1), mat({ color: 0xc8ffb0, em: 1, side: THREE.DoubleSide }), 0, 0, 0.01, 0, null, eyeGlow);
+    }
+    if (eyeGlow) {
+      eyeT = Math.max(0, eyeT - dt * 0.25);
+      eyeGlow.visible = hasEye() && f.revealed && !f.orrinGone;
+      eyeGlow.halo.scale.setScalar(0.9 + eyeT * 2.2 + Math.sin(t * 4) * 0.08);
+      eyeGlow.halo.material.uniforms.uAlpha.value = 0.3 + eyeT * 0.4;
     }
     // the knight's spell
     spellRings.forEach((r, i) => { r.visible = f.revealed && !f.knightFree; r.position.y = 0.3 + i * 0.45 + Math.sin(t * 3 + i) * 0.08; r.rotation.z = t * (i ? -1.5 : 1.5); });
@@ -331,7 +362,8 @@ sceneGoal("mountaintop", () => {
     : !f.knightFree ? "Wake Sir Wendeline from Orrin's spell with a memory."
     : "Stop Orrin before he tears the light out of the mountain!";
 });
-checkpoint("Ch XVIII: Orrin shows himself", "mountaintop", { bloomOpen: 1, revealed: 1 }, ["mallet", "husk"]);
-checkpoint("Ch XVIII: beam turned back", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1 }, ["mallet", "husk"]);
-checkpoint("Ch XVIII: Wendeline freed", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1 }, ["mallet", "husk"]);
-checkpoint("Ch XVIII: Orrin defeated", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1, orrinAsleep: 1, orrinGone: 1 }, ["mallet", "husk"]);
+checkpoint("Ch XVIII: at the Eye, with the Greenwood eye", "mountaintop", { got_greenEye: 1 }, ["mallet", "husk", "greenEye"]);
+checkpoint("Ch XVIII: Orrin shows himself", "mountaintop", { bloomOpen: 1, revealed: 1 }, ["mallet", "husk", "greenEye"]);
+checkpoint("Ch XVIII: beam turned back", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1 }, ["mallet", "husk", "greenEye"]);
+checkpoint("Ch XVIII: Wendeline freed", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1 }, ["mallet", "husk", "greenEye"]);
+checkpoint("Ch XVIII: Orrin defeated", "mountaintop", { bloomOpen: 1, revealed: 1, beamBack: 1, knightFree: 1, orrinAsleep: 1, orrinGone: 1 }, ["mallet", "husk", "greenEye"]);

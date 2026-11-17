@@ -546,6 +546,128 @@ checkpoint("Ch XVI: wood, third fork", "weddingWood", { mazeStep: 2, mazeWrong: 
 checkpoint("Ch XVI: through the wood", "greenHall", { mazeStep: 2, mazeDone: 1 }, []);
 checkpoint("Ch XVI: back in the cleared wood", "weddingWood", { mazeStep: 2, mazeDone: 1, back_weddingWood: 1 }, []);
 
+// ---- the hall's puzzle: a story-song for the wedding ----
+// The Green King takes his toll in songs, and every guest brings a wedding gift. The dwarf has nothing but the
+// story of his road, so he sings it, in three verses: the beetle army (Chapter VII), the raccoons in the keep
+// (Chapter XII), and the grotto's lost names (Chapter XIV). Each verse can be sung three ways (the buttons come
+// in a different order each verse):
+//   true:  what really happened, told well. The hall joins the chorus, the music swells, the guests sway and
+//          the lanterns brighten. On to the next verse.
+//   boast: Orrin's idea, muttered beforehand. The music sours, the King frowns, and the verse is sung again.
+//   flat:  true enough, but dull. The guests yawn, and the verse is sung again.
+// Three true verses, and the King gives a boon: the Greenwood eye, which sees what is hidden. On the
+// mountaintop (190-mountaintop.js) it keeps Orrin's spell off the dwarf. The way on opens.
+// Coming back: the cake is half eaten, the guests are still humming the song, and the King asks for the
+// chorus again (an optional encore: the whole hall sings and dances).
+Object.assign(ITEMS, { greenEye: ["🧿", "Greenwood eye"] });
+const songVerse = () => (S.flags.songDone ? 3 : Number(S.flags.songVerse || 0));
+const SONG_FX = { fn: () => {} };   // the hall's lights and music, set by the room
+const GREEN_SONG = [
+  { // I. The beetle-shelled army.
+    orrin: ["Orrin", "Say you fought the whole army alone, dwarf. Kings love a battle."],
+    start: ["Dwarf", "Where to begin? With the beetle army, on the castle road."],
+    order: ["boast", "true", "flat"],
+    true: ["Borrow a shell, and knock", [
+      ["Dwarf", "Oh, the beetles marched down the old castle road, and they never once stopped for a dwarf."],
+      ["Dwarf", "So I put on a shell, and I knocked with my mallet, and the army stepped aside for me."]]],
+    boast: ["Fight them all, alone", [
+      ["Dwarf", "Oh, the beetles marched down the old castle road, ten thousand, with claws like swords."],
+      ["Dwarf", "I fought every one of them, all on my own, and they ran off home to their mothers."]]],
+    flat: ["A road, with beetles on it", [
+      ["Dwarf", "There was a road, and there were beetles on it."],
+      ["Dwarf", "And then, after a while, we were on the other side."]]],
+    joins: [["", "The whole hall roars the chorus back: hey for the road, and the boots that walk it!"],
+      ["Green King", "A borrowed shell! Now that is the way through an army."],
+      ["Orrin", "Oh, how very humble."]],
+    boastOrrin: ["Orrin", "It was a good lie. Nobody likes a good lie any more."],
+    yawn: ["", "Not a sound from the hall. Down the table, the stag has fallen asleep standing up."],
+  },
+  { // II. The raccoon bandits in the abandoned keep.
+    orrin: ["Orrin", "Now the raccoons. Make it a hundred bandits, and you cut down their king."],
+    start: ["Dwarf", "Then the raccoons, in the old keep."],
+    order: ["flat", "boast", "true"],
+    true: ["Polish a shield, catch the moon", [
+      ["Dwarf", "In the old keep the bandits sat thick on their loot, and they'd steal anything shiny at all."],
+      ["Dwarf", "So I scrubbed an old shield, and I caught the moon in it, and they chased the light out of the door."]]],
+    boast: ["Cut down the bandit king", [
+      ["Dwarf", "In the old keep a hundred bandits lay waiting, and their king was as big as a bear."],
+      ["Dwarf", "I cut him down with one swing of my axe, and the rest of them begged me for mercy."]]],
+    flat: ["Some raccoons, in a keep", [
+      ["Dwarf", "Some raccoons were living in a keep."],
+      ["Dwarf", "Then they left. It was quite late by then."]]],
+    joins: [["", "The guests sing the chorus louder. The lanterns burn brighter, and the badger is crying again."],
+      ["Green King", "Moonlight in a shield! I like a dwarf who thinks."],
+      ["Orrin", "Honest to a fault, our dwarf. To a fault."]],
+    boastOrrin: ["Orrin", "Kings never have any taste for a story."],
+    yawn: ["", "Not a sound. The fox eats his fifth honey cake, to pass the time."],
+  },
+  { // III. The grotto of lost souls.
+    orrin: ["Orrin", "Now the grotto, and its ghosts. Say you drove them off with a word of power."],
+    start: ["Dwarf", "And last, the grotto, and the lost souls."],
+    order: ["true", "flat", "boast"],
+    true: ["Give the lost their names back", [
+      ["Dwarf", "In the grotto three souls had forgotten their names, and the dark had kept all of their things."],
+      ["Dwarf", "So I gave back a boot, and a hat, and a doll, and they remembered: Old Pell, and Marrow, and Little Ansa."]]],
+    boast: ["Drive off the ghosts", [
+      ["Dwarf", "In the grotto a horde of foul ghosts came howling, as cold and as hungry as winter."],
+      ["Dwarf", "I drove them all off with one word of power, and they never dared howl again."]]],
+    flat: ["It was dark in the grotto", [
+      ["Dwarf", "It was dark in the grotto. There were some ghosts."],
+      ["Dwarf", "We gave them some things, and they went."]]],
+    joins: [["", "The last chorus goes up into the rafters. The whole forest sings it, and the hall itself seems to sway."],
+      ["The bride", "Oh, the little doll! I'm going to cry."],
+      ["Green King", "That is a true song, dwarf. The forest heard every word of it, and it is glad."]],
+    boastOrrin: ["Orrin", "Fine. Tell it your way, then."],
+    yawn: ["", "Not a sound. The rabbit has started on the carrots, and nobody stops her."],
+  },
+];
+const SONG_BOAST = [["", "The music sours. A fiddle squeals, a pipe goes flat, and the Green King frowns."],
+  ["Green King", "The forest knows a lie when it hears one."],
+  ["Green King", "Sing that verse again, dwarf. The way it happened."]];
+const SONG_FLAT = ["Green King", "True enough, I'm sure. But that isn't a song. Again, with some heart in it."];
+const SONG_AGAIN = ["Dwarf", "Again, then. From the top of the verse."];
+// One verse: Orrin's whisper and the first line (or, sung again, just the dwarf), then the three ways to sing it.
+function songTurn(n, again) {
+  const v = GREEN_SONG[n];
+  const way = (kind) => [v[kind][0], () => [...v[kind][1], ...songAfter(n, kind)]];
+  return [...(again ? [SONG_AGAIN] : [v.orrin, v.start]), { choices: v.order.map(way) }];
+}
+function songAfter(n, kind) {
+  const v = GREEN_SONG[n];
+  if (kind === "boast") return [() => SONG_FX.fn("sour"), ...SONG_BOAST, v.boastOrrin, ...songTurn(n, true)];
+  if (kind === "flat") return [() => SONG_FX.fn("flat"), v.yawn, SONG_FLAT, ...songTurn(n, true)];
+  return [() => { S.flags.songVerse = n + 1; save(); SONG_FX.fn("true"); }, ...v.joins, ...(n < 2 ? songTurn(n + 1) : SONG_BOON())];
+}
+const SONG_BOON = () => [
+  ["Green King", "A gift for a gift, then. This is a Greenwood eye. It sees what is hidden."],
+  ["Green King", "Wear it close. On a high road, it's good to have one more eye open."],
+  ...take("greenEye"),
+  () => { S.flags.songDone = true; save(); renderExits(); SONG_FX.fn("boon"); },
+  ["", "A green eye, carved from heartwood, on a plaited cord. The dwarf could swear it blinked at him."],
+  ["Orrin", "Green trinkets. They never work."],
+  ["Sir Wendeline", "It suits you, friend."],
+  ["Green King", "The way to Horned Mountain is open. Go well, honest dwarf."]];
+// Talking to the Green King: before the song, during it, after it, and coming back (the encore).
+function greenKingSay() {
+  const f = S.flags, n = songVerse();
+  if (f.back_greenHall) return f.songEncore ? [["Green King", "Sing it at your own wedding, dwarf. We'll all come."]]
+    : [["Green King", "Our honest dwarf, back again! Will you give us the chorus once more?"],
+      { choices: [["Sing the chorus", () => [() => SONG_FX.fn("encore"),
+        ["", "The dwarf climbs up on a bench and sings it again. The whole hall roars it back, and the stag dances."],
+        ["Sir Wendeline", "I know all the words now!"],
+        ["Orrin", "Once was plenty."],
+        () => { f.songEncore = true; save(); }]],
+      ["Not now", () => [["Green King", "Then eat, at least. There's half a cheese left."]]]] }];
+  if (n === 3) return [["Green King", "Merchants come and go on my highway. I take my toll in songs, not coin."], ["Green King", "You go to Horned Mountain? Then may the Eye not see you."]];
+  if (!f.songAsked) return [["Green King", "Merchants come and go on my highway. I take my toll in songs, not coin."],
+    ["Green King", "And every guest brings a wedding gift. What have you brought us, dwarf?"],
+    ["Dwarf", "Nothing, I'm afraid. Only the road I came by, and the story of it."],
+    ["Green King", "A story! Then sing it for us. Sing us your road, and the hall will join in."],
+    () => { f.songAsked = true; save(); },
+    ...songTurn(0)];
+  return [["Green King", "Back to your song, dwarf. The hall is waiting."], ...songTurn(n)];
+}
+
 // The hall is big (17 by 12, and tall), so a camera follows the dwarf about. The couple sit at the high table,
 // against the great living tree at the back; the guests sit down two long tables, one each side; down the
 // middle runs the moss carpet, room to walk up and pay your respects.
@@ -553,6 +675,9 @@ chapterRoom("greenHall", {
   ch: 16, name: "The Green King's Hall", w: 17, d: 12, h: 4.8,
   wall: "leaves", floor: "wood", ceil: 0x0a1408, wallRep: 2.2,
   back: ["weddingWood", "tangled wood"], next: ["hornedMountain", "horned mountain"],
+  nextOpen: () => !!S.flags.songDone,
+  nextLocked: [["Green King", "Leaving before the gifts, dwarf? Not from my wedding."],
+    ["Dwarf", "A gift. And I've nothing but the boots I stand in."]],
   doorCols: ["#1a2a12", "#3a5a2a"],
   light: { amb: 0x56664a, dir: [0.2, -1, -0.3], dirCol: 0x405030,
     pts: [[[0, 2.6, -3.4], 0xd0ff90, 8.5], [[-4.8, 2.0, -0.2], 0xffd080, 6.5], [[4.8, 2.0, -0.2], 0xffd080, 6.5]] },
@@ -655,7 +780,8 @@ chapterRoom("greenHall", {
   const HZ = -4.0, high = table(0, HZ, 7.0, 0, { name: "Wedding feast", say: feast, stand: [0, -2.9] });
   solid(L, 0, HZ, 7.0, 1.0);
   // The wedding cake, in front of the couple.
-  [[0.3, 0.16, 0xf4ece0], [0.22, 0.14, 0xf8f0e8], [0.14, 0.12, 0xf4ece0]].reduce((y, [r, h, c]) => (high.on(cyl(r, h), mat({ color: c, em: 0.2 }), 0, -0.1, y), y + h), 0);
+  const cake = [];   // (coming back, the top tiers are eaten)
+  [[0.3, 0.16, 0xf4ece0], [0.22, 0.14, 0xf8f0e8], [0.14, 0.12, 0xf4ece0]].reduce((y, [r, h, c]) => (cake.push(high.on(cyl(r, h), mat({ color: c, em: 0.2 }), 0, -0.1, y)), y + h), 0);
   scatter(L, 7, [-0.25, 0.25, -0.3, 0.1], (x, z) => high.on(ball(0.035), mat({ color: 0xf0a0c0, em: 0.4 }), x, z, 0.17));
   // Roast boar on a platter, with an apple.
   high.on(cyl(0.38, 0.02, 0.38, 14), mat({ color: 0xc8c0a8 }), -1.2, 0);
@@ -697,8 +823,11 @@ chapterRoom("greenHall", {
   // The company, out in the middle of the hall. (Nevira, if she's along, comes in with the dwarf.)
   company(L, {
     w: [-2.2, 1.6], o: [2.2, 1.6],
-    wSay: [["Sir Wendeline", "A whole forest at one table, and not one sword drawn. I could get used to this."]],
-    oSay: [["Orrin", "Eat up, friend. Horned Mountain won't feed us."]],
+    wSay: () => S.flags.songAsked && !S.flags.songDone ? [["Sir Wendeline", "Just tell it how it was, friend. It was good enough the first time."]]
+      : [["Sir Wendeline", "A whole forest at one table, and not one sword drawn. I could get used to this."]],
+    oSay: () => S.flags.songDone ? [["Orrin", "Eat up, friend. Horned Mountain won't feed us."]]
+      : S.flags.songAsked ? [["Orrin", "A song for a king should be big, dwarf. Then again, this king seems to like them true."]]
+      : [["Orrin", "Every guest is taking a gift up to the Green King. We ought to pay our respects."]],
   });
   // The guests.
   if (!SPR.foxGuest) pixelSprite("foxGuest", [
@@ -786,20 +915,21 @@ chapterRoom("greenHall", {
     stagGuest: ["Stag", [["", "A stag, too tall for the benches. He eats standing up, and very politely."]]],
   };
   // Down each long table, along its outer side: you talk to them across the table, from the carpet side.
+  const crowd = [];   // every guest, to sway with the song
   const guest = (key, x, z, h, face = 1) => {
     const c = addChar(L, key, x, z, h, { name: GUESTS[key][0], say: GUESTS[key][1], stand: [Math.sign(x) * (SIDE - 1.0), z + 0.1] }, "");
-    c.face = face; return c;
+    c.face = face; crowd.push(c); return c;
   };
   guest("foxGuest", -5.75, -3.2, 1.3); guest("owlGuest", -5.75, -2.0, 1.2); guest("badgerGuest", -5.75, -0.8, 1.25); guest("rabbitGuest", -5.75, 0.4, 1.35);
   guest("rabbitGuest", 5.75, -3.2, 1.35, -1); guest("foxGuest", 5.75, -2.0, 1.3, -1); guest("owlGuest", 5.75, -0.8, 1.2, -1); guest("badgerGuest", 5.75, 0.4, 1.25, -1);
   // The stag, too tall for the benches, eats standing at the foot of the right-hand table.
   const stag = addChar(L, "stagGuest", 4.8, 1.85, 1.55, { name: "Stag", say: GUESTS.stagGuest[1], stand: [3.7, 2.0] }, "");
-  stag.face = -1;
+  stag.face = -1; crowd.push(stag);
   solidCircle(L, 4.8, 1.85, 0.3);
   // More guests up at the high table, either side of the couple, and a rabbit at the foot of the left table,
   // eyeing the carrots. (Half the forest came: not everyone has something to say.)
   [["owlGuest", -2.4, -4.7, 1.2, 1], ["badgerGuest", -1.5, -4.7, 1.25, 1], ["foxGuest", 1.5, -4.7, 1.3, -1], ["rabbitGuest", 2.4, -4.7, 1.35, -1],
-    ["rabbitGuest", -4.8, 1.85, 1.15, 1]].forEach(([k, x, z, h, fc]) => { const c = addChar(L, k, x, z, h); c.face = fc; if (z < -4.4) c.yOff = DAIS; });
+    ["rabbitGuest", -4.8, 1.85, 1.15, 1]].forEach(([k, x, z, h, fc]) => { const c = addChar(L, k, x, z, h); c.face = fc; if (z < -4.4) c.yOff = DAIS; crowd.push(c); });
   solidCircle(L, -4.8, 1.85, 0.3);
   if (!SPR.greenKing) pixelSprite("greenKing", [
     "...y.y.y.y....",
@@ -833,9 +963,57 @@ chapterRoom("greenHall", {
   // The couple, behind the high table, before their thrones.
   const king = addChar(L, "greenKing", -0.6, -4.75, 1.45, {
     name: "Green King", stand: [-0.5, -2.9],
-    say: [["Green King", "Merchants come and go on my highway. I take my toll in songs, not coin."], ["Green King", "You go to Horned Mountain? Then may the Eye not see you."]],
+    say: greenKingSay,
   }, "Green King");
   const bride = addChar(L, "bride", 0.6, -4.75, 1.2, { name: "The bride", stand: [0.5, -2.9], say: [["The bride", "He's lovely, really. A bit mossy. You get used to it."]] }, "The bride");
   bride.face = -1;
   king.yOff = bride.yOff = DAIS;
+
+  // ---- the song: the music, the lanterns and the guests answer it ----
+  // swell: a true verse (the music lifts, the lanterns flare, the guests sway). sour: a boast (the music bends
+  // flat, the lanterns gutter). droop: a flat verse (the guests sag). The lanterns brighten with each true verse.
+  let swell = 0, sour = 0, droop = 0, dance = 0, bump = 0, beatN = 0;
+  L.song = { fx: [] };   // what has happened, for tests
+  SONG_FX.fn = (kind) => {
+    L.song.fx.push(kind);
+    if (kind === "true" || kind === "boon" || kind === "encore") { swell = 1; dance = kind === "encore" ? 16 : 9; MUSIC.lift = Math.max(MUSIC.lift, 2.2); }
+    else if (kind === "sour") { sour = 1; dance = 0; MUSIC.sour = 1; }
+    else if (kind === "flat") { droop = 1; dance = 0; }
+  };
+  L.onBeat = () => {
+    bump = 1; beatN++;
+    if (dance > 0) crowd.forEach((c, i) => { if ((i + beatN) % 2) c.hopT = 0.22; });
+  };
+  L.update = (t, dt) => {
+    const f = S.flags, n = songVerse();
+    swell = Math.max(0, swell - dt * 0.12); sour = Math.max(0, sour - dt * 0.35); droop = Math.max(0, droop - dt * 0.25);
+    dance = Math.max(0, dance - dt); bump = Math.max(0, bump - dt * 3);
+    if (swell > 0) MUSIC.lift = Math.max(MUSIC.lift, 1 + 1.2 * swell);
+    // Coming back, the guests are still humming it: a gentle sway all the time.
+    const sway = dance > 0 ? 0.13 : f.back_greenHall ? 0.05 : 0;
+    crowd.forEach((c, i) => {
+      c.body.rotation.z = Math.sin(t * 2.4 + i * 1.7) * sway;
+      c.scaleMul = 1 - 0.07 * droop;
+    });
+    const glow = Math.min(1, 0.5 + 0.13 * n + 0.4 * swell + (n || dance ? 0.12 * bump : 0));
+    lanternM.uniforms.uEm.value = glow * (1 - 0.55 * sour * (0.6 + 0.4 * Math.sin(t * 23)));
+    cake[1].visible = cake[2].visible = !f.back_greenHall;
+  };
 });
+
+sceneGoal("greenHall", () => {
+  const f = S.flags, n = songVerse();
+  if (f.back_greenHall) return f.songEncore ? "On to Horned Mountain." : "The Green King would like the chorus again.";
+  if (n === 3) return "On to Horned Mountain.";
+  if (f.songAsked) return "Sing the Green King the story of your road. Tell it true. (Verse " + (n + 1) + " of 3.)";
+  return "Attend the Green King's wedding. Every guest brings him a gift.";
+});
+solvedRoom("greenHall", () => !!S.flags.songDone,
+  [["", "The feast has gone on without them. The cake is half gone, and the guests are still humming the dwarf's song."],
+    ["Dwarf", "They're still singing it. My song."]],
+  [["Dwarf", "Still feasting. I respect that."]]);
+const HALL_IN = { mazeStep: 2, mazeDone: 1, back_weddingWood: 1 };
+const HALL_SUNG = { ...HALL_IN, songAsked: 1, songVerse: 3, songDone: 1, got_greenEye: 1 };
+checkpoint("Ch XVI: the wedding song, one verse sung", "greenHall", { ...HALL_IN, songAsked: 1, songVerse: 1 }, ["mallet", "husk"]);
+checkpoint("Ch XVI: the wedding song is sung", "greenHall", HALL_SUNG, ["mallet", "husk", "greenEye"]);
+checkpoint("Ch XVI: back in the hall", "greenHall", { ...HALL_SUNG, back_greenHall: 1 }, ["mallet", "husk", "greenEye"]);

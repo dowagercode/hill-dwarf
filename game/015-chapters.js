@@ -44,7 +44,9 @@ const trackFile = (ch) => "game/music/" + (ch === INTRO_TRACK ? INTRO_TRACK : nn
 const trackLufs = (ch) => (ch === INTRO_TRACK ? INTRO_LUFS : TRACK_LUFS[ch - 1] ?? -10);
 const MUSIC_LUFS = -27, MUSIC_LUFS_TALKING = -35;   // where the music sits, alone and under a voice
 // quiet: the room being walked into has no song. held: the song is loaded but stopped, waiting for a room that has one.
-const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0, quiet: false, held: false };
+// lift and sour: a room can make its song swell (lift above 1 raises the volume) or go sour (sour 0-1 bends
+// the pitch flat and wobbly). Both ease back to normal on their own.
+const MUSIC = { el: new Audio(), ch: 0, on: true, next: 0, quiet: false, held: false, lift: 1, sour: 0 };
 MUSIC.el.loop = true;
 try { MUSIC.on = localStorage.getItem(SAVE_KEY + "-music") !== "off"; } catch {}
 // The volume sliders (0-100, 50 = the normal mix). Music can go up to 4x louder; voices up to full.
@@ -78,7 +80,13 @@ const musicGain = (ch, target) => Math.min(1, 10 ** ((target - trackLufs(ch)) / 
         a.play().catch(() => {});
         songReset();
       }
-      const want = !MUSIC.on ? 0 : musicGain(MUSIC.ch, typeof speaking !== "undefined" && speaking ? MUSIC_LUFS_TALKING : MUSIC_LUFS);
+      MUSIC.lift += (1 - MUSIC.lift) * Math.min(1, dt * 0.3);
+      if (MUSIC.sour > 0 || a.playbackRate !== 1) {
+        MUSIC.sour = Math.max(0, MUSIC.sour - dt * 0.4);
+        a.preservesPitch = MUSIC.sour <= 0;
+        a.playbackRate = MUSIC.sour > 0 ? 1 - MUSIC.sour * (0.06 + 0.03 * Math.sin(now / 90)) : 1;
+      }
+      const want = !MUSIC.on ? 0 : Math.min(1, MUSIC.lift * musicGain(MUSIC.ch, typeof speaking !== "undefined" && speaking ? MUSIC_LUFS_TALKING : MUSIC_LUFS));
       a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * (want < a.volume ? 6 : 1.5))));
       songTick(a.currentTime);
     }
