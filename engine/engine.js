@@ -24,22 +24,28 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 const G = {
   uRes: { value: new THREE.Vector2(W, H) }, uSnap: { value: 1 }, uAffine: { value: 0 }, uTime: { value: 0 },
   uAmb: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3(0, -1, 0) }, uDirCol: { value: new THREE.Color() },
-  uPt: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] },
-  uPtCol: { value: [new THREE.Color(0), new THREE.Color(0), new THREE.Color(0)] },
-  uPtR: { value: [1, 1, 1] },
+  // Up to MAX_PTS point lights. Rooms list theirs in L.light.pts; a room may also move them each frame
+  // by writing these uniforms (a lamp carried about, a soul that glows). Unused ones are black.
+  uPt: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) },
+  uPtCol: { value: Array.from({ length: 8 }, () => new THREE.Color(0)) },
+  uPtR: { value: new Array(8).fill(1) },
   uFogCol: { value: new THREE.Color() }, uFog: { value: new THREE.Vector2(10, 30) },
+  // Height fog: from y = x up to y = y, things fade into the fog colour, so a tall room's walls go up
+  // into the dark with no ceiling to see. Off unless a room sets L.fogHeight.
+  uFogH: { value: new THREE.Vector2(1e4, 2e4) },
 };
+const MAX_PTS = 8;
 const VS = `
 uniform vec2 uRes; uniform float uSnap, uAffine, uEm, uWave, uTime, uFogAmt;
-uniform vec3 uAmb, uDir, uDirCol; uniform vec3 uPt[3]; uniform vec3 uPtCol[3]; uniform float uPtR[3];
-uniform vec2 uFog, uRep, uScroll;
+uniform vec3 uAmb, uDir, uDirCol; uniform vec3 uPt[8]; uniform vec3 uPtCol[8]; uniform float uPtR[8];
+uniform vec2 uFog, uFogH, uRep, uScroll;
 varying vec3 vUvw; varying vec3 vLight; varying float vFog;
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
   if (uWave > 0.0) wp.y += (sin(wp.x * 1.3 + uTime * 1.6) * 0.12 + cos(wp.z * 1.7 + uTime * 1.2) * 0.1) * uWave;
   vec3 n = normalize(mat3(modelMatrix) * normal);
   vec3 L = uAmb + uDirCol * max(dot(n, -uDir), 0.0);
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 8; i++) {
     vec3 d = uPt[i] - wp.xyz; float dist = length(d) + 1e-4;
     L += uPtCol[i] * max(dot(n, d / dist), 0.0) * clamp(1.0 - dist / uPtR[i], 0.0, 1.0);
   }
@@ -58,7 +64,7 @@ void main(){
   if (uSnap > 0.5) { vec2 g = uRes * 0.5; cp.xy = floor(cp.xy / cp.w * g + 0.5) / g * cp.w; }
   float w = uAffine > 0.5 ? cp.w : 1.0;
   vUvw = vec3((uv * uRep + uScroll * uTime) * w, w);
-  vFog = clamp((-vp.z - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0) * uFogAmt;
+  vFog = max(clamp((-vp.z - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0), clamp((wp.y - uFogH.x) / (uFogH.y - uFogH.x), 0.0, 1.0)) * uFogAmt;
   gl_Position = cp;
 }`;
 const FS = `

@@ -45,11 +45,12 @@ function getLevel(id) {
 function applyLight(lv) {
   const l = lv.light;
   G.uAmb.value.set(l.amb); G.uDir.value.set(...l.dir).normalize(); G.uDirCol.value.set(l.dirCol);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < MAX_PTS; i++) {
     const p = l.pts[i] || [[0, 0, 0], 0, 1];
     G.uPt.value[i].set(...p[0]); G.uPtCol.value[i].set(p[1]); G.uPtR.value[i] = p[2];
   }
   G.uFogCol.value.set(lv.fog[0]); G.uFog.value.set(lv.fog[1], lv.fog[2]);
+  G.uFogH.value.set(...(lv.fogHeight || [1e4, 2e4]));
   renderer.setClearColor(lv.bg);
 }
 const fade = $("fade");

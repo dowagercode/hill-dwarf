@@ -31,7 +31,7 @@ LV.myRoom = () => {
 };
 ```
 
-Room settings: `L.light = { amb, dir, dirCol, pts: [[[x,y,z], color, radius], …up to 3] }`, `L.fog = [color, start, end]`, `L.bg`, and `L.update = (t, dt) => {}`, which runs every frame for animation.
+Room settings: `L.light = { amb, dir, dirCol, pts: [[[x,y,z], color, radius], …up to 8] }`, `L.fog = [color, start, end]`, `L.fogHeight = [from, to]` (things fade into the fog colour going up from height `from` to `to`, for a roof lost in the dark), `L.bg`, and `L.update = (t, dt) => {}`, which runs every frame for animation.
 
 ## Building things
 
