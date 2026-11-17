@@ -215,7 +215,7 @@ caveTex("caveRock", 64, "#7c8090", ["#6a6e7e", "#8c90a0", "#5c6070", "#747a8c", 
 caveTex("caveFloor", 32, "#70747e", ["#62666e", "#7e828c", "#565a64", "#6a7078"], "#40434c", "#a4b0c0", 131);
 
 chapterRoom("grotto", {
-  ch: 14, name: "The Grotto of Lost Souls", w: 18, d: 12, h: 3.4,
+  ch: 14, name: "The Grotto of Lost Souls", w: 18, d: 12, h: 14,   // the walls go up into the dark (see L.fogHeight)
   wall: "caveRock", floor: "caveFloor", wallRep: 2.8, ceil: 0x05060a,
   back: ["grottoMouth", "grotto mouth"], next: ["village", "village"],
   nextOpen: () => !!S.flags.soulsFreed,
@@ -235,7 +235,10 @@ chapterRoom("grotto", {
   const cold = new THREE.Color(0xd0e0ff), warm = new THREE.Color(0xffd878);
   const coldCone = new THREE.Color(0xa0b8ff), warmCone = new THREE.Color(0xffb848);
   const GATHER = [[-0.7, -1.2], [0.7, -1.5], [0.0, -0.6]];
-  const H = 3.4;   // the roof
+  // No roof to see: the walls rise into the dark (height fog from 3.2 up, black by 8.5), and the
+  // stalactites hang out of it from a roof somewhere up around 11.
+  const ROOF = 11, H_WALL = 14;
+  L.fogHeight = [3.2, 8.5];
 
   // The walk and the camera: the whole floor, with the camera following the dwarf about.
   // He comes in by the doors on the side walls, so he starts beside them, not in the middle.
@@ -255,6 +258,16 @@ chapterRoom("grotto", {
   Object.defineProperty(L, "fog", { get: () => back() ? [0x0a0c14, 7, 21] : baseFog, configurable: true });
   Object.defineProperty(L, "bg", { get: () => L.fog[0], configurable: true });
 
+  // The floor and walls get a finer mesh than room() gives, so the souls' moving lights (lit per corner,
+  // the PS1 way) fall on them as soft pools instead of big squares. A few thousand corners: cheap.
+  L.scene.children.slice(0, 5).forEach((m) => {   // room() puts the floor, three walls and the ceiling first
+    const g = m.geometry && m.geometry.parameters;
+    if (!g || m.geometry.type !== "PlaneGeometry") return;
+    if (m.position.y === 0 && m.rotation.y === 0 && m.position.z === 0 && g.width === w) m.geometry = floorG(w, d, 36, 24);
+    else if (m.position.z === -d / 2) m.geometry = new THREE.PlaneGeometry(w, H_WALL, 36, 14).translate(0, H_WALL / 2, 0);
+    else if (Math.abs(m.position.x) === w / 2) m.geometry = new THREE.PlaneGeometry(d, H_WALL, 24, 14).translate(0, H_WALL / 2, 0);
+  });
+
   // ---- the cave itself: lumps of rock swell out of the walls, and stalactites hang from the roof ----
   const hsh = (i) => { const v = Math.sin(i * 91.7 + 3.1) * 43758.5; return v - Math.floor(v); };
   const rockM = (c) => mat({ map: T.caveRock, color: c, rep: [2, 2] });
@@ -266,9 +279,19 @@ chapterRoom("grotto", {
     const k = i + (side > 0 ? 100 : 200);
     put(L, rockG(0.9 + hsh(k) * 0.4, 1.7 + hsh(k + 20) * 1.6, 1.3 + hsh(k + 40) * 0.5, k * 1.3, 0.5), rockM(0x525868), side * w / 2, 0, z, hsh(k + 60) * 3);
   });
-  for (let i = 0; i < 44; i++) {   // stalactites, kept off the front so they don't hang in the camera's face
-    const h = 0.35 + hsh(i + 300) * 0.9;
-    put(L, new THREE.ConeGeometry(0.1 + h * 0.14, h, 5).rotateX(Math.PI).translate(0, -h / 2, 0), rockM(0x565c70), -8.4 + hsh(i + 320) * 16.8, H, -5.6 + hsh(i + 340) * 7.8, hsh(i) * 3);
+  for (let i = 0; i < 12; i++) {   // a higher band of crags on the back wall, fading up into the dark
+    const h = 1.8 + hsh(i + 400) * 2.4;
+    put(L, rockG(1.5 + hsh(i + 420) * 1.2, h, 0.9, i * 5.3, 0.45), rockM(i % 2 ? 0x4c5264 : 0x444a5a), -8.2 + i * 1.5 + (hsh(i + 440) - 0.5) * 0.6, 2.4 + hsh(i + 460) * 2.6, -d / 2 + 0.35, hsh(i + 480) * 3);
+  }
+  for (const side of [-1, 1]) [-5.2, -3.4, -1.4, 2.8, 4.8].forEach((z, i) => {   // and up the sides
+    const k = i + (side > 0 ? 500 : 600);
+    put(L, rockG(0.8 + hsh(k) * 0.4, 1.6 + hsh(k + 20) * 2.0, 1.2, k * 1.7, 0.45), rockM(0x484e5e), side * w / 2, 2.6 + hsh(k + 40) * 2.4, z, hsh(k + 60) * 3);
+  });
+  // Stalactites hang down out of the dark from the unseen roof: long ones, their tips at 3.4 to 6.5,
+  // kept off the front so they don't hang in the camera's face. Their tops fade out with the walls.
+  for (let i = 0; i < 40; i++) {
+    const tip = 3.4 + hsh(i + 300) * 3.1, len = ROOF - tip, r = 0.25 + hsh(i + 360) * 0.55;
+    put(L, new THREE.ConeGeometry(r, len, 5, 4).rotateX(Math.PI).translate(0, -len / 2, 0), rockM(i % 3 ? 0x565c70 : 0x60667a), -8.4 + hsh(i + 320) * 16.8, ROOF, -5.6 + hsh(i + 340) * 7.8, hsh(i) * 3);
   }
 
   // ---- the stalagmites: clusters of plain ones, three hiding places, and five that ring (the bonus) ----
@@ -468,6 +491,7 @@ chapterRoom("grotto", {
 
   // ---- the song: souls bob and pulse, and glow brighter on the hits ----
   let pulse = 0;
+  const SOUL_PT = 3;
   L.onBeat = (i) => { if (i % 2 === 0) pulse = Math.max(pulse, 0.45); };
   L.onHit = () => { pulse = 1; tinyHit = 1; };
   L.update = (t, dt) => {
@@ -490,6 +514,12 @@ chapterRoom("grotto", {
       o.coneM.material.uniforms.uAlpha.value = 0.35 + pulse * 0.25 + o.warmth * 0.15;
       o.g.scale.setScalar(1 + pulse * 0.18);
       o.prop.visible = soulFlag(s, "thing");
+      // Each soul carries its own light (lights 3 to 5; the room's lamps are 0 to 2), so it lights up
+      // the floor, the rock and the company as it drifts past, cold at first and gold once named.
+      const li = SOUL_PT + i, on = back() ? 0 : 1;
+      G.uPt.value[li].set(o.px, o.g.position.y - 0.15, o.pz);
+      G.uPtCol.value[li].copy(coldCone).lerp(warmCone, o.warmth).multiplyScalar((0.85 + pulse * 0.4 + o.warmth * 0.3) * on);
+      G.uPtR.value[li] = 3.6 + o.warmth * 1.0 + pulse * 0.6;
     });
     // The little light bobs; tapped notes make it dance in a ring.
     dance = Math.max(0, dance - dt);
@@ -497,6 +527,10 @@ chapterRoom("grotto", {
     tiny.position.set(TINY[0] + Math.cos(t * 4) * 0.4 * d, TINY[1] + Math.sin(t * 1.5) * 0.08 + Math.abs(Math.sin(t * 6)) * 0.15 * d, TINY[2] + Math.sin(t * 4) * 0.25 * d);
     tinyM.material.uniforms.uAlpha.value = Math.min(1, 0.7 + tinyHit * 0.3 + d * 0.3);
     tiny.scale.setScalar(1 + d * 0.3 + tinyHit * 0.2);
+    // The little light lights the stalagmites under it (light 6), brighter when it dances.
+    G.uPt.value[SOUL_PT + 3].copy(tiny.position);
+    G.uPtCol.value[SOUL_PT + 3].set(0xffd890).multiplyScalar(back() ? 0.5 + d * 0.5 + tinyHit * 0.3 : 0);
+    G.uPtR.value[SOUL_PT + 3] = 2.2 + d * 0.8;
   };
 });
 
