@@ -156,7 +156,10 @@ SAY = [
     (r"drawers", "[[ dɹˈɔːəz ]]", {JOHN}),
     (r"drawer", "[[ dɹˈɔːɹ ]]"),              # the British voices: "droor"
     (r"drawers", "[[ dɹˈɔːɹz ]]"),
-    (r"winds", "whinds"),                    # the path winds, like a clock (not the breeze); "wind" is always the breeze
+    (r"stalagmite", "stuhlagmite", {NORMAN}),       # stuh-LAG-mite (Norman says STAL-ag-mite; hyphens make him stutter)
+    (r"stalagmites", "stuhlagmites", {NORMAN}),
+    (r"Tink", "Ring", {NORMAN}),                    # "Tink." makes Norman stutter on the next words
+    (r"winds", "whinds"),                   # the path winds, like a clock (not the breeze); "wind" is always the breeze
     (r"Hm", "Hmm"),                           # "Hmm" is read as a hum; "Hm" is spelled out
     (r"Hm{3,}", "[[ hˈəmː ]]"),               # a long hum
     (r"Hmph", "Humph"),
