@@ -64519,20 +64519,43 @@ chapterRoom("grotto", {
     const k = i + (side > 0 ? 100 : 200);
     put(L, rockG(0.9 + hsh(k) * 0.4, 1.7 + hsh(k + 20) * 1.6, 1.3 + hsh(k + 40) * 0.5, k * 1.3, 0.5), rockM(0x525868), side * w / 2, 0, z, hsh(k + 60) * 3);
   });
-  for (let i = 0; i < 12; i++) {   // a higher band of crags on the back wall, fading up into the dark
-    const h = 1.8 + hsh(i + 400) * 2.4;
-    put(L, rockG(1.5 + hsh(i + 420) * 1.2, h, 0.9, i * 5.3, 0.45), rockM(i % 2 ? 0x4c5264 : 0x444a5a), -8.2 + i * 1.5 + (hsh(i + 440) - 0.5) * 0.6, 2.4 + hsh(i + 460) * 2.6, -d / 2 + 0.35, hsh(i + 480) * 3);
+  // A higher band of crags on the walls, fading up into the dark. They hang wide end up and narrow
+  // to a drip at the bottom, so nothing floats with a flat underside.
+  const crag = (w0, h, d0, seed, m, x, yTip, z, ry) =>
+    put(L, rockG(w0, h, d0, seed, 0.2).rotateX(Math.PI).translate(0, h, 0), m, x, yTip, z, ry);
+  for (let i = 0; i < 12; i++) {
+    crag(1.5 + hsh(i + 420) * 1.2, 1.8 + hsh(i + 400) * 2.4, 0.9, i * 5.3, rockM(i % 2 ? 0x4c5264 : 0x444a5a),
+      -8.2 + i * 1.5 + (hsh(i + 440) - 0.5) * 0.6, 2.6 + hsh(i + 460) * 2.4, -d / 2 + 0.35, hsh(i + 480) * 3);
   }
   for (const side of [-1, 1]) [-5.2, -3.4, -1.4, 2.8, 4.8].forEach((z, i) => {   // and up the sides
     const k = i + (side > 0 ? 500 : 600);
-    put(L, rockG(0.8 + hsh(k) * 0.4, 1.6 + hsh(k + 20) * 2.0, 1.2, k * 1.7, 0.45), rockM(0x484e5e), side * w / 2, 2.6 + hsh(k + 40) * 2.4, z, hsh(k + 60) * 3);
+    crag(0.8 + hsh(k) * 0.4, 1.6 + hsh(k + 20) * 2.0, 1.2, k * 1.7, rockM(0x484e5e), side * w / 2, 2.8 + hsh(k + 40) * 2.2, z, hsh(k + 60) * 3);
   });
-  // Stalactites hang down out of the dark from the unseen roof: long ones, their tips at 3.4 to 6.5,
-  // kept off the front so they don't hang in the camera's face. Their tops fade out with the walls.
+
+  // Stalactites hang down out of the dark from the unseen roof, thick at the top and drawn out to a
+  // sharp point, like a drip that froze. Tips at 3.4 to 6.5, kept off the front so they don't hang in
+  // the camera's face. Their tops fade out with the walls.
+  const dripG = (r, len) => {
+    const pts = [];
+    for (let j = 0; j <= 6; j++) { const u = j / 6; pts.push(new THREE.Vector2(r * Math.pow(u, 1.8), -len * (1 - u))); }   // tip (0 wide) up to the roof
+    return new THREE.LatheGeometry(pts, 6);
+  };
   for (let i = 0; i < 40; i++) {
-    const tip = 3.4 + hsh(i + 300) * 3.1, len = ROOF - tip, r = 0.25 + hsh(i + 360) * 0.55;
-    put(L, new THREE.ConeGeometry(r, len, 5, 4).rotateX(Math.PI).translate(0, -len / 2, 0), rockM(i % 3 ? 0x565c70 : 0x60667a), -8.4 + hsh(i + 320) * 16.8, ROOF, -5.6 + hsh(i + 340) * 7.8, hsh(i) * 3);
+    const tip = 3.4 + hsh(i + 300) * 3.1, len = ROOF - tip, r = 0.3 + hsh(i + 360) * 0.6;
+    put(L, dripG(r, len), rockM(i % 3 ? 0x565c70 : 0x60667a), -8.4 + hsh(i + 320) * 16.8, ROOF, -5.6 + hsh(i + 340) * 7.8, hsh(i) * 3);
   }
+  // Here and there a stalactite has met the stalagmite under it, and made a column from floor to roof:
+  // wide at the foot, pinched at the waist where the two joined, flaring up into the dark.
+  // The ones out on the floor are solid. [x, z, how wide at the foot, where the waist is]
+  const colG = (rb, waist) => {
+    const prof = [[1, 0], [0.8, 0.25], [0.55, 0.8], [0.38, waist - 0.5], [0.3, waist], [0.4, waist + 0.6], [0.6, waist + 2.0], [0.95, 7], [1.3, ROOF]];
+    return new THREE.LatheGeometry(prof.map(([k, y]) => new THREE.Vector2(rb * k, y)), 7);
+  };
+  [[-5.8, -5.2, 0.55, 2.6], [0.8, -5.3, 0.65, 3.0], [4.2, -5.2, 0.5, 2.4], [8.0, -2.4, 0.5, 2.8], [-8.1, 3.4, 0.55, 2.2]].forEach(([x, z, rb, waist], i) => {
+    put(L, colG(rb, waist), rockM(i % 2 ? 0x5a6074 : 0x525868), x, 0, z, hsh(i + 700) * 3);
+    if (z > -d / 2 + 1.6) solidCircle(L, x, z, rb * 0.85);
+  });
+
 
   // ---- the stalagmites: clusters of plain ones, three hiding places, and five that ring (the bonus) ----
   const miteM = mat({ map: T.caveRock, color: 0x50586a }), miteM2 = mat({ map: T.caveRock, color: 0x5e6680 }), hideM = mat({ map: T.caveRock, color: 0x6a7690 });
