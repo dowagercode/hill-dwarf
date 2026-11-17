@@ -61,6 +61,19 @@ const flag = (f) => () => { S.flags[f] = true; save(); };
 // For dialogue lists: ...take("key") puts the key in the drawer and says so.
 const take = (id) => [() => add(id, "got_" + id), ["", ITEMS[id][1] + "! It goes in your item drawer."]];
 
+// Item icon markup: the pixel sprite from ITEM_ART (game/011-item-art.js) if there is one, else the emoji.
+const itemSprites = {};
+function itemIcon(id) {
+  const art = typeof ITEM_ART !== "undefined" && ITEM_ART[id];
+  if (!art) return ITEMS[id][0];
+  if (!itemSprites[id]) {
+    const c = document.createElement("canvas"); c.width = c.height = art.rows.length;
+    const g = c.getContext("2d");
+    art.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (art.pal[ch]) { g.fillStyle = art.pal[ch]; g.fillRect(x, y, 1, 1); } }));
+    itemSprites[id] = c.toDataURL();
+  }
+  return `<img src="${itemSprites[id]}" alt="">`;
+}
 function renderHud() {
   $("goal").textContent = goal();
   const sg = typeof sideGoal === "function" ? sideGoal() : "";
@@ -69,7 +82,7 @@ function renderHud() {
   if (!S.items.length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = "Empty. Things you find go here."; d.appendChild(e); }
   S.items.forEach((id) => {
     const b = document.createElement("button"); b.className = "item"; b.setAttribute("aria-pressed", S.sel === id);
-    b.innerHTML = `<span class="ico">${ITEMS[id][0]}</span><span>${ITEMS[id][1]}</span>`;
+    b.innerHTML = `<span class="ico">${itemIcon(id)}</span><span>${ITEMS[id][1]}</span>`;
     b.onclick = () => {
       if (talking() || busy) return;
       if (S.sel && S.sel !== id) { const a = S.sel; S.sel = null; if (!combine(a, id)) say([["", "Those don't go together."]]); renderHud(); return; }
