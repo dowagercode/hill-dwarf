@@ -166,37 +166,7 @@ approachScene("grottoMouth", {
   };
 });
 
-// ---- cave rock for the inside: rough and damp, with no courses of brick ----
-// Each texture is painted the first time a room asks for it (T isn't ready while this file loads),
-// with its own random numbers, so it doesn't shift the layout of anything else.
-function caveTex(key, size, base, lumps, cracks, glint, seed) {
-  Object.defineProperty(T, key, { configurable: true, get() {
-    let s = seed;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const tex = C(size, size, (x) => {
-      const px = (i, j) => x.fillRect(((i | 0) % size + size) % size, ((j | 0) % size + size) % size, 1, 1);   // wraps, so it tiles
-      x.fillStyle = base; x.fillRect(0, 0, size, size);
-      // Lumps of lighter and darker rock, wider than they are tall, like bedding.
-      for (let b = 0; b < size * 0.45; b++) {
-        x.fillStyle = lumps[b % lumps.length];
-        const cx = r() * size, cy = r() * size, rx = 2 + r() * size * 0.12, ry = 1.5 + r() * size * 0.06;
-        for (let n = 0; n < rx * ry * 2.4; n++) { const a = r() * 6.283, q = Math.sqrt(r()); px(cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q); }
-      }
-      for (let n = 0; n < size * 5; n++) { x.fillStyle = lumps[n % lumps.length]; px(r() * size, r() * size); }
-      // Cracks that wander, never straight.
-      x.fillStyle = cracks;
-      for (let k = 0; k < size / 10; k++) {
-        let cx = r() * size, cy = r() * size; const dx = r() < 0.5 ? -1 : 1;
-        for (let i = 0; i < size * 0.3; i++) { px(cx, cy); cx += dx * (r() < 0.7 ? 1 : 0); cy += r() < 0.45 ? 1 : r() < 0.2 ? -1 : 0; }
-      }
-      // A few wet glints.
-      x.fillStyle = glint;
-      for (let n = 0; n < size / 3; n++) px(r() * size, r() * size);
-    });
-    Object.defineProperty(T, key, { value: tex, writable: true, configurable: true });
-    return tex;
-  } });
-}
+// ---- cave rock for the inside: rough and damp, with no courses of brick (caveTex, 017-scene-helpers.js) ----
 caveTex("caveRock", 64, "#7c8090", ["#6a6e7e", "#8c90a0", "#5c6070", "#747a8c", "#9498a6"], "#3e4250", "#b8c4d8", 77);
 caveTex("caveFloor", 32, "#70747e", ["#62666e", "#7e828c", "#565a64", "#6a7078"], "#40434c", "#a4b0c0", 131);
 

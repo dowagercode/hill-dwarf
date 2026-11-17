@@ -89,6 +89,70 @@ function solvedRoom(id, solved, firstBack, later) {
   };
 }
 
+// ---- natural rock textures, with no courses of brick ----
+// caveTex("name", size, base, lumps, cracks, glint, seed, o) makes T.name: a tiling square of rough rock,
+// lumps of lighter and darker colour (wider than tall, like bedding), wandering cracks and a few glints.
+// It is painted the first time a room asks for it (T isn't ready while this file loads), with its own
+// random numbers, so it doesn't shift the layout of anything else. Used by the grotto (150) and the
+// mountain (180, 190). o (optional, each part left out unless asked for):
+//   strata: [colours]  thin wavy bands across it, broken up, like layers in a crag (bands: how many)
+//   spots: [[colours, count, radius], ...]  clusters of flecks: lichen, moss, dirt
+//   pebbles: [colours], pebbleN, pebbleLit  little stones, each with a lit top and a dark underside
+//   lumpN: how many lumps (default size * 0.45); glints: how many glints (default size / 3)
+function caveTex(key, size, base, lumps, cracks, glint, seed, o = {}) {
+  Object.defineProperty(T, key, { configurable: true, get() {
+    let s = seed;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const tex = C(size, size, (x) => {
+      const px = (i, j) => x.fillRect(((i | 0) % size + size) % size, ((j | 0) % size + size) % size, 1, 1);   // wraps, so it tiles
+      x.fillStyle = base; x.fillRect(0, 0, size, size);
+      // Lumps of lighter and darker rock, wider than they are tall, like bedding.
+      for (let b = 0; b < (o.lumpN ?? size * 0.45); b++) {
+        x.fillStyle = lumps[b % lumps.length];
+        const cx = r() * size, cy = r() * size, rx = 2 + r() * size * 0.12, ry = 1.5 + r() * size * 0.06;
+        for (let n = 0; n < rx * ry * 2.4; n++) { const a = r() * 6.283, q = Math.sqrt(r()); px(cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q); }
+      }
+      // Strata: bands that wave gently (a whole number of waves across, so they still tile) and break off.
+      if (o.strata) for (let k = 0; k < (o.bands ?? 5); k++) {
+        x.fillStyle = o.strata[k % o.strata.length];
+        const y0 = r() * size, amp = 1 + r() * 2.5, waves = 1 + (r() * 2 | 0), ph = r() * 6.283, th = 1 + (r() < 0.4 ? 1 : 0);
+        for (let i = 0; i < size; i++) {
+          if (r() < 0.3) continue;   // gaps, so it reads as worn rock, not a painted line
+          const j = y0 + Math.sin(i / size * 6.283 * waves + ph) * amp;
+          for (let t = 0; t < th; t++) px(i, j + t);
+        }
+      }
+      for (let n = 0; n < size * 5; n++) { x.fillStyle = lumps[n % lumps.length]; px(r() * size, r() * size); }
+      // Cracks that wander, never straight.
+      x.fillStyle = cracks;
+      for (let k = 0; k < size / 10; k++) {
+        let cx = r() * size, cy = r() * size; const dx = r() < 0.5 ? -1 : 1;
+        for (let i = 0; i < size * 0.3; i++) { px(cx, cy); cx += dx * (r() < 0.7 ? 1 : 0); cy += r() < 0.45 ? 1 : r() < 0.2 ? -1 : 0; }
+      }
+      // Clusters of flecks: lichen on rock, moss and darker soil on the ground.
+      (o.spots || []).forEach(([cols, n, rad]) => {
+        for (let k = 0; k < n; k++) {
+          const cx = r() * size, cy = r() * size;
+          for (let m = 0; m < rad * rad * 2; m++) { x.fillStyle = cols[m % cols.length]; px(cx + (r() - 0.5) * rad * 2, cy + (r() - 0.5) * rad * 1.6); }
+        }
+      });
+      // Pebbles and grit.
+      if (o.pebbles) for (let k = 0; k < (o.pebbleN ?? size); k++) {
+        const cx = r() * size, cy = r() * size, w = 1 + (r() * 3 | 0), h = 1 + (r() * 2 | 0);
+        x.fillStyle = cracks; for (let i = 0; i < w; i++) px(cx + i, cy + h);   // its shadow
+        x.fillStyle = o.pebbles[k % o.pebbles.length];
+        for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) px(cx + i, cy + j);
+        if (o.pebbleLit && w > 1) { x.fillStyle = o.pebbleLit; px(cx, cy); }
+      }
+      // A few glints.
+      x.fillStyle = glint;
+      for (let n = 0; n < (o.glints ?? size / 3); n++) px(r() * size, r() * size);
+    });
+    Object.defineProperty(T, key, { value: tex, writable: true, configurable: true });
+    return tex;
+  } });
+}
+
 // ---- old stonework: standing stones, cairns, dolmens ----
 // Rough rock shapes for outdoor rooms. They use their own random numbers, so adding one
 // doesn't shift the layout of anything built after it.
