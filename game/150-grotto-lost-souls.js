@@ -82,21 +82,7 @@ function dwarfSelfHot(L) {
   };
 }
 
-// Both rooms here are big (18 by 12), too big for one fixed camera to show the dwarf at a decent size.
-// This camera follows him instead: it slides left and right, and in and out, keeping the framing a
-// small room's fixed camera has. y: its height. back: how far behind the spot it looks at.
-// xMax: how far it slides either way. z: [front-most, back-most] for the spot, which sits just behind him.
-function followCam(L, y, back, xMax, [z0, z1]) {
-  L.cams.length = 0;
-  let fx = 0, fz = 0, last = -1;
-  cam(L, [0, y, back], [0, 1.0, -0.9], 52, null, 50, (c, p) => {
-    const wx = Math.max(-xMax, Math.min(xMax, p.x)), wz = Math.max(z0, Math.min(z1, p.y - 0.7));
-    const now = performance.now(), snap = now - last > 300;   // a new visit (or a jump): no slide
-    last = now;
-    fx = snap ? wx : fx + (wx - fx) * 0.05; fz = snap ? wz : fz + (wz - fz) * 0.05;
-    c.position.set(fx, y, fz + back); c.lookAt(fx, 1.0, fz - 0.9);
-  });
-}
+// Both rooms here are big (18 by 12), so they use followCam (017-scene-helpers.js) in place of one fixed camera.
 
 // ---- outside first: the Grotto Mouth (same song as the grotto, so it runs on inside) ----
 // The way back goes up the bracket tree (145-bracket-tree.js), to the spring.
