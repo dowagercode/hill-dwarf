@@ -63877,7 +63877,7 @@ LV.bracketTree = () => {
   function jump(pick = 0) {
     if (!started || talkingNow() || PL.air || PL.fall > 0 || PL.k >= LAST) return false;
     const k = PL.k, nx = k + 1;
-    if (PL.s < SH[k].b - 1.0) return false;
+    // Not at the edge yet (anywhere on the shelf): walk to it, then hop.
     if (PL.s < hiLimit(k) - 0.2) { goTo(hiLimit(k), () => jump(pick)); return true; }
     if (!isFork(nx)) pick = 0;
     if (quiet()) pick = isFork(nx) ? woodyPick(nx) : 0;
