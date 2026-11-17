@@ -43,6 +43,25 @@ function company(L, o) {
 // Floating "z z z" over a sleeping character.
 function snoreTex() { return C(32, 10, (x) => { x.fillStyle = "#e8e8ff"; x.font = FONT; x.textBaseline = "top"; x.fillText("z z z", 1, 1); }, false); }
 
+// ---- a camera that follows the dwarf, for big rooms ----
+// followCam(L, y, back, xMax, [z0, z1]): for a room too big for one fixed camera to show the dwarf at a
+// decent size (the grotto and its mouth, 150-grotto-lost-souls.js, are 18 by 12). It slides left and right,
+// and in and out, keeping the framing a small room's fixed camera has. It replaces the room's cameras.
+// y: its height. back: how far behind the spot it looks at. xMax: how far it slides either way.
+// [z0, z1]: the front-most and back-most z for that spot, which sits just behind the dwarf.
+// It snaps into place on a new visit (or a jump), and glides after that.
+function followCam(L, y, back, xMax, [z0, z1]) {
+  L.cams.length = 0;
+  let fx = 0, fz = 0, last = -1;
+  cam(L, [0, y, back], [0, 1.0, -0.9], 52, null, 50, (c, p) => {
+    const wx = Math.max(-xMax, Math.min(xMax, p.x)), wz = Math.max(z0, Math.min(z1, p.y - 0.7));
+    const now = performance.now(), snap = now - last > 300;   // a new visit (or a jump): no slide
+    last = now;
+    fx = snap ? wx : fx + (wx - fx) * 0.05; fz = snap ? wz : fz + (wz - fz) * 0.05;
+    c.position.set(fx, y, fz + back); c.lookAt(fx, 1.0, fz - 0.9);
+  });
+}
+
 // ---- coming back to a solved room ----
 // solvedRoom("id", () => puzzleDone, firstBack, later): once the dwarf walks out of a room with its
 // puzzle done, S.flags.back_<id> is set, so the room can look different when he comes back (read it
