@@ -63532,14 +63532,70 @@ LV.bracketTree = () => {
 
   // ---- the shelves ----
   const NAMES = { woody: "Old grey bracket", soft: "Pale new bracket" };
-  const sector = (rTop, rBot, h, y, a0, a1) => {
-    const g = new THREE.CylinderGeometry(rTop, rBot, h, 14, 1, false, Math.PI / 2 - a1, a1 - a0);
+  const sector = (rTop, rBot, h, y, a0, a1, segs = 14) => {
+    const g = new THREE.CylinderGeometry(rTop, rBot, h, segs, 1, false, Math.PI / 2 - a1, a1 - a0);
     g.translate(0, y - h / 2, 0);
     return g;
   };
-  const woodyTop = mat({ map: rockTex(), color: 0xb4ac9c, rep: [2, 2] }), woodyRim = mat({ map: rockTex(), color: 0x6a6258 }), woodyUnder = mat({ color: 0x5a5248 });
-  const woodyBand = mat({ color: 0x8a7e6a });
-  const softTop = mat({ color: 0xf6ead0, em: 0.18 }), softRim = mat({ color: 0xe8c890, em: 0.12 }), softUnder = mat({ color: 0xd8c8a0 });
+  // Each shelf is one kind of real bracket fungus, drawn as growth rings that step down to the edge,
+  // all in one vertex-coloured mesh per shelf (one draw call). The old grey ones (they hold anyone)
+  // take turns between three: artist's conk (grey-brown, a white hoof of a rim), lacquered reishi
+  // (glossy mahogany to an ochre edge) and turkey tail (thin, banded blue-grey and brown, frilly).
+  // The pale new ones (soft) stay pale and frilly, so the puzzle still reads at a glance.
+  // bands: outer ring first. rimH/underH: how thick the edge and the body. wave/freq: the frill.
+  const FUNGI = {
+    conk: { bands: [0x9a8a74, 0x8a7864, 0x7a6a56, 0x6a5a48], rim: 0xeee8d8, under: 0xe2dccb, rimH: 0.18, underH: 0.46, wave: 0.035, freq: 2.2 },
+    reishi: { bands: [0xd8963a, 0xa8481e, 0x7c2c18, 0x5a1e12], rim: 0xf0d470, under: 0xc8a474, rimH: 0.1, underH: 0.36, wave: 0.07, freq: 3, em: 0.1 },
+    turkey: { bands: [0xd6cab0, 0x585c70, 0x9c866a, 0x6a4a34, 0x8a90a4, 0x4a3a30], rim: 0xece4d0, under: 0xdcd2b8, rimH: 0.06, underH: 0.22, wave: 0.11, freq: 6 },
+    soft: { bands: [0xfcf4e0, 0xf2e2c2, 0xf8ecd2], rim: 0xe8c890, under: 0xd8c8a0, rimH: 0.08, underH: 0.3, wave: 0.09, freq: 4.5, em: 0.18 },
+  };
+  const WOODY = ["conk", "reishi", "turkey"];
+  // Bends the outer edge of a shelf piece into a frill. Only the outer part moves (by radius), and every
+  // piece of one shelf uses the same phase, so the rings stay parallel.
+  const frill = (g, amp, freq, ph, rEdge, rIn = 1.9) => {   // rIn: where the bending starts
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
+      if (r < 1e-4) continue;
+      const w = Math.max(0, Math.min(1, (r - rIn) / (rEdge - rIn))), th = Math.atan2(z, x);
+      const dr = amp * Math.sin(th * freq + ph) * w;   // freq: waves per radian round the trunk
+      p.setXYZ(i, x * (1 + dr / r), p.getY(i) + amp * 0.7 * Math.cos(th * freq * 0.8 + ph) * w, z * (1 + dr / r));
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  // Joins pieces into one geometry with a colour per piece: [[geometry, 0xcolour], ...].
+  const joinColoured = (parts) => {
+    const pos = [], nor = [], uv = [], col = [], c = new THREE.Color();
+    parts.forEach(([g0, hex]) => {
+      const g = g0.index ? g0.toNonIndexed() : g0;
+      c.set(hex);
+      pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array);
+      for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+    });
+    const out = new THREE.BufferGeometry();
+    out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    out.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    out.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    return out;
+  };
+  const shelfMats = {};
+  // Only the conk is crusty enough for the rock texture; reishi and turkey tail show clean bands.
+  const shelfMat = (sp) => shelfMats[sp] || (shelfMats[sp] = sp === "conk"
+    ? mat({ vc: true, map: rockTex(), rep: [2, 2] }) : mat({ vc: true, em: FUNGI[sp].em || 0 }));
+  // One shelf: the body under it, the rim, then rings stepping up toward the trunk. The top stays within
+  // 0.07 of y0, where everyone stands.
+  const shelfGeo = (sp, R, a0, a1, ph) => {
+    const F = FUNGI[sp], n = F.bands.length, parts = [], inner = 1.6;
+    parts.push([frill(sector(R - 0.08, R_IN + 0.25, F.underH, -F.rimH * 0.6, a0, a1, 48), F.wave, F.freq, ph, R), F.under]);
+    parts.push([frill(sector(R, R + 0.02, F.rimH, 0, a0, a1, 48), F.wave, F.freq, ph, R), F.rim]);
+    F.bands.forEach((hex, j) => {
+      const r = R - 0.12 - (j * (R - 0.12 - inner)) / n;
+      parts.push([frill(sector(r, r, 0.03, 0.012 + j * (0.055 / n), a0, a1, 48), F.wave, F.freq, ph, R), hex]);
+    });
+    return joinColoured(parts);
+  };
   function shelfHot(k, pick) {
     return { name: SH[k].floor ? "Gorge floor" : NAMES[SH[k].kinds[pick]], run: () => clickShelf(k, pick), get stand() { return hereNow(); } };
   }
@@ -63549,16 +63605,9 @@ LV.bracketTree = () => {
       const kind = sh.kinds[pick], a0 = ang(sh.a - 0.18), a1 = ang(sh.b + 0.12);
       const g = group(L, 0, y0, 0); sh.groups[pick] = g;
       const hot = shelfHot(k, pick), big = sh.lip ? 0.35 : 0;
-      if (kind === "woody") {
-        put(L, sector(R_OUT + big, R_OUT + big - 0.1, 0.12, 0, a0, a1), woodyRim, 0, 0, 0, 0, hot, g);
-        put(L, sector(R_OUT + big - 0.22, R_OUT + big - 0.22, 0.04, 0.03, a0, a1), woodyBand, 0, 0, 0, 0, null, g);
-        put(L, sector(R_OUT + big - 0.42, R_OUT + big - 0.42, 0.04, 0.06, a0, a1), woodyTop, 0, 0, 0, 0, null, g);
-        put(L, sector(R_OUT + big - 0.1, R_IN + 0.25, 0.42, -0.12, a0, a1), woodyUnder, 0, 0, 0, 0, null, g);
-      } else {
-        put(L, sector(R_OUT - 0.05, R_OUT + 0.02, 0.2, 0, a0, a1), softTop, 0, 0, 0, 0, hot, g);
-        put(L, sector(R_OUT + 0.04, R_OUT + 0.04, 0.05, -0.08, a0, a1), softRim, 0, 0, 0, 0, null, g);
-        put(L, sector(R_OUT, R_IN + 0.3, 0.3, -0.2, a0, a1), softUnder, 0, 0, 0, 0, null, g);
-      }
+      // Which fungus: soft is always pale; the woody ones take turns, so no two in a row match.
+      const sp = kind === "woody" ? WOODY[(k + pick) % 3] : "soft";
+      put(L, shelfGeo(sp, R_OUT + big, a0, a1, k * 1.7 + pick), shelfMat(sp), 0, 0, 0, 0, hot, g);
     });
     // A clickable (invisible) block over the gap after the shelf: hop across.
     if (k < LAST) {
@@ -63568,6 +63617,36 @@ LV.bracketTree = () => {
       hole.visible = false;
     }
   });
+  // ---- little fungi all over: turkey tail rosettes up the trunk, conks on the gorge wall ----
+  // All in one mesh (one draw call). A rosette is a few thin banded fans, stacked like roof tiles.
+  {
+    const parts = [], TT = [[0x585c70, 0xd6cab0], [0x6a4a34, 0x9c866a], [0x4a3a30, 0x8a90a4], [0x5a1e12, 0xf0d470]];
+    const fan = (r, h, ph, cx, y, cz, face, bands) => {
+      bands.forEach((hex, b) => {
+        const rb = r * (1 - b * 0.38);
+        const g = new THREE.CylinderGeometry(rb, rb * 0.92, h, 16, 1, false, Math.PI / 2 - face - 1.15, 2.3);
+        frill(g, r * 0.1, 5, ph, rb, rb * 0.4); g.translate(cx, y + b * 0.012, cz);
+        parts.push([g, hex]);
+      });
+    };
+    for (let n = 0; n < 34; n++) {   // up the trunk, round every side
+      const y = 0.9 + rr() * (Y_TOP + 1.5), face = rr() * Math.PI * 2, rT = RT * (1 - 0.1 * y / trunkH) - 0.05;
+      const cols = TT[n % TT.length];
+      for (let k = 0; k < 3 + (rr() * 3 | 0); k++) {
+        const f2 = face + (rr() - 0.5) * 0.5, r = 0.28 + rr() * 0.26;
+        fan(r, 0.05, n + k, Math.cos(f2) * rT, y - k * 0.17, Math.sin(f2) * rT, f2, cols);
+      }
+    }
+    for (let n = 0; n < 10; n++) {   // big artist's conks on the gorge wall, facing in
+      const a = rr() * Math.PI * 2, y = 1.2 + rr() * (Y_TOP - 1), r = 0.5 + rr() * 0.5, wr = WALL_R - 0.05;
+      const face = a + Math.PI, cx = Math.cos(a) * wr, cz = Math.sin(a) * wr;
+      const g = new THREE.CylinderGeometry(r, r * 0.6, 0.28, 12, 1, false, Math.PI / 2 - face - 1.3, 2.6);
+      g.translate(cx, y, cz); parts.push([g, 0x7a6a56]);
+      const rim = new THREE.CylinderGeometry(r + 0.02, r + 0.02, 0.1, 12, 1, false, Math.PI / 2 - face - 1.3, 2.6);
+      rim.translate(cx, y - 0.1, cz); parts.push([rim, 0xeee8d8]);
+    }
+    put(L, joinColoured(parts), mat({ vc: true }));
+  }
   // The floor of the gorge, where the road runs: a clickable strip along the path round the roots.
   for (let s = FLOOR.a; s < FLOOR.b; s += 0.8) {
     const [x, z] = at(s, RW);
