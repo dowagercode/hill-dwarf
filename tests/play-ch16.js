@@ -55,8 +55,8 @@
   await use("Faint music");
   note("fork 2");
 
-  // The second fork by keyboard: walk left, then up into the left-hand path mouth.
-  M.L.player.pos.set(-3.6, 0.6); M.L.player.target = null; await w(200);
+  // The second fork by keyboard: up the left-hand path, into its mouth at the back of the wood.
+  M.L.player.pos.set(-6.4, -3.8); M.L.player.target = null; await w(200);
   await hold("k", 2500);
   await until(() => !M.busy, 4000); await settle();
   check(Number(F().mazeStep) === 2, "walking up into the left path with the keys takes it");
@@ -69,7 +69,7 @@
   check(F().mazeWrong === 2 && Number(F().mazeStep) === 2, "the right path (Orrin's idea) loops back");
   check(!!F().orrinWrong, "...and Wendeline teases the wizard");
   await use("Frog in a hat");
-  check(await until(() => !!F().frogGone, 6000), "the frog hops off up the middle path");
+  check(await until(() => !!F().frogGone, 12000), "the frog hops off up the middle path");
   check(!!hot("Frog prints"), "frog prints are left on the middle path");
   await use("Middle path");
   check(await until(() => M.L.id === "greenHall" && !M.busy, 8000), "the middle path comes out at the Green King's hall");

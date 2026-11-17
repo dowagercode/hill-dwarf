@@ -350,9 +350,12 @@ function toadstoolHouse(L, x, z, ry, fog, hot) {
 // Once the Green King gives it to the dwarf (at the end), a path leads off to it: into its clearing, the
 // garden room (mushGarden), where the fog lifts as he walks up to the door.
 // show(): only at the first fork and in the cleared wood. Returns { g, tick }: call tick(t, dt) from L.update.
+// Where it all is in the wood: the house, far off to the back left; the sign, beside the village track; and
+// where the dwarf stands to read it (the path to the house starts there, at the end).
+const MUSH_HOUSE_IN_WOOD = { house: [-13, -19], sign: [-6.3, 1.8], stand: [-5.9, 2.4] };
 function mushHouseOutside(L, show) {
   const f = S.flags, given = () => !!(f.homeOwned || f.homeGiven);
-  const X = -6.6, Z = -17.5, SX = -4.95, SZ = -1.8, stand = [-4.45, -1.15];
+  const [X, Z] = MUSH_HOUSE_IN_WOOD.house, [SX, SZ] = MUSH_HOUSE_IN_WOOD.sign, stand = MUSH_HOUSE_IN_WOOD.stand.slice();
   const lines = () => {
     if (f.orrinGone) return [["", "The toadstool house, at the edge of the Green King's wood. The TO LET sign has been turned round."],
       ["", "On the back, in green ink: FOR THE DWARF WHO OPENED THE EYE. IT'S YOURS. MIND THE DAMP. G.K."],
@@ -379,8 +382,8 @@ function mushHouseOutside(L, show) {
   put(L, new THREE.ConeGeometry(0.12, 0.2, 3).rotateZ(Math.PI / 2), mat({ color: 0x5a4630, fog: 0.5 }), -0.34, 1.1, 0.06, 0, null, sign);
   solidCircle(L, SX, SZ, 0.12, show);
   // Once it is his to take (the end of the story): a path off through the trees toward it.
-  const path = group(L, SX - 1.4, 0.03, SZ - 2.6, Math.atan2(X - SX, Z - SZ));
-  put(L, floorG(1.3, 9), mat({ map: T.dirt, color: 0xe0c8a0, rep: [1, 4], fog: 0.7 }), 0, 0, 2.5, 0, null, path);
+  const path = group(L, SX, 0.03, SZ, Math.atan2(X - SX, Z - SZ));
+  put(L, floorG(1.3, 11), mat({ map: T.dirt, color: 0xe0c8a0, rep: [1, 5], fog: 0.7 }), 0.5, 0, 5.2, 0, null, path);
   const smoke = riser(L, "smoke", 4, 0.7, [0xd8d8d0, 0xb8b8b0]);
   const at = new THREE.Vector3();
   let puffT = 0;
