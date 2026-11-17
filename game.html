@@ -67507,14 +67507,14 @@ chapterRoom("mountaintop", {
     }
     if (eyeGlow) {
       eyeT = Math.max(0, eyeT - dt * 0.25);
-      eyeGlow.visible = hasEye() && f.revealed && !f.orrinGone;
+      eyeGlow.visible = hasEye() && !!f.revealed && !f.orrinGone;
       eyeGlow.halo.scale.setScalar(0.9 + eyeT * 2.2 + Math.sin(t * 4) * 0.08);
       eyeGlow.halo.material.uniforms.uAlpha.value = 0.3 + eyeT * 0.4;
     }
     // the knight's spell
-    spellRings.forEach((r, i) => { r.visible = f.revealed && !f.knightFree; r.position.y = 0.3 + i * 0.45 + Math.sin(t * 3 + i) * 0.08; r.rotation.z = t * (i ? -1.5 : 1.5); });
+    spellRings.forEach((r, i) => { r.visible = !!f.revealed && !f.knightFree; r.position.y = 0.3 + i * 0.45 + Math.sin(t * 3 + i) * 0.08; r.rotation.z = t * (i ? -1.5 : 1.5); });
     // Orrin's aura grows while he tears at the mountain, and the Eye shakes
-    aura.visible = f.revealed && !f.orrinAsleep && p < 4;
+    aura.visible = !!f.revealed && !f.orrinAsleep && p < 4;
     aura.scale.setScalar((p === 3 ? 1.5 : 1) + Math.sin(t * 6) * 0.08);
     bloom.position.x = p === 3 && !f.orrinAsleep ? Math.sin(t * 37) * 0.04 : 0;
     // petals of memory bob gently
