@@ -12,7 +12,8 @@
 //      steps to make room, and the company leap after him one at a time.
 //   3. Four beetle soldiers come down the stair. Duck into a niche in the wall until one has gone by
 //      (the company crowd into the niche and the dwarf stands in front of them),
-//      or have Nevira stab it with her hairpin dagger (click her, or the button) when it's close.
+//      or have Nevira stab it with her hairpin dagger (click her, or the button) when it's close,
+//      or stab it himself with his own dagger from Chapter I (the Dagger button, or use it on the beetle).
 //   4. The song (Ch X is only 1:17) plays right through and starts again, like every other chapter's.
 //   5. The fire. The pitch is wet because rain blows in through an open louvre: Wendeline props her shield
 //      over it, Nevira lends her hairpin (steel to strike the flint on), and Orrin helps the fire along
@@ -35,7 +36,7 @@ const TOWER_IN = { from: null, fresh: false };
   };
 }
 
-// The on-screen buttons (Jump, Nevira, Duck) and the small hint line under the picture.
+// The on-screen buttons (Jump, Nevira, Dagger, Duck) and the small hint line under the picture.
 function towerUI() {
   if (towerUI.el) return towerUI.el;
   const el = document.createElement("div");
@@ -43,7 +44,7 @@ function towerUI() {
   const btn = "pointer-events:auto;cursor:pointer;font:calc(var(--u)*5) var(--pxf);color:#fce890;background:rgba(12,8,18,.88);border:calc(var(--u)*.6) solid #9a6a1c;padding:calc(var(--u)*2) calc(var(--u)*4);text-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 #000";
   el.innerHTML = `<div class="tToast" style="font:calc(var(--u)*4.6)/1.3 var(--pxf);color:#fff;text-shadow:calc(var(--u)) calc(var(--u)) 0 #000;text-align:center;max-width:90%"></div>
     <div style="display:flex;gap:calc(var(--u)*3)">
-      <button class="tJump" style="${btn}" hidden></button><button class="tStab" style="${btn}" hidden></button><button class="tDuck" style="${btn}" hidden></button>
+      <button class="tJump" style="${btn}" hidden></button><button class="tStab" style="${btn}" hidden></button><button class="tKnife" style="${btn}" hidden></button><button class="tDuck" style="${btn}" hidden></button>
     </div>`;
   el.hidden = true;
   stage.insertBefore(el, $("box"));
@@ -291,7 +292,8 @@ LV.belltower = () => {
     const c = addChar(L, "castleBeetle", 0, 0, 1.1, null, "Beetle");
     const o = { c, i, active: false, s: 0, state: "gone", wait: 0, t: 0, trig: b.trig, from: b.from, done: false, passedPlayer: false };
     c.body.userData.hot = { name: "Beetle soldier", show: () => o.active && o.state !== "fall", get stand() { return hereNow(); },
-      run: () => { if (!stab()) say([["Dwarf", "Nobody to talk to there but a very rude beetle."]]); } };
+      run: () => { if (!stab()) say([["Dwarf", "Nobody to talk to there but a very rude beetle."]]); },
+      use: { sharpKnife: () => (stab("dwarf") ? [] : [["Dwarf", "Not yet. Let it come closer."]]) } };
     L.hots.push(c.body);
     c.show = () => o.active;
     return o;
@@ -300,7 +302,7 @@ LV.belltower = () => {
   // ---- state ----
   let mode = "climb";   // "climb" up the stair, or "top" in the belfry
   let shot = "room";    // cutscene camera: "room", "ext1", "ext2", "hills"
-  const PL = { s: 3.5, r: R_DWARF, face: 1, air: null, alc: null, goal: null, goalCb: null, moving: false, cool: 0, lunge: 0, fall: 0, bob: 0 };
+  const PL = { s: 3.5, r: R_DWARF, face: 1, air: null, alc: null, goal: null, goalCb: null, moving: false, cool: 0, lunge: 0, jab: 0, fall: 0, bob: 0 };
   let clock = 0, camS = 3.5, camWide = 0, started = false, dodged = 0, stabbed = 0, shoved = 0, failed = 0, towersLit = 0;
   let toastT = 0, toastTxt = "", hurryDone = false, fire = f.beaconLit ? 0.55 : 0.06, burnTarget = 1, greenT = 0, sparkT = 0, sparked = !!f.sparked;
   let yaw = -0.7, yawNow = -0.7, shake = 0, vt = 0;
@@ -346,25 +348,27 @@ LV.belltower = () => {
     return true;
   }
   const beetleNear = (maxD = 1.9) => beetles.find((b) => b.active && b.state === "walk" && b.s > PL.s - 0.4 && b.s - PL.s < maxD);
-  function stab() {
-    if (mode !== "climb" || PL.alc || PL.air || PL.cool > 0) return false;
+  // Nevira stabs with her hairpin, or (who = "dwarf") he stabs with his own dagger, if he still has it.
+  function stab(who) {
+    const own = who === "dwarf";
+    if (mode !== "climb" || PL.alc || PL.air || PL.cool > 0 || (own && !has("sharpKnife"))) return false;
     const b = beetleNear(); if (!b) return false;
-    b.state = "fall"; b.t = 0; PL.cool = 2.6; PL.lunge = 0.55; stabbed++;
-    nev.hopT = 0.4;
-    toast("Nevira's hairpin flashes. The beetle tumbles into the dark.");
+    b.state = "fall"; b.t = 0; PL.cool = 2.6; stabbed++;
+    if (own) { PL.jab = 0.35; toast("The dwarf's dagger flashes. The beetle tumbles into the dark."); }
+    else { PL.lunge = 0.55; nev.hopT = 0.4; toast("Nevira's hairpin flashes. The beetle tumbles into the dark."); }
     return true;
   }
   const act = () => jump() || duck() || stab();   // Space: jump at an edge, else duck at a niche, else Nevira
   // Space/Enter on the stair: the engine's action key hands them to the room while climbing.
   L.ownsAction = () => started && mine() && mode === "climb";
   L.onAction = (e) => { if (e.key !== " " && e.key !== "Enter" || talkingNow()) return false; act(); return true; };
-  towerUI.on = (cls) => { if (!mine()) return; if (cls === "tJump") jump(); else if (cls === "tStab") stab(); else if (cls === "tDuck") duck(); };
+  towerUI.on = (cls) => { if (!mine()) return; if (cls === "tJump") jump(); else if (cls === "tStab") stab(); else if (cls === "tKnife") stab("dwarf"); else if (cls === "tDuck") duck(); };
 
   // Beetle soldiers, one at a time as the dwarf climbs past their posts.
   function spawn(b) {
     b.active = true; b.state = "walk"; b.s = b.from; b.done = true; b.t = 0; b.passedPlayer = false;
     if (b.i === 0) toast("Click, click, click. A beetle on the stair! Duck into a niche!", 3.5);
-    if (b.i === 1) toast("Another one! Nevira can stab it when it gets close.", 3.5);
+    if (b.i === 1) toast("Another one! Stab it when it gets close: Nevira's hairpin, or your own dagger.", 3.5);
   }
 
   const place = (c, s, r) => { const [x, z] = at(s, r); c.pos.set(x, z); c.gy = yAt(s); };
@@ -424,7 +428,8 @@ LV.belltower = () => {
     p.scaleMul = 1;
     PL.cool = Math.max(0, PL.cool - dt);
     PL.lunge = Math.max(0, PL.lunge - dt);
-    place(p, PL.s, PL.r);
+    PL.jab = Math.max(0, PL.jab - dt);
+    place(p, PL.s + Math.sin((PL.jab / 0.35) * Math.PI) * 0.3, PL.r);   // his own stab: a quick step up at the beetle
     if (moved) { PL.bob += dt; const th = ang(PL.s); setFace(p, -Math.sin(th), Math.cos(th), moved); }
     else if (PL.alc) {   // on guard in front of the niche: he turns to face the beetle
       const b = beetles.find((q) => q.active && q.state === "walk");
@@ -872,6 +877,7 @@ LV.belltower = () => {
     const show = (cls, txt) => { const b = ui.querySelector("." + cls); b.hidden = !txt; if (txt) b.textContent = txt; };
     show("tJump", gNear ? (unstable(gNear) ? "Jump! (the stone is shaking)" : "Jump!") : "");
     show("tStab", bNear && PL.cool <= 0 ? "Nevira: stab it!" : "");
+    show("tKnife", bNear && PL.cool <= 0 && has("sharpKnife") ? "Dagger: stab it!" : "");
     show("tDuck", aNear ? (PL.alc ? "Step out" : "Duck into the niche") : "");
     ui.hidden = hideUI || mode !== "climb";
   };
