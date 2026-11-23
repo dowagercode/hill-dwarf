@@ -15,6 +15,7 @@ A point-and-click adventure for the dungeon synth album *Hill Dwarf* and its EP 
   - `005-voice-lines.js`: **written by `voice/make_voices.py`. Never edit it by hand.**
   - `art/`, `music/` (NN.mp3 per chapter), `voice/` (recorded clips).
 - `engine/`: the shared engine. Leave it alone unless the task is to change how the engine works.
+- `tools/character-designer/` and `tools/scene-designer/`: browser tools (open the `index.html` in each; see their READMEs). The scene designer drives `game.html` through `engine/designer.js` (it does nothing in the normal game). `build.py` puts a `// ==== game/xxx.js ====` line before each file for it; keep that.
 - `game.html`: **built output. Never edit it.** Regenerate it with `build.py`.
 
 ## Every time you change something
