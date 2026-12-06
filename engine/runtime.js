@@ -193,6 +193,23 @@ function pick() {
   }
   return null;
 }
+// A finger is wider than a mouse pointer. A tap also tries two rings of points around itself: it finds a thing
+// the finger just missed, and a small thing inside the rings wins over a big one under the middle (the
+// whetstone on the bar, a key on a table). A mouse click picks exactly what is under the pointer, as before.
+const hotSize = (o) => o.userData.hotSize ?? (o.userData.hotSize = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).length());
+function pickNear(e) {
+  setNdc(e);
+  let best = pick();
+  if (!(e.pointerType ? e.pointerType !== "mouse" : matchMedia("(pointer: coarse)").matches)) return best;
+  const r = canvas.getBoundingClientRect(), cx = ndc.x, cy = ndc.y;
+  for (const rad of [12, 22]) for (let i = 0; i < 8; i++) {
+    ndc.set(cx + Math.cos(i * Math.PI / 4) * rad * 2 / r.width, cy + Math.sin(i * Math.PI / 4) * rad * 2 / r.height);
+    const o = pick();
+    if (o && o !== best && (!best || hotSize(o) < hotSize(best) * 0.5)) best = o;
+  }
+  ndc.set(cx, cy);
+  return best;
+}
 // The walkable area is the box L.walk. A room can also set L.walkSide(z): how far from the middle (x = 0) a
 // character may stand at depth z, for a floor that narrows toward the camera (so nobody walks off the picture).
 const walkSide = (z) => (L.walkSide ? L.walkSide(z) : Infinity);
@@ -218,8 +235,7 @@ stage.addEventListener("click", (e) => {
   $("hover").textContent = "";
   if (talking()) { advance(); return; }
   if (e.target !== canvas) return;
-  setNdc(e);
-  const o = pick();
+  const o = pickNear(e);
   if (o) { useHot(o); return; }
   ray.setFromCamera(ndc, curCam);
   const p = ray.ray.intersectPlane(ground, new THREE.Vector3());
@@ -329,7 +345,7 @@ function doAction() { const o = actTarget(); if (o) { $("hover").textContent = "
 let actShown = "";
 function updateActBtn() {
   const o = actTarget();
-  const txt = o ? "Space: " + (S.sel ? `Use ${ITEMS[S.sel][1]} on ${o.userData.hot.name}` : o.userData.hot.name) : "";
+  const txt = o ? (matchMedia("(pointer: coarse)").matches ? "" : "Space: ") + (S.sel ? `Use ${ITEMS[S.sel][1]} on ${o.userData.hot.name}` : o.userData.hot.name) : "";
   if (txt === actShown) return;
   actShown = txt; actBtn.hidden = !txt; actBtn.textContent = txt;
 }
@@ -610,10 +626,26 @@ $("readBtn").onclick = (e) => {
   voicesOn = !voicesOn; e.currentTarget.textContent = "Voices: " + (voicesOn ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", voicesOn);
   if (!voicesOn) stopSpeaking();
 };
+// Full screen. One layout (the class "full" on #game) is used three ways: real full screen; a stand-in that
+// fills the page where the browser has none or refuses (iPhones, a page shown inside a frame); and by itself
+// on a phone held sideways, where the page around the picture would leave it tiny.
+const gameEl = $("game"), sideways = matchMedia("(orientation: landscape) and (max-height: 540px)");
+let fakeFull = false;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function setFull() {
+  const on = !!fsEl() || fakeFull || sideways.matches;
+  gameEl.classList.toggle("full", on); document.documentElement.classList.toggle("full", on);
+  $("fullBtn").setAttribute("aria-pressed", !!fsEl() || fakeFull);
+  resize(); setTimeout(resize, 50);
+}
 $("fullBtn").onclick = () => {
-  const d = document, el = $("game");
-  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-  else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
+  const d = document;
+  if (fsEl()) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  if (fakeFull) { fakeFull = false; return setFull(); }
+  const fake = () => { fakeFull = true; setFull(); };
+  const req = gameEl.requestFullscreen || gameEl.webkitRequestFullscreen;
+  if (!req) return fake();
+  try { const p = req.call(gameEl); if (p && p.catch) p.catch(fake); } catch { fake(); }
 };
 let restartArmed = false;
 $("restartBtn").onclick = (e) => {
@@ -621,7 +653,10 @@ $("restartBtn").onclick = (e) => {
   try { localStorage.removeItem(playerKey()); } catch {}   // only this player's game
   location.reload();
 };
-["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => setTimeout(resize, 50)));
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, setFull));
+sideways.addEventListener ? sideways.addEventListener("change", setFull) : sideways.addListener(setFull);
+if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(stage);   // a phone's address bar sliding away resizes the picture
+setFull();
 function beginGame(fresh) {
   $("title").hidden = true;
   if (fresh) { S.items = []; S.flags = {}; S.room = START_ROOM; }
