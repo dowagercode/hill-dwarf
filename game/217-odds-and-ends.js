@@ -74,7 +74,7 @@
       [3.4, 1.6, "cart", "Cart with a broken wheel", [["", "A cart of straw with one wheel off and lying in the mud."], ["Dwarf", "Wants a new pin, that's all. Ten minutes' work. If I had ten minutes."]]],
     ],
     akalea: [
-      [-1.4, -2.8, "frogStone", "Frog on a stone", [["", "A green frog sits on a mossy stone by the water."], ["Dwarf", "Evening."], ["", "The frog blinks, once, slowly. It seems to approve."]]],
+      [-1.75, -2.8, "frogStone", "Frog on a stone", [["", "A green frog sits on a mossy stone by the water."], ["Dwarf", "Evening."], ["", "The frog blinks, once, slowly. It seems to approve."]]],
       [4.0, -2.3, "log", "Mossy log", [["", "A fallen log, soft with moss, with two red-capped toadstools growing out of it."], ["Dwarf", "Not for eating. I've learned that much on this road."]]],
     ],
     hutWood: [
