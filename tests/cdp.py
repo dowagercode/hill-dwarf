@@ -7,11 +7,12 @@ SP = os.path.dirname(os.path.abspath(__file__))
 B = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
 if not os.path.exists(B):  # no Brave on this computer: use Chrome
     B = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+SIZE = os.environ.get("CDP_SIZE", "900,800")  # window width,height: CDP_SIZE=844,390 is a phone held sideways
 PORT = int(os.environ.get("CDP_PORT", "9333"))  # set CDP_PORT when two sessions run tests at once
 url, prefix, steps = sys.argv[1], sys.argv[2], sys.argv[3:]
 prof = tempfile.mkdtemp(prefix="cdp-prof-")  # a fresh browser profile per run, so parallel sessions don't lock each other out
 proc = subprocess.Popen([B, "--headless=new", "--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--mute-audio",
-                         f"--remote-debugging-port={PORT}", f"--user-data-dir={prof}", "--window-size=900,800", "about:blank"],
+                         f"--remote-debugging-port={PORT}", f"--user-data-dir={prof}", f"--window-size={SIZE}", "about:blank"],
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     for _ in range(60):
@@ -73,6 +74,10 @@ try:
             if r.get("id") == mid[0]: return r
 
     call("Runtime.enable"); call("Page.enable")
+    if os.environ.get("CDP_MOBILE") == "1":  # touch + phone metrics, so (pointer: coarse) matches
+        mw, mh = (int(x) for x in SIZE.split(","))
+        call("Emulation.setDeviceMetricsOverride", {"width": mw, "height": mh, "deviceScaleFactor": 2, "mobile": True})
+        call("Emulation.setTouchEmulationEnabled", {"enabled": True})
     call("Page.navigate", {"url": url})
     if "#" in url:  # Chrome loads file:// pages without the #hash and adds it after; reload so the page starts with it
         time.sleep(1)

@@ -23,7 +23,9 @@
     --title-top: #fff4c8; --title-bot: #c8963e; --title-shadow: #0c0812;         /* blackletter titles: gold, light to dark */
     --pxf: "Press Start 2P", monospace;
     --blf: "Title Blackletter", Georgia, serif;
+    --vh: 100vh;   /* the height you can really see: on a phone, 100vh also counts what the address bar covers */
   }
+  @supports (height: 100dvh) { :root { --vh: 100dvh; } }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
       --bg0: #d4c6a8; --bg1: #ddd0b4; --bg2: #e6dbc2; --bg3: #efe6d2; --ink: #2a2018; --muted: #6e604c;
@@ -54,6 +56,7 @@
   button { font: 8px/1 var(--pxf); color: var(--btn-ink); cursor: pointer; background: var(--btn);
     border: var(--p) solid var(--k0); border-radius: 0; padding: 8px 6px 7px;
     box-shadow: inset var(--p) var(--p) 0 var(--btn-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--btn-lo); }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:hover { background: var(--btn-hi); }
   button:active { box-shadow: inset var(--p) var(--p) 0 var(--btn-lo), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--btn-hi); }
   button:focus-visible { outline: var(--p) solid var(--g3); outline-offset: var(--p); }
@@ -62,7 +65,7 @@
 
   /* ---------- the temple front ---------- */
   #game { --pw: clamp(48px, 7vw, 96px); --gap: clamp(10px, 1.4vw, 18px);
-    --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((100vh - 400px) * 4 / 3))); }
+    --sw: max(280px, min(calc(100vw - 32px - 2 * var(--pw) - 2 * var(--gap)), calc((var(--vh) - 400px) * 4 / 3))); }
   #shrine { display: grid; justify-content: center; column-gap: var(--gap);
     grid-template-columns: var(--pw) var(--sw) var(--pw);
     grid-template-areas: "lintel lintel lintel" "pl stage pr" "pl hud pr" "plinth plinth plinth"; }
@@ -266,30 +269,67 @@
   #selHint:empty { display: none; }
 
   /* Full screen: the game window as big as the screen allows. The title and pillars are hidden, and the quest,
-     doors, drawer and buttons sit in a column beside the picture (or under it, on a screen taller than it is wide). */
-  #game:fullscreen { background: linear-gradient(var(--bg3) 0 10%, var(--bg2) 10% 24%, var(--bg1) 24% 46%, var(--bg0) 46%), var(--bg0);
-    display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto;
-    --side: clamp(220px, 24vw, 380px); --gap: 16px;
-    --sw: max(280px, min(calc((100vh - 24px) * 4 / 3), calc(100vw - 24px - var(--side) - var(--gap)))); }
-  #game:fullscreen #lintel, #game:fullscreen .pillar { display: none; }
-  #game:fullscreen #shrine { grid-template-columns: var(--sw) var(--side); grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas: "stage hud" "stage plinth"; column-gap: var(--gap); row-gap: 12px; }
-  #game:fullscreen #stage { margin: 0; }
-  #game:fullscreen #hud { width: auto; margin: 0; min-height: 0; overflow-y: auto; padding: 4px; }
-  #game:fullscreen #plinth { margin: 0; flex-wrap: wrap; }
+     doors, drawer and buttons sit in a column beside the picture (or under it, on a screen taller than it is wide).
+     The engine puts the class "full" on #game for real full screen, for the stand-in used where the browser
+     has no full screen (iPhones, or a page shown inside a frame), and by itself on a phone held sideways. */
+  html.full, html.full body { overflow: hidden; }
+  #game.full { position: fixed; inset: 0; z-index: 40; display: flex; padding: var(--fp); overflow: auto;
+    background: linear-gradient(var(--bg3) 0 10%, var(--bg2) 10% 24%, var(--bg1) 24% 46%, var(--bg0) 46%), var(--bg0);
+    --fp: 12px; --side: clamp(220px, 24vw, 380px); --gap: 16px;
+    --sw: max(280px, min(calc((var(--vh) - 2 * var(--fp)) * 4 / 3), calc(100vw - 2 * var(--fp) - var(--side) - var(--gap)))); }
+  #game.full #lintel, #game.full .pillar, #game.full #turnHint { display: none; }
+  /* The column is as tall as the picture; if the quest, doors and drawer don't fit, they scroll on their own. */
+  #game.full #shrine { margin: auto; height: calc(var(--sw) * 3 / 4); grid-template-columns: var(--sw) var(--side);
+    grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage hud" "stage plinth"; column-gap: var(--gap); row-gap: 12px; }
+  #game.full #stage { margin: 0; }
+  #game.full #hud { width: auto; margin: 0; min-height: 0; overflow-y: auto; padding: 4px; }
+  #game.full #plinth { margin: 0; flex-wrap: wrap; }
+  /* A phone held sideways: the picture takes the whole height and the column takes the width that is left. */
+  @media (orientation: landscape) and (max-height: 540px) {
+    #game.full { --fp: 8px; --gap: 14px;
+      --side: clamp(230px, calc(100vw - 2 * var(--fp) - var(--gap) - (var(--vh) - 2 * var(--fp)) * 4 / 3), 420px); }
+    /* The buttons get at most about half the column, in two tidy columns, and scroll if there are more. */
+    #game.full #shrine { row-gap: 8px; grid-template-rows: minmax(0, 1fr) minmax(0, auto); }
+    #game.full #hud { gap: 8px; min-height: 45%; }
+    #game.full #goal, #game.full #side { padding: 6px 20px 5px; }
+    #game.full #drawerWrap { padding: 8px 10px 10px; }
+    #game.full #plinth { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 6px; overflow-y: auto; }
+    #game.full #plinth button { font-size: 8px; padding: 10px 4px 9px; }
+    #game.full #plinth .vol { justify-content: center; }
+  }
   @media (orientation: portrait) {
-    #game:fullscreen { --sw: max(280px, min(calc(100vw - 24px), calc((100vh - 340px) * 4 / 3))); }
-    #game:fullscreen #shrine { grid-template-columns: var(--sw); grid-template-rows: auto auto auto;
+    #game.full { --sw: max(280px, min(calc(100vw - 2 * var(--fp)), calc((var(--vh) - 340px) * 4 / 3))); }
+    #game.full #shrine { height: auto; grid-template-columns: var(--sw); grid-template-rows: auto auto auto;
       grid-template-areas: "stage" "hud" "plinth"; row-gap: 14px; }
-    #game:fullscreen #hud { overflow: visible; }
+    #game.full #hud { overflow: visible; }
   }
 
-  /* Phones: no room for pillars, so the lintel and step frame the game on their own. */
+  /* Phones: no room for pillars, so the lintel and step frame the game on their own, and the picture goes
+     nearly edge to edge. */
+  #turnHint { display: none; font-size: 8px; line-height: 1.8; text-align: center; color: var(--muted); }
   @media (max-width: 640px) {
-    #game { --pw: 0px; --gap: 0px; --sw: max(280px, calc(100vw - 32px)); }
+    body { padding: 6px 8px 16px; }
+    #game { --pw: 0px; --gap: 0px; --sw: max(280px, calc(100vw - 16px)); }
+    #game.full { --fp: 8px; }
     .pillar { display: none; }
     #lintel, #plinth { margin: 0; }
+    #lintel { padding: 6px 10px 18px; }
+    #stage { margin-top: 12px; }
+    #hud { margin: 14px 0 12px; }
     .orn { display: none; }
+  }
+  @media (max-width: 640px) and (orientation: portrait) and (pointer: coarse) { #turnHint { display: block; } }
+  /* Fingers: bigger buttons under the picture, and words in the picture that never get too small to read. */
+  @media (pointer: coarse) {
+    #plinth button, #exits button { font-size: 10px; padding: 13px 10px 12px; }
+    #exits button { padding: 16px 14px 10px; }
+    #exits { gap: 10px; }
+    #plinth.row { gap: 8px; }
+    #drawer .item { font-size: 8px; }
+    #box { font-size: max(11px, calc(var(--u) * 7.5)); }
+    .choice { font-size: max(11px, calc(var(--u) * 7.5)); padding-top: max(5px, calc(var(--u) * 2)); padding-bottom: max(5px, calc(var(--u) * 2)); }
+    #boxMore, #actBtn { font-size: max(10px, calc(var(--u) * 6)); }
+    #hover, #peekCap { font-size: max(9px, calc(var(--u) * 7)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .runes, .mote { animation: none; } .mote { display: none; }
@@ -389,6 +429,7 @@
   </div>
 
   <div id="hud">
+    <div id="turnHint">Turn your phone sideways for a bigger picture.</div>
     <div id="goal" aria-live="polite"></div>
     <div id="side" hidden></div>
     <div id="exitWrap"><span class="dlabel">Doors here</span><div id="exits"></div></div>
@@ -57697,7 +57738,11 @@ LV.tavern = () => {
     say: () => [["Old Moss", "That's the sharpening stone. Take it, if it gets you out of my hair."], ...take("whetstone")],
     stand: [2.5, -1.2],
   });
-  put(L, boxG(0.3, 0.07, 0.12), mat({ color: 0x6a6a72 }), 0, 0, 0, 0, null, stone);
+  // A pale stone that catches the firelight, big enough to see on a phone, with a see-through block around it
+  // so a finger doesn't have to land exactly on it.
+  put(L, boxG(0.46, 0.11, 0.2), mat({ color: 0xb4b4c2, em: 0.3 }), 0, 0, 0, 0.3, null, stone);
+  put(L, boxG(0.34, 0.02, 0.1), mat({ color: 0xe6e6f0, em: 0.5 }), 0, 0.11, 0, 0.3, null, stone);
+  put(L, boxG(0.8, 0.4, 0.45), mat({ color: 0x000000, alpha: 0 }), 0, 0, 0, 0, null, stone);
 
   // The heroes' table.
   const table = group(L, -2.6, 0, 0.6, 0, { name: "Corner table", say: [["Dwarf", "A table with three chairs. One of them is meant for me."]], stand: [-1.6, 1.4] });
@@ -61574,9 +61619,9 @@ chapterRoom("rainCamp", {
 
   // ---- hiding places: a dark patch on the floor ----
   const HIDE = [
-    { x: -4.4, z: -1.3, r: 0.9, name: "behind the crates" },
-    { x: TARP[0], z: -1.25, r: 1.05, name: "under the tarp" },
-    { x: 4.6, z: -1.7, r: 0.8, name: "in the arrow-slit alcove" },
+    { x: -4.4, z: -1.3, r: 1.05, name: "behind the crates" },
+    { x: TARP[0], z: -1.25, r: 1.2, name: "under the tarp" },
+    { x: 4.6, z: -1.7, r: 0.95, name: "in the arrow-slit alcove" },
     { x: 7.05, z: 0.55, r: 0.65, name: "in the tower doorway" },   // so the last dash has somewhere safe to end, and the door talk doesn't leave him in the big orc's light
   ];
   HIDE.forEach((hz) => put(L, new THREE.CircleGeometry(hz.r, 14).rotateX(-Math.PI / 2), mat({ color: 0x000000, alpha: 0.45 }), hz.x, 0.035, hz.z));
@@ -61661,9 +61706,9 @@ chapterRoom("rainCamp", {
     orcs.push(o);
     return o;
   };
-  const orcA = makeOrc({ kind: "patrol", x: -1.4, z: -0.1, z0: -0.1, dir: 1, x0: -3.2, x1: 0.8, speed: 0.95, R: 3.0, ph: 0 });
-  const orcB = makeOrc({ kind: "patrol", x: 2.2, z: 0.7, z0: 0.7, dir: -1, x0: 0.6, x1: 4.2, speed: 1.0, R: 3.0, ph: 2 });
-  const orcC = makeOrc({ kind: "big", x: 5.6, z: 0.6, z0: 0.6, dir: -1, R: 2.8, ph: 4 });   // stands clear of the back wall, so there is room to slip by behind him; his light stops short of the rope post
+  const orcA = makeOrc({ kind: "patrol", x: -1.4, z: -0.1, z0: -0.1, dir: 1, x0: -3.2, x1: 0.8, speed: 0.95, R: 2.6, ph: 0 });
+  const orcB = makeOrc({ kind: "patrol", x: 2.2, z: 0.7, z0: 0.7, dir: -1, x0: 0.6, x1: 4.2, speed: 1.0, R: 2.6, ph: 2 });
+  const orcC = makeOrc({ kind: "big", x: 5.6, z: 0.6, z0: 0.6, dir: -1, R: 2.5, ph: 4 });   // stands clear of the back wall, so there is room to slip by behind him; his light stops short of the rope post
   orcC.c.face = -1;
   const POSES = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];   // left, toward us, right, away: one per bar of four beats
 
@@ -61715,9 +61760,10 @@ chapterRoom("rainCamp", {
 
   // ---- what happens when someone is seen ----
   // How forgiving it is. SEE: seconds in the light before an orc notices. Each time they're caught the
-  // torches burn a little smaller (down to three quarters), so nobody is stuck on the walls for long.
-  const SEE = 0.8, BASKET_Q = 0.7, BASKET_SEE = 0.35;
-  const easeK = () => 1 - 0.06 * Math.min(4, f.catches || 0);
+  // torches burn a good deal smaller (down to half after five catches), so nobody is stuck on the walls for long.
+  // Eased again for phones, where the only way to move is to tap where to go.
+  const SEE = 1.3, BASKET_Q = 0.9, BASKET_SEE = 0.5;
+  const easeK = () => 1 - 0.1 * Math.min(5, f.catches || 0);
   let lockedUp = false;   // a catch is in progress
   const stealthOn = () => !dark && !f.crossed && !orcAsleep() && !lockedUp && !L.noStealth;
   const isMoving = () => !!player.target;
@@ -71870,6 +71916,23 @@ function pick() {
   }
   return null;
 }
+// A finger is wider than a mouse pointer. A tap also tries two rings of points around itself: it finds a thing
+// the finger just missed, and a small thing inside the rings wins over a big one under the middle (the
+// whetstone on the bar, a key on a table). A mouse click picks exactly what is under the pointer, as before.
+const hotSize = (o) => o.userData.hotSize ?? (o.userData.hotSize = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).length());
+function pickNear(e) {
+  setNdc(e);
+  let best = pick();
+  if (!(e.pointerType ? e.pointerType !== "mouse" : matchMedia("(pointer: coarse)").matches)) return best;
+  const r = canvas.getBoundingClientRect(), cx = ndc.x, cy = ndc.y;
+  for (const rad of [12, 22]) for (let i = 0; i < 8; i++) {
+    ndc.set(cx + Math.cos(i * Math.PI / 4) * rad * 2 / r.width, cy + Math.sin(i * Math.PI / 4) * rad * 2 / r.height);
+    const o = pick();
+    if (o && o !== best && (!best || hotSize(o) < hotSize(best) * 0.5)) best = o;
+  }
+  ndc.set(cx, cy);
+  return best;
+}
 // The walkable area is the box L.walk. A room can also set L.walkSide(z): how far from the middle (x = 0) a
 // character may stand at depth z, for a floor that narrows toward the camera (so nobody walks off the picture).
 const walkSide = (z) => (L.walkSide ? L.walkSide(z) : Infinity);
@@ -71895,8 +71958,7 @@ stage.addEventListener("click", (e) => {
   $("hover").textContent = "";
   if (talking()) { advance(); return; }
   if (e.target !== canvas) return;
-  setNdc(e);
-  const o = pick();
+  const o = pickNear(e);
   if (o) { useHot(o); return; }
   ray.setFromCamera(ndc, curCam);
   const p = ray.ray.intersectPlane(ground, new THREE.Vector3());
@@ -72006,7 +72068,7 @@ function doAction() { const o = actTarget(); if (o) { $("hover").textContent = "
 let actShown = "";
 function updateActBtn() {
   const o = actTarget();
-  const txt = o ? "Space: " + (S.sel ? `Use ${ITEMS[S.sel][1]} on ${o.userData.hot.name}` : o.userData.hot.name) : "";
+  const txt = o ? (matchMedia("(pointer: coarse)").matches ? "" : "Space: ") + (S.sel ? `Use ${ITEMS[S.sel][1]} on ${o.userData.hot.name}` : o.userData.hot.name) : "";
   if (txt === actShown) return;
   actShown = txt; actBtn.hidden = !txt; actBtn.textContent = txt;
 }
@@ -72287,10 +72349,26 @@ $("readBtn").onclick = (e) => {
   voicesOn = !voicesOn; e.currentTarget.textContent = "Voices: " + (voicesOn ? "on" : "off"); e.currentTarget.setAttribute("aria-pressed", voicesOn);
   if (!voicesOn) stopSpeaking();
 };
+// Full screen. One layout (the class "full" on #game) is used three ways: real full screen; a stand-in that
+// fills the page where the browser has none or refuses (iPhones, a page shown inside a frame); and by itself
+// on a phone held sideways, where the page around the picture would leave it tiny.
+const gameEl = $("game"), sideways = matchMedia("(orientation: landscape) and (max-height: 540px)");
+let fakeFull = false;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function setFull() {
+  const on = !!fsEl() || fakeFull || sideways.matches;
+  gameEl.classList.toggle("full", on); document.documentElement.classList.toggle("full", on);
+  $("fullBtn").setAttribute("aria-pressed", !!fsEl() || fakeFull);
+  resize(); setTimeout(resize, 50);
+}
 $("fullBtn").onclick = () => {
-  const d = document, el = $("game");
-  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-  else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
+  const d = document;
+  if (fsEl()) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  if (fakeFull) { fakeFull = false; return setFull(); }
+  const fake = () => { fakeFull = true; setFull(); };
+  const req = gameEl.requestFullscreen || gameEl.webkitRequestFullscreen;
+  if (!req) return fake();
+  try { const p = req.call(gameEl); if (p && p.catch) p.catch(fake); } catch { fake(); }
 };
 let restartArmed = false;
 $("restartBtn").onclick = (e) => {
@@ -72298,7 +72376,10 @@ $("restartBtn").onclick = (e) => {
   try { localStorage.removeItem(playerKey()); } catch {}   // only this player's game
   location.reload();
 };
-["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => setTimeout(resize, 50)));
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, setFull));
+sideways.addEventListener ? sideways.addEventListener("change", setFull) : sideways.addListener(setFull);
+if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(stage);   // a phone's address bar sliding away resizes the picture
+setFull();
 function beginGame(fresh) {
   $("title").hidden = true;
   if (fresh) { S.items = []; S.flags = {}; S.room = START_ROOM; }

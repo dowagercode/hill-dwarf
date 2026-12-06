@@ -95,7 +95,11 @@ LV.tavern = () => {
     say: () => [["Old Moss", "That's the sharpening stone. Take it, if it gets you out of my hair."], ...take("whetstone")],
     stand: [2.5, -1.2],
   });
-  put(L, boxG(0.3, 0.07, 0.12), mat({ color: 0x6a6a72 }), 0, 0, 0, 0, null, stone);
+  // A pale stone that catches the firelight, big enough to see on a phone, with a see-through block around it
+  // so a finger doesn't have to land exactly on it.
+  put(L, boxG(0.46, 0.11, 0.2), mat({ color: 0xb4b4c2, em: 0.3 }), 0, 0, 0, 0.3, null, stone);
+  put(L, boxG(0.34, 0.02, 0.1), mat({ color: 0xe6e6f0, em: 0.5 }), 0, 0.11, 0, 0.3, null, stone);
+  put(L, boxG(0.8, 0.4, 0.45), mat({ color: 0x000000, alpha: 0 }), 0, 0, 0, 0, null, stone);
 
   // The heroes' table.
   const table = group(L, -2.6, 0, 0.6, 0, { name: "Corner table", say: [["Dwarf", "A table with three chairs. One of them is meant for me."]], stand: [-1.6, 1.4] });
