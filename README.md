@@ -2,6 +2,8 @@
 
 A point-and-click adventure for the dungeon synth album *Hill Dwarf*, one chapter per song. Built on `../point-and-click-kit` (see GUIDE.md).
 
+- Play in a browser (phone too): https://dowagercode.github.io/hill-dwarf/ (GitHub Pages serves the `main` branch; `index.html` opens `game.html`).
+- On a phone held sideways the picture fills the height and the quest, doors, drawer and buttons sit beside it. Test phone sizes with `CDP_MOBILE=1 CDP_SIZE=844,390` in front of a `tests/cdp.py` run.
 - Open **`game.html`** to play. Keep the `game/music/` and `game/voice/` folders next to it: the songs and voices load from there.
 - After changing anything in `game/`, run `python3 build.py`.
 - Chapters, title cards and music: `game/015-chapters.js`. The prologue is `019-stormy-wood.js`, Chapter I is `020-tavern.js`, and chapters II–XVIII are `030-…` to `190-…` (some chapters have more than one room, such as the outdoor approaches and the fog moor).

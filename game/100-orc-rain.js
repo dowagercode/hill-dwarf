@@ -259,9 +259,9 @@ chapterRoom("rainCamp", {
 
   // ---- hiding places: a dark patch on the floor ----
   const HIDE = [
-    { x: -4.4, z: -1.3, r: 0.9, name: "behind the crates" },
-    { x: TARP[0], z: -1.25, r: 1.05, name: "under the tarp" },
-    { x: 4.6, z: -1.7, r: 0.8, name: "in the arrow-slit alcove" },
+    { x: -4.4, z: -1.3, r: 1.05, name: "behind the crates" },
+    { x: TARP[0], z: -1.25, r: 1.2, name: "under the tarp" },
+    { x: 4.6, z: -1.7, r: 0.95, name: "in the arrow-slit alcove" },
     { x: 7.05, z: 0.55, r: 0.65, name: "in the tower doorway" },   // so the last dash has somewhere safe to end, and the door talk doesn't leave him in the big orc's light
   ];
   HIDE.forEach((hz) => put(L, new THREE.CircleGeometry(hz.r, 14).rotateX(-Math.PI / 2), mat({ color: 0x000000, alpha: 0.45 }), hz.x, 0.035, hz.z));
@@ -346,9 +346,9 @@ chapterRoom("rainCamp", {
     orcs.push(o);
     return o;
   };
-  const orcA = makeOrc({ kind: "patrol", x: -1.4, z: -0.1, z0: -0.1, dir: 1, x0: -3.2, x1: 0.8, speed: 0.95, R: 3.0, ph: 0 });
-  const orcB = makeOrc({ kind: "patrol", x: 2.2, z: 0.7, z0: 0.7, dir: -1, x0: 0.6, x1: 4.2, speed: 1.0, R: 3.0, ph: 2 });
-  const orcC = makeOrc({ kind: "big", x: 5.6, z: 0.6, z0: 0.6, dir: -1, R: 2.8, ph: 4 });   // stands clear of the back wall, so there is room to slip by behind him; his light stops short of the rope post
+  const orcA = makeOrc({ kind: "patrol", x: -1.4, z: -0.1, z0: -0.1, dir: 1, x0: -3.2, x1: 0.8, speed: 0.95, R: 2.6, ph: 0 });
+  const orcB = makeOrc({ kind: "patrol", x: 2.2, z: 0.7, z0: 0.7, dir: -1, x0: 0.6, x1: 4.2, speed: 1.0, R: 2.6, ph: 2 });
+  const orcC = makeOrc({ kind: "big", x: 5.6, z: 0.6, z0: 0.6, dir: -1, R: 2.5, ph: 4 });   // stands clear of the back wall, so there is room to slip by behind him; his light stops short of the rope post
   orcC.c.face = -1;
   const POSES = [Math.PI, Math.PI / 2, 0, -Math.PI / 2];   // left, toward us, right, away: one per bar of four beats
 
@@ -400,9 +400,10 @@ chapterRoom("rainCamp", {
 
   // ---- what happens when someone is seen ----
   // How forgiving it is. SEE: seconds in the light before an orc notices. Each time they're caught the
-  // torches burn a little smaller (down to three quarters), so nobody is stuck on the walls for long.
-  const SEE = 0.8, BASKET_Q = 0.7, BASKET_SEE = 0.35;
-  const easeK = () => 1 - 0.06 * Math.min(4, f.catches || 0);
+  // torches burn a good deal smaller (down to half after five catches), so nobody is stuck on the walls for long.
+  // Eased again for phones, where the only way to move is to tap where to go.
+  const SEE = 1.3, BASKET_Q = 0.9, BASKET_SEE = 0.5;
+  const easeK = () => 1 - 0.1 * Math.min(5, f.catches || 0);
   let lockedUp = false;   // a catch is in progress
   const stealthOn = () => !dark && !f.crossed && !orcAsleep() && !lockedUp && !L.noStealth;
   const isMoving = () => !!player.target;
