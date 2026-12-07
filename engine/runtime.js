@@ -373,7 +373,16 @@ window.addEventListener("keydown", (e) => {
   setDoor(doors[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + n) % n]);
 });
 window.addEventListener("keydown", (e) => { if (hiDoor && KEY_DIRS[e.key.toLowerCase()] && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !typingIn(e.target)) setDoor(null); });
-stage.addEventListener("click", (e) => { if (hiDoor && e.target !== actBtn) setDoor(null); }, true);
+// The item chest in the corner (engine/core.js): a tap opens or shuts the column of items. Clicks in the chest or
+// the column stay there (no walking, no picking things in the picture behind). A click anywhere else on the
+// picture shuts the column and then does what it would have done anyway; so does Escape. Picking an item leaves
+// it open, so a second item can be clicked to put the two together.
+const drawerWrap = $("drawerWrap");
+$("chestBtn").addEventListener("click", () => { if (!busy && !talking() && !peekOpen) setDrawer(!drawerOpen); });
+drawerWrap.addEventListener("click", (e) => e.stopPropagation());
+stage.addEventListener("click", (e) => { if (drawerOpen && !drawerWrap.contains(e.target)) setDrawer(false); }, true);
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen) setDrawer(false); });
+stage.addEventListener("click", (e) => { if (hiDoor && e.target !== actBtn && !drawerWrap.contains(e.target)) setDoor(null); }, true);
 const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();
 function keyWalk() {
   let dx = 0, dy = 0;
