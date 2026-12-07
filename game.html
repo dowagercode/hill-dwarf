@@ -55726,13 +55726,24 @@ function exitPost(L, x, z, hot, label) {
   put(L, planeG(0.25 * (label.length * 8 + 12) / 14, 0.25), mat({ map: signTex(label) }), 0, 1.15, 0.06, 0, null, g);
   return g;
 }
+// What the dwarf is carrying when he first walks into a chapter's room: everything picked up on the way that
+// he still has. The mallet comes from the Glass Road (II), the beetle shell from the Old Road (first room of VII),
+// Nevira's hairpin from the belltower (X), the spring water from Akalea (XIII), the Greenwood eye from the wedding (XVI).
+function chapterKit(id, ch) {
+  const kit = [];
+  if (ch >= 3) kit.push("mallet");
+  if (ch > 7 || (ch === 7 && id !== "beetleRoad")) kit.push("husk");
+  if (ch >= 11) kit.push("hairpin");
+  if (ch >= 14) kit.push("springWater");
+  if (ch >= 17) kit.push("greenEye");
+  return kit;
+}
 function chapterRoom(id, o, build) {
   ROOM_CHAPTER[id] = o.ch;
   ROOM_NAMES[id] = o.name;
   if (o.quiet) QUIET_ROOMS[id] = true;   // no song in this room (the chapter card still shows)
   if (o.goal) ROOM_GOALS[id] = o.goal;
-  // After Chapter VII the dwarf carries the mallet and the beetle shell.
-  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, o.ch > 7 ? ["mallet", "husk"] : []]);
+  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, chapterKit(id, o.ch)]);
   LV[id] = () => {
     const L = newLevel(id, o.name);
     const w = o.w || 10, d = o.d || 7, R = [w, d];
@@ -71789,7 +71800,8 @@ AUTO.room("mushHome", async (bot) => { await bot.until(() => !$("credits").hidde
 AUTO.rooms.mushGarden = AUTO.rooms.mushHome;
 
 // debug.js: the debug panel (Shift+D, or #debug in the address): jump to a story checkpoint,
-// go to any room, add any item. Checkpoints come from CHECKPOINTS in game/settings.js.
+// go to a chapter or any room
+// (with the items he would have by then), add any item. Checkpoints come from CHECKPOINTS in game/settings.js.
 
 // Each checkpoint adds to the flags of the ones before it, so later ones carry the whole story so far.
 const DEBUG_POINTS = (() => {
@@ -71800,12 +71812,26 @@ const DEBUG_POINTS = (() => {
   });
 })();
 const LV_SKIP_ENTER = new Set();
+// What he would be carrying on arriving in a room: a chapter's room has its list in chapterKit
+// (game/015-chapters.js), any other room uses its first checkpoint. On top of that come the things he keeps from
+// early on: his sharpened dagger, unless it's stuck in the tavern table, and the damp scarf.
+function arrivalKit(room) {
+  const ch = (r) => (typeof ROOM_CHAPTER !== "undefined" && ROOM_CHAPTER[r]) || 0;
+  const c = CHECKPOINTS.find((p) => p[1] === room);
+  const kit = ch(room) && typeof chapterKit === "function" ? chapterKit(room, ch(room)) : c ? (c[3] || []).slice() : [];
+  if (ch(room) >= 2 && !S.flags.daggerInTable && ITEMS.sharpKnife) kit.push("sharpKnife");
+  if (ch(room) >= 4 && !S.flags.scarfOn && ITEMS.wetScarf) kit.push("wetScarf");
+  return kit;
+}
 function debugJump(room, flags, items) {
   stopSpeaking(); dq = []; box.hidden = true; choosing = false;
   if (flags) {
     S.flags = {}; Object.entries(flags).forEach(([k, v]) => (S.flags[k] = v === 1 ? true : v));
     S.items = items.slice(); S.sel = null;
     Object.keys(built).forEach((k) => delete built[k]);   // rebuild rooms so they match the new story point
+  } else {
+    // Going by chapter or by room: the story flags stay as they are, but he gets the things he'd have by then.
+    arrivalKit(room).forEach((id) => { if (!S.items.includes(id)) add(id, "got_" + id); });
   }
   if (built[room]) built[room].entered = true; else LV_SKIP_ENTER.add(room);   // don't replay arrival speeches
   $("title").hidden = true; save();
