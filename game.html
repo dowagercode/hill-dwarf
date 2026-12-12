@@ -135,13 +135,60 @@
   #plinth .vol input::-moz-range-thumb { width: 6px; height: 12px; border-radius: 0; background: var(--g2); border: var(--p) solid var(--k0); }
 
   /* The game window: square pixel rings, no glow. */
+  /* --cb: the size of the item chest in the corner (it grows with the picture, but never gets too small to tap);
+     --dw: the width of the column of items it opens into. */
   #stage { grid-area: stage; position: relative; margin: 16px 0 0; aspect-ratio: 4 / 3; background: #000; overflow: hidden;
-    width: var(--sw); --u: 2px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    width: var(--sw); --u: 2px; --cb: max(34px, calc(var(--u) * 20)); --dw: max(96px, calc(var(--u) * 48)); user-select: none; -webkit-user-select: none; touch-action: manipulation;
     box-shadow: 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 3) var(--g1), 0 0 0 calc(var(--p) * 4) var(--k0); }
   #c { display: block; width: 100%; height: 100%; }
   .px { font-family: var(--pxf); }
-  #hover { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); font-size: calc(var(--u) * 7); color: #fff;
+  #hover { position: absolute; left: calc(var(--u) * 3 + var(--cb) + var(--u) * 5); top: calc(var(--u) * 6); font-size: calc(var(--u) * 7); color: #fff;
     text-shadow: calc(var(--u)) calc(var(--u)) 0 #000; pointer-events: none; }
+
+  /* The item drawer: a small treasure chest in the top-left corner of the picture. Tapping it opens a column of
+     items down the left edge (#drawer), which scrolls on its own if they don't all fit. The wrapper itself lets
+     clicks through to the picture; only the chest and the column catch them. It sits after #box and #peek, so
+     the column hides while someone talks and the whole chest hides under a full-window picture. It sits over the
+     action prompt (z-index 3); the fade, the title screen, the loading note, chapter cards, the cabinet and the
+     map all sit higher, so they cover it. */
+  #drawerWrap { position: absolute; z-index: 4; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start;
+    gap: calc(var(--u) * 2); padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 12); pointer-events: none; }
+  #box:not([hidden]) ~ #drawerWrap #drawer { display: none; }
+  #peek:not([hidden]) ~ #drawerWrap { display: none; }
+  #chestBtn { position: relative; flex: none; pointer-events: auto; width: var(--cb); height: var(--cb); padding: 0;
+    display: grid; place-items: center; background: var(--leather); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 var(--leather-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--leather-lo); }
+  #chestBtn:hover { background: var(--leather-hi); }
+  #chestBtn[aria-expanded="true"] { background: var(--leather-lo);
+    box-shadow: inset var(--p) var(--p) 0 #000, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--leather-hi); }
+  #chestBtn .ico { display: grid; place-items: center; width: 76%; height: 76%; font-size: calc(var(--cb) * .5); line-height: 1; }
+  #chestBtn .ico img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  /* Holding an item: the chest shows it, in the same gold as a picked item in the column. */
+  #chestBtn.sel { background: #6a4818;
+    box-shadow: inset var(--p) var(--p) 0 #a07028, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #3a240c, 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 2) var(--k0); }
+  #chestN { position: absolute; right: calc(var(--p) * -2); bottom: calc(var(--p) * -2); min-width: 14px; padding: 2px 2px 1px;
+    font: 7px/1 var(--pxf); color: var(--g0); text-align: center; background: var(--g2); border: var(--p) solid var(--k0); }
+  #chestN:empty { display: none; }
+  /* A new item: the chest hops twice. */
+  #chestBtn.hop { animation: chestHop .6s steps(6) 1; }
+  @keyframes chestHop { 0%, 100% { transform: none; } 20% { transform: translateY(calc(var(--u) * -4)); } 40% { transform: none; }
+    60% { transform: translateY(calc(var(--u) * -2)); } 80% { transform: none; } }
+  #drawer { pointer-events: auto; display: flex; flex-direction: column; gap: calc(var(--u) * 1.5); min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    width: var(--dw); padding: calc(var(--u) * 2); background: rgba(46, 24, 12, .92); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 var(--leather-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--leather-lo);
+    scrollbar-width: thin; scrollbar-color: #c89858 var(--leather-lo); }
+  /* With the column open, the action prompt sits in the middle of the rest of the picture. */
+  #stage.drawer-open #actBtn { left: calc(50% + (var(--dw) + var(--u) * 3) / 2); max-width: calc(100% - var(--dw) - var(--u) * 9); }
+  #drawer .empty { color: #d8c098; font-size: max(8px, calc(var(--u) * 4)); line-height: 1.8; padding: 2px; }
+  #drawer .item { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.5);
+    width: 100%; padding: calc(var(--u) * 2) 2px; color: #f0dcb0; font-size: max(8px, calc(var(--u) * 4)); line-height: 1.4; text-align: center;
+    overflow-wrap: break-word; hyphens: auto; background: var(--well); border: var(--p) solid var(--k0);
+    box-shadow: inset var(--p) var(--p) 0 #000, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #4a3020; }
+  #drawer .item:hover { background: #2e1c10; }
+  #drawer .item .ico { font-size: max(20px, calc(var(--u) * 12)); line-height: 1; filter: drop-shadow(var(--p) var(--p) 0 #000); }
+  #drawer .item .ico img { display: block; width: max(28px, calc(var(--u) * 16)); height: max(28px, calc(var(--u) * 16)); image-rendering: pixelated; }
+  #drawer .item[aria-pressed="true"] { background: #6a4818; color: #fff4cc;
+    box-shadow: inset var(--p) var(--p) 0 #a07028, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #3a240c, inset 0 0 0 calc(var(--p) * 2) var(--g3); }
   /* Dialogue: a flat parchment window with a gold pixel border, speaker names in red ink. */
   /* The bottom padding keeps a strip clear for the Next button, so long lines never run under it. */
   #box { position: absolute; left: 4%; right: 4%; bottom: 4%; min-height: 26%; padding: calc(var(--u) * 7) calc(var(--u) * 9) calc(var(--u) * 22);
@@ -166,8 +213,8 @@
   #boxMore:hover, #boxMore:focus-visible { background: #dcc48c; color: #2a1808; border-color: #a02818; outline: none; box-shadow: 0 0 0 calc(var(--u) * 1) #a02818; }
   #boxMore:active { transform: translateY(1px); }
   @keyframes blink { 50% { opacity: 0; } }
-  #fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
-  #msg { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
+  #fade { position: absolute; z-index: 6; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity .25s; }
+  #msg { position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px;
     font-size: calc(var(--u) * 7); line-height: 1.8; }
   .note { max-width: 760px; margin: 18px auto 0; color: var(--muted); font-size: 8px; line-height: 2; text-align: center; }
   .choice { display: block; width: 100%; background: none; border: 0; box-shadow: none; color: #2a1808; text-shadow: none; font-size: calc(var(--u) * 7.5);
@@ -189,7 +236,7 @@
   #peekCap::after { content: " ▼"; color: #a02818; animation: blink .8s steps(2) infinite; }
 
   /* Title screen: the cover, a gold Play button, and stone buttons beside it. */
-  #title { position: absolute; inset: 0; background: linear-gradient(#20162f 0 18%, #181024 18% 40%, #110b1a 40% 70%, #000 70%);
+  #title { position: absolute; z-index: 7; inset: 0; background: linear-gradient(#20162f 0 18%, #181024 18% 40%, #110b1a 40% 70%, #000 70%);
     display: grid; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); gap: calc(var(--u) * 4); }
   #coverText { color: #fce890; display: grid; place-items: center; text-align: center; font-size: calc(var(--u) * 12); line-height: 1.6;
     text-shadow: calc(var(--u)) calc(var(--u)) 0 #0c0812; }
@@ -221,7 +268,7 @@
     border: calc(var(--u) * .75) solid #665a7a; border-radius: 0; }
   #players input::placeholder { color: #665a7a; }
 
-  /* ---------- the HUD: quest scroll, doorways, satchel ---------- */
+  /* ---------- the HUD: quest scroll, doorways, what you hold (the item chest is in the picture) ---------- */
   #hud { grid-area: hud; width: var(--sw); margin: 18px 0 14px; display: grid; gap: 10px; align-content: start; }
   .dlabel { font: 8px/1 var(--pxf); color: var(--g2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
     display: flex; align-items: center; gap: 8px; }
@@ -249,27 +296,11 @@
     box-shadow: inset var(--p) var(--p) 0 #fff4cc, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #c8a868; }
   #exits button.hi::before { content: "▶ "; }
   .tag.hi { background: #fce890; color: #2a1808; border-color: #a02818; text-shadow: none; outline: calc(var(--u) * .5) solid #a02818; }
-  #drawerWrap { position: relative; padding: 12px 14px 14px; background: var(--leather); border: var(--p) solid var(--k0);
-    box-shadow: inset var(--p) var(--p) 0 var(--leather-hi), inset calc(var(--p) * -1) calc(var(--p) * -1) 0 var(--leather-lo);
-    outline: var(--p) dashed #c89858; outline-offset: -8px; }
-  #drawerWrap .dlabel { color: #f0cc80; }
-  #drawerWrap .dlabel::before, #drawerWrap .dlabel::after { background: #c89858; }
-  #drawer { display: flex; flex-wrap: wrap; gap: 8px; }
-  #drawer .empty { color: #d8c098; font-size: 8px; line-height: 2; }
-  #drawer .item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    width: 88px; min-height: 68px; padding: 8px 4px 6px; color: #f0dcb0; font-size: 7px; line-height: 1.5; text-align: center;
-    background: var(--well); border: var(--p) solid var(--k0);
-    box-shadow: inset var(--p) var(--p) 0 #000, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #4a3020; }
-  #drawer .item:hover { background: #2e1c10; }
-  #drawer .item .ico { font-size: 24px; line-height: 1; filter: drop-shadow(var(--p) var(--p) 0 #000); }
-  #drawer .item .ico img { display: block; width: calc(var(--p) * 16); height: calc(var(--p) * 16); image-rendering: pixelated; }
-  #drawer .item[aria-pressed="true"] { background: #6a4818; color: #fff4cc; transform: translateY(calc(var(--p) * -1));
-    box-shadow: inset var(--p) var(--p) 0 #a07028, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #3a240c, 0 0 0 var(--p) var(--g3), 0 0 0 calc(var(--p) * 2) var(--k0); }
-  #selHint { font-size: 8px; line-height: 2; color: #fce890; margin-top: 8px; }
+  #selHint { font-size: 8px; line-height: 2; color: #fce890; }
   #selHint:empty { display: none; }
 
   /* Full screen: the game window as big as the screen allows. The title and pillars are hidden, and the quest,
-     doors, drawer and buttons sit in a column beside the picture (or under it, on a screen taller than it is wide).
+     doors and buttons sit in a column beside the picture (or under it, on a screen taller than it is wide).
      The engine puts the class "full" on #game for real full screen, for the stand-in used where the browser
      has no full screen (iPhones, or a page shown inside a frame), and by itself on a phone held sideways. */
   html.full, html.full body { overflow: hidden; }
@@ -278,24 +309,67 @@
     --fp: 12px; --side: clamp(220px, 24vw, 380px); --gap: 16px;
     --sw: max(280px, min(calc((var(--vh) - 2 * var(--fp)) * 4 / 3), calc(100vw - 2 * var(--fp) - var(--side) - var(--gap)))); }
   #game.full #lintel, #game.full .pillar, #game.full #turnHint { display: none; }
-  /* The column is as tall as the picture; if the quest, doors and drawer don't fit, they scroll on their own. */
+  /* The column is as tall as the picture; if the quest and doors don't fit, they scroll on their own. */
   #game.full #shrine { margin: auto; height: calc(var(--sw) * 3 / 4); grid-template-columns: var(--sw) var(--side);
     grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "stage hud" "stage plinth"; column-gap: var(--gap); row-gap: 12px; }
   #game.full #stage { margin: 0; }
   #game.full #hud { width: auto; margin: 0; min-height: 0; overflow-y: auto; padding: 4px; }
   #game.full #plinth { margin: 0; flex-wrap: wrap; }
-  /* A phone held sideways: the picture takes the whole height and the column takes the width that is left. */
+  /* Wider than tall (a computer, or a phone held sideways): the picture on top, as wide as the screen lets it be,
+     and one bar along the bottom with the quest and doors on the left and the buttons on the right. The picture
+     goes from 4:3 up to --maxA (16:9); past that it is centred with
+     dark bars at the sides. #stageBox is the space the picture may fill (a size container, so the picture can be
+     sized from it in CSS); outside this layout it is not a box at all. The engine turns each camera to match the
+     picture's shape (runtime.js resize() and frame()), keeping its height of view, so a wider picture shows more
+     at the sides. */
+  #stageBox { display: contents; }
+  @media (orientation: landscape) {
+    #game.full { --fp: 10px; --gap: 12px; --bw: clamp(380px, 38vw, 600px); }
+    #game.full #shrine { flex: 1 1 auto; margin: 0; height: auto; min-width: 0; min-height: 0;
+      grid-template-columns: minmax(0, 1fr) var(--bw); grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "stage stage" "hud plinth"; column-gap: var(--gap); row-gap: 6px; }
+    /* (its padding leaves room for the picture's gold rings) */
+    #game.full #stageBox { display: grid; grid-area: stage; place-items: center; container-type: size; min-width: 0; min-height: 0; padding: 8px; }
+    #game.full #stage { aspect-ratio: auto; width: min(100cqw, 100cqh * var(--maxA, 1.7778)); height: min(100cqh, 100cqw * 3 / 4); }
+    /* The bar: the quest beside the doors, wrapping onto a second line if they don't fit, and scrolling past
+       about a fifth of the screen. */
+    #game.full #hud { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 6px 14px;
+      min-height: 0; max-height: 22vh; overflow-y: auto; padding: 4px 10px; }
+    #game.full #goal { flex: 3 1 420px; } #game.full #side { flex: 2 1 300px; }
+    #game.full #goal, #game.full #side { padding: 6px 22px 5px; }
+    #game.full #exitWrap { flex: 1 1 auto; }
+    #game.full #selHint { flex: 1 1 100%; }
+    #game.full #plinth { align-self: center; justify-content: flex-end; padding: 8px 10px 10px; }
+    /* The dialogue box keeps the width it has in a 4:3 picture, in the middle. */
+    #game.full #box { left: max(4%, 50% - var(--u) * 147); right: max(4%, 50% - var(--u) * 147); }
+    #game.full #cabinet .cabBox { max-width: calc(var(--u) * 282); }   /* the potion cabinet, likewise */
+    #game.full #peek img { object-fit: contain; }   /* a full-window picture: all of it, not cropped to the wide shape */
+  }
+  /* A computer: the bar's words and buttons a size up, so they don't look lost under a big picture. */
+  @media (orientation: landscape) and (min-height: 541px) {
+    #game.full { --bw: clamp(420px, 42vw, 700px); }
+    #game.full #goal { font-size: 12px; } #game.full #side { font-size: 11px; }
+    #game.full .dlabel { font-size: 10px; }
+    #game.full #plinth button, #game.full #exits button { font-size: 11px; }
+    #game.full #plinth button { padding: 12px 12px 11px; }
+    #game.full #plinth .vol { font-size: 11px; }
+  }
+  /* A phone held sideways: the bar is one short row, so the picture keeps as much height as it can. The quest
+     shows two lines (tap it to see the rest, it scrolls), and the doors and the buttons each scroll sideways. */
   @media (orientation: landscape) and (max-height: 540px) {
-    #game.full { --fp: 8px; --gap: 14px;
-      --side: clamp(230px, calc(100vw - 2 * var(--fp) - var(--gap) - (var(--vh) - 2 * var(--fp)) * 4 / 3), 420px); }
-    /* The buttons get at most about half the column, in two tidy columns, and scroll if there are more. */
-    #game.full #shrine { row-gap: 8px; grid-template-rows: minmax(0, 1fr) minmax(0, auto); }
-    #game.full #hud { gap: 8px; min-height: 45%; }
-    #game.full #goal, #game.full #side { padding: 6px 20px 5px; }
-    #game.full #drawerWrap { padding: 8px 10px 10px; }
-    #game.full #plinth { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 6px; overflow-y: auto; }
-    #game.full #plinth button { font-size: 8px; padding: 10px 4px 9px; }
-    #game.full #plinth .vol { justify-content: center; }
+    #game.full { --fp: 2px; --gap: 8px; --maxA: 2; }
+    #game.full #shrine { grid-template-columns: minmax(0, 1fr) minmax(0, 44%); row-gap: 2px; }
+    #game.full #hud { flex-wrap: nowrap; gap: 8px; max-height: none; overflow-x: auto; overflow-y: hidden; padding: 2px 8px; }
+    #game.full #goal, #game.full #side { flex: none; max-width: 42vw; max-height: 44px; overflow-y: auto;
+      padding: 3px 16px 2px; font-size: 8px; line-height: 1.6; }
+    #game.full #exitWrap { flex: none; flex-wrap: nowrap; }
+    #game.full #exitWrap .dlabel { display: none; }
+    #game.full #exits { flex-wrap: nowrap; gap: 6px; }
+    #game.full #selHint { flex: none; max-width: 40vw; white-space: normal; line-height: 1.5; }
+    #game.full #plinth { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 4px 6px 5px; }
+    #game.full #plinth button, #game.full #exits button { flex: none; font-size: 9px; padding: 12px 8px 11px; white-space: nowrap; }
+    #game.full #exits button { padding: 14px 10px 9px; }
+    #game.full #plinth .vol { flex: none; }
   }
   @media (orientation: portrait) {
     #game.full { --sw: max(280px, min(calc(100vw - 2 * var(--fp)), calc((var(--vh) - 340px) * 4 / 3))); }
@@ -325,14 +399,15 @@
     #exits button { padding: 16px 14px 10px; }
     #exits { gap: 10px; }
     #plinth.row { gap: 8px; }
-    #drawer .item { font-size: 8px; }
+    #stage { --cb: max(44px, calc(var(--u) * 20)); }
+    #chestN { font-size: 8px; min-width: 16px; }
     #box { font-size: max(11px, calc(var(--u) * 7.5)); }
     .choice { font-size: max(11px, calc(var(--u) * 7.5)); padding-top: max(5px, calc(var(--u) * 2)); padding-bottom: max(5px, calc(var(--u) * 2)); }
     #boxMore, #actBtn { font-size: max(10px, calc(var(--u) * 6)); }
     #hover, #peekCap { font-size: max(9px, calc(var(--u) * 7)); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .runes, .mote { animation: none; } .mote { display: none; }
+    .runes, .mote, #chestBtn.hop { animation: none; } .mote { display: none; }
   }
 
   [hidden] { display: none !important; }
@@ -379,13 +454,15 @@
     </svg>
   </div>
 
-  <div id="stage" class="px">
+  <div id="stageBox"><div id="stage" class="px">
     <canvas id="c" width="320" height="240"></canvas>
     <div id="hover"></div>
     <div id="tags"></div>
     <button id="actBtn" type="button" hidden></button>
     <div id="box" hidden><div id="boxName"></div><div id="boxText"></div><button id="boxMore" type="button" aria-label="Next (Space)"><span>Next</span> <i>▼</i></button></div>
     <div id="peek" hidden><img id="peekImg" alt=""><div id="peekCap"></div></div>
+    <!-- The item drawer: a chest in the corner that opens into a column of items (engine/core.js). -->
+    <div id="drawerWrap"><button id="chestBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Item drawer"><span class="ico"></span><span id="chestN"></span></button><div id="drawer" hidden></div></div>
     <div id="fade"></div>
     <div id="title"><div id="coverWrap"><img src="" id="coverImg" alt=""><img id="coverAlt" alt=""></div><div id="coverText" class="px"></div>
       <div class="row"><button id="playBtn">Play</button><button id="newBtn" hidden>New game</button><button id="whoBtn">Player: Player 1</button></div>
@@ -396,7 +473,7 @@
         <button id="playersClose">Close</button>
       </div></div>
     <div id="msg">Loading…</div>
-  </div>
+  </div></div>
 
   <!-- Right pillar: Elder Futhark runes for DWARF. -->
   <div class="pillar" id="pillarR" aria-hidden="true">
@@ -433,7 +510,7 @@
     <div id="goal" aria-live="polite"></div>
     <div id="side" hidden></div>
     <div id="exitWrap"><span class="dlabel">Doors here</span><div id="exits"></div></div>
-    <div id="drawerWrap"><div class="dlabel">Item drawer</div><div id="drawer"></div><div id="selHint"></div></div>
+    <div id="selHint"></div>
   </div>
 
   <div id="plinth" class="row">
@@ -442,7 +519,8 @@
     <button id="restartBtn">Start over</button>
   </div>
 </div>
-</div>
+<!-- The debug panel (Shift+D) sits inside #game, so it still shows in real full screen, where only #game is
+     shown. It floats over the page (game/015-chapters.js places it). -->
 <div id="debug" hidden>
   <div class="dbgHead"><b>Debug: jump to a point in the story</b> <button id="dbgClose">Close</button></div>
   <div id="dbgPoints"></div>
@@ -452,7 +530,8 @@
   </div>
   <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
 </div>
-<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them, or walk up to one and press Space (or Enter, or e). To use an item, click it in the drawer, then click what to use it on (or click another item to put them together).</p>
+</div>
+<p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them, or walk up to one and press Space (or Enter, or e). To use an item, open the chest in the corner of the picture, click the item, then click what to use it on (or click another item to put them together).</p>
 
 <script type="module">
 // ==== engine/engine.js ====
@@ -53852,6 +53931,8 @@ async function imageSprite(name, src, pw = 40, outline = "#2a1f3d") {
 // ==== engine/core.js ====
 // core.js: save data (S), the item drawer, the goal line, and putting items together.
 // The story's own lists (ITEMS, COMBOS, goal, ...) live in game/settings.js.
+// The item drawer is a small treasure chest in the top-left corner of the picture (#chestBtn); tapping it opens
+// a column of items down the left edge (#drawer). The goal line and "Using: ..." hint stay in the HUD.
 
 // S.items: what's in the drawer. S.flags: everything that has happened. S.room: where you are.
 const S = { items: [], flags: {}, room: null, sel: null };
@@ -53903,7 +53984,7 @@ function save() {
 }
 // Put an item in the drawer (and set a flag, so it stays taken).
 function add(id, flag) {
-  if (!has(id)) { S.items.push(id); itemCue(); }
+  if (!has(id)) { S.items.push(id); itemCue(); chestHop(); }
   if (flag) S.flags[flag] = true;
   save();
 }
@@ -53913,23 +53994,94 @@ const flag = (f) => () => { S.flags[f] = true; save(); };
 // For dialogue lists: ...take("key") puts the key in the drawer and says so.
 const take = (id) => [() => add(id, "got_" + id), ["", ITEMS[id][1] + "! It goes in your item drawer."]];
 
+// Pixel art as rows of characters plus a palette (a character not in the palette is see-through) -> a data URL.
+function rowsToDataURL(rows, pal) {
+  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c.toDataURL();
+}
 // Item icon markup: the pixel sprite from ITEM_ART (game/011-item-art.js) if there is one, else the emoji.
 const itemSprites = {};
 function itemIcon(id) {
   const art = typeof ITEM_ART !== "undefined" && ITEM_ART[id];
   if (!art) return ITEMS[id][0];
-  if (!itemSprites[id]) {
-    const c = document.createElement("canvas"); c.width = c.height = art.rows.length;
-    const g = c.getContext("2d");
-    art.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (art.pal[ch]) { g.fillStyle = art.pal[ch]; g.fillRect(x, y, 1, 1); } }));
-    itemSprites[id] = c.toDataURL();
-  }
+  if (!itemSprites[id]) itemSprites[id] = rowsToDataURL(art.rows, art.pal);
   return `<img src="${itemSprites[id]}" alt="">`;
 }
+
+// ---------- the item chest ----------
+// 16x16, two frames: the lid shut, and the lid up (while the column is open).
+const CHEST_ART = {
+  pal: { k: "#1a1008", h: "#c8843c", l: "#9a5c2c", w: "#6a3c1c", d: "#4a2810", g: "#d8a838", y: "#fce890", s: "#1c100a" },
+  shut: [
+    "................",
+    "................",
+    "................",
+    "..kkkkkkkkkkkk..",
+    ".khhyhhhhhhyhhk.",
+    ".kllgllllllgllk.",
+    ".kwwgwwwwwwgwwk.",
+    ".kkkkkkyykkkkkk.",
+    ".kllgllyyllgllk.",
+    ".kllgllkkllgllk.",
+    ".kwwgwwyywwgwwk.",
+    ".kwwgwwwwwwgwwk.",
+    ".kddgddddddgddk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................",
+  ],
+  open: [
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..kwgwwwwwwgwk..",
+    "..kdgddddddgdk..",
+    ".kkkkkkkkkkkkkk.",
+    ".ksyyysgyyysgsk.",
+    ".kgyygyygyygygk.",
+    ".kkkkkkyykkkkkk.",
+    ".kllgllyyllgllk.",
+    ".kllgllkkllgllk.",
+    ".kwwgwwyywwgwwk.",
+    ".kwwgwwwwwwgwwk.",
+    ".kddgddddddgddk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................",
+  ],
+};
+const chestSprites = {};
+const chestIcon = (open) => chestSprites[open] || (chestSprites[open] = rowsToDataURL(CHEST_ART[open ? "open" : "shut"], CHEST_ART.pal));
+// Open or shut. Not saved: every visit starts with it shut. (runtime.js closes it on a click on the picture or Escape.)
+let drawerOpen = false;
+function setDrawer(open) {
+  drawerOpen = !!open;
+  $("drawer").hidden = !drawerOpen;
+  $("chestBtn").setAttribute("aria-expanded", drawerOpen);
+  $("stage").classList.toggle("drawer-open", drawerOpen);   // the action prompt moves over, clear of the column
+  renderChest();
+}
+// The chest shows the item in hand, if there is one (so you can see it with the column shut), and how many you carry.
+function renderChest() {
+  const b = $("chestBtn"), n = S.items.length;
+  b.querySelector(".ico").innerHTML = S.sel ? itemIcon(S.sel) : `<img src="${chestIcon(drawerOpen)}" alt="">`;
+  b.classList.toggle("sel", !!S.sel);
+  $("chestN").textContent = n ? n : "";
+  b.setAttribute("aria-label", "Item drawer, " + (n === 1 ? "1 item" : n + " items") + (S.sel ? ", using " + ITEMS[S.sel][1] : ""));
+}
+// A new item: the chest hops (the CSS turns this off for reduced motion).
+function chestHop() {
+  const b = $("chestBtn");
+  b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+  clearTimeout(chestHop.t); chestHop.t = setTimeout(() => b.classList.remove("hop"), 600);
+}
+
 function renderHud() {
   $("goal").textContent = goal();
   const sg = typeof sideGoal === "function" ? sideGoal() : "";
   $("side").textContent = sg; $("side").hidden = !sg;
+  renderChest();
   const d = $("drawer"); d.textContent = "";
   if (!S.items.length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = "Empty. Things you find go here."; d.appendChild(e); }
   S.items.forEach((id) => {
@@ -55629,13 +55781,24 @@ function exitPost(L, x, z, hot, label) {
   put(L, planeG(0.25 * (label.length * 8 + 12) / 14, 0.25), mat({ map: signTex(label) }), 0, 1.15, 0.06, 0, null, g);
   return g;
 }
+// What the dwarf is carrying when he first walks into a chapter's room: everything picked up on the way that
+// he still has. The mallet comes from the Glass Road (II), the beetle shell from the Old Road (first room of VII),
+// Nevira's hairpin from the belltower (X), the spring water from Akalea (XIII), the Greenwood eye from the wedding (XVI).
+function chapterKit(id, ch) {
+  const kit = [];
+  if (ch >= 3) kit.push("mallet");
+  if (ch > 7 || (ch === 7 && id !== "beetleRoad")) kit.push("husk");
+  if (ch >= 11) kit.push("hairpin");
+  if (ch >= 14) kit.push("springWater");
+  if (ch >= 17) kit.push("greenEye");
+  return kit;
+}
 function chapterRoom(id, o, build) {
   ROOM_CHAPTER[id] = o.ch;
   ROOM_NAMES[id] = o.name;
   if (o.quiet) QUIET_ROOMS[id] = true;   // no song in this room (the chapter card still shows)
   if (o.goal) ROOM_GOALS[id] = o.goal;
-  // After Chapter VII the dwarf carries the mallet and the beetle shell.
-  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, o.ch > 7 ? ["mallet", "husk"] : []]);
+  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, chapterKit(id, o.ch)]);
   LV[id] = () => {
     const L = newLevel(id, o.name);
     const w = o.w || 10, d = o.d || 7, R = [w, d];
@@ -56008,11 +56171,13 @@ const SONG_SERVICES = [
 
 // ---------- debug panel placement ----------
 // The kit puts the panel below the game, where it opens off-screen. Float it over the right side
-// instead, with its own scrollbar, and open it when #debug is added to the address (no reload needed).
+// instead, with its own scrollbar and a solid background (in full screen it sits over the picture), and open it
+// when #debug is added to the address (no reload needed). It is inside #game, so it shows in real full screen too.
 {
   const st = document.createElement("style");
   st.textContent = `#debug { position: fixed; top: 10px; right: 10px; width: 360px; max-width: calc(100vw - 20px);
-    max-height: calc(100vh - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6); }`;
+    max-height: calc(var(--vh, 100vh) - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6);
+    padding: 8px 10px; background: var(--bg1); border: var(--p) solid var(--k0); box-sizing: border-box; }`;
   document.head.appendChild(st);
   window.addEventListener("hashchange", () => { if (/debug/.test(location.hash)) $("debug").hidden = false; });
   // A Debug button in the menu bar, and the panel remembers whether it was open.
@@ -70922,7 +71087,7 @@ const NEVIRA_SWAP = [
       [3.4, 1.6, "cart", "Cart with a broken wheel", [["", "A cart of straw with one wheel off and lying in the mud."], ["Dwarf", "Wants a new pin, that's all. Ten minutes' work. If I had ten minutes."]]],
     ],
     akalea: [
-      [-1.4, -2.8, "frogStone", "Frog on a stone", [["", "A green frog sits on a mossy stone by the water."], ["Dwarf", "Evening."], ["", "The frog blinks, once, slowly. It seems to approve."]]],
+      [-1.75, -2.8, "frogStone", "Frog on a stone", [["", "A green frog sits on a mossy stone by the water."], ["Dwarf", "Evening."], ["", "The frog blinks, once, slowly. It seems to approve."]]],
       [4.0, -2.3, "log", "Mossy log", [["", "A fallen log, soft with moss, with two red-capped toadstools growing out of it."], ["Dwarf", "Not for eating. I've learned that much on this road."]]],
     ],
     hutWood: [
@@ -71728,7 +71893,8 @@ AUTO.rooms.mushGarden = AUTO.rooms.mushHome;
 
 // ==== engine/debug.js ====
 // debug.js: the debug panel (Shift+D, or #debug in the address): jump to a story checkpoint,
-// go to any room, add any item. Checkpoints come from CHECKPOINTS in game/settings.js.
+// go to a chapter or any room
+// (with the items he would have by then), add any item. Checkpoints come from CHECKPOINTS in game/settings.js.
 
 // Each checkpoint adds to the flags of the ones before it, so later ones carry the whole story so far.
 const DEBUG_POINTS = (() => {
@@ -71739,12 +71905,26 @@ const DEBUG_POINTS = (() => {
   });
 })();
 const LV_SKIP_ENTER = new Set();
+// What he would be carrying on arriving in a room: a chapter's room has its list in chapterKit
+// (game/015-chapters.js), any other room uses its first checkpoint. On top of that come the things he keeps from
+// early on: his sharpened dagger, unless it's stuck in the tavern table, and the damp scarf.
+function arrivalKit(room) {
+  const ch = (r) => (typeof ROOM_CHAPTER !== "undefined" && ROOM_CHAPTER[r]) || 0;
+  const c = CHECKPOINTS.find((p) => p[1] === room);
+  const kit = ch(room) && typeof chapterKit === "function" ? chapterKit(room, ch(room)) : c ? (c[3] || []).slice() : [];
+  if (ch(room) >= 2 && !S.flags.daggerInTable && ITEMS.sharpKnife) kit.push("sharpKnife");
+  if (ch(room) >= 4 && !S.flags.scarfOn && ITEMS.wetScarf) kit.push("wetScarf");
+  return kit;
+}
 function debugJump(room, flags, items) {
   stopSpeaking(); dq = []; box.hidden = true; choosing = false;
   if (flags) {
     S.flags = {}; Object.entries(flags).forEach(([k, v]) => (S.flags[k] = v === 1 ? true : v));
     S.items = items.slice(); S.sel = null;
     Object.keys(built).forEach((k) => delete built[k]);   // rebuild rooms so they match the new story point
+  } else {
+    // Going by chapter or by room: the story flags stay as they are, but he gets the things he'd have by then.
+    arrivalKit(room).forEach((id) => { if (!S.items.includes(id)) add(id, "got_" + id); });
   }
   if (built[room]) built[room].entered = true; else LV_SKIP_ENTER.add(room);   // don't replay arrival speeches
   $("title").hidden = true; save();
@@ -72284,7 +72464,16 @@ window.addEventListener("keydown", (e) => {
   setDoor(doors[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + n) % n]);
 });
 window.addEventListener("keydown", (e) => { if (hiDoor && KEY_DIRS[e.key.toLowerCase()] && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !typingIn(e.target)) setDoor(null); });
-stage.addEventListener("click", (e) => { if (hiDoor && e.target !== actBtn) setDoor(null); }, true);
+// The item chest in the corner (engine/core.js): a tap opens or shuts the column of items. Clicks in the chest or
+// the column stay there (no walking, no picking things in the picture behind). A click anywhere else on the
+// picture shuts the column and then does what it would have done anyway; so does Escape. Picking an item leaves
+// it open, so a second item can be clicked to put the two together.
+const drawerWrap = $("drawerWrap");
+$("chestBtn").addEventListener("click", () => { if (!busy && !talking() && !peekOpen) setDrawer(!drawerOpen); });
+drawerWrap.addEventListener("click", (e) => e.stopPropagation());
+stage.addEventListener("click", (e) => { if (drawerOpen && !drawerWrap.contains(e.target)) setDrawer(false); }, true);
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen) setDrawer(false); });
+stage.addEventListener("click", (e) => { if (hiDoor && e.target !== actBtn && !drawerWrap.contains(e.target)) setDoor(null); }, true);
 const kFwd = new THREE.Vector3(), kRight = new THREE.Vector3();
 function keyWalk() {
   let dx = 0, dy = 0;
@@ -72499,9 +72688,16 @@ function placeTags() {
     else kept.push(r);
   });
 }
+// The picture's shape. It is 4:3, except in full screen on a screen wider than tall, where it may be wider
+// (template.html, "Wider than tall"). Every camera is turned to match it in frame(), keeping its height of view.
+let stageAspect = 4 / 3;
 function resize() {
   const r = stage.getBoundingClientRect();
-  stage.style.setProperty("--u", (r.width / 320) + "px");
+  const a = r.width && r.height ? r.width / r.height : 4 / 3, wide = a > 4 / 3 + 0.01;
+  stageAspect = wide ? a : 4 / 3;
+  // --u is one of the picture's 320x240 pixels: from its height when it is wider than 4:3, so words and buttons
+  // in it keep their size against the picture instead of growing with the width.
+  stage.style.setProperty("--u", (wide ? r.height / 240 : r.width / 320) + "px");
   // The PS1 look is always on: a low-resolution render target, snapped vertices.
   const w = Math.round(r.width), h = Math.round(r.height);
   renderer.setSize(w, h, false); rt.setSize(w, h); G.uRes.value.set(w / 2.5, h / 2.5);
@@ -72521,6 +72717,7 @@ function frame(now) {
   const cc = L.cams.find((c) => c.when(p)) || L.cams[L.cams.length - 1];
   if (cc.follow) { cc.follow(cc.c, p); cc.c.updateMatrixWorld(); }
   curCam = designCam || cc.c;   // designCam: only set by tools/scene-designer (engine/designer.js)
+  if (curCam.aspect !== stageAspect) { curCam.aspect = stageAspect; curCam.updateProjectionMatrix(); }
   keyWalk();
   L.update && L.update(t, dt);
   L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
@@ -72634,7 +72831,7 @@ async function start() {
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
   if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR, PLAYERS, playerKey, pickPlayer, addPlayer, removePlayer, playerStarted, save,
-    setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
+    setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get cam() { return curCam; }, get busy() { return busy; }, goal };
   designerInit();   // engine/designer.js: does nothing unless the scene designer is driving this page
   requestAnimationFrame(frame);
 }

@@ -81,7 +81,7 @@ Helpers: `...take("id")` (gets an item and says so), `flag("name")` (marks somet
 
 - **Coming back to a place:** the first visit plays `L.onEnter`. Later visits play `RETURNS[roomId]`, short new lines, so the story doesn't repeat. If `onEnter` gives different lines than last time (the room changed), those play again.
 - **"After" versions in the debug menu:** **Shift+D** (or `#debug` at the end of the address) opens it. Add a `CHECKPOINTS` entry for every point worth jumping to, including each room after its puzzle is solved.
-- **Items:** click one in the drawer, then click a thing (uses `use`) or another item (uses `COMBOS`).
+- **Items:** open the drawer (the chest in the top-left corner of the picture), click an item, then click a thing (uses `use`) or another item (uses `COMBOS`).
 
 ## Starting a new game from the kit
 

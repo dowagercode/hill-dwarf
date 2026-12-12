@@ -82,6 +82,9 @@ try:
         mw, mh = (int(x) for x in SIZE.split(","))
         call("Emulation.setDeviceMetricsOverride", {"width": mw, "height": mh, "deviceScaleFactor": 2, "mobile": True})
         call("Emulation.setTouchEmulationEnabled", {"enabled": True})
+    elif os.environ.get("CDP_VIEWPORT") == "1":  # the page itself gets exactly CDP_SIZE (the window's own size leaves it shorter)
+        vw, vh = (int(x) for x in SIZE.split(","))
+        call("Emulation.setDeviceMetricsOverride", {"width": vw, "height": vh, "deviceScaleFactor": 1, "mobile": False})
     call("Page.navigate", {"url": url})
     if "#" in url:  # Chrome loads file:// pages without the #hash and adds it after; reload so the page starts with it
         time.sleep(1)

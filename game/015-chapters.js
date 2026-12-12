@@ -342,13 +342,24 @@ function exitPost(L, x, z, hot, label) {
   put(L, planeG(0.25 * (label.length * 8 + 12) / 14, 0.25), mat({ map: signTex(label) }), 0, 1.15, 0.06, 0, null, g);
   return g;
 }
+// What the dwarf is carrying when he first walks into a chapter's room: everything picked up on the way that
+// he still has. The mallet comes from the Glass Road (II), the beetle shell from the Old Road (first room of VII),
+// Nevira's hairpin from the belltower (X), the spring water from Akalea (XIII), the Greenwood eye from the wedding (XVI).
+function chapterKit(id, ch) {
+  const kit = [];
+  if (ch >= 3) kit.push("mallet");
+  if (ch > 7 || (ch === 7 && id !== "beetleRoad")) kit.push("husk");
+  if (ch >= 11) kit.push("hairpin");
+  if (ch >= 14) kit.push("springWater");
+  if (ch >= 17) kit.push("greenEye");
+  return kit;
+}
 function chapterRoom(id, o, build) {
   ROOM_CHAPTER[id] = o.ch;
   ROOM_NAMES[id] = o.name;
   if (o.quiet) QUIET_ROOMS[id] = true;   // no song in this room (the chapter card still shows)
   if (o.goal) ROOM_GOALS[id] = o.goal;
-  // After Chapter VII the dwarf carries the mallet and the beetle shell.
-  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, o.ch > 7 ? ["mallet", "husk"] : []]);
+  CHECKPOINTS.push(["Ch " + ROMAN[o.ch] + ": " + o.name, id, {}, chapterKit(id, o.ch)]);
   LV[id] = () => {
     const L = newLevel(id, o.name);
     const w = o.w || 10, d = o.d || 7, R = [w, d];
@@ -721,11 +732,13 @@ const SONG_SERVICES = [
 
 // ---------- debug panel placement ----------
 // The kit puts the panel below the game, where it opens off-screen. Float it over the right side
-// instead, with its own scrollbar, and open it when #debug is added to the address (no reload needed).
+// instead, with its own scrollbar and a solid background (in full screen it sits over the picture), and open it
+// when #debug is added to the address (no reload needed). It is inside #game, so it shows in real full screen too.
 {
   const st = document.createElement("style");
   st.textContent = `#debug { position: fixed; top: 10px; right: 10px; width: 360px; max-width: calc(100vw - 20px);
-    max-height: calc(100vh - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6); }`;
+    max-height: calc(var(--vh, 100vh) - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6);
+    padding: 8px 10px; background: var(--bg1); border: var(--p) solid var(--k0); box-sizing: border-box; }`;
   document.head.appendChild(st);
   window.addEventListener("hashchange", () => { if (/debug/.test(location.hash)) $("debug").hidden = false; });
   // A Debug button in the menu bar, and the panel remembers whether it was open.

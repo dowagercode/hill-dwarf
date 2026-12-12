@@ -1,5 +1,7 @@
 // core.js: save data (S), the item drawer, the goal line, and putting items together.
 // The story's own lists (ITEMS, COMBOS, goal, ...) live in game/settings.js.
+// The item drawer is a small treasure chest in the top-left corner of the picture (#chestBtn); tapping it opens
+// a column of items down the left edge (#drawer). The goal line and "Using: ..." hint stay in the HUD.
 
 // S.items: what's in the drawer. S.flags: everything that has happened. S.room: where you are.
 const S = { items: [], flags: {}, room: null, sel: null };
@@ -51,7 +53,7 @@ function save() {
 }
 // Put an item in the drawer (and set a flag, so it stays taken).
 function add(id, flag) {
-  if (!has(id)) { S.items.push(id); itemCue(); }
+  if (!has(id)) { S.items.push(id); itemCue(); chestHop(); }
   if (flag) S.flags[flag] = true;
   save();
 }
@@ -61,23 +63,94 @@ const flag = (f) => () => { S.flags[f] = true; save(); };
 // For dialogue lists: ...take("key") puts the key in the drawer and says so.
 const take = (id) => [() => add(id, "got_" + id), ["", ITEMS[id][1] + "! It goes in your item drawer."]];
 
+// Pixel art as rows of characters plus a palette (a character not in the palette is see-through) -> a data URL.
+function rowsToDataURL(rows, pal) {
+  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c.toDataURL();
+}
 // Item icon markup: the pixel sprite from ITEM_ART (game/011-item-art.js) if there is one, else the emoji.
 const itemSprites = {};
 function itemIcon(id) {
   const art = typeof ITEM_ART !== "undefined" && ITEM_ART[id];
   if (!art) return ITEMS[id][0];
-  if (!itemSprites[id]) {
-    const c = document.createElement("canvas"); c.width = c.height = art.rows.length;
-    const g = c.getContext("2d");
-    art.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (art.pal[ch]) { g.fillStyle = art.pal[ch]; g.fillRect(x, y, 1, 1); } }));
-    itemSprites[id] = c.toDataURL();
-  }
+  if (!itemSprites[id]) itemSprites[id] = rowsToDataURL(art.rows, art.pal);
   return `<img src="${itemSprites[id]}" alt="">`;
 }
+
+// ---------- the item chest ----------
+// 16x16, two frames: the lid shut, and the lid up (while the column is open).
+const CHEST_ART = {
+  pal: { k: "#1a1008", h: "#c8843c", l: "#9a5c2c", w: "#6a3c1c", d: "#4a2810", g: "#d8a838", y: "#fce890", s: "#1c100a" },
+  shut: [
+    "................",
+    "................",
+    "................",
+    "..kkkkkkkkkkkk..",
+    ".khhyhhhhhhyhhk.",
+    ".kllgllllllgllk.",
+    ".kwwgwwwwwwgwwk.",
+    ".kkkkkkyykkkkkk.",
+    ".kllgllyyllgllk.",
+    ".kllgllkkllgllk.",
+    ".kwwgwwyywwgwwk.",
+    ".kwwgwwwwwwgwwk.",
+    ".kddgddddddgddk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................",
+  ],
+  open: [
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..kwgwwwwwwgwk..",
+    "..kdgddddddgdk..",
+    ".kkkkkkkkkkkkkk.",
+    ".ksyyysgyyysgsk.",
+    ".kgyygyygyygygk.",
+    ".kkkkkkyykkkkkk.",
+    ".kllgllyyllgllk.",
+    ".kllgllkkllgllk.",
+    ".kwwgwwyywwgwwk.",
+    ".kwwgwwwwwwgwwk.",
+    ".kddgddddddgddk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................",
+  ],
+};
+const chestSprites = {};
+const chestIcon = (open) => chestSprites[open] || (chestSprites[open] = rowsToDataURL(CHEST_ART[open ? "open" : "shut"], CHEST_ART.pal));
+// Open or shut. Not saved: every visit starts with it shut. (runtime.js closes it on a click on the picture or Escape.)
+let drawerOpen = false;
+function setDrawer(open) {
+  drawerOpen = !!open;
+  $("drawer").hidden = !drawerOpen;
+  $("chestBtn").setAttribute("aria-expanded", drawerOpen);
+  $("stage").classList.toggle("drawer-open", drawerOpen);   // the action prompt moves over, clear of the column
+  renderChest();
+}
+// The chest shows the item in hand, if there is one (so you can see it with the column shut), and how many you carry.
+function renderChest() {
+  const b = $("chestBtn"), n = S.items.length;
+  b.querySelector(".ico").innerHTML = S.sel ? itemIcon(S.sel) : `<img src="${chestIcon(drawerOpen)}" alt="">`;
+  b.classList.toggle("sel", !!S.sel);
+  $("chestN").textContent = n ? n : "";
+  b.setAttribute("aria-label", "Item drawer, " + (n === 1 ? "1 item" : n + " items") + (S.sel ? ", using " + ITEMS[S.sel][1] : ""));
+}
+// A new item: the chest hops (the CSS turns this off for reduced motion).
+function chestHop() {
+  const b = $("chestBtn");
+  b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+  clearTimeout(chestHop.t); chestHop.t = setTimeout(() => b.classList.remove("hop"), 600);
+}
+
 function renderHud() {
   $("goal").textContent = goal();
   const sg = typeof sideGoal === "function" ? sideGoal() : "";
   $("side").textContent = sg; $("side").hidden = !sg;
+  renderChest();
   const d = $("drawer"); d.textContent = "";
   if (!S.items.length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = "Empty. Things you find go here."; d.appendChild(e); }
   S.items.forEach((id) => {
