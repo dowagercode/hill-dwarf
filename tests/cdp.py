@@ -7,6 +7,10 @@ SP = os.path.dirname(os.path.abspath(__file__))
 B = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
 if not os.path.exists(B):  # no Brave on this computer: use Chrome
     B = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+if not os.path.exists(B):  # not a Mac (for example a Linux cloud session): look for Chrome or Chromium on the path
+    B = next((p for p in (shutil.which(n) for n in ("google-chrome", "chromium", "chromium-browser", "brave-browser")) if p), B)
+if os.environ.get("BROWSER"):  # or name the browser yourself
+    B = os.environ["BROWSER"]
 SIZE = os.environ.get("CDP_SIZE", "900,800")  # window width,height: CDP_SIZE=844,390 is a phone held sideways
 PORT = int(os.environ.get("CDP_PORT", "9333"))  # set CDP_PORT when two sessions run tests at once
 url, prefix, steps = sys.argv[1], sys.argv[2], sys.argv[3:]

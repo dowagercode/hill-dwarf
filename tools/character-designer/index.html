@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hill Dwarf: character designer</title>
+<style>
+  :root { --bg:#1b1824; --panel:#252133; --line:#3a3450; --text:#e9e2d0; --dim:#9a93ab; --accent:#e0a33c; --bad:#e0605a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.35 system-ui, sans-serif; }
+  h1 { font-size:16px; margin:0; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 6px; }
+  header { display:flex; gap:12px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  #status { color:var(--dim); margin-left:auto; min-height:1.3em; }
+  #status.err { color:var(--bad); }
+  main { display:grid; grid-template-columns: 270px minmax(300px, 1fr) 340px; gap:10px; padding:10px; align-items:start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; }
+  button, select, input, textarea { font:inherit; color:var(--text); background:#171421; border:1px solid var(--line); border-radius:4px; padding:3px 7px; }
+  button { cursor:pointer; } button:hover:not(:disabled) { border-color:var(--accent); } button:disabled { opacity:.4; cursor:default; }
+  button.on { background:var(--accent); color:#1b1824; border-color:var(--accent); }
+  input[type=color] { padding:0; width:30px; height:24px; }
+  input[type=range] { padding:0; width:100%; }
+  input[type=number] { width:64px; }
+  label { color:var(--dim); }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+  .tools button { min-width:62px; }
+  #tabs { display:flex; gap:4px; flex-wrap:wrap; padding:8px 12px 0; }
+  .tab { display:flex; align-items:center; gap:4px; background:#171421; border:1px solid var(--line); border-radius:6px 6px 0 0; padding:3px 8px; cursor:pointer; }
+  .tab.active { background:var(--panel); border-color:var(--accent); color:var(--accent); }
+  .tab .x { color:var(--dim); } .tab .x:hover { color:var(--bad); }
+  #gridwrap { position:relative; overflow:auto; max-height:75vh; background: repeating-conic-gradient(#2d2840 0% 25%, #231f33 0% 50%) 0 0 / 16px 16px; border:1px solid var(--line); }
+  #stack { position:relative; margin:auto; }
+  #stack canvas { position:absolute; left:0; top:0; image-rendering:pixelated; }
+  #grid { cursor:crosshair; touch-action:none; }
+  .canv { image-rendering:pixelated; background:#0e0c14; border:1px solid var(--line); max-width:100%; }
+  .bgD { background:#1b1824 !important; } .bgM { background:#6a6a72 !important; } .bgL { background:#e8e0cc !important; }
+  .pal { display:grid; grid-template-columns: 34px 30px 36px 1fr 24px; gap:4px; align-items:center; margin-bottom:3px; }
+  .pal .sel { height:26px; padding:0; font-weight:bold; text-shadow:0 0 2px #000, 0 0 2px #000; }
+  .pal .sel.on { outline:2px solid var(--accent); }
+  .pal input.k { width:36px; text-align:center; }
+  .pal small { color:var(--dim); }
+  textarea { width:100%; height:130px; font:12px/1.3 ui-monospace, monospace; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .chip { background:#171421; border:1px solid var(--line); border-radius:12px; padding:1px 4px 1px 9px; display:flex; gap:4px; align-items:center; }
+  #cmpwrap { overflow:auto; border:1px solid var(--line); }
+  .small { font-size:12px; color:var(--dim); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .sizebtn { min-width:34px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hill Dwarf: character designer</h1>
+  <label>Sprite name <input id="name" size="16"></label>
+  <button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Shift+Z or Ctrl+Y">Redo</button>
+  <span id="status"></span>
+</header>
+<div id="tabs"></div>
+<main>
+  <!-- left: tools, palette, size, reference -->
+  <div>
+    <section>
+      <h2>Tools</h2>
+      <div class="row tools" id="tools">
+        <button data-tool="pencil" title="P">Pencil</button><button data-tool="eraser" title="E">Eraser</button>
+        <button data-tool="fill" title="F">Fill</button><button data-tool="picker" title="I (or right-click)">Picker</button>
+      </div>
+      <div class="row"><label>Zoom <input id="zoom" type="range" min="6" max="48" value="24" style="width:120px"></label>
+        <label><input id="gridlines" type="checkbox" checked> grid lines</label></div>
+      <div class="small" id="hover">&nbsp;</div>
+    </section>
+    <section>
+      <h2>Palette</h2>
+      <div id="pal"></div>
+      <div class="row"><button id="addKey">Add colour</button><span class="small">One character per key. “.” is transparent.</span></div>
+    </section>
+    <section>
+      <h2>Grid size <span id="dims" class="small"></span></h2>
+      <div class="row"><span style="width:50px">Top</span><button id="rt+" class="sizebtn">+ row</button><button id="rt-" class="sizebtn">− row</button></div>
+      <div class="row"><span style="width:50px">Bottom</span><button id="rb+" class="sizebtn">+ row</button><button id="rb-" class="sizebtn">− row</button></div>
+      <div class="row"><span style="width:50px">Left</span><button id="cl+" class="sizebtn">+ col</button><button id="cl-" class="sizebtn">− col</button></div>
+      <div class="row"><span style="width:50px">Right</span><button id="cr+" class="sizebtn">+ col</button><button id="cr-" class="sizebtn">− col</button></div>
+      <div class="row"><button id="flipH">Flip left/right</button><button id="clear">Clear all</button></div>
+    </section>
+    <section>
+      <h2>Reference image</h2>
+      <div class="row"><input id="refFile" type="file" accept="image/*" style="max-width:100%"></div>
+      <div class="row"><label><input id="refShow" type="checkbox" checked> show</label>
+        <label><input id="refLock" type="checkbox" checked> lock aspect ratio</label></div>
+      <div class="row"><label style="width:60px">Opacity</label><input id="refOp" type="range" min="0" max="100" value="50" style="flex:1"><span id="refOpV" class="small" style="width:36px"></span></div>
+      <div class="row"><label style="width:60px" id="refSxL">Scale</label><input id="refSx" type="range" min="10" max="600" value="100" style="flex:1"><span id="refSxV" class="small" style="width:44px"></span></div>
+      <div class="row" id="refSyRow"><label style="width:60px">Scale ↕</label><input id="refSy" type="range" min="10" max="600" value="100" style="flex:1"><span id="refSyV" class="small" style="width:44px"></span></div>
+      <div class="row"><label>x <input id="refX" type="number" step="0.25" value="0"></label><label>y <input id="refY" type="number" step="0.25" value="0"></label><span class="small">in grid cells</span></div>
+      <div class="row"><button id="refFit">Fit to grid</button><button id="refClear">Remove image</button></div>
+      <div class="small">Alt + drag on the grid moves the image. Painting never changes it, and it is not exported.</div>
+    </section>
+  </div>
+
+  <!-- middle: paint grid and compare -->
+  <div>
+    <section>
+      <h2>Paint</h2>
+      <div id="gridwrap"><div id="stack"><canvas id="ref"></canvas><canvas id="grid"></canvas></div></div>
+      <div class="row" style="margin-top:6px"><label>Sprite opacity over image <input id="sprOp" type="range" min="10" max="100" value="100" style="width:120px"></label></div>
+    </section>
+    <section>
+      <h2>Compare (same pixel scale, feet on one line)</h2>
+      <div class="row">
+        <label>Scale <input id="cmpScale" type="range" min="1" max="16" value="6" style="width:110px"></label><span id="cmpScaleV" class="small"></span>
+        <label>Background <select id="cmpBg"><option value="D">dark</option><option value="M">grey</option><option value="L">light</option></select></label>
+        <label><input id="cmpFeet" type="checkbox" checked> feet = lowest painted pixel</label>
+        <label><input id="cmpMirror" type="checkbox"> mirror all</label>
+      </div>
+      <div id="cmpwrap"><canvas id="cmp" class="canv" style="border:0"></canvas></div>
+      <div class="chips" id="chips"></div>
+      <div class="row" style="margin-top:6px">
+        <select id="cmpAddSel" style="max-width:200px"></select><button id="cmpAdd">Add to compare</button>
+        <button id="cmpAll">Compare all tabs</button>
+        <span class="small">Click a sprite above to edit it.</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- right: preview, sprite list, import, export -->
+  <div>
+    <section>
+      <h2>Preview</h2>
+      <div class="row"><label>Enlarged ×<select id="pvScale"><option>2</option><option>4</option><option selected>8</option><option>12</option><option>16</option></select></label>
+        <label>Background <select id="pvBg"><option value="D">dark</option><option value="M">grey</option><option value="L">light</option></select></label></div>
+      <div class="row" style="align-items:flex-end">
+        <div><div class="small">Game size (1 pixel = 1 sprite pixel)</div><canvas id="pv1" class="canv"></canvas></div>
+        <div><div class="small">Facing left (mirrored)</div><canvas id="pv1m" class="canv"></canvas></div>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div><div class="small">Enlarged</div><canvas id="pvN" class="canv"></canvas></div>
+        <div><div class="small">Enlarged, mirrored</div><canvas id="pvNm" class="canv"></canvas></div>
+      </div>
+    </section>
+    <section>
+      <h2>Sprites in the game</h2>
+      <div class="row"><input id="spFilter" placeholder="filter by name or file" style="flex:1"></div>
+      <select id="spList" size="8" style="width:100%"></select>
+      <div class="row" style="margin-top:6px"><button id="spOpen">Open to edit</button><button id="spCompare">Add to compare</button></div>
+      <div class="small" id="spInfo">Loading list…</div>
+    </section>
+    <section>
+      <h2>Import</h2>
+      <textarea id="imp" placeholder='Paste pixelSprite("name", rows, pal) with its const rows / const pal, or just the rows list and the palette object.' spellcheck="false"></textarea>
+      <div class="row" style="margin-top:6px"><button id="impNew">Import as new</button><button id="impReplace">Replace this sprite</button></div>
+    </section>
+    <section>
+      <h2>Export</h2>
+      <textarea id="exp" readonly spellcheck="false"></textarea>
+      <div class="row" style="margin-top:6px"><button id="copy">Copy JS</button><span class="small" id="copied"></span></div>
+    </section>
+  </div>
+</main>
+<script src="sprites.js" onerror="window.SPRITES_DATA=null"></script>
+<script src="sprite-io.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const KEYSET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const STORE = "hill-dwarf-character-designer-v1", STORE_REF = "hill-dwarf-character-designer-ref-v1";
+
+// ---------------- state ----------------
+const A = { chars: [], active: 0, nextId: 1, tool: "pencil", key: "h", zoom: 24, lines: true, sprOp: 1 };
+const REF = { img: null, url: null, name: "", show: true, lock: true, op: 0.5, sx: 1, sy: 1, ox: 0, oy: 0 };
+let SPRITES = [];
+const cur = () => A.chars[A.active];
+
+function mkChar(o) {
+  return { id: A.nextId++, name: o.name || "sprite", rows: o.rows.slice(), pal: Object.assign({}, o.pal), compare: o.compare !== false,
+    src: o.src || "", undo: [], redo: [] };
+}
+const norm = (rows) => { const w = Math.max(1, ...rows.map((r) => [...r].length)); return rows.map((r) => [...r].join("").padEnd(w, ".")); };
+function addChar(o, activate) {
+  const c = mkChar(Object.assign({}, o, { rows: norm(o.rows) }));
+  A.chars.push(c);
+  if (activate) { A.active = A.chars.length - 1; const k = Object.keys(c.pal)[0]; if (k && !(A.key in c.pal)) A.key = k; }
+  return c;
+}
+function blank() { return { name: "newSprite", rows: Array.from({ length: 15 }, () => ".".repeat(14)), pal: { k: "#1a1410", s: "#e0b090", h: "#3e3028", o: "#d8742a" } }; }
+
+// ---------------- helpers ----------------
+function say(msg, bad) { const s = $("status"); s.textContent = msg; s.className = bad ? "err" : ""; clearTimeout(say.t); say.t = setTimeout(() => (s.textContent = ""), 5000); }
+const wOf = (c) => c.rows[0].length, hOf = (c) => c.rows.length;
+let _cv; function toHex(v) {
+  if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+  _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.fillStyle = "#000"; _cv.fillStyle = v;
+  const s = _cv.fillStyle; return /^#/.test(s) ? s : "#000000";
+}
+function snap(c) { return { rows: c.rows.slice(), pal: Object.assign({}, c.pal) }; }
+const sameSnap = (a, b) => a.rows.join("|") === b.rows.join("|") && JSON.stringify(Object.entries(a.pal)) === JSON.stringify(Object.entries(b.pal));
+function restore(c, s) { c.rows = s.rows.slice(); c.pal = Object.assign({}, s.pal); }
+let pending = null;
+function begin() { pending = snap(cur()); }
+function commit() {
+  const c = cur(); if (!pending) return;
+  if (!sameSnap(pending, snap(c))) { c.undo.push(pending); if (c.undo.length > 200) c.undo.shift(); c.redo = []; changed(); }
+  pending = null;
+}
+function doEdit(fn) { begin(); fn(cur()); commit(); redrawAll(); }
+function undo() { const c = cur(); if (!c.undo.length) return; c.redo.push(snap(c)); restore(c, c.undo.pop()); changed(); redrawAll(); }
+function redo() { const c = cur(); if (!c.redo.length) return; c.undo.push(snap(c)); restore(c, c.redo.pop()); changed(); redrawAll(); }
+
+// ---------------- sprite -> canvas ----------------
+function spriteCanvas(c, mirror) {
+  const w = wOf(c), h = hOf(c), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const x = cv.getContext("2d");
+  c.rows.forEach((r, j) => [...r].forEach((ch, i) => { if (c.pal[ch]) { x.fillStyle = c.pal[ch]; x.fillRect(i, j, 1, 1); } }));
+  if (!mirror) return cv;
+  const m = document.createElement("canvas"); m.width = w; m.height = h; const mx = m.getContext("2d");
+  mx.translate(w, 0); mx.scale(-1, 1); mx.drawImage(cv, 0, 0); return m;
+}
+// last row with a painted pixel + 1 (where the feet are)
+function feetRow(c) { for (let j = hOf(c) - 1; j >= 0; j--) if ([...c.rows[j]].some((ch) => c.pal[ch])) return j + 1; return hOf(c); }
+
+// ---------------- paint grid ----------------
+const gridC = $("grid"), refC = $("ref");
+function drawGrid() {
+  const c = cur(), z = A.zoom, w = wOf(c), h = hOf(c);
+  gridC.width = refC.width = w * z; gridC.height = refC.height = h * z;
+  $("stack").style.width = w * z + "px"; $("stack").style.height = h * z + "px";
+  const x = gridC.getContext("2d"); x.clearRect(0, 0, gridC.width, gridC.height);
+  x.globalAlpha = A.sprOp;
+  c.rows.forEach((r, j) => [...r].forEach((ch, i) => {
+    if (ch === ".") return;
+    if (c.pal[ch]) { x.fillStyle = c.pal[ch]; x.fillRect(i * z, j * z, z, z); }
+    else { x.fillStyle = "#f0f"; x.fillRect(i * z, j * z, z, z); x.fillStyle = "#000"; x.font = Math.floor(z * 0.6) + "px monospace"; x.fillText("?", i * z + z * 0.3, j * z + z * 0.75); }
+  }));
+  x.globalAlpha = 1;
+  if (A.lines && z >= 8) {
+    x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 1; x.beginPath();
+    for (let i = 0; i <= w; i++) { x.moveTo(i * z + .5, 0); x.lineTo(i * z + .5, h * z); }
+    for (let j = 0; j <= h; j++) { x.moveTo(0, j * z + .5); x.lineTo(w * z, j * z + .5); }
+    x.stroke();
+  }
+  drawRef();
+  $("dims").textContent = w + "×" + h;
+}
+function drawRef() {
+  const c = cur(), z = A.zoom, x = refC.getContext("2d");
+  x.clearRect(0, 0, refC.width, refC.height);
+  if (!REF.img || !REF.show) return;
+  const bw = wOf(c) * z, bh = bw * REF.img.height / REF.img.width;
+  x.globalAlpha = REF.op; x.imageSmoothingEnabled = true;
+  x.drawImage(REF.img, REF.ox * z, REF.oy * z, bw * REF.sx, bh * (REF.lock ? REF.sx : REF.sy));
+  x.globalAlpha = 1;
+}
+function cellAt(e) {
+  const r = gridC.getBoundingClientRect(), c = cur();
+  const i = Math.floor((e.clientX - r.left) / r.width * wOf(c)), j = Math.floor((e.clientY - r.top) / r.height * hOf(c));
+  return [Math.max(0, Math.min(wOf(c) - 1, i)), Math.max(0, Math.min(hOf(c) - 1, j)), i >= 0 && j >= 0 && i < wOf(c) && j < hOf(c)];
+}
+function setCell(c, i, j, k) { const r = [...c.rows[j]]; if (r[i] === k) return false; r[i] = k; c.rows[j] = r.join(""); return true; }
+function flood(c, i, j, k) {
+  const from = [...c.rows[j]][i]; if (from === k) return;
+  const g = c.rows.map((r) => [...r]), st = [[i, j]];
+  while (st.length) {
+    const [a, b] = st.pop();
+    if (a < 0 || b < 0 || b >= g.length || a >= g[0].length || g[b][a] !== from) continue;
+    g[b][a] = k; st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
+  }
+  c.rows = g.map((r) => r.join(""));
+}
+function line(c, a, b, k) {   // Bresenham
+  let [x0, y0] = a; const [x1, y1] = b, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) { setCell(c, x0, y0, k); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+}
+let drag = null;
+gridC.addEventListener("contextmenu", (e) => e.preventDefault());
+gridC.addEventListener("pointerdown", (e) => {
+  if (e.altKey && REF.img) { drag = { mode: "ref", x: e.clientX, y: e.clientY, ox: REF.ox, oy: REF.oy }; gridC.setPointerCapture(e.pointerId); return; }
+  const [i, j, inside] = cellAt(e); if (!inside) return;
+  const c = cur();
+  let tool = A.tool; if (e.button === 2) tool = "picker";
+  if (tool === "picker") { pick(c.rows[j][i] === undefined ? "." : [...c.rows[j]][i]); return; }
+  gridC.setPointerCapture(e.pointerId); begin();
+  const k = tool === "eraser" ? "." : A.key;
+  if (tool === "fill") { flood(c, i, j, k); commit(); redrawAll(); return; }
+  setCell(c, i, j, k); drag = { mode: "paint", last: [i, j], k }; drawGrid(); redrawPreviews();
+});
+gridC.addEventListener("pointermove", (e) => {
+  const [i, j, inside] = cellAt(e);
+  $("hover").textContent = inside ? "x " + i + ", y " + j + "  key “" + [...cur().rows[j]][i] + "”" : " ";
+  if (!drag) return;
+  if (drag.mode === "ref") { REF.ox = drag.ox + (e.clientX - drag.x) / A.zoom; REF.oy = drag.oy + (e.clientY - drag.y) / A.zoom; syncRefUI(); drawRef(); return; }
+  line(cur(), drag.last, [i, j], drag.k); drag.last = [i, j]; drawGrid(); redrawPreviews();
+});
+const endDrag = () => { if (drag && drag.mode === "paint") { commit(); redrawAll(); } else if (drag) saveRef(); drag = null; };
+gridC.addEventListener("pointerup", endDrag); gridC.addEventListener("pointercancel", endDrag);
+function pick(k) {
+  if (k === ".") setTool("eraser"); else { A.key = k; if (A.tool === "eraser" || A.tool === "picker") setTool("pencil"); }
+  drawPalette(); changed(true);
+}
+function setTool(t) { A.tool = t; document.querySelectorAll("#tools button").forEach((b) => b.classList.toggle("on", b.dataset.tool === t)); changed(true); }
+document.querySelectorAll("#tools button").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+
+// ---------------- palette ----------------
+function usage(c) { const n = {}; c.rows.forEach((r) => [...r].forEach((ch) => (n[ch] = (n[ch] || 0) + 1))); return n; }
+function drawPalette() {
+  const c = cur(), box = $("pal"), n = usage(c); box.textContent = "";
+  Object.entries(c.pal).forEach(([k, v]) => {
+    const row = document.createElement("div"); row.className = "pal";
+    const sel = document.createElement("button"); sel.className = "sel" + (A.key === k && A.tool !== "eraser" ? " on" : ""); sel.textContent = k;
+    sel.style.background = v; sel.style.color = "#fff"; sel.title = "Paint with this colour"; sel.onclick = () => { A.key = k; if (A.tool === "eraser" || A.tool === "picker") setTool("pencil"); drawPalette(); };
+    const col = document.createElement("input"); col.type = "color"; col.value = toHex(v); col.title = "Change this colour";
+    col.oninput = () => { sel.style.background = col.value; c.pal[k] = col.value; drawGrid(); redrawPreviews(); };
+    col.onchange = () => { c.pal[k] = col.value; c.undo.push(oldSnap); c.redo = []; oldSnap = null; changed(); redrawAll(); };
+    let oldSnap = null; col.onfocus = col.onpointerdown = () => { if (!oldSnap) { oldSnap = snap(c); oldSnap.pal[k] = v; } };
+    const key = document.createElement("input"); key.className = "k"; key.value = k; key.maxLength = 2; key.title = "Key letter (one character)";
+    key.onchange = () => renameKey(k, key.value);
+    const use = document.createElement("small"); use.textContent = (n[k] || 0) + " px";
+    const del = document.createElement("button"); del.textContent = "×"; del.title = "Remove this colour"; del.onclick = () => removeKey(k);
+    row.append(sel, col, key, use, del); box.append(row);
+  });
+  const bad = Object.keys(n).filter((k) => k !== "." && !c.pal[k]);
+  if (bad.length) { const w = document.createElement("div"); w.className = "small"; w.style.color = "var(--bad)"; w.textContent = "Rows use keys with no colour: " + bad.join(" ") + " (shown pink; the game draws them see-through)."; box.append(w); }
+}
+function renameKey(old, nu) {
+  nu = [...nu].join("");
+  if ([...nu].length !== 1) { say("A key is one character.", true); return drawPalette(); }
+  if (nu === ".") { say("“.” is reserved for transparent.", true); return drawPalette(); }
+  if (nu !== old && nu in cur().pal) { say("Key “" + nu + "” is already used.", true); return drawPalette(); }
+  if (nu === old) return;
+  doEdit((c) => {
+    const pal = {}; for (const [k, v] of Object.entries(c.pal)) pal[k === old ? nu : k] = v; c.pal = pal;
+    c.rows = c.rows.map((r) => [...r].map((ch) => (ch === old ? nu : ch)).join(""));
+  });
+  if (A.key === old) A.key = nu;
+  drawPalette();
+}
+function removeKey(k) {
+  const used = usage(cur())[k] || 0;
+  doEdit((c) => { delete c.pal[k]; c.rows = c.rows.map((r) => [...r].map((ch) => (ch === k ? "." : ch)).join("")); });
+  if (A.key === k) A.key = Object.keys(cur().pal)[0] || ".";
+  if (used) say("Removed “" + k + "”; its " + used + " pixels are now transparent. Undo brings them back.");
+  drawPalette();
+}
+$("addKey").onclick = () => {
+  const c = cur(), k = [...KEYSET].find((x) => !(x in c.pal)); if (!k) return say("No free key letters left.", true);
+  doEdit((c) => { c.pal[k] = "#c8a050"; }); A.key = k; setTool("pencil"); drawPalette();
+};
+
+// ---------------- grid size ----------------
+function resize(side, add) {
+  const c = cur(), w = wOf(c), h = hOf(c);
+  if (!add && ((side === "t" || side === "b") ? h : w) <= 1) return say("The grid can't be smaller than 1×1.", true);
+  let used = false;
+  if (!add) {
+    if (side === "t") used = [...c.rows[0]].some((ch) => ch !== "."); if (side === "b") used = [...c.rows[h - 1]].some((ch) => ch !== ".");
+    if (side === "l") used = c.rows.some((r) => [...r][0] !== "."); if (side === "r") used = c.rows.some((r) => [...r][w - 1] !== ".");
+  }
+  doEdit((c) => {
+    if (side === "t") c.rows = add ? [".".repeat(w), ...c.rows] : c.rows.slice(1);
+    if (side === "b") c.rows = add ? [...c.rows, ".".repeat(w)] : c.rows.slice(0, -1);
+    if (side === "l") c.rows = c.rows.map((r) => (add ? "." + r : [...r].slice(1).join("")));
+    if (side === "r") c.rows = c.rows.map((r) => (add ? r + "." : [...r].slice(0, -1).join("")));
+  });
+  // keep the reference image lined up with the painted pixels
+  if (side === "t") REF.oy += add ? 1 : -1; if (side === "l") REF.ox += add ? 1 : -1;
+  syncRefUI(); drawGrid();
+  if (used) say("Removed a " + (side === "t" || side === "b" ? "row" : "column") + " that had pixels. Undo brings it back.");
+}
+[["rt", "t"], ["rb", "b"], ["cl", "l"], ["cr", "r"]].forEach(([id, s]) => { $(id + "+").onclick = () => resize(s, true); $(id + "-").onclick = () => resize(s, false); });
+$("flipH").onclick = () => doEdit((c) => { c.rows = c.rows.map((r) => [...r].reverse().join("")); });
+$("clear").onclick = () => doEdit((c) => { c.rows = c.rows.map((r) => ".".repeat([...r].length)); });
+
+// ---------------- previews ----------------
+function bgClass(el, v) { el.classList.remove("bgD", "bgM", "bgL"); el.classList.add("bg" + v); }
+function drawScaled(cv, src, s) {
+  cv.width = src.width * s; cv.height = src.height * s;
+  const x = cv.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(src, 0, 0, cv.width, cv.height);
+}
+function redrawPreviews() {
+  const c = cur(), s = +$("pvScale").value, bg = $("pvBg").value, a = spriteCanvas(c), m = spriteCanvas(c, true);
+  [["pv1", a, 1], ["pv1m", m, 1], ["pvN", a, s], ["pvNm", m, s]].forEach(([id, src, k]) => { drawScaled($(id), src, k); bgClass($(id), bg); });
+  drawCompare(); drawExport();
+}
+// ---------------- compare ----------------
+let cmpHits = [];
+function drawCompare() {
+  const list = A.chars.filter((c) => c.compare), cv = $("cmp"), s = +$("cmpScale").value, feet = $("cmpFeet").checked, mir = $("cmpMirror").checked;
+  $("cmpScaleV").textContent = "×" + s; bgClass(cv, $("cmpBg").value);
+  const x = cv.getContext("2d");
+  if (!list.length) { cv.width = 300; cv.height = 60; x.fillStyle = "#9a93ab"; x.font = "13px sans-serif"; x.fillText("Nothing to compare. Tick a tab, or add a sprite below.", 10, 34); cmpHits = []; return; }
+  const info = list.map((c) => { const f = feet ? feetRow(c) : hOf(c); return { c, f, below: hOf(c) - f, colW: Math.max(wOf(c) * s, 70) + 16 }; });
+  const above = Math.max(...info.map((i) => i.f)), below = Math.max(0, ...info.map((i) => i.below));
+  const top = 14, labelH = 70, W = info.reduce((a, i) => a + i.colW, 0) + 8;
+  cv.width = W; cv.height = top + (above + below) * s + labelH;
+  const base = top + above * s;
+  cmpHits = []; let px = 4;
+  x.imageSmoothingEnabled = false;
+  const dark = $("cmpBg").value === "L"; const fg = dark ? "#222" : "#e9e2d0", dim = dark ? "#666" : "#9a93ab";
+  info.forEach((i) => {
+    const sx = px + Math.round((i.colW - wOf(i.c) * s) / 2);
+    x.drawImage(spriteCanvas(i.c, mir), sx, base - i.f * s, wOf(i.c) * s, hOf(i.c) * s);
+    cmpHits.push({ x0: px, x1: px + i.colW, id: i.c.id });
+    if (i.c.id === cur().id) { x.strokeStyle = "#e0a33c"; x.strokeRect(px + 1.5, 1.5, i.colW - 3, cv.height - 3); }
+    x.fillStyle = fg; x.font = "12px system-ui, sans-serif"; x.fillText(i.c.name.slice(0, Math.floor(i.colW / 7)), px + 6, base + below * s + 16);
+    x.fillStyle = dim; x.font = "11px system-ui, sans-serif"; x.fillText(wOf(i.c) + "×" + hOf(i.c) + (feet ? ", " + i.f + " tall" : ""), px + 6, base + below * s + 30);
+    let sw = 0; const per = Math.floor((i.colW - 12) / 10);
+    Object.values(i.c.pal).forEach((v) => { x.fillStyle = v; x.fillRect(px + 6 + (sw % per) * 10, base + below * s + 36 + Math.floor(sw / per) * 10, 8, 8); sw++; });
+    px += i.colW;
+  });
+  x.strokeStyle = "rgba(224,163,60,.7)"; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(0, base + .5); x.lineTo(W, base + .5); x.stroke(); x.setLineDash([]);
+  // a mark every 5 sprite pixels up from the baseline, on the left edge
+  x.fillStyle = dim; for (let k = 5; k <= above; k += 5) { x.fillRect(0, base - k * s, 6, 1); x.font = "9px sans-serif"; x.fillText(k, 8, base - k * s + 3); }
+}
+$("cmp").addEventListener("click", (e) => {
+  const r = $("cmp").getBoundingClientRect(), px = (e.clientX - r.left) * $("cmp").width / r.width;
+  const h = cmpHits.find((z) => px >= z.x0 && px < z.x1); if (h) activate(A.chars.findIndex((c) => c.id === h.id));
+});
+function drawChips() {
+  const box = $("chips"); box.textContent = "";
+  A.chars.filter((c) => c.compare).forEach((c) => {
+    const ch = document.createElement("span"); ch.className = "chip"; ch.append(c.name);
+    const x = document.createElement("button"); x.textContent = "×"; x.title = "Remove from compare"; x.style.border = "0"; x.style.background = "none";
+    x.onclick = () => { c.compare = false; changed(); drawTabs(); drawChips(); drawCompare(); }; ch.append(x); box.append(ch);
+  });
+}
+function fillAddSel() {
+  const sel = $("cmpAddSel"); sel.textContent = "";
+  const o0 = new Option("Add a sprite from the game…", ""); sel.append(o0);
+  SPRITES.forEach((s) => sel.append(new Option(s.id, s.id)));
+}
+$("cmpAdd").onclick = () => {
+  const s = SPRITES.find((x) => x.id === $("cmpAddSel").value); if (!s) return say("Pick a sprite in the list first.", true);
+  addChar(s, false); afterListChange(); say("Added " + s.id + " to the comparison.");
+};
+$("cmpAll").onclick = () => { A.chars.forEach((c) => (c.compare = true)); changed(); drawTabs(); drawChips(); drawCompare(); };
+["cmpScale", "cmpBg", "cmpFeet", "cmpMirror", "pvScale", "pvBg"].forEach((id) => ($(id).oninput = () => { redrawPreviews(); changed(true); }));
+
+// ---------------- tabs ----------------
+function drawTabs() {
+  const box = $("tabs"); box.textContent = "";
+  A.chars.forEach((c, i) => {
+    const t = document.createElement("div"); t.className = "tab" + (i === A.active ? " active" : ""); t.onclick = () => activate(i);
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = c.compare; cb.title = "Show in the comparison";
+    cb.onclick = (e) => e.stopPropagation(); cb.onchange = () => { c.compare = cb.checked; changed(); drawChips(); drawCompare(); };
+    const nm = document.createElement("span"); nm.textContent = c.name;
+    t.append(cb, nm);
+    if (A.chars.length > 1) { const x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "Close this sprite"; x.onclick = (e) => { e.stopPropagation(); closeChar(i); }; t.append(x); }
+    box.append(t);
+  });
+  const add = document.createElement("button"); add.textContent = "+ New"; add.onclick = () => { addChar(blank(), true); afterListChange(); };
+  const dup = document.createElement("button"); dup.textContent = "Duplicate"; dup.onclick = () => { const c = cur(); addChar({ name: c.name + "2", rows: c.rows, pal: c.pal, src: c.src }, true); afterListChange(); };
+  box.append(add, dup);
+}
+function closeChar(i) {
+  if (A.chars.length < 2) return;
+  A.chars.splice(i, 1); if (A.active >= A.chars.length) A.active = A.chars.length - 1; else if (i < A.active) A.active--;
+  afterListChange();
+}
+function activate(i) { if (i < 0) return; A.active = i; const c = cur(); if (!(A.key in c.pal)) A.key = Object.keys(c.pal)[0] || A.key; afterListChange(); }
+function afterListChange() { changed(); $("name").value = cur().name; drawTabs(); drawChips(); drawPalette(); redrawAll(); }
+$("name").oninput = () => { cur().name = $("name").value.trim() || "sprite"; changed(); drawTabs(); drawChips(); redrawPreviews(); };
+
+// ---------------- sprite list, import, export ----------------
+function drawList() {
+  const f = $("spFilter").value.toLowerCase(), sel = $("spList"); sel.textContent = "";
+  SPRITES.filter((s) => !f || (s.id + " " + s.file).toLowerCase().includes(f)).forEach((s) => sel.append(new Option(s.id + "  (" + s.w + "×" + s.h + ", " + s.file.replace("game/", "") + ":" + s.line + ")", s.id)));
+}
+$("spFilter").oninput = drawList;
+const picked = () => SPRITES.find((s) => s.id === $("spList").value);
+$("spOpen").onclick = () => { const s = picked(); if (!s) return say("Pick a sprite in the list first.", true); addChar(s, true); afterListChange(); };
+$("spList").ondblclick = $("spOpen").onclick;
+$("spCompare").onclick = () => { const s = picked(); if (!s) return say("Pick a sprite in the list first.", true); addChar(s, false); afterListChange(); };
+function readImport() { try { return SpriteIO.parseSource($("imp").value); } catch (e) { say(e.message, true); return null; } }
+$("impNew").onclick = () => { const p = readImport(); if (!p) return; addChar(p, true); afterListChange(); say("Imported " + p.name + "."); };
+$("impReplace").onclick = () => {
+  const p = readImport(); if (!p) return;
+  begin(); const c = cur(); c.rows = norm(p.rows); c.pal = p.pal; c.name = p.name; commit(); A.key = Object.keys(c.pal)[0] || A.key; $("name").value = c.name; drawTabs(); drawChips(); drawPalette(); redrawAll(); say("Replaced with " + p.name + ". Undo goes back.");
+};
+function exportText() { const c = cur(); return SpriteIO.exportSource(c.name, c.rows, c.pal); }
+function drawExport() { $("exp").value = exportText(); }
+$("copy").onclick = async () => {
+  const t = exportText();
+  try { await navigator.clipboard.writeText(t); }
+  catch { $("exp").select(); try { document.execCommand("copy"); } catch {} }
+  $("copied").textContent = "Copied."; setTimeout(() => ($("copied").textContent = ""), 2000);
+};
+
+// ---------------- reference image ----------------
+function syncRefUI() {
+  $("refShow").checked = REF.show; $("refLock").checked = REF.lock; $("refOp").value = REF.op * 100; $("refOpV").textContent = Math.round(REF.op * 100) + "%";
+  $("refSx").value = REF.sx * 100; $("refSxV").textContent = Math.round(REF.sx * 100) + "%"; $("refSy").value = REF.sy * 100; $("refSyV").textContent = Math.round(REF.sy * 100) + "%";
+  $("refSyRow").style.display = REF.lock ? "none" : ""; $("refSxL").textContent = REF.lock ? "Scale" : "Scale ↔";
+  $("refX").value = Math.round(REF.ox * 100) / 100; $("refY").value = Math.round(REF.oy * 100) / 100;
+}
+function loadRefUrl(url, name, keep) {
+  const img = new Image();
+  img.onload = () => { REF.img = img; REF.url = url; REF.name = name; if (!keep) { REF.sx = REF.sy = 1; REF.ox = REF.oy = 0; REF.show = true; } syncRefUI(); drawRef(); saveRef(); };
+  img.onerror = () => say("That file could not be read as an image.", true);
+  img.src = url;
+}
+$("refFile").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => loadRefUrl(r.result, f.name); r.readAsDataURL(f);
+};
+const refIn = (id, fn) => ($(id).oninput = () => { fn(+$(id).value); syncRefUI(); drawRef(); saveRef(); });
+refIn("refOp", (v) => (REF.op = v / 100)); refIn("refSx", (v) => { REF.sx = v / 100; if (REF.lock) REF.sy = REF.sx; }); refIn("refSy", (v) => (REF.sy = v / 100));
+refIn("refX", (v) => (REF.ox = v || 0)); refIn("refY", (v) => (REF.oy = v || 0));
+$("refShow").onchange = () => { REF.show = $("refShow").checked; drawRef(); saveRef(); };
+$("refLock").onchange = () => { REF.lock = $("refLock").checked; if (REF.lock) REF.sy = REF.sx; syncRefUI(); drawRef(); saveRef(); };
+$("refFit").onclick = () => { REF.sx = REF.sy = 1; REF.ox = REF.oy = 0; syncRefUI(); drawRef(); saveRef(); };
+$("refClear").onclick = () => { REF.img = null; REF.url = null; REF.name = ""; $("refFile").value = ""; drawRef(); saveRef(); };
+function saveRef() {
+  const o = { url: REF.url, name: REF.name, show: REF.show, lock: REF.lock, op: REF.op, sx: REF.sx, sy: REF.sy, ox: REF.ox, oy: REF.oy };
+  try { localStorage.setItem(STORE_REF, JSON.stringify(o)); } catch { try { o.url = null; localStorage.setItem(STORE_REF, JSON.stringify(o)); } catch {} }
+}
+
+// ---------------- saving ----------------
+let saveTimer;
+function changed(soft) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); }
+function save() {
+  const o = { v: 1, active: A.active, nextId: A.nextId, tool: A.tool, key: A.key, zoom: A.zoom, lines: A.lines, sprOp: A.sprOp,
+    cmp: { scale: $("cmpScale").value, bg: $("cmpBg").value, feet: $("cmpFeet").checked, mirror: $("cmpMirror").checked }, pv: { scale: $("pvScale").value, bg: $("pvBg").value },
+    chars: A.chars.map((c) => ({ id: c.id, name: c.name, rows: c.rows, pal: c.pal, compare: c.compare, src: c.src })) };
+  try { localStorage.setItem(STORE, JSON.stringify(o)); } catch {}
+}
+function restoreSaved() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(STORE) || "null"); } catch {}
+  if (!o || !Array.isArray(o.chars) || !o.chars.length) return false;
+  try {
+    o.chars.forEach((c) => { SpriteIO.parseSource; const ch = mkChar(c); ch.id = c.id || ch.id; ch.compare = c.compare !== false; A.chars.push(ch); });
+    A.nextId = Math.max(o.nextId || 1, ...A.chars.map((c) => c.id + 1));
+    A.active = Math.min(o.active || 0, A.chars.length - 1); A.tool = o.tool || "pencil"; A.key = o.key || "h"; A.zoom = o.zoom || 24; A.lines = o.lines !== false; A.sprOp = o.sprOp || 1;
+    if (o.cmp) { $("cmpScale").value = o.cmp.scale; $("cmpBg").value = o.cmp.bg; $("cmpFeet").checked = o.cmp.feet; $("cmpMirror").checked = o.cmp.mirror; }
+    if (o.pv) { $("pvScale").value = o.pv.scale; $("pvBg").value = o.pv.bg; }
+    return true;
+  } catch { A.chars = []; return false; }
+}
+function restoreRef() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(STORE_REF) || "null"); } catch {}
+  if (!o) return;
+  Object.assign(REF, { show: o.show !== false, lock: o.lock !== false, op: o.op ?? .5, sx: o.sx || 1, sy: o.sy || 1, ox: o.ox || 0, oy: o.oy || 0, name: o.name || "" });
+  syncRefUI(); if (o.url) loadRefUrl(o.url, o.name, true);
+}
+
+// ---------------- misc ----------------
+function redrawAll() { drawGrid(); redrawPreviews(); drawPalette(); }
+$("undo").onclick = undo; $("redo").onclick = redo;
+$("zoom").oninput = () => { A.zoom = +$("zoom").value; drawGrid(); changed(true); };
+$("gridlines").onchange = () => { A.lines = $("gridlines").checked; drawGrid(); changed(true); };
+$("sprOp").oninput = () => { A.sprOp = $("sprOp").value / 100; drawGrid(); changed(true); };
+document.addEventListener("keydown", (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" && e.target.type !== "checkbox") return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if (mod && k === "y") { e.preventDefault(); redo(); }
+  else if (!mod && !e.altKey) { const t = { p: "pencil", e: "eraser", f: "fill", i: "picker" }[k]; if (t) setTool(t); }
+});
+
+function init() {
+  SPRITES = (window.SPRITES_DATA && window.SPRITES_DATA.sprites) || [];
+  const finish = () => {
+    $("spInfo").textContent = SPRITES.length ? SPRITES.length + " sprites found in game/*.js. Re-run extract_sprites.py to refresh." : "No sprite list. Run: python3 tools/character-designer/extract_sprites.py";
+    fillAddSel(); drawList();
+    if (!restoreSaved()) {
+      const d = SPRITES.find((s) => s.id === "dwarf");
+      addChar(d || blank(), true);
+    }
+    $("zoom").value = A.zoom; $("gridlines").checked = A.lines; $("sprOp").value = A.sprOp * 100;
+    restoreRef(); setTool(A.tool); $("name").value = cur().name; drawTabs(); drawChips(); redrawAll();
+    window.__ready = true;
+  };
+  if (SPRITES.length) finish();
+  else fetch("sprites.json").then((r) => r.json()).then((j) => { SPRITES = j.sprites || []; }).catch(() => {}).finally(finish);
+}
+init();
+window.designer = { A, REF, cur, addChar, afterListChange, resize, SPRITES: () => SPRITES };   // for tests
+</script>
+</body>
+</html>

@@ -625,7 +625,7 @@ function frame(now) {
   const p = L.player.pos;
   const cc = L.cams.find((c) => c.when(p)) || L.cams[L.cams.length - 1];
   if (cc.follow) { cc.follow(cc.c, p); cc.c.updateMatrixWorld(); }
-  curCam = cc.c;
+  curCam = designCam || cc.c;   // designCam: only set by tools/scene-designer (engine/designer.js)
   if (curCam.aspect !== stageAspect) { curCam.aspect = stageAspect; curCam.updateProjectionMatrix(); }
   keyWalk();
   L.update && L.update(t, dt);
@@ -741,6 +741,7 @@ async function start() {
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
   if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR, PLAYERS, playerKey, pickPlayer, addPlayer, removePlayer, playerStarted, save,
     setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get cam() { return curCam; }, get busy() { return busy; }, goal };
+  designerInit();   // engine/designer.js: does nothing unless the scene designer is driving this page
   requestAnimationFrame(frame);
 }
 start().catch((e) => { msg.hidden = false; msg.textContent = "Something went wrong: " + e.message; console.error(e); });

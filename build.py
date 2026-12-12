@@ -15,11 +15,12 @@ ROOT = Path(__file__).resolve().parent
 
 # The engine comes first, then your story files (game/*.js, in name order), then the parts that start the game.
 ENGINE_FIRST = ["engine.js", "textures.js", "core.js"]
-ENGINE_LAST = ["debug.js", "runtime.js"]
+ENGINE_LAST = ["debug.js", "designer.js", "runtime.js"]
 game_files = sorted((ROOT / "game").glob("*.js"))
 assert game_files, "no story files in game/"
 parts = [ROOT / "engine" / n for n in ENGINE_FIRST] + game_files + [ROOT / "engine" / n for n in ENGINE_LAST]
-code = "\n".join(p.read_text() for p in parts)
+# Each file starts with a "// ==== game/020-tavern.js ====" line, so the scene designer can tell which file a line of code came from.
+code = "\n".join(f"// ==== {p.relative_to(ROOT).as_posix()} ====\n" + p.read_text() for p in parts)
 
 template = (ROOT / "template.html").read_text()
 marker = "// __GAME_CODE__ (build.py fills this in from engine/ and game/)"

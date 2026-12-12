@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hill Dwarf: scene designer</title>
+<style>
+  :root { --bg:#1b1824; --panel:#252133; --line:#3a3450; --text:#e9e2d0; --dim:#9a93ab; --accent:#e0a33c; --bad:#e0605a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.35 system-ui, sans-serif; }
+  h1 { font-size:16px; margin:0; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 6px; }
+  header { display:flex; gap:12px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  #status { color:var(--dim); margin-left:auto; min-height:1.3em; }
+  #status.err { color:var(--bad); }
+  main { display:grid; grid-template-columns: 270px minmax(320px, 1fr) 360px; gap:10px; padding:10px; align-items:start; }
+  @media (max-width: 1150px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; }
+  button, select, input, textarea { font:inherit; color:var(--text); background:#171421; border:1px solid var(--line); border-radius:4px; padding:3px 7px; }
+  button { cursor:pointer; } button:hover:not(:disabled) { border-color:var(--accent); } button:disabled { opacity:.4; cursor:default; }
+  button.on { background:var(--accent); color:#1b1824; border-color:var(--accent); }
+  select { max-width:100%; } input[type=number] { width:72px; }
+  label { color:var(--dim); }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+  .small { font-size:12px; color:var(--dim); }
+  #vpwrap { width:min(100%, calc((100vh - 150px) * 4 / 3)); aspect-ratio:4/3; position:relative; background:#000; border:1px solid var(--line); margin:0 auto; }
+  #game, #over { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #game { pointer-events:none; }
+  #over { cursor:crosshair; touch-action:none; }
+  #over.orbit { cursor:grab; } #over.grab { cursor:grabbing; } #over.move { cursor:move; }
+  #hoverbar { margin-top:6px; min-height:1.3em; }
+  #list { height:300px; overflow:auto; border:1px solid var(--line); border-radius:4px; background:#171421; }
+  #list div { padding:2px 6px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #list div:hover { background:#2d2840; } #list div.sel { background:var(--accent); color:#1b1824; }
+  #list div .m { color:var(--accent); } #list div.sel .m { color:#1b1824; }
+  .grid4 { display:grid; grid-template-columns: 24px 1fr 1fr; gap:4px 6px; align-items:center; margin-bottom:6px; }
+  .nudge { display:grid; grid-template-columns: repeat(3, 34px); gap:3px; }
+  .nudge button { padding:3px 0; }
+  textarea { width:100%; height:240px; font:12px/1.3 ui-monospace, monospace; white-space:pre; }
+  kbd { background:#171421; border:1px solid var(--line); border-radius:3px; padding:0 4px; font:11px ui-monospace, monospace; color:var(--text); }
+  #sel .k { color:var(--dim); width:90px; display:inline-block; }
+  #srcs div { font:12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hill Dwarf: scene designer</h1>
+  <span class="small">Layout only: moves and turns objects, and writes down what changed.</span>
+  <span id="status"></span>
+</header>
+<main>
+  <!-- left: room, camera, snapping, objects -->
+  <div>
+    <section>
+      <h2>Room</h2>
+      <div class="row"><select id="room" style="width:100%"></select></div>
+      <div class="small">Story point (decides which version of the room you see)</div>
+      <div class="row"><select id="point" style="width:100%"><option value="">as the game is now</option></select></div>
+      <div class="small" id="roomInfo"></div>
+    </section>
+    <section>
+      <h2>Camera</h2>
+      <div class="row"><select id="camSel" style="width:100%"><option value="orbit">Free camera (orbit)</option></select></div>
+      <div class="row"><button id="camReset">Reset view</button><button id="camFocus">Look at selection</button></div>
+      <div class="small">Free camera: drag empty space to orbit, right-drag or Shift+drag to pan, wheel to zoom. With a game camera the view stays put, but you can still pick and drag.</div>
+    </section>
+    <section>
+      <h2>Snapping</h2>
+      <div class="row"><label>Move step <select id="snap"><option>0.05</option><option selected>0.1</option><option>0.25</option></select></label>
+        <label>Turn step <select id="rotStep"><option value="5">5°</option><option value="15" selected>15°</option><option value="45">45°</option><option value="90">90°</option></select></label></div>
+      <div class="small">Hold <kbd>Alt</kbd> while dragging to move freely.</div>
+    </section>
+    <section>
+      <h2>Objects in the room <span id="count" class="small"></span></h2>
+      <div class="row"><input id="filter" placeholder="filter" style="flex:1"><label><input type="checkbox" id="named"> clickable only</label></div>
+      <div id="list"></div>
+    </section>
+  </div>
+
+  <!-- middle: the room -->
+  <div>
+    <div id="vpwrap">
+      <iframe id="game" title="The game" tabindex="-1"></iframe>
+      <div id="over"></div>
+    </div>
+    <div id="hoverbar" class="small">Loading the game…</div>
+    <div class="small"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move (x / z) &nbsp; <kbd>PgUp</kbd><kbd>PgDn</kbd> or <kbd>+</kbd><kbd>−</kbd> raise / lower &nbsp; <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> or <kbd>,</kbd><kbd>.</kbd> turn &nbsp; <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>Esc</kbd> deselect</div>
+  </div>
+
+  <!-- right: selection, changes -->
+  <div>
+    <section>
+      <h2>Selected</h2>
+      <div id="sel" class="small">Click something in the room.</div>
+      <div id="selForm" hidden>
+        <div class="grid4"><label>x</label><input id="fx" type="number" step="0.05"><span></span>
+          <label>y</label><input id="fy" type="number" step="0.05"><span></span>
+          <label>z</label><input id="fz" type="number" step="0.05"><span></span>
+          <label>ry</label><input id="fry" type="number" step="5"><span class="small">degrees</span></div>
+        <div class="row"><div class="nudge">
+          <button data-n="ry-">⟲</button><button data-n="z-">↑</button><button data-n="ry+">⟳</button>
+          <button data-n="x-">←</button><button data-n="y+" title="raise">▲</button><button data-n="x+">→</button>
+          <button data-n="y-" title="lower">▼</button><button data-n="z+">↓</button><span></span></div>
+          <div><button id="resetObj">Put it back</button></div></div>
+        <div id="srcs" class="small"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Changes <span id="nChanges" class="small"></span></h2>
+      <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="clearAll">Forget all changes</button></div>
+      <textarea id="report" readonly spellcheck="false" placeholder="Nothing moved yet."></textarea>
+      <div class="row" style="margin-top:6px"><button id="copy">Copy</button><span id="copied" class="small"></span></div>
+    </section>
+  </div>
+</main>
+<script src="scene-src.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = { room: null, name: "", objects: [], walk: [-3, 3, -1, 2], sel: null, edits: {}, hist: {}, cams: [], camMode: "orbit",
+  orbit: { target: [0, 1, 0], yaw: 0, pitch: 0.55, dist: 10, fov: 50 }, ready: false };
+const snap = () => +$("snap").value, rotStep = () => +$("rotStep").value * Math.PI / 180;
+const r3 = (v) => Math.round(v * 1000) / 1000;
+function say(msg, bad) { const s = $("status"); s.textContent = msg; s.className = bad ? "err" : ""; clearTimeout(say.t); say.t = setTimeout(() => (s.textContent = ""), 6000); }
+
+// ---------- talking to the game in the frame ----------
+const frame = $("game"); let nextId = 1; const waiting = new Map(); let readyCb = null;
+window.addEventListener("message", (e) => {
+  const m = e.data;
+  if (e.source !== frame.contentWindow || !m || m.sd !== 1) return;
+  if (m.ready) { if (readyCb) readyCb(); return; }
+  const w = waiting.get(m.id); if (!w) return; waiting.delete(m.id);
+  m.error ? w.rej(new Error(m.error)) : w.res(m.result);
+});
+function call(op, args) {
+  return new Promise((res, rej) => {
+    const id = nextId++; waiting.set(id, { res, rej });
+    frame.contentWindow.postMessage({ sd: 1, id, op, ...args }, "*");
+    setTimeout(() => { if (waiting.delete(id)) rej(new Error("The game did not answer (" + op + ")")); }, 15000);
+  });
+}
+
+// ---------- rooms ----------
+const hist = () => (S.hist[S.room] = S.hist[S.room] || { undo: [], redo: [] });
+const edits = () => (S.edits[S.room] = S.edits[S.room] || {});
+const stateOf = (o) => ({ x: o.pos[0], y: o.pos[1], z: o.pos[2], ry: o.ry });
+async function loadRoom(room, point) {
+  say("Opening " + room + "…");
+  await call("enter", { room, point: point === "" || point == null ? null : +point });
+  S.room = room; S.sel = null;
+  await refreshScene(true);
+  const w = S.walk, cx = (w[0] + w[1]) / 2, cz = (w[2] + w[3]) / 2, span = Math.max(w[1] - w[0], 6);
+  S.orbit = { target: [cx, 1, cz], yaw: 0, pitch: 0.55, dist: span * 1.1 + 4, fov: 50 };
+  const c = await call("cams"); S.cams = c.cams; fillCamSel();
+  S.camMode = "orbit"; $("camSel").value = "orbit"; await sendCam();
+  drawList(); drawSel(); updateReport();
+  say("");
+}
+// Lists what is in the room. Moves made earlier in this session are put back (rooms can be rebuilt).
+async function refreshScene(reconcile) {
+  const sc = await call("scene");
+  S.name = sc.name; S.walk = sc.walk; S.objects = sc.objects;
+  if (reconcile) {
+    const e = edits(), dropped = [];
+    for (const [idx, ed] of Object.entries(e)) {
+      const o = S.objects[idx], cur = o && stateOf(o);
+      if (!o || o.kind !== ed.obj.kind) { delete e[idx]; dropped.push(idx); continue; }
+      const same = (a, b) => ["x", "y", "z", "ry"].every((k) => Math.abs(a[k] - b[k]) < 1e-4);
+      if (same(cur, ed.from)) { const r = await call("set", { idx: +idx, ...ed.to }); S.objects[idx] = r; }
+      else if (!same(cur, ed.to)) { delete e[idx]; dropped.push(idx); }
+    }
+    if (dropped.length) say("The room looks different now, so " + dropped.length + " earlier move" + (dropped.length > 1 ? "s were" : " was") + " dropped.", true);
+  }
+  $("roomInfo").textContent = (S.name || "") + " · " + S.objects.length + " objects";
+}
+function fillCamSel() {
+  const sel = $("camSel"); sel.textContent = "";
+  sel.append(new Option("Free camera (orbit)", "orbit"), new Option("Game camera: the game's own choice", "auto"));
+  S.cams.forEach((c) => sel.append(new Option("Game camera " + (c.i + 1) + " (zoom " + c.fov + ")", "cam" + c.i)));
+}
+async function sendCam() {
+  if (S.camMode === "orbit") {
+    const o = S.orbit, cp = Math.cos(o.pitch);
+    const pos = [o.target[0] + o.dist * cp * Math.sin(o.yaw), o.target[1] + o.dist * Math.sin(o.pitch), o.target[2] + o.dist * cp * Math.cos(o.yaw)];
+    await call("cam", { mode: "orbit", pos, target: o.target, fov: o.fov });
+  } else await call("cam", { mode: "game", index: S.camMode === "auto" ? -1 : +S.camMode.slice(3) });
+}
+let camBusy = false, camAgain = false;
+function pushCam() {   // at most one camera message in flight
+  if (camBusy) { camAgain = true; return; }
+  camBusy = true; sendCam().catch(() => {}).finally(() => { camBusy = false; if (camAgain) { camAgain = false; pushCam(); } });
+}
+$("camSel").onchange = () => { S.camMode = $("camSel").value; pushCam(); };
+$("camReset").onclick = async () => { const w = S.walk; S.orbit = { target: [(w[0] + w[1]) / 2, 1, (w[2] + w[3]) / 2], yaw: 0, pitch: 0.55, dist: Math.max(w[1] - w[0], 6) * 1.1 + 4, fov: 50 }; S.camMode = "orbit"; $("camSel").value = "orbit"; pushCam(); };
+$("camFocus").onclick = () => { const o = S.sel != null && S.objects[S.sel]; if (!o) return say("Select something first.", true); focusOn(o); };
+function focusOn(o) { S.orbit.target = [o.pos[0], o.pos[1] + o.size[1] / 2, o.pos[2]]; S.orbit.dist = Math.max(2.5, Math.max(...o.size) * 2.5); S.camMode = "orbit"; $("camSel").value = "orbit"; pushCam(); }
+$("room").onchange = () => loadRoom($("room").value, $("point").value).catch((e) => say(e.message, true));
+$("point").onchange = $("room").onchange;
+
+// ---------- the object list ----------
+function label(o) { return "#" + o.idx + " " + (o.kind === "char" ? (o.player ? "dwarf" : "char " + o.charKey) : o.kind + (o.geo ? " " + o.geo : "")) + (o.name ? "  “" + o.name + "”" : "") + (o.visible ? "" : " (hidden)"); }
+function drawList() {
+  const f = $("filter").value.toLowerCase(), named = $("named").checked, box = $("list"), e = edits(); box.textContent = "";
+  let n = 0;
+  S.objects.forEach((o) => {
+    if (named && !o.hasHot) return;
+    const t = label(o); if (f && !t.toLowerCase().includes(f)) return;
+    const d = document.createElement("div"); d.className = o.idx === S.sel ? "sel" : ""; d.dataset.idx = o.idx;
+    if (e[o.idx]) { const m = document.createElement("span"); m.className = "m"; m.textContent = "● "; d.append(m); }
+    d.append(t); d.onclick = () => select(o.idx); d.ondblclick = () => focusOn(o); box.append(d); n++;
+  });
+  $("count").textContent = "(" + n + " of " + S.objects.length + ")";
+}
+$("filter").oninput = drawList; $("named").onchange = drawList;
+
+// ---------- selecting ----------
+async function select(idx) {
+  S.sel = idx == null ? null : idx;
+  if (idx != null) { const r = await call("select", { idx }); S.objects[idx] = r; } else await call("select", { idx: null });
+  drawSel(); drawList();
+  const row = $("list").querySelector(".sel"); if (row) row.scrollIntoView({ block: "nearest" });
+}
+function drawSel() {
+  const o = S.sel != null && S.objects[S.sel], form = $("selForm");
+  form.hidden = !o;
+  if (!o) { $("sel").textContent = "Click something in the room."; return; }
+  const kind = o.kind === "char" ? (o.player ? "The dwarf (his start place)" : "Character “" + o.charKey + "”") : o.kind === "group" ? "Group of " + o.kids + " parts" : "Shape " + o.geo;
+  $("sel").innerHTML = "";
+  const line = (k, v) => { const d = document.createElement("div"); const a = document.createElement("span"); a.className = "k"; a.textContent = k; d.append(a, v); $("sel").append(d); };
+  line("Object", "#" + o.idx + " · " + kind);
+  line("Hotspot", o.hasHot ? "“" + (o.name || "(unnamed)") + "”" + (o.go ? " → door to " + o.go : "") : "none (just scenery)");
+  line("Size", o.size.join(" × ") + (o.visible ? "" : " · hidden right now"));
+  if (S.edits[S.room] && S.edits[S.room][o.idx]) line("Changed", "yes, from " + ["x", "y", "z"].map((k, i) => r3(S.edits[S.room][o.idx].from[k])).join(", ") + " · " + r3(S.edits[S.room][o.idx].from.ry) + " rad");
+  const ch = o.kind === "char";
+  [["fx", o.pos[0]], ["fy", o.pos[1]], ["fz", o.pos[2]], ["fry", r3(o.ry * 180 / Math.PI)]].forEach(([id, v]) => { if (document.activeElement !== $(id)) $(id).value = v; });
+  $("fy").disabled = ch; $("fry").disabled = ch;
+  $("srcs").textContent = "";
+  const t = document.createElement("div"); t.textContent = o.src.length ? "Made at:" : "Not made with put(), group() or addChar(): no source line."; $("srcs").append(t);
+  o.src.slice(0, 4).forEach((f) => { const d = document.createElement("div"); d.textContent = "  " + f.file + ":" + f.line; $("srcs").append(d); });
+}
+
+// ---------- changing things ----------
+// Changes are made one at a time, in the order asked, so two quick key presses can't undo each other.
+let chain = Promise.resolve();
+const serial = (fn) => (chain = chain.then(fn).catch((e) => say(e.message, true)));
+// patch: some of x, y, z, ry (or a function of the object that gives them). Records it as a change (and for undo) unless it is itself an undo.
+const setObj = (idx, patch, how) => serial(() => setObjNow(idx, patch, how));
+async function setObjNow(idx, patch, how) {
+  const o = S.objects[idx]; if (!o) return;
+  const before = stateOf(o), after = { ...before, ...(typeof patch === "function" ? patch(o) : patch) };
+  if (o.kind === "char") { after.y = before.y; after.ry = before.ry; }
+  ["x", "y", "z", "ry"].forEach((k) => (after[k] = r3(after[k])));
+  if (["x", "y", "z", "ry"].every((k) => Math.abs(after[k] - before[k]) < 1e-6)) return;
+  const r = await call("set", { idx, ...after }); S.objects[idx] = r;
+  const e = edits();
+  if (!e[idx]) e[idx] = { obj: { kind: o.kind, name: o.name, geo: o.geo, charKey: o.charKey, player: o.player, src: o.src, same: S.objects.filter((p) => p.src[0] && o.src[0] && p.src[0].file === o.src[0].file && p.src[0].line === o.src[0].line).length }, from: before, to: after };
+  e[idx].to = after;
+  if (["x", "y", "z", "ry"].every((k) => Math.abs(e[idx].to[k] - e[idx].from[k]) < 1e-6)) delete e[idx];
+  if (how !== "history") { const h = hist(); h.undo.push({ idx, before, after }); if (h.undo.length > 500) h.undo.shift(); h.redo = []; }
+  afterChange(idx);
+}
+function afterChange(idx) { if (S.sel === idx) drawSel(); const row = $("list").querySelector('[data-idx="' + idx + '"]'); if (row) drawList(); updateReport(); }
+function nudge(what, dir) {
+  if (S.sel == null) return; const st = snap(), rs = rotStep();
+  const q = (v) => r3(Math.round(v / st) * st + dir * st);
+  return setObj(S.sel, (o) => what === "x" ? { x: q(o.pos[0]) } : what === "z" ? { z: q(o.pos[2]) } : what === "y" ? { y: q(o.pos[1]) } : { ry: Math.round((o.ry + dir * rs) / rs) * rs });
+}
+document.querySelectorAll(".nudge button").forEach((b) => (b.onclick = () => nudge(b.dataset.n.slice(0, -1), b.dataset.n.endsWith("+") ? 1 : -1)));
+[["fx", "x", 1], ["fy", "y", 1], ["fz", "z", 1], ["fry", "ry", Math.PI / 180]].forEach(([id, k, f]) => ($(id).onchange = () => { const v = parseFloat($(id).value); if (S.sel != null && isFinite(v)) setObj(S.sel, { [k]: v * f }); }));
+$("resetObj").onclick = () => { const e = edits()[S.sel]; if (e) setObj(S.sel, e.from); };
+async function undo(redo) {
+  const h = hist(), a = redo ? h.redo : h.undo; if (!a.length) return;
+  const m = a.pop(); (redo ? h.undo : h.redo).push(m);
+  await setObj(m.idx, redo ? m.after : m.before, "history");
+}
+$("undo").onclick = () => undo(false); $("redo").onclick = () => undo(true);
+$("clearAll").onclick = async () => {
+  const n = Object.values(S.edits).reduce((a, e) => a + Object.keys(e).length, 0);
+  if (!n || !confirm("Forget all " + n + " change(s) in the list? Objects in the open room go back too.")) return;
+  const e = edits();
+  for (const [idx, ed] of Object.entries(e)) { const r = await call("set", { idx: +idx, ...ed.from }); S.objects[idx] = r; }
+  S.edits = {}; S.hist = {}; drawSel(); drawList(); updateReport();
+};
+
+// ---------- the change list ----------
+const winCache = new Map();
+async function codeWin(file, line) {
+  const from = Math.max(1, line - 4), key = file + ":" + from; if (winCache.has(key)) return winCache.get(key);
+  const p = call("code", { file, from, to: line + 30 }); winCache.set(key, p); p.catch(() => winCache.delete(key)); return p;
+}
+async function resolve(ed) {
+  const o = ed.obj, q = { kind: o.kind, pos: [ed.from.x, ed.from.y, ed.from.z], ry: ed.from.ry, charKey: o.charKey, player: o.player };
+  let where = null;
+  for (const f of o.src) {
+    where = where || f.file + ":" + f.line;
+    let w; try { w = await codeWin(f.file, f.line); } catch { continue; }
+    const loc = SceneSrc.locate(w.text, w.start, f, q);
+    if (loc) return { hit: { file: f.file, line: w.start + loc.line, text: w.text, loc }, where, same: o.same };
+  }
+  return { hit: null, where, same: o.same };
+}
+let reportSeq = 0, reportTimer;
+function updateReport() { clearTimeout(reportTimer); reportTimer = setTimeout(buildReport, 120); }
+async function buildReport() {
+  const seq = ++reportSeq, rooms = [];
+  for (const [id, e] of Object.entries(S.edits)) {
+    const list = [];
+    for (const idx of Object.keys(e).map(Number).sort((a, b) => a - b)) { const ed = e[idx]; list.push({ obj: ed.obj, from: ed.from, to: ed.to, ...(await resolve(ed)) }); }
+    if (list.length) rooms.push({ id, name: id === S.room ? S.name : "", edits: list });
+  }
+  if (seq !== reportSeq) return;
+  const n = rooms.reduce((a, r) => a + r.edits.length, 0);
+  $("nChanges").textContent = n ? "(" + n + ")" : "";
+  $("report").value = n ? SceneSrc.report(rooms) : "";
+  window.__reportDone = seq;
+}
+$("copy").onclick = async () => {
+  const t = $("report").value; if (!t) return say("Nothing to copy yet.", true);
+  try { await navigator.clipboard.writeText(t); } catch { $("report").select(); try { document.execCommand("copy"); } catch {} }
+  $("copied").textContent = "Copied."; setTimeout(() => ($("copied").textContent = ""), 2000);
+};
+
+// ---------- mouse ----------
+const over = $("over"); let drag = null, hoverBusy = false, hoverAt = null;
+const ndcOf = (e) => { const r = over.getBoundingClientRect(); return { nx: (e.clientX - r.left) / r.width * 2 - 1, ny: -((e.clientY - r.top) / r.height) * 2 + 1 }; };
+over.addEventListener("contextmenu", (e) => e.preventDefault());
+over.addEventListener("pointerdown", async (e) => {
+  if (!S.ready || drag) return;
+  over.setPointerCapture(e.pointerId);
+  const panning = e.button === 1 || e.button === 2 || e.shiftKey;
+  const d = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, mode: panning ? "pan" : "wait", o: JSON.parse(JSON.stringify(S.orbit)) };
+  drag = d;
+  if (panning) { over.className = "grab"; d.ready = Promise.resolve(); return; }
+  d.ready = (async () => {   // what is under the mouse? (the mouse may already be let go by the time this answers)
+    let hit = null; try { hit = await call("pick", ndcOf(e)); } catch {}
+    if (hit) {
+      d.mode = "move"; d.idx = hit.idx; over.className = "move";
+      if (S.sel !== hit.idx) await select(hit.idx);
+      const o = S.objects[hit.idx]; d.start = stateOf(o); d.planeY = o.kind === "char" ? 0 : o.pos[1];
+      d.g0 = await call("ground", { ...ndcOf(e), y: d.planeY }).catch(() => null);
+      d.last = d.start;
+    } else { d.mode = S.camMode === "orbit" ? "orbit" : "none"; over.className = d.mode === "orbit" ? "grab" : ""; }
+  })();
+});
+over.addEventListener("pointermove", async (e) => {
+  if (!drag) { hover(e); return; }
+  if (e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  const o = S.orbit;
+  if (drag.mode === "orbit") { o.yaw = drag.o.yaw - dx * 0.008; o.pitch = Math.max(0.05, Math.min(1.5, drag.o.pitch + dy * 0.008)); pushCam(); }
+  else if (drag.mode === "pan" && S.camMode === "orbit") {
+    const k = drag.o.dist * 0.0016, r = [Math.cos(drag.o.yaw), 0, -Math.sin(drag.o.yaw)], f = [-Math.sin(drag.o.yaw), 0, -Math.cos(drag.o.yaw)];
+    o.target = [drag.o.target[0] - r[0] * dx * k - f[0] * dy * k * 1.2, drag.o.target[1], drag.o.target[2] - r[2] * dx * k - f[2] * dy * k * 1.2]; pushCam();
+  } else if (drag.mode === "move" && drag.g0) {
+    drag.pt = { ev: e }; if (drag.busy) return;
+    drag.busy = true;
+    while (drag && drag.pt) {
+      const ev = drag.pt.ev; drag.pt = null; const d = drag;
+      let g = null; try { g = await call("ground", { ...ndcOf(ev), y: d.planeY }); } catch {}
+      if (drag !== d) return;
+      if (g) {
+        const st = snap(), free = ev.altKey, q = (v) => (free ? r3(v) : r3(Math.round(v / st) * st));
+        const x = q(d.start.x + g[0] - d.g0[0]), z = q(d.start.z + g[2] - d.g0[2]);
+        if (x !== d.last.x || z !== d.last.z) { d.last = { ...d.last, x, z }; await moveLive(d.idx, x, z); }
+      }
+    }
+    if (drag) drag.busy = false;
+  }
+});
+// While dragging, the object follows the mouse; the move goes on the undo list once, when the mouse is let go.
+async function moveLive(idx, x, z) {
+  const o = S.objects[idx]; const r = await call("set", { idx, x, y: o.pos[1], z, ry: o.ry }); S.objects[idx] = r; drawSel();
+}
+async function endDrag(e) {
+  const d = drag; if (!d || e.pointerId !== d.id) return;
+  await d.ready;
+  while (d.busy) await new Promise((r) => setTimeout(r, 20));
+  drag = null; over.className = S.camMode === "orbit" ? "orbit" : "";
+  if (d.mode === "move" && d.last && (d.last.x !== d.start.x || d.last.z !== d.start.z)) {
+    const o = S.objects[d.idx], now = stateOf(o);
+    // put it back where it started, then make the change in one step so undo and the change list see one move
+    await serial(async () => { S.objects[d.idx] = await call("set", { idx: d.idx, ...d.start }); });
+    await setObj(d.idx, { x: now.x, z: now.z });
+  } else if (!d.moved && (d.mode === "orbit" || d.mode === "none")) select(null);   // a click on empty space
+}
+over.addEventListener("pointerup", endDrag); over.addEventListener("pointercancel", endDrag);
+over.addEventListener("wheel", (e) => {
+  e.preventDefault(); if (S.camMode !== "orbit") return;
+  S.orbit.dist = Math.max(1, Math.min(60, S.orbit.dist * Math.exp(e.deltaY * 0.001))); pushCam();
+}, { passive: false });
+async function hover(e) {
+  hoverAt = e; if (hoverBusy || !S.ready) return; hoverBusy = true;
+  while (hoverAt) {
+    const ev = hoverAt; hoverAt = null;
+    try { const h = await call("pick", ndcOf(ev)); const o = h && S.objects[h.idx]; $("hoverbar").textContent = o ? label(o) + "   at " + o.pos.join(", ") : "Nothing here"; } catch {}
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  hoverBusy = false;
+}
+over.addEventListener("pointerleave", () => { hoverAt = null; });
+
+// ---------- keys ----------
+document.addEventListener("keydown", (e) => {
+  const t = e.target; if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== "checkbox") return;
+  const mod = e.ctrlKey || e.metaKey, k = e.key;
+  if (mod && k.toLowerCase() === "z") { e.preventDefault(); undo(e.shiftKey); return; }
+  if (mod && k.toLowerCase() === "y") { e.preventDefault(); undo(true); return; }
+  if (mod || e.altKey) return;
+  if (k === "Escape") { select(null); return; }
+  if (S.sel == null) return;
+  const dir = { ArrowLeft: ["x", -1], ArrowRight: ["x", 1], ArrowUp: ["z", -1], ArrowDown: ["z", 1], PageUp: ["y", 1], PageDown: ["y", -1], "+": ["y", 1], "=": ["y", 1], "-": ["y", -1], ",": ["ry", -1], ".": ["ry", 1] }[k];
+  if (!dir) return;
+  e.preventDefault();
+  if (e.shiftKey && (k === "ArrowLeft" || k === "ArrowRight")) nudge("ry", k === "ArrowRight" ? 1 : -1); else nudge(dir[0], dir[1]);
+});
+
+// ---------- start ----------
+async function start() {
+  const first = new URLSearchParams(location.search).get("room");
+  const timer = setTimeout(() => { if (!S.ready) { $("hoverbar").textContent = ""; say("The game didn't start. Is game.html next to the tools folder? Run: python3 build.py", true); } }, 12000);
+  await new Promise((res) => { readyCb = res; frame.src = "../../game.html#shot=tavern&designer"; });
+  clearTimeout(timer);
+  const h = await call("hello");
+  h.rooms.forEach((r) => $("room").append(new Option(r, r)));
+  h.points.forEach((p, i) => $("point").append(new Option(p, i)));
+  const room = first && h.rooms.includes(first) ? first : h.rooms.includes("tavern") ? "tavern" : h.rooms[0];
+  $("room").value = room;
+  S.ready = true; over.className = "orbit";
+  await loadRoom(room);
+  $("hoverbar").textContent = "Move the mouse over the room to see what is under it.";
+  window.__ready = true;
+}
+start().catch((e) => say(e.message, true));
+window.sd = { S, call, select, setObj, loadRoom, nudge, undo, buildReport };
+</script>
+</body>
+</html>
