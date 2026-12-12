@@ -732,11 +732,13 @@ const SONG_SERVICES = [
 
 // ---------- debug panel placement ----------
 // The kit puts the panel below the game, where it opens off-screen. Float it over the right side
-// instead, with its own scrollbar, and open it when #debug is added to the address (no reload needed).
+// instead, with its own scrollbar and a solid background (in full screen it sits over the picture), and open it
+// when #debug is added to the address (no reload needed). It is inside #game, so it shows in real full screen too.
 {
   const st = document.createElement("style");
   st.textContent = `#debug { position: fixed; top: 10px; right: 10px; width: 360px; max-width: calc(100vw - 20px);
-    max-height: calc(100vh - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6); }`;
+    max-height: calc(var(--vh, 100vh) - 20px); overflow-y: auto; margin: 0; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.6);
+    padding: 8px 10px; background: var(--bg1); border: var(--p) solid var(--k0); box-sizing: border-box; }`;
   document.head.appendChild(st);
   window.addEventListener("hashchange", () => { if (/debug/.test(location.hash)) $("debug").hidden = false; });
   // A Debug button in the menu bar, and the panel remembers whether it was open.

@@ -509,7 +509,8 @@
     <button id="restartBtn">Start over</button>
   </div>
 </div>
-</div>
+<!-- The debug panel (Shift+D) sits inside #game, so it still shows in real full screen, where only #game is
+     shown. It floats over the page (game/015-chapters.js places it). -->
 <div id="debug" hidden>
   <div class="dbgHead"><b>Debug: jump to a point in the story</b> <button id="dbgClose">Close</button></div>
   <div id="dbgPoints"></div>
@@ -518,6 +519,7 @@
     <label>Add item <select id="dbgItem"></select></label> <button id="dbgGive">Add</button>
   </div>
   <div class="dbgNote">Shift+D opens and closes this panel. Jumping replaces the saved game.</div>
+</div>
 </div>
 <p class="note">Click the floor to walk, or use the arrow keys (or h, j, k, l). In a conversation, click Next or press Space to go on; to choose, use the arrow keys (or h, j, k, l) and press Enter, or click. Click things to look, talk, or take them, or walk up to one and press Space (or Enter, or e). To use an item, open the chest in the corner of the picture, click the item, then click what to use it on (or click another item to put them together).</p>
 
