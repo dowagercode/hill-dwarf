@@ -346,6 +346,15 @@
     #game.full #cabinet .cabBox { max-width: calc(var(--u) * 282); }   /* the potion cabinet, likewise */
     #game.full #peek img { object-fit: contain; }   /* a full-window picture: all of it, not cropped to the wide shape */
   }
+  /* A computer: the bar's words and buttons a size up, so they don't look lost under a big picture. */
+  @media (orientation: landscape) and (min-height: 541px) {
+    #game.full { --bw: clamp(420px, 42vw, 700px); }
+    #game.full #goal { font-size: 12px; } #game.full #side { font-size: 11px; }
+    #game.full .dlabel { font-size: 10px; }
+    #game.full #plinth button, #game.full #exits button { font-size: 11px; }
+    #game.full #plinth button { padding: 12px 12px 11px; }
+    #game.full #plinth .vol { font-size: 11px; }
+  }
   /* A phone held sideways: the bar is one short row, so the picture keeps as much height as it can. The quest
      shows two lines (tap it to see the rest, it scrolls), and the doors and the buttons each scroll sideways. */
   @media (orientation: landscape) and (max-height: 540px) {
