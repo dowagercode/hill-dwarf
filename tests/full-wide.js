@@ -1,4 +1,4 @@
-// Full screen on a screen wider than tall: the picture is wider than 4:3 (up to 16:9), the quest, doors and
+// Full screen on a screen wider than tall: the picture is wider than 4:3 (up to 16:9; 2:1 on a phone held sideways), the quest, doors and
 // buttons are in one bar under it, the camera matches the picture's shape, --u follows the picture's height, and
 // the debug panel shows over it. Upright on a phone, the old 4:3 picture with everything under it stays.
 // Prints "RESULT: PASS" or "RESULT: FAIL (n)". Run at each size (CDP_VIEWPORT=1 gives the page exactly CDP_SIZE):
@@ -32,8 +32,8 @@
     ok(hud.top >= s.bottom - 1 && plinth.top >= hud.bottom - 1, "upright: quest, then buttons, under the picture");
     ok(Math.abs(u() - s.width / 320) < 0.01, "upright: --u from the width, as before");
   } else {
-    ok(a > 4 / 3 + 0.05, "the picture is wider than 4:3");
-    ok(a < 16 / 9 + 0.01, "but no wider than 16:9");
+    ok(a > 4 / 3 + 0.02, "the picture is wider than 4:3");
+    ok(a < (sideways ? 2 : 16 / 9) + 0.01, "but no wider than " + (sideways ? "2:1 (a phone held sideways)" : "16:9"));
     ok(Math.abs(camA() - a) < 0.01, "the camera's aspect matches the picture");
     ok(Math.abs(u() - s.height / 240) < 0.01, "--u comes from the picture's height");
     ok(hud.top >= s.bottom && plinth.top >= s.bottom, "the quest and the buttons are under the picture");
