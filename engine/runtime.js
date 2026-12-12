@@ -597,9 +597,16 @@ function placeTags() {
     else kept.push(r);
   });
 }
+// The picture's shape. It is 4:3, except in full screen on a screen wider than tall, where it may be wider
+// (template.html, "Wider than tall"). Every camera is turned to match it in frame(), keeping its height of view.
+let stageAspect = 4 / 3;
 function resize() {
   const r = stage.getBoundingClientRect();
-  stage.style.setProperty("--u", (r.width / 320) + "px");
+  const a = r.width && r.height ? r.width / r.height : 4 / 3, wide = a > 4 / 3 + 0.01;
+  stageAspect = wide ? a : 4 / 3;
+  // --u is one of the picture's 320x240 pixels: from its height when it is wider than 4:3, so words and buttons
+  // in it keep their size against the picture instead of growing with the width.
+  stage.style.setProperty("--u", (wide ? r.height / 240 : r.width / 320) + "px");
   // The PS1 look is always on: a low-resolution render target, snapped vertices.
   const w = Math.round(r.width), h = Math.round(r.height);
   renderer.setSize(w, h, false); rt.setSize(w, h); G.uRes.value.set(w / 2.5, h / 2.5);
@@ -619,6 +626,7 @@ function frame(now) {
   const cc = L.cams.find((c) => c.when(p)) || L.cams[L.cams.length - 1];
   if (cc.follow) { cc.follow(cc.c, p); cc.c.updateMatrixWorld(); }
   curCam = cc.c;
+  if (curCam.aspect !== stageAspect) { curCam.aspect = stageAspect; curCam.updateProjectionMatrix(); }
   keyWalk();
   L.update && L.update(t, dt);
   L.hots.forEach((o) => { const h = o.userData.hot; if (h.show) o.visible = !!h.show(); });
@@ -732,7 +740,7 @@ async function start() {
   initDebug();
   if (SHOT && LV[SHOT]) { $("title").hidden = true; LV_SKIP_ENTER.add(SHOT); goLevel(SHOT); }
   if (SHOT) window.__game = { S, LV, navCheck, hitsSolid, activeSolids, goLevel, act, say, advance, combine, add, debugJump, DEBUG_POINTS, talking, SPR, PLAYERS, playerKey, pickPlayer, addPlayer, removePlayer, playerStarted, save,
-    setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get busy() { return busy; }, goal };
+    setVoices: (v) => { voicesOn = v; if (!v) stopSpeaking(); }, get L() { return L; }, get cam() { return curCam; }, get busy() { return busy; }, goal };
   requestAnimationFrame(frame);
 }
 start().catch((e) => { msg.hidden = false; msg.textContent = "Something went wrong: " + e.message; console.error(e); });
