@@ -343,6 +343,8 @@
     #game.full #plinth { align-self: center; justify-content: flex-end; padding: 8px 10px 10px; }
     /* The dialogue box keeps the width it has in a 4:3 picture, in the middle. */
     #game.full #box { left: max(4%, 50% - var(--u) * 147); right: max(4%, 50% - var(--u) * 147); }
+    #game.full #cabinet .cabBox { max-width: calc(var(--u) * 282); }   /* the potion cabinet, likewise */
+    #game.full #peek img { object-fit: contain; }   /* a full-window picture: all of it, not cropped to the wide shape */
   }
   /* A phone held sideways: the bar is one short row, so the picture keeps as much height as it can. The quest
      shows two lines (tap it to see the rest, it scrolls), and the doors and the buttons each scroll sideways. */
